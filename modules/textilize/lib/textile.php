@@ -1528,8 +1528,9 @@ class Textile
 // -------------------------------------------------------------
  function footnoteRef($text)
  {
-  return preg_replace('/(?<=\S)\[([0-9]+)([\!]?)\](\s)?/Ue',
-   '$this->footnoteID(\'\1\',\'\2\',\'\3\')', $text);
+  $self = $this;
+  return preg_replace_callback('/(?<=\S)\[([0-9]+)([\!]?)\](\s)?/U',
+   function($m) use ($self) { return $self->footnoteID($m[1], $m[2], isset($m[3]) ? $m[3] : ''); }, $text);
  }
 
 // -------------------------------------------------------------
