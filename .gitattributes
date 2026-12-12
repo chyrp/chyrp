@@ -17,3 +17,4 @@
 
 /tests               export-ignore
 /triggers_list       export-ignore
+/.github             export-ignore
