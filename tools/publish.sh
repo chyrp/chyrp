@@ -211,7 +211,8 @@ if [ -z "$NOTES" ]; then
     PREVIOUS="$(git describe --tags --abbrev=0 --exclude "$TAG" "$RELEASE_COMMIT^" 2>/dev/null || true)"
     {
         if [ "$CHANGELOG_SECTION" -eq 1 ]; then
-            awk -v v="$VERSION" '$0 ~ "^## "v"( |$)" {f=1; next} /^## /{f=0} f' "$TREE/CHANGELOG.md" | sed '1{/^$/d;}'
+            awk -v v="$VERSION" '$0 ~ "^## "v"( |$)" {f=1; next} /^## /{f=0} f' "$TREE/CHANGELOG.md" \
+                | sed -e '/./,$!d' -e :a -e '/^\n*$/{$d;N;ba' -e '}'   # trim blank lines at both ends
             echo
             echo "<details><summary>All changes${PREVIOUS:+ since ${PREVIOUS#v}}</summary>"
             echo
