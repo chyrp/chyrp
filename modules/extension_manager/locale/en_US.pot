@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-12 22:12+0000\n"
+"POT-Creation-Date: 2026-12-12 22:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -23,7 +23,7 @@ msgstr ""
 msgid "Extension Manager"
 msgstr ""
 
-#: modules/extension_manager/extension_manager.php:74
+#: modules/extension_manager/extension_manager.php:76
 msgid "Extension downloaded successfully."
 msgstr ""
 

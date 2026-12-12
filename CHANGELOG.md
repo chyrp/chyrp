@@ -27,6 +27,9 @@ collects the fixes made on the 2.x branch since 2.5.2.
   under Settings → reCAPTCHA, and registration forms get it automatically.
 - **Updated libraries.** jQuery 3.8, jQuery UI 1.14, PHP Markdown 2.0,
   PHP SmartyPants 1.8, php-textile 4.1, php-gettext 1.0.12 and jPlayer 2.9.
+- **Default post status.** Choose the status new posts start with (for
+  example *Registered Only*, for a blog that only members can read) under
+  Settings → Content.
 - **Authors for themes.** An author route (`/author/username/`), user avatars
   and bios, and a Gravatar function that themes can use. (Stardust doesn't
   include an author page template yet.)
@@ -40,6 +43,8 @@ collects the fixes made on the 2.x branch since 2.5.2.
 - The admin's JavaScript no longer breaks other scripts (it replaced the
   browser's built-in `Array.prototype.find`).
 - Tags module: deleting a tag now checks the security key.
+- Extension Manager: extensions whose details can't be loaded are skipped
+  instead of causing warnings.
 - Comments: nested replies keep their parent, the Reply link works with clean
   URLs, and authors can see their own pending comments.
 - Pingback and trackback comments are recorded correctly.
