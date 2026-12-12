@@ -364,7 +364,7 @@
     function _p($single, $plural, $number, $domain = "chyrp") {
         global $l10n;
         return isset($l10n[$domain]) ?
-                     $l10n[$domain]->ngettext($single, $plural, $number) :
+                     $l10n[$domain]->ngettext($single, $plural, (int) $number) :
                    (($number != 1) ? $plural : $single) ;
     }
 
