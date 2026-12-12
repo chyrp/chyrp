@@ -1,7 +1,4 @@
 <?php
-    require "lib/Netcarver/Textile/DataBag.php";
-    require "lib/Netcarver/Textile/Tag.php";
-    require "lib/Netcarver/Textile/Parser.php";
 
     class Textilize extends Modules {
         public function __init() {

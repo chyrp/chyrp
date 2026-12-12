@@ -1,5 +1,4 @@
 <?php
-    require "lib/Michelf/SmartyPantsTypographer.inc.php";
 
     class Smartypants extends Modules {
         public function __init() {

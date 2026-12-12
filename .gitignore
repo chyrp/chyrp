@@ -13,3 +13,8 @@ themes/*
 .vscode/
 
 node_modules/
+
+# Composer packages are committed, minus their tests and repository metadata.
+/vendor/*/*/test/
+/vendor/*/*/tests/
+/vendor/*/*/.github/

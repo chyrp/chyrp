@@ -1,5 +1,4 @@
 <?php
-    require "lib/Michelf/MarkdownExtra.inc.php";
 
     class Markdown extends Modules {
         public function __init() {

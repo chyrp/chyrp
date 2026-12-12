@@ -113,6 +113,10 @@
     } else
         ob_start();
 
+    # File: Composer autoloader
+    # Third-party PHP libraries managed by Composer (see composer.json); vendor/ is committed.
+    require_once MAIN_DIR."/vendor/autoload.php";
+
     # File: Helpers
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
