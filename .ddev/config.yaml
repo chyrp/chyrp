@@ -1,14 +1,14 @@
-name: chyrp
+name: chyrp-relaunch
 type: php
 docroot: ""
-php_version: "7.4"
+php_version: "8.6"
 webserver_type: nginx-fpm
 xdebug_enabled: false
 additional_hostnames: []
 additional_fqdns: []
 database:
     type: mariadb
-    version: "10.11"
+    version: "11.8"
 use_dns_when_possible: true
 composer_version: "2"
 web_environment: []
