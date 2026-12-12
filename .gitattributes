@@ -16,8 +16,6 @@
 /CONTRIBUTING.md     export-ignore
 /STYLE               export-ignore
 
-/gettext.rb          export-ignore
-/update_gettext      export-ignore
 /setuptx.py          export-ignore
 /tester.rb           export-ignore
 /triggers.rb         export-ignore

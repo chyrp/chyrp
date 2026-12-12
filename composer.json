@@ -18,10 +18,12 @@
     },
     "scripts": {
         "build": "@php tools/composer-build.php",
-        "whitespace": "@php tools/whitespace.php"
+        "whitespace": "@php tools/whitespace.php",
+        "gettext": "@php tools/gettext.php --all"
     },
     "scripts-descriptions": {
         "build": "Copy the packages' runtime code into includes/lib/packages/ (committed).",
-        "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them)."
+        "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them).",
+        "gettext": "Regenerate the locale/en_US.pot translation templates (core, feathers, modules, themes)."
     }
 }
