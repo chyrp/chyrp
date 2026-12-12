@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-12 23:06+0000\n"
+"POT-Creation-Date: 2026-12-12 23:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -1407,44 +1407,44 @@ msgstr ""
 msgid "Database configuration is not set. Please run the upgrader."
 msgstr ""
 
-#: includes/class/Update.php:90
+#: includes/class/Update.php:103
 msgid "Couldn't reach GitHub"
 msgstr ""
 
-#: includes/class/Update.php:91
+#: includes/class/Update.php:104
 #, php-format
 msgid "You can check for new versions on the <a href=\"%s\">releases page</a>."
 msgstr ""
 
-#: includes/class/Update.php:99
+#: includes/class/Update.php:126
 msgid "Chyrp is up to date!"
 msgstr ""
 
-#: includes/class/Update.php:100
+#: includes/class/Update.php:127
 #, php-format
 msgid "You have v%s, the latest release."
 msgstr ""
 
-#: includes/class/Update.php:114
+#: includes/class/Update.php:141
 #, php-format
 msgid "Chyrp v%s is available"
 msgstr ""
 
-#: includes/class/Update.php:115
+#: includes/class/Update.php:142
 #, php-format
 msgid "You have v%s."
 msgstr ""
 
-#: includes/class/Update.php:118
+#: includes/class/Update.php:145
 #, php-format
 msgid "Download v%s"
 msgstr ""
 
-#: includes/class/Update.php:119
+#: includes/class/Update.php:146
 msgid "Release page"
 msgstr ""
 
-#: includes/class/Update.php:121
+#: includes/class/Update.php:148
 #, php-format
 msgid "To upgrade, back up your site, replace Chyrp's files with the new ones (keep <code>includes/config.yaml.php</code> and <code>uploads/</code>), then open <code>upgrade.php</code>. <a href=\"%s\">Full instructions</a>."
 msgstr ""

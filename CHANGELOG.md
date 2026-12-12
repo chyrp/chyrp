@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.6.1 — 2026-12-13
 
 ### Stardust theme
 
