@@ -49,7 +49,7 @@
          * Function: version
          * The version number of a release ("v2.6.1" → "2.6.1").
          */
-        private static function version($release) {
+        public static function version($release) {
             return ltrim($release["tag_name"], "vV");
         }
 
@@ -71,12 +71,25 @@
                     $config->set("check_updates_version", self::version($release));
             }
 
-            $available = isset($config->check_updates_version) ? $config->check_updates_version : null;
-            if (empty($available) or version_compare(CHYRP_VERSION, $available, ">="))
+            return self::notice(isset($config->check_updates_version) ? $config->check_updates_version : null);
+        }
+
+        /**
+         * Function: notice
+         * The admin notice for an available version, or false if it isn't newer.
+         *
+         * Parameters:
+         *     $available - The latest released version, e.g. "2.6.1" (or null).
+         *     $current - The installed version (default: CHYRP_VERSION).
+         */
+        public static function notice($available, $current = null) {
+            $current = isset($current) ? $current : CHYRP_VERSION;
+
+            if (empty($available) or version_compare($current, $available, ">="))
                 return false;
 
             return _f("<p class='message'>Chyrp v%s is available, you have v%s. <a href='?action=update'>Learn More</a></p>",
-                      array(fix($available), CHYRP_VERSION));
+                      array(fix($available), fix($current)));
         }
 
         /**
@@ -90,14 +103,28 @@
                 return "<h2>".__("Couldn't reach GitHub")."</h2>".
                        "<p>"._f("You can check for new versions on the <a href=\"%s\">releases page</a>.", array(self::RELEASES))."</p>";
 
-            $version = self::version($release);
             $config = Config::current();
             $config->set("check_updates_last", time());
-            $config->set("check_updates_version", $version);
+            $config->set("check_updates_version", self::version($release));
 
-            if (version_compare(CHYRP_VERSION, $version, ">="))
+            return self::release_html($release);
+        }
+
+        /**
+         * Function: release_html
+         * The Update page's content for a release from GitHub's API.
+         *
+         * Parameters:
+         *     $release - The decoded release (tag_name, html_url, body, assets).
+         *     $current - The installed version (default: CHYRP_VERSION).
+         */
+        public static function release_html($release, $current = null) {
+            $current = isset($current) ? $current : CHYRP_VERSION;
+            $version = self::version($release);
+
+            if (version_compare($current, $version, ">="))
                 return "<h2>".__("Chyrp is up to date!")."</h2>".
-                       "<p>"._f("You have v%s, the latest release.", array(CHYRP_VERSION))."</p>";
+                       "<p>"._f("You have v%s, the latest release.", array(fix($current)))."</p>";
 
             $download = $release["html_url"];
             foreach ((array) @$release["assets"] as $asset)
@@ -112,7 +139,7 @@
             $parser->no_entities = true;
 
             $return = "<h2>"._f("Chyrp v%s is available", array(fix($version)))."</h2>";
-            $return.= "<p>"._f("You have v%s.", array(CHYRP_VERSION))."</p>";
+            $return.= "<p>"._f("You have v%s.", array(fix($current)))."</p>";
             $return.= $parser->transform($notes);
             $return.= "<p class=\"buttons\">";
             $return.= "<a href=\"".fix($download, true)."\" class=\"button yay\">"._f("Download v%s", array(fix($version)))."</a> ";
