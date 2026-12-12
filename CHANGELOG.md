@@ -12,6 +12,21 @@
 - **Larger text.** Body text goes from 11 px to 15 px, and post text from
   12 px to 16.5 px.
 
+### Update notices
+
+- The admin tells you when a new Chyrp release is out again: it checks
+  GitHub's releases once a day (Settings → General → Check for Updates). The
+  Update page shows the release notes, a download link and the upgrade steps.
+  It used to ask chyrp.net, which no longer exists.
+
+### Security
+
+- Removed the automatic self-update from the upgrader and the admin's Update
+  page. It downloaded code from chyrp.net over plain HTTP, without any
+  verification, and unpacked it into the site; the upgrader's part also put
+  two PHP warnings at the top of every upgrade. Upgrade by hand instead (see
+  the README).
+
 ### Fixes
 
 - Chyrp's message pages (such as "Access Denied") fit small screens, use

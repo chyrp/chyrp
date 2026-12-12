@@ -1,132 +1,125 @@
 <?php
     /**
      * Class: Update
-     * Manages Chyrp update process.
+     * Tells administrators when a new Chyrp release is out, using GitHub's
+     * releases API. Upgrading itself is done by hand (see README → Upgrading):
+     * Chyrp never downloads or replaces its own code.
      */
     class Update {
+        const API = "https://api.github.com/repos/chyrp/chyrp/releases/latest";
+        const RELEASES = "https://github.com/chyrp/chyrp/releases";
+        const UPGRADING = "https://github.com/chyrp/chyrp#upgrading";
+
         /**
-         * Function: xml
-         * Loads the update XML file.
+         * Function: latest
+         * Fetches the latest published release from GitHub.
+         *
+         * Returns:
+         *     The decoded release (tag_name, html_url, body, assets, …), or null.
          */
-        private static function xml() {
-            return @simplexml_load_string(get_remote("https://chyrp.net/update.xml"));
+        public static function latest() {
+            $headers = array("Accept: application/vnd.github+json",
+                             "User-Agent: Chyrp/".CHYRP_VERSION." (+".Config::current()->chyrp_url.")");
+
+            if (function_exists("curl_init")) {
+                $curl = curl_init(self::API);
+                curl_setopt_array($curl, array(CURLOPT_RETURNTRANSFER => true,
+                                               CURLOPT_HTTPHEADER => $headers,
+                                               CURLOPT_CONNECTTIMEOUT => 3,
+                                               CURLOPT_TIMEOUT => 5));
+                $body = curl_exec($curl);
+                $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+                curl_close($curl);
+            } else {
+                $context = stream_context_create(array("http" => array("header" => implode("\r\n", $headers),
+                                                                       "timeout" => 5,
+                                                                       "ignore_errors" => true)));
+                $body = @file_get_contents(self::API, false, $context);
+                $status = ($body === false) ? 0 : 200;
+            }
+
+            if ($status != 200 or !is_string($body))
+                return null;
+
+            $release = json_decode($body, true);
+            return (is_array($release) and !empty($release["tag_name"])) ? $release : null;
+        }
+
+        /**
+         * Function: version
+         * The version number of a release ("v2.6.1" → "2.6.1").
+         */
+        private static function version($release) {
+            return ltrim($release["tag_name"], "vV");
         }
 
         /**
          * Function: check_update
-         * Checks if a new version of Chyrp is available.
+         * Returns a notice for the admin when a newer release exists, or false.
+         * Asks GitHub at most once a day and remembers the answer.
          */
         public static function check_update() {
             $config = Config::current();
-            $curver = CHYRP_VERSION;
 
-            if (!$config->check_updates)
-                return;
+            if (!$config->check_updates or !Visitor::current()->group->can("change_settings"))
+                return false;
 
-            if (!$xml = self::xml())
-                return;
-
-            if ((time() - $config->check_updates_last) < 86400 )
-                return; # Check for updates once per day
-
-            foreach ($xml->channel->item as $item) {
-                $newver = $item->version;
-
-                if (version_compare($curver, $newver, ">="))
-                    $return = false;
-                else {
-                    $return = _f("<p class='message'>Chyrp v%s is available, you have v%s. <a href='?action=update'>Learn More</a></p>", array($newver, $curver));
-                    break;
-                }
+            if (time() - (int) $config->check_updates_last >= 86400) {
+                $release = self::latest();
+                $config->set("check_updates_last", time());
+                if ($release)
+                    $config->set("check_updates_version", self::version($release));
             }
 
-            $config->set("check_updates_last", time());
+            $available = isset($config->check_updates_version) ? $config->check_updates_version : null;
+            if (empty($available) or version_compare(CHYRP_VERSION, $available, ">="))
+                return false;
 
-            return $return;
-        }
-
-        /**
-         * Function: update_url
-         * Returns the update URL.
-         */
-        public static function update_url() {
-            $xml = self::xml();
-            $curver = CHYRP_VERSION;
-
-            foreach ($xml->channel->item as $item) {
-                $newver = $item->version;
-
-                if (version_compare($curver, $newver, ">=")) {
-                    $return = false;
-                } else {
-                    $return = $item->updateurl;
-                    break;
-                }
-            }
-
-            return $return;
+            return _f("<p class='message'>Chyrp v%s is available, you have v%s. <a href='?action=update'>Learn More</a></p>",
+                      array(fix($available), CHYRP_VERSION));
         }
 
         /**
          * Function: get_changelog
-         * Returns the changelog for the new available update.
+         * The Update page: the latest release's notes and how to upgrade.
          */
         public static function get_changelog() {
-            $xml = self::xml();
-            $curver = CHYRP_VERSION;
+            $release = self::latest();
 
-            foreach ($xml->channel->item as $item) {
-                $newver = $item->version;
+            if (!$release)
+                return "<h2>".__("Couldn't reach GitHub")."</h2>".
+                       "<p>"._f("You can check for new versions on the <a href=\"%s\">releases page</a>.", array(self::RELEASES))."</p>";
 
-                if (!version_compare($curver, $newver, ">=")) {
-                    $version = "Chyrp v".$item->version;
-                    $changelog = $item->changelog;
-                    $updateurl = $item->updateurl;
-                    $downloadurl = $item->downloadurl;
-                    break;
-                }
-            }
+            $version = self::version($release);
+            $config = Config::current();
+            $config->set("check_updates_last", time());
+            $config->set("check_updates_version", $version);
 
-            $return = "<h2>$version</h2>";
-            $return.= "<h3>This update includes the following:</h3>";
-            $return.= "<p>$changelog</p>";
-            $return.= "<p class='buttons'><a href='$downloadurl' class='button yay'>Download from Github</a>";
-            $return.= '<a href="?action=update&get_update" class="button yay">Update Automatically</a></p>';
+            if (version_compare(CHYRP_VERSION, $version, ">="))
+                return "<h2>".__("Chyrp is up to date!")."</h2>".
+                       "<p>"._f("You have v%s, the latest release.", array(CHYRP_VERSION))."</p>";
+
+            $download = $release["html_url"];
+            foreach ((array) @$release["assets"] as $asset)
+                if (preg_match("/^chyrp-.*\.zip$/", $asset["name"]))
+                    $download = $asset["browser_download_url"];
+
+            # Release notes are Markdown; show them without any HTML, and leave
+            # out the folded list of commits.
+            $notes = preg_replace("/<details>.*?<\/details>/s", "", (string) $release["body"]);
+            $parser = new \Michelf\MarkdownExtra();
+            $parser->no_markup = true;
+            $parser->no_entities = true;
+
+            $return = "<h2>"._f("Chyrp v%s is available", array(fix($version)))."</h2>";
+            $return.= "<p>"._f("You have v%s.", array(CHYRP_VERSION))."</p>";
+            $return.= $parser->transform($notes);
+            $return.= "<p class=\"buttons\">";
+            $return.= "<a href=\"".fix($download, true)."\" class=\"button yay\">"._f("Download v%s", array(fix($version)))."</a> ";
+            $return.= "<a href=\"".fix($release["html_url"], true)."\" class=\"button\">".__("Release page")."</a>";
+            $return.= "</p>";
+            $return.= "<p>"._f("To upgrade, back up your site, replace Chyrp's files with the new ones (keep <code>includes/config.yaml.php</code> and <code>uploads/</code>), then open <code>upgrade.php</code>. <a href=\"%s\">Full instructions</a>.", array(self::UPGRADING))."</p>";
 
             return $return;
-        }
-
-        /**
-         * Function: get_update
-         * Grabs update off the server.
-         */
-        public static function get_update() {
-            if (self::check_update() === false)
-                $message = __("<h2>Chyrp is up to date!</h2>");
-            else {
-                $ch = curl_init(self::update_url());
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
-                curl_setopt($ch, CURLOPT_TIMEOUT, 50);
-                $filedata = curl_exec($ch);
-                curl_close($ch);
-                file_put_contents(MAIN_DIR."/update.zip", $filedata);
-
-                if (file_exists(MAIN_DIR."/update.zip"))
-                    $message = __("<h2>File downloaded!</h2>");
-
-                if (function_exists("zip_open")) {
-                    $zip = new ZipArchive;
-
-                    if ($zip->open(MAIN_DIR."/update.zip") === true) {
-                        $zip->extractTo(MAIN_DIR);
-                        $zip->close();
-                        include MAIN_DIR."/update/updater.php";
-                    } else
-                        $message = __("<h2>Something Went Wrong!</h2>");
-                }
-            }
-
-            return $message;
         }
     }
