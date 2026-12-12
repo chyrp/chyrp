@@ -266,7 +266,7 @@ var Extend = {
     },
     finish_drop: function(json){
         if (Extend.Drop.action == "enable") {
-            var dependees = Extend.Drop.extension.classes.find(/depended_by_(.+)/)
+            var dependees = Extend.Drop.extension.classes.matching(/depended_by_(.+)/)
             for (i = 0; i < dependees.length; i++) {
                 var dependee = dependees[i].replace("depended_by", "module")
 
@@ -276,7 +276,7 @@ var Extend = {
                 // Remove from the dependee's dependency list
                 $("#"+ dependee +" .dependencies_list ."+ Extend.Drop.extension.name).hide()
 
-                if ($("#"+ dependee).attr("class").split(" ").find(/needs_(.+)/).length == 0)
+                if ($("#"+ dependee).attr("class").split(" ").matching(/needs_(.+)/).length == 0)
                     $("#"+ dependee).find(".description").parent().hide().end().end()
                                     .draggable({
                                         zIndex: 100,

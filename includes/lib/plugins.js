@@ -312,7 +312,7 @@ Array.prototype.indicesOf = function(value) {
   return results
 }
 
-Array.prototype.find = function(match) {
+Array.prototype.matching = function(match) {
   var matches = []
 
   for (var f = 0; f < this.length; f++)
