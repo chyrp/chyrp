@@ -12,6 +12,13 @@
 - **Larger text.** Body text goes from 11 px to 15 px, and post text from
   12 px to 16.5 px.
 
+### Fixes
+
+- Chyrp's message pages (such as "Access Denied") fit small screens, use
+  larger text, and no longer load an outdated copy of jQuery over plain HTTP,
+  which browsers blocked on HTTPS sites and which left the page without its
+  Back button.
+
 ## 2.6.0 — 2026-12-12
 
 Chyrp 2.6 brings the 2.x series to current PHP and MySQL/MariaDB, replaces the
