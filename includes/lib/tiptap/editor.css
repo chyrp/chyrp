@@ -34,6 +34,26 @@
     width: auto;
 }
 
+/* Keep the editor's controls compact whatever the page styles say (Chyrp's
+   admin makes every button and select full width on small screens). */
+.chyrp-editor-toolbar button,
+.chyrp-editor-toolbar select,
+.chyrp-editor-panel button,
+.chyrp-editor-gallery button {
+    display: inline-block !important;
+    float: none !important;
+    clear: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: .25em .5em !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    line-height: normal !important;
+}
+.chyrp-editor-gallery button {
+    padding: .1em !important;
+}
+
 .chyrp-editor-toolbar button:hover:not(:disabled) { background: #eef4fb; border-color: #9bb9dd; }
 .chyrp-editor-toolbar button[aria-pressed="true"] { background: #dbe8f7; border-color: #6c9bd2; }
 .chyrp-editor-toolbar button:disabled,
