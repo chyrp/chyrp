@@ -443,5 +443,3 @@
             $field = preg_replace("/AS ([^ ]+)\./i", "AS ", $field);
         }
     }
-
-

@@ -5,7 +5,7 @@
      * Chyrp - A Lightweight Blogging Engine
      *
      * Version:
-     *     v2.5
+     *     v2.6.0
      *
      * License:
      *     Modified MIT (See COPYING)
@@ -16,7 +16,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', "2.5");
+    define('CHYRP_VERSION', "2.6.0");
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -65,7 +65,7 @@
 
     # Constant: MAIN_DIR
     # Absolute path to the Chyrp root
-    define('MAIN_DIR', dirname(dirname(__FILE__)));
+    define('MAIN_DIR', dirname(__DIR__));
 
     # Constant: INCLUDES_DIR
     # Absolute path to /includes
@@ -99,7 +99,7 @@
         header("Cache-Control: no-cache, must-revalidate");
         header("Expires: Mon, 03 Jun 1991 05:30:00 GMT");
     } else
-        error_reporting(E_ALL | E_STRICT); # Make sure E_STRICT is on so Chyrp remains errorless.
+        error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 
     # Use GZip compression if available.
     if (!AJAX and
@@ -112,6 +112,10 @@
         header("Content-Encoding: gzip");
     } else
         ob_start();
+
+    # File: Package autoloader
+    # Third-party PHP packages, copied from Composer by `composer run build` (see composer.json).
+    require_once INCLUDES_DIR."/lib/packages/autoload.php";
 
     # File: Helpers
     # Various functions used throughout Chyrp's code.

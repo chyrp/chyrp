@@ -10,18 +10,18 @@
     define('UPGRADING',    false);
     define('INSTALLING',   true);
     define('TESTER',       isset($_SERVER['HTTP_USER_AGENT']) and $_SERVER['HTTP_USER_AGENT'] == "tester.rb");
-    define('MAIN_DIR',     dirname(__FILE__));
+    define('MAIN_DIR',     __DIR__);
     define('INCLUDES_DIR', MAIN_DIR."/includes");
     define('USE_ZLIB',     false);
 
-    # Make sure E_STRICT is on so Chyrp remains errorless.
-    error_reporting(E_ALL | E_STRICT);
+    # Report all errors except PHP 8 deprecations, which do not affect behaviour.
+    error_reporting(E_ALL & ~E_DEPRECATED);
     ini_set('display_errors', true);
 
     ob_start();
 
-    if (version_compare(PHP_VERSION, "5.3.0", "<"))
-        exit("Chyrp requires PHP 5.3.0 or greater. Installation cannot continue.");
+    if (version_compare(PHP_VERSION, "5.4.0", "<"))
+        exit("Chyrp requires PHP 5.4.0 or greater. Installation cannot continue.");
 
     require_once INCLUDES_DIR."/helpers.php";
 
@@ -138,8 +138,10 @@
             $config->set("email", $_POST['email']);
             $config->set("timezone", $_POST['timezone']);
             $config->set("locale", "en_US");
+            $config->set("cookies_notification", true);
             $config->set("check_updates", true);
-            $config->set("theme", "firecrest");
+            $config->set("check_updates_last", 0);
+            $config->set("theme", "stardust");
             $config->set("admin_theme", "default");
             $config->set("posts_per_page", 5);
             $config->set("feed_items", 20);
@@ -151,6 +153,7 @@
             $config->set("enable_ajax", true);
             $config->set("enable_wysiwyg", true);
             $config->set("enable_emoji", true);
+            $config->set("default_post_status", "public");
             $config->set("can_register", false);
             $config->set("email_activation", false);
             $config->set("enable_recaptcha", false);
@@ -168,8 +171,6 @@
 
             if ($sql->adapter == "mysql" and class_exists("MySQLi"))
                 $sql->method = "mysqli";
-            elseif ($sql->adapter == "mysql" and function_exists("mysql_connect"))
-                $sql->method = "mysql";
             elseif ($sql->adapter == "sqlite" and in_array("sqlite", PDO::getAvailableDrivers()))
                 $sql->method = "pdo";
 
@@ -201,6 +202,7 @@
                              id INTEGER PRIMARY KEY AUTO_INCREMENT,
                              title VARCHAR(250) DEFAULT '',
                              body LONGTEXT,
+                             public BOOLEAN DEFAULT '1',
                              show_in_list BOOLEAN DEFAULT '1',
                              list_order INTEGER DEFAULT 0,
                              clean VARCHAR(128) DEFAULT '',
@@ -216,11 +218,13 @@
                              id INTEGER PRIMARY KEY AUTO_INCREMENT,
                              login VARCHAR(64) DEFAULT '',
                              password VARCHAR(60) DEFAULT '',
-                             full_name VARCHAR(250) DEFAULT '',
                              email VARCHAR(128) DEFAULT '',
+                             full_name VARCHAR(250) DEFAULT '',
+                             bio VARCHAR(250) DEFAULT '',
                              website VARCHAR(128) DEFAULT '',
+                             avatar VARCHAR(250) DEFAULT '',
+                             approved BOOLEAN DEFAULT 1,
                              group_id INTEGER DEFAULT 0,
-                             approved BOOLEAN DEFAULT '1',
                              joined_at DATETIME DEFAULT NULL,
                              UNIQUE (login)
                          ) DEFAULT CHARSET=utf8");
@@ -270,6 +274,7 @@
                                      __("Delete Drafts"),
                                      __("Delete Own Posts"),
                                      __("Delete Own Drafts"),
+                                     __("View Pages"),
                                      __("Add Pages"),
                                      __("Edit Pages"),
                                      __("Delete Pages"),
@@ -280,32 +285,33 @@
                                      __("Edit Groups"),
                                      __("Delete Groups")); */
 
-            $names = array("change_settings" => "Change Settings",
+            $names = array("change_settings"   => "Change Settings",
                            "toggle_extensions" => "Toggle Extensions",
-                           "view_site" => "View Site",
-                           "view_private" => "View Private Posts",
-                           "view_scheduled" => "View Scheduled Posts",
-                           "view_draft" => "View Drafts",
-                           "view_own_draft" => "View Own Drafts",
-                           "add_post" => "Add Posts",
-                           "add_draft" => "Add Drafts",
-                           "edit_post" => "Edit Posts",
-                           "edit_draft" => "Edit Drafts",
-                           "edit_own_post" => "Edit Own Posts",
-                           "edit_own_draft" => "Edit Own Drafts",
-                           "delete_post" => "Delete Posts",
-                           "delete_draft" => "Delete Drafts",
-                           "delete_own_post" => "Delete Own Posts",
-                           "delete_own_draft" => "Delete Own Drafts",
-                           "add_page" => "Add Pages",
-                           "edit_page" => "Edit Pages",
-                           "delete_page" => "Delete Pages",
-                           "add_user" => "Add Users",
-                           "edit_user" => "Edit Users",
-                           "delete_user" => "Delete Users",
-                           "add_group" => "Add Groups",
-                           "edit_group" => "Edit Groups",
-                           "delete_group" => "Delete Groups");
+                           "view_site"         => "View Site",
+                           "view_private"      => "View Private Posts",
+                           "view_scheduled"    => "View Scheduled Posts",
+                           "view_draft"        => "View Drafts",
+                           "view_own_draft"    => "View Own Drafts",
+                           "add_post"          => "Add Posts",
+                           "add_draft"         => "Add Drafts",
+                           "edit_post"         => "Edit Posts",
+                           "edit_draft"        => "Edit Drafts",
+                           "edit_own_post"     => "Edit Own Posts",
+                           "edit_own_draft"    => "Edit Own Drafts",
+                           "delete_post"       => "Delete Posts",
+                           "delete_draft"      => "Delete Drafts",
+                           "delete_own_post"   => "Delete Own Posts",
+                           "delete_own_draft"  => "Delete Own Drafts",
+                           "view_page"         => "View Pages",
+                           "add_page"          => "Add Pages",
+                           "edit_page"         => "Edit Pages",
+                           "delete_page"       => "Delete Pages",
+                           "add_user"          => "Add Users",
+                           "edit_user"         => "Edit Users",
+                           "delete_user"       => "Delete Users",
+                           "add_group"         => "Add Groups",
+                           "edit_group"        => "Edit Groups",
+                           "delete_group"      => "Delete Groups");
 
             foreach ($names as $id => $name)
                 $sql->replace("permissions",
@@ -340,12 +346,11 @@
 
             if (!$sql->select("users", "id", array("login" => $_POST['login']))->fetchColumn())
                 $sql->insert("users",
-                             array("login" => $_POST['login'],
-                                   "password" => User::hashPassword($_POST['password_1']),
-                                   "email" => $_POST['email'],
-                                   "website" => $config->url,
-                                   "group_id" => $group_id["admin"],
-                                   "approved" => true,
+                             array("login"     => $_POST['login'],
+                                   "password"  => User::hashPassword($_POST['password_1']),
+                                   "email"     => $_POST['email'],
+                                   "website"   => $config->url,
+                                   "group_id"  => $group_id["admin"],
                                    "joined_at" => datetime()));
 
             $installed = true;
@@ -435,6 +440,7 @@
                 font-size: 3em;
                 margin: .25em 0 .5em;
                 text-align: center;
+                line-height: 1;
             }
             code {
                 color: #06B;
@@ -531,8 +537,8 @@
         </script>
     </head>
     <body>
-        <?php foreach ($errors as $error): ?>
-        <div class="error<?php if ($index + 1 == count($errors)) echo " last"; ?>"><?php echo $error; ?></div>
+        <?php foreach ($errors as $index => $error): ?>
+        <div class="error<?php if ($index + 1 === count($errors)) echo " last"; ?>"><?php echo $error; ?></div>
         <?php endforeach; ?>
         <div class="window">
         <?php if (!$installed): ?>
@@ -610,7 +616,7 @@
                 <h1><?php echo __("Admin Account"); ?></h1>
                 <p id="login_field">
                     <label for="login"><?php echo __("Username"); ?></label>
-                    <input type="text" name="login" value="<?php value_fallback("login", "Admin"); ?>" id="login" />
+                    <input type="text" name="login" value="<?php value_fallback("login", "admin"); ?>" id="login" />
                 </p>
                 <p id="password_1_field">
                     <label for="password_1"><?php echo __("Password"); ?></label>
@@ -630,7 +636,7 @@
         <?php else: ?>
             <h1><?php echo __("Done!"); ?></h1>
             <p>
-                <?php echo __("Chyrp has been successfully installed and you have been logged in."); ?>
+                <?php echo __("Chyrp has been successfully installed."); ?>
             </p>
             <h2><?php echo __("So, what now?"); ?></h2>
             <ol>

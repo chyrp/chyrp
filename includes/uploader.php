@@ -21,7 +21,7 @@
             $path = $config->chyrp_url.$config->uploads_path;
             $file = upload($_FILES['file'], array("jpg", "jpeg", "gif", "png", "bmp"));
 
-            # Send the JSON back to the browser for Redactor
+            # Send the JSON back to the editor
             echo stripslashes(json_encode(array("filelink" => $path.$file)));
         }
     } else {

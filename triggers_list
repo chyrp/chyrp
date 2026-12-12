@@ -1,301 +1,45 @@
-
-title
------
-Target:
-	$title
-Called from:
-	includes/model/Post.php on line 565
-Arguments:
-	$post
-
-
-flash_notice_message
---------------------
-Target:
-	$message
-Called from:
-	includes/class/Flash.php on line 80
-Arguments:
-	$redirect_to
-
-
-post_export_url
----------------
-Target:
-	$url
-Called from:
-	includes/controller/Admin.php on line 921
-Arguments:
-	$post)
-
-
-filter_page
------------
-Target:
-	$this
-Called from:
-	includes/model/Page.php on line 41
-
-
-bookmarklet_submit_values
--------------------------
-Target:
-	$values
-Called from:
-	includes/model/Post.php on line 215
-
-
-parse_urls
-----------
-Target:
-	$urls
-Called from:
-	includes/class/Route.php on line 173
-
-
-posts_export
-------------
-Target:
-	$posts_atom
-Called from:
-	includes/controller/Admin.php on line 940
-Arguments:
-	$post
-
-
-link_regexp
------------
-Target:
-	$regexp
-Called from:
-	includes/helpers.php on line 903
-
-
-feed_content
-------------
-Target:
-	$feed_content
-Called from:
-	includes/model/Post.php on line 599
-Arguments:
-	$post
-
-
-arian_values
-------------
-Target:
-	$values
-Called from:
-	includes/model/Post.php on line 216
-
-
-before_update_user
-------------------
-Target:
-	$new_values
-Called from:
-	includes/model/User.php on line 178
-
-
-scripts
--------
-Target:
-	$javascripts
-Called from:
-	includes/class/Theme.php on line 243
-
-
-nav_selected
-------------
-Target:
-	$this->context["selected"]
-Called from:
-	includes/controller/Admin.php on line 2446
-
-
-feed_url
---------
-Target:
-	$url
-Called from:
-	includes/feed.php on line 33
-Arguments:
-	$post
-
-
-keyword_search
---------------
-Target:
-	$keywords
-Called from:
-	includes/helpers.php on line 1569
-Arguments:
-	$query, $plain
-
-
-title_from_excerpt
-------------------
-Target:
-	$excerpt
-Called from:
-	includes/model/Post.php on line 540
-
-
-extend_nav
-----------
-Target:
-	$subnav["extend"]
-Called from:
-	includes/controller/Admin.php on line 2328
-
-
-before_group_add_permissions
-----------------------------
-Target:
-	$permissions
-Called from:
-	includes/model/Group.php on line 102
-
-
-before_add_page
----------------
-Target:
-	$new_values
-Called from:
-	includes/model/Page.php on line 105
-
-
-xmlrpc_methods
---------------
-Target:
-	$methods
-Called from:
-	includes/xmlrpc.php on line 57
-Arians-iMac:chyrp xhezairi$ ./triggers.rb
 ==============================================
  Trigger Calls
 ==============================================
 
-post_view_url_settings
-----------------------
-Called from:
-	admin/themes/default/pages/route_settings.twig on line 39
-
-
-import_movabletype_post
------------------------
-Called from:
-	includes/controller/Admin.php on line 1617
-Arguments:
-	$post, $new_post, $link
-
-
-import_chyrp_group
-------------------
-Called from:
-	includes/controller/Admin.php on line 1114
-Arguments:
-	Group::add($name, (array) $permissions)
-
-
-add_page
---------
-Called from:
-	includes/model/Page.php on line 111
-Arguments:
-	$page
-
-
-add_post
---------
-Called from:
-	includes/model/Post.php on line 267
-Arguments:
-	$post, $options
-
-
-update_user
------------
-Called from:
-	includes/model/User.php on line 184
-Arguments:
-	$this, $old
-
-
-manage_posts_column
--------------------
-Called from:
-	admin/themes/default/pages/manage_posts.twig on line 50
-Arguments:
-	post
-
-
-user_registered
----------------
-Called from:
-	includes/controller/Main.php on line 528
-Arguments:
-	$user
-
-
-manage_posts_column_header
---------------------------
-Called from:
-	admin/themes/default/pages/manage_posts.twig on line 39
-
-
-new_page_options
-----------------
-Called from:
-	admin/themes/default/partials/page_fields.twig on line 43
-
-
-before_page_fields
-------------------
-Called from:
-	admin/themes/default/partials/page_fields.twig on line 1
-
-
-admin_javascript
-----------------
-Called from:
-	includes/admin.js.php on line 245
-
-
-ajax
-----
-Called from:
-	includes/ajax.php on line 204
-
-
-import_chyrp_page
+can_not_view_site
 -----------------
 Called from:
-	includes/controller/Admin.php on line 1191
+	admin/index.php on line 15
+	includes/ajax.php on line 14
+	index.php on line 17
+
+
+end
+---
+Called from:
+	admin/index.php on line 25
+	index.php on line 46
 Arguments:
-	$entry, $page
+	$route
 
 
-import_chyrp_user
+admin_head
+----------
+Called from:
+	admin/themes/default/layout.twig on line 25
+
+
+before_bookmarklet_fields
+-------------------------
+Called from:
+	admin/themes/default/pages/bookmarklet.twig on line 184
+Arguments:
+	feather
+
+
+after_post_fields
 -----------------
 Called from:
-	includes/controller/Admin.php on line 1138
+	admin/themes/default/pages/bookmarklet.twig on line 211
+	admin/themes/default/partials/post_fields.twig on line 37
 Arguments:
-	$user
-
-
-authenticate
-------------
-Called from:
-	includes/controller/Main.php on line 584
-
-
-trackback_receive
------------------
-Called from:
-	includes/trackback.php on line 26
-Arguments:
-	$url, $title, $excerpt, $blog_name
+	feather
 
 
 bookmarklet_fields
@@ -304,10 +48,43 @@ Called from:
 	admin/themes/default/pages/bookmarklet.twig on line 221
 
 
+delete_user_form
+----------------
+Called from:
+	admin/themes/default/pages/delete_user.twig on line 76
+
+
+edit_user_fields
+----------------
+Called from:
+	admin/themes/default/pages/edit_user.twig on line 53
+Arguments:
+	user
+
+
 export_choose
 -------------
 Called from:
 	admin/themes/default/pages/export.twig on line 53
+
+
+import_choose
+-------------
+Called from:
+	admin/themes/default/pages/import.twig on line 36
+	admin/themes/default/pages/import.twig on line 177
+
+
+import_wordpress_enhancement
+----------------------------
+Called from:
+	admin/themes/default/pages/import.twig on line 66
+
+
+manage_pages_column_header
+--------------------------
+Called from:
+	admin/themes/default/pages/manage_pages.twig on line 28
 
 
 manage_pages_column
@@ -318,80 +95,24 @@ Arguments:
 	page
 
 
-change_setting
---------------
-Called from:
-	includes/class/Config.php on line 62
-Arguments:
-	$setting, $value, $overwrite
-
-
-import_chyrp_post
------------------
-Called from:
-	includes/controller/Admin.php on line 1169
-Arguments:
-	$entry, $post
-
-
-add_user
---------
-Called from:
-	includes/model/User.php on line 130
-Arguments:
-	$user
-
-
-admin_head
-----------
-Called from:
-	admin/themes/default/layout.twig on line 21
-
-
-edit_user_fields
-----------------
-Called from:
-	admin/themes/default/pages/edit_user.twig on line 45
-Arguments:
-	user
-
-
-manage_pages_column_header
+manage_posts_column_header
 --------------------------
 Called from:
-	admin/themes/default/pages/manage_pages.twig on line 28
+	admin/themes/default/pages/manage_posts.twig on line 39
 
 
-import_movabletype_page
------------------------
+manage_posts_column
+-------------------
 Called from:
-	includes/controller/Admin.php on line 1620
+	admin/themes/default/pages/manage_posts.twig on line 50
 Arguments:
-	$post, $new_page, $link
+	post
 
 
-import_wordpress_page
----------------------
+manage_users_column_header
+--------------------------
 Called from:
-	includes/controller/Admin.php on line 1314
-Arguments:
-	$item, $page
-
-
-import_wordpress_post
----------------------
-Called from:
-	includes/controller/Admin.php on line 1302
-Arguments:
-	$item, $post
-
-
-add_group
----------
-Called from:
-	includes/model/Group.php on line 116
-Arguments:
-	$group
+	admin/themes/default/pages/manage_users.twig on line 33
 
 
 manage_users_column
@@ -402,12 +123,79 @@ Arguments:
 	user
 
 
-route_init
-----------
+new_user_fields
+---------------
 Called from:
-	includes/class/Route.php on line 92
+	admin/themes/default/pages/new_user.twig on line 54
+
+
+post_view_url_settings
+----------------------
+Called from:
+	admin/themes/default/pages/route_settings.twig on line 39
+
+
+before_page_fields
+------------------
+Called from:
+	admin/themes/default/partials/page_fields.twig on line 1
+
+
+after_page_fields
+-----------------
+Called from:
+	admin/themes/default/partials/page_fields.twig on line 10
+
+
+new_page_options
+----------------
+Called from:
+	admin/themes/default/partials/page_fields.twig on line 47
+
+
+edit_page_options
+-----------------
+Called from:
+	admin/themes/default/partials/page_fields.twig on line 49
 Arguments:
-	$this
+	page
+
+
+before_post_fields
+------------------
+Called from:
+	admin/themes/default/partials/post_fields.twig on line 1
+Arguments:
+	feather
+
+
+admin_javascript
+----------------
+Called from:
+	includes/admin.js.php on line 230
+
+
+not_found
+---------
+Called from:
+	includes/ajax.php on line 27
+	includes/ajax.php on line 52
+	includes/ajax.php on line 73
+	includes/helpers.php on line 140
+
+
+ajax
+----
+Called from:
+	includes/ajax.php on line 204
+
+
+change_setting
+--------------
+Called from:
+	includes/class/Config.php on line 62
+Arguments:
+	$setting, $value, $overwrite
 
 
 parse_url
@@ -418,19 +206,12 @@ Arguments:
 	$this
 
 
-end
----
+route_init
+----------
 Called from:
-	index.php on line 46
-	admin/index.php on line 25
+	includes/class/Route.php on line 92
 Arguments:
-	$route
-
-
-manage_users_column_header
---------------------------
-Called from:
-	admin/themes/default/pages/manage_users.twig on line 33
+	$this
 
 
 route_done
@@ -441,40 +222,104 @@ Arguments:
 	$this
 
 
-javascript
-----------
+runtime
+-------
 Called from:
-	includes/javascript.php on line 144
+	includes/common.php on line 316
 
 
-update_page
------------
+import_chyrp_group
+------------------
 Called from:
-	includes/model/Page.php on line 177
+	includes/controller/Admin.php on line 1139
 Arguments:
-	$this, $old
+	Group::add($name, (array) $permissions)
 
 
-update_post
------------
+import_chyrp_user
+-----------------
 Called from:
-	includes/model/Post.php on line 356
+	includes/controller/Admin.php on line 1163
 Arguments:
-	$this, $old, $options
+	$user
 
 
-new_user_fields
----------------
+import_chyrp_post
+-----------------
 Called from:
-	admin/themes/default/pages/new_user.twig on line 47
+	includes/controller/Admin.php on line 1194
+Arguments:
+	$entry, $post
+
+
+import_chyrp_page
+-----------------
+Called from:
+	includes/controller/Admin.php on line 1217
+Arguments:
+	$entry, $page
+
+
+import_wordpress_post
+---------------------
+Called from:
+	includes/controller/Admin.php on line 1369
+Arguments:
+	$item, $post
+
+
+import_wordpress_page
+---------------------
+Called from:
+	includes/controller/Admin.php on line 1381
+Arguments:
+	$item, $page
 
 
 import_tumble
 -------------
 Called from:
-	includes/controller/Admin.php on line 1446
+	includes/controller/Admin.php on line 1516
 Arguments:
 	$post, $new_post
+
+
+import_textpattern_post
+-----------------------
+Called from:
+	includes/controller/Admin.php on line 1591
+Arguments:
+	$post, $new_post
+
+
+import_movabletype_post
+-----------------------
+Called from:
+	includes/controller/Admin.php on line 1695
+Arguments:
+	$post, $new_post, $link
+
+
+import_movabletype_page
+-----------------------
+Called from:
+	includes/controller/Admin.php on line 1698
+Arguments:
+	$post, $new_page, $link
+
+
+user_registered
+---------------
+Called from:
+	includes/controller/Main.php on line 569
+Arguments:
+	$user
+
+
+authenticate
+------------
+Called from:
+	includes/controller/Main.php on line 625
 
 
 feed_item
@@ -491,6 +336,20 @@ Called from:
 	includes/javascript.php on line 46
 
 
+javascript
+----------
+Called from:
+	includes/javascript.php on line 144
+
+
+add_group
+---------
+Called from:
+	includes/model/Group.php on line 116
+Arguments:
+	$group
+
+
 update_group
 ------------
 Called from:
@@ -499,93 +358,66 @@ Arguments:
 	$this, $old
 
 
-can_not_view_site
+add_page
+--------
+Called from:
+	includes/model/Page.php on line 114
+Arguments:
+	$page
+
+
+update_page
+-----------
+Called from:
+	includes/model/Page.php on line 183
+Arguments:
+	$this, $old
+
+
+add_post
+--------
+Called from:
+	includes/model/Post.php on line 260
+Arguments:
+	$post, $options
+
+
+update_post
+-----------
+Called from:
+	includes/model/Post.php on line 349
+Arguments:
+	$this, $old, $options
+
+
+add_user
+--------
+Called from:
+	includes/model/User.php on line 137
+Arguments:
+	$user
+
+
+update_user
+-----------
+Called from:
+	includes/model/User.php on line 200
+Arguments:
+	$this, $old
+
+
+trackback_receive
 -----------------
 Called from:
-	index.php on line 17
-	includes/ajax.php on line 14
-	admin/index.php on line 15
-
-
-delete_user_form
-----------------
-Called from:
-	admin/themes/default/pages/delete_user.twig on line 76
-
-
-import_choose
--------------
-Called from:
-	admin/themes/default/pages/import.twig on line 36
-	admin/themes/default/pages/import.twig on line 175
-
-
-after_page_fields
------------------
-Called from:
-	admin/themes/default/partials/page_fields.twig on line 10
-
-
-after_post_fields
------------------
-Called from:
-	admin/themes/default/partials/post_fields.twig on line 37
-	admin/themes/default/pages/bookmarklet.twig on line 211
+	includes/trackback.php on line 26
 Arguments:
-	feather
-
-
-runtime
--------
-Called from:
-	includes/common.php on line 312
-
-
-before_bookmarklet_fields
--------------------------
-Called from:
-	admin/themes/default/pages/bookmarklet.twig on line 184
-Arguments:
-	feather
-
-
-edit_page_options
------------------
-Called from:
-	admin/themes/default/partials/page_fields.twig on line 45
-Arguments:
-	page
-
-
-before_post_fields
-------------------
-Called from:
-	admin/themes/default/partials/post_fields.twig on line 1
-Arguments:
-	feather
-
-
-import_textpattern_post
------------------------
-Called from:
-	includes/controller/Admin.php on line 1516
-Arguments:
-	$post, $new_post
-
-
-not_found
----------
-Called from:
-	includes/helpers.php on line 149
-	includes/ajax.php on line 27
-	includes/ajax.php on line 52
-	includes/ajax.php on line 73
+	$url, $title, $excerpt, $blog_name
 
 
 pingback
 --------
 Called from:
-	includes/xmlrpc.php on line 132
+	includes/xmlrpc.php on line 139
 Arguments:
 	$post, $linked_to, $linked_from, $title, $excerpt
 
@@ -595,58 +427,6 @@ Arguments:
  Trigger Filters
 ==============================================
 
-settings_nav
-------------
-Target:
-	$subnav["settings"]
-Called from:
-	includes/controller/Admin.php on line 2318
-
-
-pages_export
-------------
-Target:
-	$pages_atom
-Called from:
-	includes/controller/Admin.php on line 998
-Arguments:
-	$page
-
-
-before_group_add_name
----------------------
-Target:
-	$name
-Called from:
-	includes/model/Group.php on line 101
-
-
-feed_content
-------------
-Target:
-	$feed_content
-Called from:
-	includes/model/Post.php on line 599
-Arguments:
-	$post
-
-
-arian_values
-------------
-Target:
-	$values
-Called from:
-	includes/model/Post.php on line 216
-
-
-before_update_user
-------------------
-Target:
-	$new_values
-Called from:
-	includes/model/User.php on line 178
-
-
 flash_message
 -------------
 Target:
@@ -655,270 +435,6 @@ Called from:
 	includes/class/Flash.php on line 63
 Arguments:
 	$redirect_to
-
-
-before_add_page
----------------
-Target:
-	$new_values
-Called from:
-	includes/model/Page.php on line 105
-
-
-before_add_post
----------------
-Target:
-	$new_values
-Called from:
-	includes/model/Post.php on line 229
-
-
-bookmarklet_submit_options
---------------------------
-Target:
-	$options
-Called from:
-	includes/model/Post.php on line 217
-
-
-scripts
--------
-Target:
-	$javascripts
-Called from:
-	includes/class/Theme.php on line 243
-
-
-stylesheets
------------
-Target:
-	$stylesheets
-Called from:
-	includes/class/Theme.php on line 183
-
-
-export
-------
-Target:
-	$exports
-Called from:
-	includes/controller/Admin.php on line 1043
-
-
-feed_url
---------
-Target:
-	$url
-Called from:
-	includes/feed.php on line 33
-Arguments:
-	$post
-
-
-send_mail
----------
-Target:
-	$function
-Called from:
-	includes/helpers.php on line 1706
-
-
-keyword_search
---------------
-Target:
-	$keywords
-Called from:
-	includes/helpers.php on line 1569
-Arguments:
-	$query, $plain
-
-
-link_regexp
------------
-Target:
-	$regexp
-Called from:
-	includes/helpers.php on line 903
-
-
-title
------
-Target:
-	$title
-Called from:
-	includes/model/Post.php on line 565
-Arguments:
-	$post
-
-
-xmlrpc_methods
---------------
-Target:
-	$methods
-Called from:
-	includes/xmlrpc.php on line 57
-
-
-posts_export
-------------
-Target:
-	$posts_atom
-Called from:
-	includes/controller/Admin.php on line 940
-Arguments:
-	$post
-
-
-admin_determine_action
-----------------------
-Target:
-	$route->action
-Called from:
-	includes/controller/Admin.php on line 105
-
-
-title_from_excerpt
-------------------
-Target:
-	$excerpt
-Called from:
-	includes/model/Post.php on line 540
-
-
-before_add_user
----------------
-Target:
-	$new_values
-Called from:
-	includes/model/User.php on line 124
-
-
-user
-----
-Target:
-	$this
-Called from:
-	includes/model/User.php on line 24
-
-
-visitor
--------
-Target:
-	$visitor
-Called from:
-	includes/common.php on line 309
-
-
-page_export_url
----------------
-Target:
-	$url
-Called from:
-	includes/controller/Admin.php on line 983
-Arguments:
-	$page)
-
-
-page
-----
-Target:
-	$this
-Called from:
-	includes/model/Page.php on line 32
-
-
-excerpt
--------
-Target:
-	$excerpt
-Called from:
-	includes/model/Post.php on line 582
-Arguments:
-	$post
-
-
-bookmarklet_submit_values
--------------------------
-Target:
-	$values
-Called from:
-	includes/model/Post.php on line 215
-
-
-post
-----
-Target:
-	$this
-Called from:
-	includes/model/Post.php on line 98
-
-
-flash_warning_message
----------------------
-Target:
-	$message
-Called from:
-	includes/class/Flash.php on line 100
-Arguments:
-	$redirect_to
-
-
-admin_subnav
-------------
-Target:
-	$subnav
-Called from:
-	includes/controller/Admin.php on line 2339
-
-
-post_export_url
----------------
-Target:
-	$url
-Called from:
-	includes/controller/Admin.php on line 921
-Arguments:
-	$post)
-
-
-before_group_update_name
-------------------------
-Target:
-	$name
-Called from:
-	includes/model/Group.php on line 138
-
-
-group
------
-Target:
-	$this
-Called from:
-	includes/model/Group.php on line 30
-
-
-nav_selected
-------------
-Target:
-	$this->context["selected"]
-Called from:
-	includes/controller/Admin.php on line 2446
-
-
-filter_page
------------
-Target:
-	$this
-Called from:
-	includes/model/Page.php on line 41
-
-
-post_url_token
---------------
-Target:
-	$tokens
-Called from:
-	includes/model/Post.php on line 712
 
 
 flash_notice_message
@@ -931,44 +447,14 @@ Arguments:
 	$redirect_to
 
 
-extend_nav
-----------
+flash_warning_message
+---------------------
 Target:
-	$subnav["extend"]
+	$message
 Called from:
-	includes/controller/Admin.php on line 2328
-
-
-manage_nav
-----------
-Target:
-	$subnav["manage"]
-Called from:
-	includes/controller/Admin.php on line 2289
-
-
-before_group_update_permissions
--------------------------------
-Target:
-	$permissions
-Called from:
-	includes/model/Group.php on line 139
-
-
-before_update_page
-------------------
-Target:
-	$new_values
-Called from:
-	includes/model/Page.php on line 171
-
-
-before_update_post
-------------------
-Target:
-	$new_values
-Called from:
-	includes/model/Post.php on line 336
+	includes/class/Flash.php on line 100
+Arguments:
+	$redirect_to
 
 
 parse_urls
@@ -979,12 +465,132 @@ Called from:
 	includes/class/Route.php on line 173
 
 
+stylesheets
+-----------
+Target:
+	$stylesheets
+Called from:
+	includes/class/Theme.php on line 207
+
+
+scripts
+-------
+Target:
+	$javascripts
+Called from:
+	includes/class/Theme.php on line 262
+
+
 links
 -----
 Target:
 	$links
 Called from:
-	includes/class/Theme.php on line 295
+	includes/class/Theme.php on line 314
+
+
+visitor
+-------
+Target:
+	$visitor
+Called from:
+	includes/common.php on line 313
+
+
+admin_determine_action
+----------------------
+Target:
+	$route->action
+Called from:
+	includes/controller/Admin.php on line 105
+
+
+post_export_url
+---------------
+Target:
+	$url
+Called from:
+	includes/controller/Admin.php on line 941
+Arguments:
+	$post)
+
+
+posts_export
+------------
+Target:
+	$posts_atom
+Called from:
+	includes/controller/Admin.php on line 960
+Arguments:
+	$post
+
+
+page_export_url
+---------------
+Target:
+	$url
+Called from:
+	includes/controller/Admin.php on line 1003
+Arguments:
+	$page)
+
+
+pages_export
+------------
+Target:
+	$pages_atom
+Called from:
+	includes/controller/Admin.php on line 1018
+Arguments:
+	$page
+
+
+export
+------
+Target:
+	$exports
+Called from:
+	includes/controller/Admin.php on line 1063
+
+
+manage_nav
+----------
+Target:
+	$subnav["manage"]
+Called from:
+	includes/controller/Admin.php on line 2391
+
+
+settings_nav
+------------
+Target:
+	$subnav["settings"]
+Called from:
+	includes/controller/Admin.php on line 2420
+
+
+extend_nav
+----------
+Target:
+	$subnav["extend"]
+Called from:
+	includes/controller/Admin.php on line 2430
+
+
+admin_subnav
+------------
+Target:
+	$subnav
+Called from:
+	includes/controller/Admin.php on line 2441
+
+
+nav_selected
+------------
+Target:
+	$this->context["selected"]
+Called from:
+	includes/controller/Admin.php on line 2548
 
 
 url_code
@@ -992,8 +598,60 @@ url_code
 Target:
 	Post::$url_attrs
 Called from:
-	includes/controller/Main.php on line 181
-	includes/controller/Main.php on line 213
+	includes/controller/Main.php on line 190
+	includes/controller/Main.php on line 222
+
+
+feed_url
+--------
+Target:
+	$url
+Called from:
+	includes/feed.php on line 33
+Arguments:
+	$post
+
+
+link_regexp
+-----------
+Target:
+	$regexp
+Called from:
+	includes/helpers.php on line 908
+
+
+keyword_search
+--------------
+Target:
+	$keywords
+Called from:
+	includes/helpers.php on line 1574
+Arguments:
+	$query, $plain
+
+
+send_mail
+---------
+Target:
+	$function
+Called from:
+	includes/helpers.php on line 1711
+
+
+group
+-----
+Target:
+	$this
+Called from:
+	includes/model/Group.php on line 30
+
+
+before_group_add_name
+---------------------
+Target:
+	$name
+Called from:
+	includes/model/Group.php on line 101
 
 
 before_group_add_permissions
@@ -1004,12 +662,92 @@ Called from:
 	includes/model/Group.php on line 102
 
 
-filter_post
+before_group_update_name
+------------------------
+Target:
+	$name
+Called from:
+	includes/model/Group.php on line 138
+
+
+before_group_update_permissions
+-------------------------------
+Target:
+	$permissions
+Called from:
+	includes/model/Group.php on line 139
+
+
+page
+----
+Target:
+	$this
+Called from:
+	includes/model/Page.php on line 32
+
+
+filter_page
 -----------
 Target:
 	$this
 Called from:
-	includes/model/Post.php on line 656
+	includes/model/Page.php on line 41
+
+
+before_add_page
+---------------
+Target:
+	$new_values
+Called from:
+	includes/model/Page.php on line 108
+
+
+before_update_page
+------------------
+Target:
+	$new_values
+Called from:
+	includes/model/Page.php on line 177
+
+
+post
+----
+Target:
+	$this
+Called from:
+	includes/model/Post.php on line 93
+
+
+bookmarklet_submit_values
+-------------------------
+Target:
+	$values
+Called from:
+	includes/model/Post.php on line 209
+
+
+bookmarklet_submit_options
+--------------------------
+Target:
+	$options
+Called from:
+	includes/model/Post.php on line 210
+
+
+before_add_post
+---------------
+Target:
+	$new_values
+Called from:
+	includes/model/Post.php on line 222
+
+
+before_update_post
+------------------
+Target:
+	$new_values
+Called from:
+	includes/model/Post.php on line 329
 
 
 url_vals
@@ -1017,6 +755,92 @@ url_vals
 Target:
 	$vals
 Called from:
-	includes/model/Post.php on line 520
+	includes/model/Post.php on line 512
 Arguments:
 	$this
+
+
+title_from_excerpt
+------------------
+Target:
+	$excerpt
+Called from:
+	includes/model/Post.php on line 532
+
+
+title
+-----
+Target:
+	$title
+Called from:
+	includes/model/Post.php on line 557
+Arguments:
+	$post
+
+
+excerpt
+-------
+Target:
+	$excerpt
+Called from:
+	includes/model/Post.php on line 574
+Arguments:
+	$post
+
+
+feed_content
+------------
+Target:
+	$feed_content
+Called from:
+	includes/model/Post.php on line 591
+Arguments:
+	$post
+
+
+filter_post
+-----------
+Target:
+	$this
+Called from:
+	includes/model/Post.php on line 648
+
+
+post_url_token
+--------------
+Target:
+	$tokens
+Called from:
+	includes/model/Post.php on line 705
+
+
+user
+----
+Target:
+	$this
+Called from:
+	includes/model/User.php on line 24
+
+
+before_add_user
+---------------
+Target:
+	$new_values
+Called from:
+	includes/model/User.php on line 131
+
+
+before_update_user
+------------------
+Target:
+	$new_values
+Called from:
+	includes/model/User.php on line 194
+
+
+xmlrpc_methods
+--------------
+Target:
+	$methods
+Called from:
+	includes/xmlrpc.php on line 64

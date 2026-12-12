@@ -118,7 +118,7 @@
                     return "application/octet-stream";
             }
         }
-        
+
         public function audio_ext($filename) {
             $file_split = explode(".", $filename);
             $audio_type = strtolower(end($file_split));
@@ -128,20 +128,19 @@
                 case "m4a":
                     return "m4a";
                 case "mp4":
-                    return "mp4";
+                    return "m4a";
                 case "oga":
                     return "oga";
                 case "ogg":
-                    return "ogg";
+                    return "oga";
                 case "webm":
-                    return "webm";
+                    return "webma";
                 default:
                     return "application/octet-stream";
             }
         }
 
         public function enclose_audio($post) {
-            $config = Config::current();
             if ($post->feather != "audio" or !file_exists(uploaded($post->filename, false)))
                 return;
 

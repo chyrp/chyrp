@@ -1,14 +1,14 @@
-# Chyrp v2.5 Translation File.
-# Copyright (C) 2012 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.5 package.
+# Chyrp v2.6 Translation File.
+# Copyright (C) 2026 Chyrp Team
+# This file is distributed under the same license as the Chyrp v2.6 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.5\n"
+"Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2012-12-09 19:24+0000\n"
+"POT-Creation-Date: 2026-12-12 22:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,19 +17,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+#: feathers/file/file.php:11
 #: feathers/file/info.yaml:1
 msgid "File"
-msgstr "File"
+msgstr ""
+
+#: feathers/file/file.php:20
+#: feathers/file/file.php:44
+#: feathers/file/file.php:68
+msgid "From URL?"
+msgstr ""
+
+#: feathers/file/file.php:26
+msgid "Title"
+msgstr ""
+
+#: feathers/file/file.php:33
+msgid "Caption"
+msgstr ""
+
+#: feathers/file/file.php:63
+msgid "Source"
+msgstr ""
 
 #: feathers/file/info.yaml:4
 msgid "A file download feather, allowing you to upload files of any type to your Chyrp site."
-msgstr ""
-
-#: feathers/file/file.php:69
-msgid "Error"
-msgstr ""
-
-#: feathers/file/file.php:69
-msgid "Couldn't find file."
 msgstr ""
 

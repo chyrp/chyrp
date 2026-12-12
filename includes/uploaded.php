@@ -8,6 +8,7 @@
 
     $config = Config::current();
 
+    $files = array();
     $uploads = $config->chyrp_url.$config->uploads_path;
 	$directory = MAIN_DIR.$config->uploads_path;
 

@@ -29,36 +29,20 @@ $(function(){
     $(".flexnav").flexNav({ 'animationSpeed' : 'fast' });
     
     <?php if (Config::current()->enable_wysiwyg) : ?>
-    // Use RedactorJS for <textarea> elements.
-    var fullStack = ["#body_field", "#body"]
-    $.each(fullStack, function(index, element) {
-        $(element).redactor({
-            toolbarFixedBox: true,
-            minHeight: 140,
-            focus: true,
-            imageUpload: "../includes/uploader.php",
-            imageGetJson: "../includes/uploaded.php"
+    // Use the Tiptap-based editor (includes/lib/tiptap) for <textarea> elements.
+    if (window.ChyrpEditor) {
+        ChyrpEditor.attach("#body_field, #body", {
+            toolbar: "full",
+            autofocus: true,
+            uploadUrl: site_url + "/includes/uploader.php",
+            imagesUrl: site_url + "/includes/uploaded.php"
         })
-    })
 
-    var miniStack = ["#quote_field", "#description_field", "#caption_field", "#dialogue_field"]
-    $.each(miniStack, function(index, element) {
-        $(element).redactor({
-            toolbarFixedBox: true,
-            minHeight: 140,
-            focus: true,
-            buttons: ['html', '|', 'formatting', '|', 'bold', 'italic', 'deleted', '|',
-                      'unorderedlist', 'orderedlist', 'link']
+        ChyrpEditor.attach("#quote_field, #description_field, #caption_field, #dialogue_field", {
+            toolbar: "mini"
         })
-    })
+    }
     <?php endif; ?>
-
-    // "Help" links should open in popup windows.
-    $(".help").live("click", function(){
-        window.open($(this).attr("href"), "help", "status=0, scrollbars=1, location=0, menubar=0, "+
-                                                  "toolbar=0, resizable=1, height=450, width=400")
-        return false
-    })
 
     // SVG fallback for browsers that do not support SVG images
     $("img").fixsvg()
@@ -96,18 +80,18 @@ function togglers() {
 
     $("#toggle").click(function(){
         $("form#new_group, form#group_edit, table").find(":checkbox").not("#toggle").each(function(){
-            this.checked = document.getElementById("toggle").checked
+            $(this).prop("checked", $("#toggle").prop("checked"))
         })
 
         $(this).parent().parent().find(":checkbox").not("#toggle").each(function(){
-            this.checked = document.getElementById("toggle").checked
+            $(this).prop("checked", $("#toggle").prop("checked"))
         })
     })
 
     // Some checkboxes are already checked when the page is loaded
     $("form#new_group, form#group_edit, table").find(":checkbox").not("#toggle").each(function(){
         if (!all_checked) return
-        all_checked = this.checked
+        all_checked = $(this).prop("checked")
     })
 
     $(":checkbox:not(#toggle)").click(function(){
@@ -115,24 +99,25 @@ function togglers() {
 
         $("form#new_group, form#group_edit, table").find(":checkbox").not("#toggle").each(function(){
             if (!action_all_checked) return
-            action_all_checked = this.checked
+            action_all_checked = $(this).prop("checked")
         })
 
         $("#toggle").parent().parent().find(":checkbox").not("#toggle").each(function(){
             if (!action_all_checked) return
-            action_all_checked = this.checked
+            action_all_checked = $(this).prop("checked")
         })
 
-        document.getElementById("toggle").checked = action_all_checked
+        if ($("#toggler").length)
+            $("#toggle").prop("checked", action_all_checked);
     })
 
-    if ($("#toggler").size())
-        document.getElementById("toggle").checked = all_checked
+    if ($("#toggler").length)
+        $("#toggle").prop("checked", all_checked);
 
     $("td:has(:checkbox)").click(function(e){
         $(this).find(":checkbox").each(function(){
             if (e.target != this)
-                this.checked = !(this.checked)
+                $(this).prop("checked", !($(this).prop("checked")))
         })
     })
 }
@@ -165,10 +150,10 @@ var Admin = {
             .appendTo(".bookmarklet")
     },
     prepare_previewer: function() {
-        if (!$(".preview_me").size())
+        if (!$(".preview_me").length)
             return
 
-        var feather = ($("#feather").size()) ? $("#feather").val() : ""
+        var feather = ($("#feather").length) ? $("#feather").val() : ""
 
         $(".preview_me").each(function(){
             var id = $(this).attr("id")
@@ -197,7 +182,7 @@ var Admin = {
             .appendTo(".buttons")
     },
     more_options: function(){
-        if ($("#more_options").size()) {
+        if ($("#more_options").length) {
             if (Cookie.get("show_more_options") == "true")
                 var more_options_text = "<?php echo __("&uarr; Fewer Options"); ?>";
             else

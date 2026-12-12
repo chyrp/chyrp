@@ -6,7 +6,7 @@
 ?>
 <!-- --><script>
 $(function(){
-    if ($(".comments:not(:header)").size()) {
+    if ($(".comments:not(:header)").length) {
 <?php if ($config->auto_reload_comments and $config->enable_reload_comments): ?>
         var updater = setInterval("Comment.reload()", <?php echo $config->auto_reload_comments * 1000; ?>);
 <?php endif; ?>
@@ -15,7 +15,7 @@ $(function(){
             $("#add_comment").loader();
         }, success: function(json){
             $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "show_comment", comment_id: json.comment_id, reason: "added" }, function(data) {
-                if ($(".comment_count").size() && $(".comment_plural").size()) {
+                if ($(".comment_count").length && $(".comment_plural").length) {
                     var count = parseInt($(".comment_count:first").text())
                     count++
                     $(".comment_count").text(count)
@@ -28,14 +28,30 @@ $(function(){
         }, complete: function(){
             $("#add_comment").loader(true)
         } })
+<?php if ($config->allow_nested_comments): ?>
+        $("#add_comment").append($(document.createElement("input")).attr({ type: "hidden", name: "parent_id", value: 0, id: "parent_id" }))
+<?php endif; ?>
     }
 <?php echo "\n"; if (!isset($config->enable_ajax) or $config->enable_ajax): ?>
-    $(".comment_edit_link").live("click", function() {
+    $(".comment_reply_link").on("click", function(e) {
+        var id = $(this).attr("id").replace(/comment_reply_to_/, "");
+        $("#add_comment").find("#parent_id").prop({ value: id });
+
+        e.preventDefault();
+
+        var target = this.hash;
+        $target = $(target);
+
+        $('html, body').stop().animate({
+            'scrollTop': $target.offset().top
+        }, 1000, 'swing');
+    })
+    $(".comment_edit_link").on("click", function() {
         var id = $(this).attr("id").replace(/comment_edit_/, "")
         Comment.edit(id)
         return false
     })
-    $(".comment_delete_link").live("click", function() {
+    $(".comment_delete_link").on("click", function() {
         var id = $(this).attr("id").replace(/comment_delete_/, "")
 
         notice++
@@ -62,7 +78,7 @@ var Comment = {
         if ($(".comments:not(:header)").attr("id") == undefined) return;
 
         var id = $(".comments:not(:header)").attr("id").replace(/comments_/, "")
-        if (editing == 0 && notice == 0 && $(".comments:not(:header)").children().size() < <?php echo $config->comments_per_page; ?>) {
+        if (editing == 0 && notice == 0 && $(".comments:not(:header)").children().length < <?php echo $config->comments_per_page; ?>) {
             $.ajax({ type: "post", dataType: "json", url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php", data: "action=reload_comments&post_id="+id+"&last_comment="+$("#last_comment").val(), success: function(json) {
                 $("#last_comment").val(json.last_comment)
                 $.each(json.comment_ids, function(i, id) {
@@ -127,7 +143,7 @@ var Comment = {
                     $(this).remove()
                 })
 
-            if ($(".comment_count").size() && $(".comment_plural").size()) {
+            if ($(".comment_count").length && $(".comment_plural").length) {
                 var count = parseInt($(".comment_count:first").text())
                 count--
                 $(".comment_count").text(count)

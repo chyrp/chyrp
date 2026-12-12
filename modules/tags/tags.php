@@ -11,6 +11,16 @@
 
         static function __uninstall($confirm) {
             Route::current()->remove("tag/(name)/");
+
+            if ($confirm) {
+                $sql = SQL::current();
+
+                foreach($sql->select("post_attributes",
+                                     "*",
+                                     array("name" => "tags"))->fetchAll() as $post)  {
+                    $sql->delete("post_attributes", array("name" => "tags", "post_id" => $post["post_id"]));
+                }
+            }
         }
 
         public function admin_head() {
@@ -25,6 +35,7 @@
 
         public function post_options($fields, $post = null) {
             $tags = self::list_tags(false);
+            usort($tags, array($this, "sort_tags_name_desc"));
 
             $selector = '<span class="tags_select">'."\n";
 
@@ -306,6 +317,9 @@
         }
 
         public function admin_delete_tag($admin) {
+            if (!Visitor::current()->group->can("edit_post"))
+                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete tags.", "tags"));
+
             $sql = SQL::current();
 
             foreach($sql->select("post_attributes",
@@ -470,7 +484,7 @@
 
             $tags = array();
             foreach ($item->category as $tag)
-                if (isset($tag->attributes()->domain) and $tag->attributes()->domain == "tag" and !empty($tag) and isset($tag->attributes()->nicename))
+                if (!empty($tag) and isset($tag->attributes()->domain) and (substr_count($tag->attributes()->domain, "tag") > 0) and isset($tag->attributes()->nicename))
                     $tags[strip_tags(trim($tag))] = sanitize(strip_tags(trim($tag)));
 
             if (!empty($tags))
@@ -565,16 +579,18 @@
         }
 
         public function post($post) {
-            $post->tags = !empty($post->tags) ? YAML::load($post->tags) : array() ;
+            $tags = !empty($post->tags) ? YAML::load($post->tags) : array() ;
+            ksort($tags, SORT_STRING);
+            $post->tags = $tags;
             $post->linked_tags = self::linked_tags($post->tags);
         }
 
         public function sort_tags_name_asc($a, $b) {
-            return strcmp($a["name"], $b["name"]);
+            return $this->mb_strcasecmp($a["name"], $b["name"], "UTF-8");
         }
 
         public function sort_tags_name_desc($a, $b) {
-            return strcmp($b["name"], $a["name"]);
+            return $this->mb_strcasecmp($b["name"], $a["name"], "UTF-8");
         }
 
         public function sort_tags_popularity_asc($a, $b) {
@@ -583,6 +599,14 @@
 
         public function sort_tags_popularity_desc($a, $b) {
             return $a["popularity"] < $b["popularity"];
+        }
+
+        private function mb_strcasecmp($str1, $str2, $encoding = null) {
+            if (null === $encoding)
+                $encoding = mb_internal_encoding();
+            $str1 = preg_replace("/[[:punct:]]+/", "", $str1);
+            $str2 = preg_replace("/[[:punct:]]+/", "", $str2);
+            return substr_compare(mb_strtoupper($str1, $encoding), mb_strtoupper($str2, $encoding), 0);
         }
 
         public function list_tags($limit = 10, $order_by = "popularity", $order = "desc") {
@@ -649,11 +673,11 @@
 
                 scanTags()
 
-                $("#tags").live("keyup", scanTags)
+                $("#tags").on("keyup", scanTags)
 
-                $(".tag_cloud > span").live("mouseover", function(){
+                $(".tag_cloud > span").on("mouseover", function(){
                     $(this).find(".controls").css("opacity", 1)
-                }).live("mouseout", function(){
+                }).on("mouseout", function(){
                     $(this).find(".controls").css("opacity", 0)
                 })
 

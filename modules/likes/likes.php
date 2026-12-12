@@ -76,13 +76,13 @@
             header("Content-Type: application/x-javascript", true);
 
             if (!isset($_REQUEST["action"]) or !isset($_REQUEST["post_id"])) exit();
-            
+
             $user_id = Visitor::current()->id;
             $likeSetting = Config::current()->module_like;
             $responseObj = array();
             $responseObj["uid"] = $user_id;
             $responseObj["success"] = true;
-            
+
             try {
                 $like = new Like($_REQUEST, $user_id);
                 $likeText = "";
@@ -121,13 +121,13 @@
             header("Content-Type: application/x-javascript", true);
 
             if (!isset($_REQUEST["action"]) or !isset($_REQUEST["post_id"])) exit();
-            
+
             $user_id = Visitor::current()->id;
             $likeSetting = Config::current()->module_like;
             $responseObj = array();
             $responseObj["uid"] = $user_id;
             $responseObj["success"] = true;
-            
+
             try {
                 $like = new Like($_REQUEST, $user_id);
                 $likeText = "";
@@ -176,7 +176,7 @@
             $likeSetting = $config->module_like;
 
             if (!$visitor->group->can("like_post")) return;
-            if ($likeSetting["showOnFront"] == false and $route->action == "index") return;
+            if ($likeSetting["showOnFront"] === false && $route->action === "index") return;
 
             $request["action"] = $route->action;
             $request["post_id"] = $post->id;
@@ -184,7 +184,7 @@
             $like->cookieInit();
             $hasPersonLiked = false;
 
-            if ($like->session_hash != null) {
+            if ($like->session_hash !== null) {
                 $people = $like->fetchPeople();
                 if (count($people) != 0)
                     foreach ($people as $person)
@@ -197,11 +197,12 @@
             $returnStr = "<div class='likes' id='likes_post-$post->id'>";
 
             if (!$hasPersonLiked) {
-                $returnStr.= "<a class='like' href=\"javascript:likes.like($post->id);\" title='".
-                    ($like->total_count ? $likeSetting["likeText"][6] : "")."' >";
-                $returnStr.= "<img src=\"".$likeSetting["likeImage"]."\" alt='Like Post-$post->id' />";
-                if ($likeSetting["likeWithText"]) # $this->text_default[6] = "Like";
-                    $returnStr.= "(".$likeSetting["likeText"][6].") ";
+                $returnStr.= "<a class='like' href=\"javascript:likes.toggle($post->id);\">";
+                $returnStr.= "<img src=\"".$likeSetting["likeImage"]."\" alt='".$likeSetting["likeText"][6]."' /> ";
+                if ($likeSetting["likeWithText"]) {
+                    $returnStr.= "<span class='like'>(".$likeSetting["likeText"][6].")</span> "; # $this->text_default[6] = "Like!"
+                    $returnStr.= "<span class='unlike'>(".$likeSetting["likeText"][7].")</span> "; # $this->text_default[7] = "Unlike!"
+                }
                 $returnStr.= "</a><span class='text'>";
                 if ($like->total_count == 0)
                     # $this->text_default[3] = "Be the first to like.";
@@ -214,11 +215,16 @@
                     $returnStr.= $like->getText($like->total_count, $likeSetting["likeText"][5]);
                 $returnStr.= "</span>";
             } else {
-                # $this->text_default[7] = "Unlike";
-                if ($likeSetting["likeWithText"] and $visitor->group->can("unlike_post") and $hasPersonLiked)
-                    $returnStr.= "<a class='liked' href=\"javascript:likes.unlike($post->id);\"><img src=\"".$likeSetting["likeImage"]."\" alt='Like Post-$post->id' />(".$likeSetting["likeText"][7].") </a><span class='text'>";
+                if ($visitor->group->can("unlike_post") and $hasPersonLiked)
+                    $returnStr.= "<a class='liked' href=\"javascript:likes.toggle($post->id);\">";
                 else
-                    $returnStr.= "<a class='liked'><img src=\"".$likeSetting["likeImage"]."\" alt='Like Post-$post->id' /></a><span class='text'>";
+                    $returnStr.= "<a class='liked'>";
+                $returnStr.= "<img src=\"".$likeSetting["likeImage"]."\" alt='".$likeSetting["likeText"][7]."' /> ";
+                if ($likeSetting["likeWithText"]) {
+                    $returnStr.= "<span class='like'>(".$likeSetting["likeText"][6].")</span> "; # $this->text_default[6] = "Like!"
+                    $returnStr.= "<span class='unlike'>(".$likeSetting["likeText"][7].")</span> "; # $this->text_default[7] = "Unlike!"
+                }
+                $returnStr.= "</a><span class='text'>";
                 if ($like->total_count == 1)
                     # $this->text_default[0] = "You like this post.";
                     $returnStr.= $like->getText($like->total_count, $likeSetting["likeText"][0]);

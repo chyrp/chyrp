@@ -4,7 +4,7 @@
     if (version_compare(PHP_VERSION, "5.4.4", "<")) define('USE_ZLIB', true);
     else define('USE_ZLIB', false);
 
-    $valid_files = "jquery.js plugins.js redactor/redactor.min.js flexnav/jquery.flexnav.min.js";
+    $valid_files = "jquery.js plugins.js tiptap/editor.min.js flexnav/jquery.flexnav.min.js";
     if (!in_array($_GET['file'], explode(" ", $valid_files)) and strpos($_GET['file'], "/themes/") === false)
         exit("Access Denied.");
 
@@ -22,7 +22,7 @@
     if (strpos($_GET['file'], "/themes/") === 0) {
         # Constant: MAIN_DIR
         # Absolute path to the Chyrp root
-        define('MAIN_DIR', dirname(dirname(dirname(__FILE__))));
+        define('MAIN_DIR', dirname(__DIR__, 2));
 
         header("Last-Modified: ".@date("r", filemtime(MAIN_DIR.$_GET['file'])));
 

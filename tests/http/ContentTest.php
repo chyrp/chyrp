@@ -1,0 +1,83 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/** Writing, viewing, finding and deleting posts and pages (needs admin credentials). */
+final class ContentTest extends TestCase
+{
+    public function testPostCanBeWrittenViewedAndDeleted(): void
+    {
+        $title = self::marker("post");
+        $id = $this->createPost($title, "Body of the **test** post.");
+
+        $post = $this->guest()->get("/?action=id&id=$id");
+        $this->assertSame(302, $post->status, "The post's permalink didn't redirect to it.");
+        $view = $this->guest()->follow($post);
+        $this->assertCleanResponse($view);
+        $this->assertStringContainsString(self::token($title), $view->body);
+        $this->assertStringContainsString("test", $view->body);
+
+        $this->assertStringContainsString(self::token($title), $this->page($this->guest(), "/")->body,
+                                          "The new post isn't on the front page.");
+
+        $this->deletePost($id);
+        $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), "/")->body);
+    }
+
+    public function testDraftIsOnlyVisibleToItsAuthor(): void
+    {
+        $title = self::marker("draft");
+        $id = $this->createPost($title, "Draft body.", "draft");
+
+        $this->assertStringContainsString(self::token($title), $this->page($this->admin(), "/?action=drafts")->body);
+        $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), "/")->body);
+
+        $this->deletePost($id);
+    }
+
+    public function testPageCanBeWrittenAndViewed(): void
+    {
+        $title = self::marker("page");
+        $id = $this->createPage($title, "Body of the test page.");
+
+        $list = $this->page($this->admin(), "/admin/?action=manage_pages");
+        $this->assertMatchesRegularExpression('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body);
+        preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
+
+        $view = $this->page($this->guest(), html_entity_decode($m[1]));
+        $this->assertStringContainsString("Body of the test page.", $view->body);
+
+        $this->deletePage($id);
+    }
+
+    public function testSearchFindsPost(): void
+    {
+        $title = self::marker("searchable");
+        $id = $this->createPost($title, "Searchable body.");
+
+        $results = $this->page($this->guest(), "/?action=search&query=".urlencode(self::token($title)));
+        $this->assertStringContainsString(self::token($title), $results->body);
+
+        $this->deletePost($id);
+    }
+
+    public function testFrontPageIsPaginated(): void
+    {
+        $perPage = (int) $this->page($this->admin(), "/admin/?action=content_settings")->inputValue("posts_per_page");
+        $this->assertGreaterThan(0, $perPage, "Couldn't read posts_per_page from Content settings.");
+
+        $ids = [];
+        for ($i = 0; $i <= $perPage; $i++)
+            $ids[] = $this->createPost(self::marker("page $i"), "Pagination test.");
+
+        $index = $this->page($this->guest(), "/");
+        $this->assertMatchesRegularExpression("~Page 1 of \d+~", $index->body);
+        $this->assertStringContainsString('rel="next"', $index->body);
+        $this->page($this->guest(), "/?page=2");
+
+        foreach ($ids as $id)
+            $this->deletePost($id);
+    }
+}

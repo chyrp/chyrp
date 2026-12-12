@@ -1,0 +1,105 @@
+/* Chyrp admin editor (Tiptap). Source: tools/editor/editor.css */
+
+.chyrp-editor {
+    border: .1em solid #ddd;
+    background: #fff;
+    margin-bottom: .5em;
+}
+
+.chyrp-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25em;
+    padding: .35em;
+    border-bottom: .1em solid #ddd;
+    background: #f5f5f5;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.chyrp-editor-toolbar button,
+.chyrp-editor-toolbar select,
+.chyrp-editor-panel button {
+    font: inherit;
+    font-size: .9em;
+    min-width: 2.2em;
+    padding: .25em .5em;
+    border: .1em solid #ccc;
+    border-radius: .2em;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+    width: auto;
+}
+
+.chyrp-editor-toolbar button:hover:not(:disabled) { background: #eef4fb; border-color: #9bb9dd; }
+.chyrp-editor-toolbar button[aria-pressed="true"] { background: #dbe8f7; border-color: #6c9bd2; }
+.chyrp-editor-toolbar button:disabled,
+.chyrp-editor-toolbar select:disabled { opacity: .45; cursor: default; }
+.chyrp-editor-bold { font-weight: bold; }
+.chyrp-editor-italic { font-style: italic; }
+.chyrp-editor-strike { text-decoration: line-through; }
+.chyrp-editor-sep { width: .1em; align-self: stretch; background: #ddd; margin: 0 .2em; }
+
+.chyrp-editor-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4em;
+    padding: .5em;
+    border-bottom: .1em solid #ddd;
+    background: #fafafa;
+}
+.chyrp-editor-panel[hidden] { display: none; }
+.chyrp-editor-panel input[type="url"] { width: 18em; font-size: 1em; padding: .2em .3em; }
+.chyrp-editor-status { color: #a33; }
+.chyrp-editor-gallery { display: flex; flex-wrap: wrap; gap: .3em; width: 100%; }
+.chyrp-editor-gallery button { padding: .1em; min-width: 0; }
+.chyrp-editor-gallery img { display: block; height: 3.5em; width: auto; }
+
+.chyrp-editor-notice {
+    margin: 0;
+    padding: .4em .6em;
+    background: #fff8e1;
+    border-bottom: .1em solid #f0dc9c;
+    color: #6b5500;
+    font-size: .9em;
+}
+.chyrp-editor-notice[hidden] { display: none; }
+
+.chyrp-editor-surface .ProseMirror {
+    min-height: 140px;
+    padding: .6em .8em;
+    outline: none;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+.chyrp-editor-surface .ProseMirror:focus { box-shadow: inset 0 0 0 .1em #9bb9dd; }
+.chyrp-editor-surface .ProseMirror > * + * { margin-top: .75em; }
+.chyrp-editor-surface .ProseMirror ul,
+.chyrp-editor-surface .ProseMirror ol { padding-left: 1.6em; }
+.chyrp-editor-surface .ProseMirror ul { list-style: disc; }
+.chyrp-editor-surface .ProseMirror ol { list-style: decimal; }
+.chyrp-editor-surface .ProseMirror blockquote { border-left: .25em solid #ddd; padding-left: .8em; color: #666; }
+.chyrp-editor-surface .ProseMirror pre { background: #f5f5f5; padding: .5em .7em; overflow-x: auto; }
+.chyrp-editor-surface .ProseMirror code { background: #f1f1f1; padding: 0 .2em; font-family: monospace; }
+.chyrp-editor-surface .ProseMirror pre code { background: none; padding: 0; }
+.chyrp-editor-surface .ProseMirror img { max-width: 100%; height: auto; }
+.chyrp-editor-surface .ProseMirror img.ProseMirror-selectednode { outline: .15em solid #6c9bd2; }
+.chyrp-editor-surface .ProseMirror a { color: #2a6db0; text-decoration: underline; }
+.chyrp-editor-surface .ProseMirror h1 { font-size: 1.8em; }
+.chyrp-editor-surface .ProseMirror h2 { font-size: 1.5em; }
+.chyrp-editor-surface .ProseMirror h3 { font-size: 1.25em; }
+.chyrp-editor-surface .ProseMirror h4 { font-size: 1.1em; }
+.chyrp-editor-surface .ProseMirror hr { border: 0; border-top: .1em solid #ccc; }
+
+.chyrp-editor.is-source > textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 140px;
+    border: 0;
+    font-family: monospace;
+}

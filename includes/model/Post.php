@@ -87,13 +87,8 @@
             fallback($this->clean, $this->url);
 
             foreach($this->attributes as $key => $val)
-                if (!empty($key)) {
-                     $keys = array("body", "caption", "description", "dialogue");
-                     if ( in_array( $key, $keys ) and Config::current()->enable_emoji)
-                         $this->$key =  emote($val);
-                     else
-                         $this->$key =  $val;
-                 }
+                if (!empty($key))
+                    $this->$key =  $val;
 
             Trigger::current()->filter($this, "post");
 
@@ -193,7 +188,6 @@
             $user_id = ($user instanceof User) ? $user->id : $user ;
 
             $sql = SQL::current();
-            $visitor = Visitor::current();
             $trigger = Trigger::current();
 
             fallback($feather,    oneof(@$_POST['feather'], ""));
@@ -369,7 +363,7 @@
          * Function: deletable
          * Checks if the <User> can delete the post.
          */
-        public function deletable($user = null) {
+        public function deletable(User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -386,7 +380,7 @@
          * Function: editable
          * Checks if the <User> can edit the post.
          */
-        public function editable($user = null) {
+        public function editable(User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -497,7 +491,6 @@
                 return false;
 
             $config = Config::current();
-            $visitor = Visitor::current();
 
             if (!$config->clean_urls)
                 return $config->url."/?action=view&amp;url=".urlencode($this->url);
@@ -670,8 +663,9 @@
                     if (!isset($this->$varname))
                         $this->$varname = @$this->$filter["field"];
 
-                    if (isset($this->$filter["field"]) and !empty($this->$filter["field"]))
-                        $trigger->filter($this->$filter["field"], $filter["name"], $this);
+                    if (isset($this->{$filter["field"]}) and !empty($this->{$filter["field"]})) {
+                        $trigger->filter($this->{$filter["field"]}, $filter["name"], $this);
+                    }
                 }
         }
 
@@ -793,11 +787,11 @@
         /**
          * Function: user
          * Returns a post's user. Example: $post->user->login
-         * 
+         *
          * !! DEPRECATED AFTER 2.0 !!
          */
         public function user() {
-            deprecated("\$post.user", "2.0", "\$post.author", debug_backtrace());
+            deprecated(debug_backtrace(), "\$post.user", "2.0", "\$post.author");
             return self::author();
         }
 

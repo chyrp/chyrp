@@ -76,7 +76,7 @@
             if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
 
-            fallback($parent, (int) !empty($_POST['parent_id']));
+            fallback($parent, (int) $_POST['parent_id'], 0);
             fallback($notify, (int) !empty($_POST['notify']));
 
             Comment::create($_POST['body'],
@@ -215,11 +215,13 @@
             if ($post->no_results)
                 return false;
 
-            Comment::create($blog_name,
+            Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
                             "",
                             $_POST["url"],
-                            '<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
+                            $blog_name,
                             $post,
+                            0,
+                            0,
                             "trackback");
         }
 
@@ -231,11 +233,13 @@
             if ($count)
                 return new IXR_Error(48, __("A ping from that URL is already registered.", "comments"));
 
-            Comment::create($title,
+            Comment::create($excerpt,
                             "",
                             $from,
-                            $excerpt,
+                            $title,
                             $post,
+                            0,
+                            0,
                             "pingback");
         }
 
@@ -471,11 +475,12 @@
             switch($_POST['action']) {
                 case "reload_comments":
                     $post = new Post($_POST['post_id']);
+                    $last_comment = fallback($_POST['last_comment'], $post->created_at);
 
                     if ($post->no_results)
                         break;
 
-                    if ($post->latest_comment > $_POST['last_comment']) {
+                    if ($post->latest_comment > $last_comment) {
                         $new_comments = $sql->select("comments",
                                                      "id, created_at",
                                                      array("post_id" => $_POST['post_id'],
@@ -495,9 +500,11 @@
                             if (strtotime($last_comment) < strtotime($the_comment->created_at))
                                 $last_comment = $the_comment->created_at;
                         }
-?>
-{ comment_ids: [ <?php echo implode(", ", $ids); ?> ], last_comment: "<?php echo $last_comment; ?>" }
-<?php
+
+                        $responseObj = array();
+                        $responseObj["comment_ids"] = $ids;
+                        $responseObj["last_comment"] = $last_comment;
+                        echo json_encode($responseObj);
                     }
                     break;
                 case "show_comment":
@@ -695,7 +702,7 @@
             return fallback($this->latest_comments[$post->id], null);
         }
 
-        public function comments_get($options) {
+        public function comments_get(&$options) {
             if (ADMIN)
                 return;
 
@@ -705,6 +712,34 @@
                                        id IN ".self::visitor_comments()."))";
             $options["order"] = "created_at ASC";
             $options["params"][":visitor_id"] = Visitor::current()->id;
+        }
+
+        public function comments_process(&$comments) {
+            $config = Config::current();
+
+            if ($config->allow_nested_comments) {
+                $comments_threaded = new Threaded($comments[0]);
+                $comment_ids = array_unique(
+                    array_merge(
+                        array_keys($comments_threaded->parents),
+                        array_keys($comments_threaded->children)
+                    )
+                );
+
+                sort($comment_ids);
+
+                $comments_processed = array();
+                foreach ($comment_ids as $comment_id) {
+                    if (array_key_exists($comment_id, $comments_threaded->parents))
+                        $comments_processed[] = $comments_threaded->parents[$comment_id][0];
+
+                    if (array_key_exists($comment_id, $comments_threaded->children))
+                        foreach ($comments_threaded->children[$comment_id] as $comment_child)
+                            $comments_processed[] = $comment_child;
+                }
+
+                $comments[0] = $comments_processed;
+            }
         }
 
         public function post_commentable_attr($attr, $post) {

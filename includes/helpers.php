@@ -17,23 +17,7 @@
      * Begins Chyrp's custom session storage whatnots.
      */
     function session() {
-        session_set_save_handler(array("Session", "open"),
-                                 array("Session", "close"),
-                                 array("Session", "read"),
-                                 array("Session", "write"),
-                                 array("Session", "destroy"),
-                                 array("Session", "gc"));
-        $host = $_SERVER['HTTP_HOST'];
-        if (is_numeric(str_replace(".", "", $host)))
-            $domain = $host;
-        elseif (count(explode(".", $host)) >= 2)
-            $domain = preg_replace("/^www\./", ".", $host);
-        else
-            $domain = "";
-
-        session_set_cookie_params(60 * 60 * 24 * 30, "/", $domain);
-        session_name("ChyrpSession");
-        register_shutdown_function("session_write_close");
+        session_set_save_handler(new Session, true);
         session_start();
     }
 
@@ -47,12 +31,18 @@
      *     $backtrace - The trace of the error.
      */
     function error($title, $body, $backtrace = array()) {
+        # Sanitize input
+        $title = fix($title);
+        $body = sanitize_html($body);
+
         if (defined('MAIN_DIR') and !empty($backtrace))
-            foreach ($backtrace as $index => &$trace)
-                if (!isset($trace["file"]) or !isset($trace["line"]))
+            foreach ($backtrace as $index => &$trace) {
+                if (!isset($trace["file"]) or !isset($trace["line"])) {
                     unset($backtrace[$index]);
-                else
-                    $trace["file"] = str_replace(MAIN_DIR."/", "", $trace["file"]);
+                } else {
+                    $trace["line"] = fix($trace["line"]);
+                    $trace["file"] = fix(str_replace(MAIN_DIR."/", "", $trace["file"]));
+                }
                 # $trace["file"] = isset($trace["file"]) ?
                 #                       :
                 #                      (isset($trace["function"]) ?
@@ -60,6 +50,7 @@
                 #                              $trace["class"].$trace["type"] :
                 #                              "").$trace["function"] :
                 #                          "[internal]");
+            }
 
         # Clear all output sent before this error.
         if (($buffer = ob_get_contents()) !== false) {
@@ -111,10 +102,10 @@
      * Exits and states where the error occurred.
      */
     function error_panicker($errno, $message, $file, $line) {
-        if (error_reporting() === 0)
-            return; # Suppressed error.
+        if (!(error_reporting() & $errno))
+            return; # Suppressed or not reported.
 
-        exit("ERROR: ".$message." (".$file." on line ".$line.")");
+        exit("ERROR: ".$errno." ".$message." (".$file." on line ".$line.")");
     }
 
     /**
@@ -165,7 +156,7 @@
      *     $v Chyrp version that deprecated the function
      *     $r Optional. The function that should have been called
      */
-    function deprecated($f, $v, $r = null, $trace) {    
+    function deprecated($trace, $f, $v, $r = null) {
         if (!logged_in())
             return;
 
@@ -179,7 +170,7 @@
     			trigger_error(_f("%s is <strong>deprecated</strong> since version %s.", $f, $v));
         }
 
-        error_reporting(E_ALL | E_STRICT);
+        error_reporting(E_ALL);
         ini_set("display_errors", 0);
     }
 
@@ -250,7 +241,7 @@
         foreach($emoji as $key => $value) {
             $text =  str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
         }
-        
+
         return $text;
     }
 
@@ -373,7 +364,7 @@
     function _p($single, $plural, $number, $domain = "chyrp") {
         global $l10n;
         return isset($l10n[$domain]) ?
-                     $l10n[$domain]->ngettext($single, $plural, $number) :
+                     $l10n[$domain]->ngettext($single, $plural, (int) $number) :
                    (($number != 1) ? $plural : $single) ;
     }
 
@@ -538,6 +529,20 @@
     }
 
     /**
+     * Function: sanitize_html
+     * Sanitize html to disable scripts and obnoxious attributes.
+     *
+     * Parameters:
+     *     $string - String to sanitize.
+     */
+    function sanitize_html($text) {
+        $text = preg_replace("/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i","<$1$2>", $text);
+        $text = preg_replace("/<script[^>]*?>/i","&lt;script&gt;", $text);
+        $text = preg_replace("/<\/script[^>]*?>/i","&lt;/script&gt;", $text);
+        return $text;
+    }
+
+    /**
      * Function: sanitize_input
      * Makes sure no inherently broken ideas such as magic_quotes break our application
      *
@@ -549,7 +554,7 @@
             if (is_array($value))
                 sanitize_input($value);
             else
-                $value = get_magic_quotes_gpc() ? stripslashes($value) : $value ;
+                $value = stripslashes($value);
     }
 
     /**
@@ -722,7 +727,7 @@
      *     $post - The post we're sending from.
      *     $target - The URL we're sending to.
      */
-    function trackback_send($post, $target) {
+    function trackback_send(Post $post, $target) {
         if (empty($target)) return false;
 
         $target = parse_url($target);
@@ -762,7 +767,7 @@
      *     $string - The string to crawl for pingback URLs.
      *     $post - The post we're sending from.
      */
-    function send_pingbacks($string, $post) {
+    function send_pingbacks($string, Post $post) {
         foreach (grab_urls($string) as $url)
             if ($ping_url = pingback_url($url)) {
                 require_once INCLUDES_DIR."/lib/ixr.php";
@@ -1405,7 +1410,7 @@
      * Returns:
      *     Whether or not the match succeeded.
      */
-    function match($try, $haystack) {
+    function match_it($try, $haystack) {
         if (is_string($try))
             return (bool) preg_match($try, $haystack);
 
@@ -1744,8 +1749,8 @@
                        if (!delete_dir($dir.$obj))
                            return false;
                    elseif (is_file($dir.$obj))
-                       if (!unlink($dir.$obj)) 
-                           return false; 
+                       if (!unlink($dir.$obj))
+                           return false;
            }
 
            closedir($handle);

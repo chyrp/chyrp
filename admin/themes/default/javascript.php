@@ -15,6 +15,62 @@ $(function(){
 
     if (Route.action == "modules" || Route.action == "feathers")
         Extend.init()
+
+    // Open help text in an iframe overlay
+    $(".help").on("click", function(){
+        $("<div>", {
+            "id": "ChyrpHelp-div",
+            "role": "region",
+        }).css({
+            "display": "block",
+            "position": "fixed",
+            "width": "100%",
+            "height": "100%",
+            "top": "0px",
+            "left": "0px",
+            "background-color": "rgba(79, 79, 79, 0.5)"
+        }).append(
+            [$("<iframe>", {
+                "id": "ChyrpHelp-frame",
+                "src": $(this).attr("href"),
+                "role": "contentinfo",
+                "aria-label": "Help"
+            }).css({
+                "display": "block",
+                "position": "absolute",
+                "width": "80%",
+                "height": "80%",
+                "max-height": "640px",
+                "top": "10%",
+                "left": "10%",
+                "overflow-x": "hidden",
+                "overflow-y": "auto",
+                "border": "none",
+                "box-shadow": "0px 4px 16px 2px rgba(79, 79, 79, 0.5)"    
+            }),
+            $("<img>", {
+                "src": "<?php echo $config->chyrp_url."/admin/themes/".$config->admin_theme; ?>/images/icons/cancel.svg",
+                "alt": "<?php echo ( __("Cancel") ) ?>",
+                "role": "button",
+                "aria-label": "<?php echo ( __("Cancel") ) ?>"
+            }).css({
+                "display": "block",
+                "position": "absolute",
+                "width": "16px",
+                "height": "16px",
+                "top": "10%",
+                "right": "10%",
+                "padding-top": "8px",
+                "padding-right": "8px",
+                "cursor": "pointer"
+            }).click(function() {
+                $(this).parent().remove();
+            })]
+        ).click(function() {
+            $(this).remove();
+        }).insertAfter("#content");
+        return false;
+    });
 })
 
 var Write = {
@@ -143,7 +199,7 @@ var Extend = {
 
         Extend.equalize_lists()
 
-        if ($(".feather").size())
+        if ($(".feather").length)
             <?php $tip = _f("(tip: drag the tabs on the <a href=\\\"%s\\\">write</a> page to reorder them)",
                             array(url("/admin/?action=write"))); ?>
             $(document.createElement("small")).html("<?php echo $tip; ?>").css({
@@ -210,7 +266,7 @@ var Extend = {
     },
     finish_drop: function(json){
         if (Extend.Drop.action == "enable") {
-            var dependees = Extend.Drop.extension.classes.find(/depended_by_(.+)/)
+            var dependees = Extend.Drop.extension.classes.matching(/depended_by_(.+)/)
             for (i = 0; i < dependees.length; i++) {
                 var dependee = dependees[i].replace("depended_by", "module")
 
@@ -220,7 +276,7 @@ var Extend = {
                 // Remove from the dependee's dependency list
                 $("#"+ dependee +" .dependencies_list ."+ Extend.Drop.extension.name).hide()
 
-                if ($("#"+ dependee).attr("class").split(" ").find(/needs_(.+)/).length == 0)
+                if ($("#"+ dependee).attr("class").split(" ").matching(/needs_(.+)/).length == 0)
                     $("#"+ dependee).find(".description").parent().hide().end().end()
                                     .draggable({
                                         zIndex: 100,
@@ -229,7 +285,7 @@ var Extend = {
                                     })
                                     .css("cursor", "move")
             }
-        } else if ($(".depends_"+ Extend.Drop.extension.name).size()) {
+        } else if ($(".depends_"+ Extend.Drop.extension.name).length) {
             $(".depends_"+ Extend.Drop.extension.name).find(".description").parent().show()
             $(".depends_"+ Extend.Drop.extension.name)
                 .find(".dependencies_list")
@@ -268,7 +324,7 @@ var Extend = {
     draw_conflicts: function(){
         if (!$.support.boxModel ||
             Route.action != "modules" ||
-            (!$(".extend li.conflict").size()))
+            (!$(".extend li.conflict").length))
             return false
 
         $("#conflicts_canvas").remove()
@@ -381,7 +437,7 @@ var Extend = {
     draw_dependencies: function() {
         if (!$.support.boxModel ||
             Route.action != "modules" ||
-            (!$(".extend li.depends").size()))
+            (!$(".extend li.depends").length))
             return false
 
         $("#depends_canvas").remove()

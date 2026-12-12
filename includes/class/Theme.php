@@ -76,7 +76,10 @@
                 $array[$page->id]["page"] = $page;
             }
 
-            return $this->pages_list[$start] = $array;
+            if (!isset($exclude))
+                return $this->pages_list[$start] = $array;
+            else
+                return $array;
         }
 
         /**
@@ -162,6 +165,27 @@
         }
 
         /**
+         * Function: recent_posts
+         * Generates an array of recent posts.
+         *
+         * Parameters:
+         *     $limit - Number of posts to list
+         */
+        public function recent_posts($limit = 5) {
+            if (isset($this->recent_posts["$limit"]))
+                return $this->recent_posts["$limit"];
+
+            $results = Post::find(array("placeholders" => true));
+            $posts = array();
+
+            for ($i = 0; $i < $limit; $i++)
+                if (isset($results[0][$i]))
+                    $posts[] = new Post(null, array("read_from" => $results[0][$i]));
+
+            return $this->recent_posts["$limit"] = $posts;
+        }
+
+        /**
          * Function: file_exists
          * Returns whether the specified Twig file exists or not.
          *
@@ -206,17 +230,12 @@
                 if (substr_count($file, ".inc.css") or (substr($file, -4) != ".css" and substr($file, -4) != ".php"))
                     continue;
 
-                if ($file == "ie.css")
-                    $stylesheets.= "<!--[if IE]>";
-                if (preg_match("/^ie([0-9\.]+)\.css/", $file, $matches))
-                    $stylesheets.= "<!--[if IE ".$matches[1]."]>";
-                elseif (preg_match("/(lte?|gte?)ie([0-9\.]+)\.css/", $file, $matches))
-                    $stylesheets.= "<!--[if ".$matches[1]." IE ".$matches[2]."]>";
+                # Internet Explorer is not supported; skip IE-only stylesheets
+                # (ie.css, ie8.css, ltie9.css, gteie8.css, ...).
+                if (preg_match("/^((lt|gt)e?)?ie([0-9\.]+)?\.css$/", $file))
+                    continue;
 
                 $stylesheets.= '<link rel="stylesheet" href="'.$config->chyrp_url.$path.'" type="text/css" media="'.($file == "print.css" ? "print" : "screen").'" charset="utf-8" />';
-
-                if ($file == "ie.css" or preg_match("/(lt|gt)?ie([0-9\.]+)\.css/", $file))
-                    $stylesheets.= "<![endif]-->";
 
                 $stylesheets.= "\n\t";
             }
@@ -293,15 +312,15 @@
             # Ask modules to pitch in by adding their own <link> tag items to $links.
             # Each item must be an array with "href" and "rel" properties (and optionally "title" and "type"):
             Trigger::current()->filter($links, "links");
-            
+
             # Generate <link> tags:
             $tags = array();
             foreach ($links as $link) {
                 $rel = oneof(@$link["rel"], "alternate");
-                $href = $link["href"];
+                $href = @$link["href"];
                 $type = @$link["type"];
                 $title = @$link["title"];
-                $tag = '<link rel="'.$rel.'" href="'.$link["href"].'"';
+                $tag = '<link rel="'.$rel.'" href="'.$href.'"';
 
                 if ($type)
                     $tag.= ' type="'.$type.'"';
@@ -325,6 +344,7 @@
          */
         public static function & current() {
             static $instance = null;
-            return $instance = (empty($instance)) ? new self() : $instance ;
+            $instance = (empty($instance)) ? new self() : $instance ;
+            return $instance;
         }
     }

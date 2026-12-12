@@ -1,9 +1,9 @@
 <?php
-    if (!defined("INCLUDES_DIR")) define("INCLUDES_DIR", dirname(__FILE__));
+    if (!defined("INCLUDES_DIR")) define("INCLUDES_DIR", __DIR__);
 
     /**
      * Class: Config
-     * Holds all of the configuration variables for the entire site, as well as Module settings.
+     * Holds all the configuration variables for the entire site, as well as Module settings.
      */
     class Config {
         # Variable: $yaml
@@ -109,6 +109,7 @@
          */
         public static function & current() {
             static $instance = null;
-            return $instance = (empty($instance)) ? new self() : $instance ;
+            $instance = (empty($instance)) ? new self() : $instance ;
+            return $instance;
         }
     }

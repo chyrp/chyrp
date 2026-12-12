@@ -6,16 +6,17 @@
     class MainController {
         # Array: $urls
         # An array of clean URL => dirty URL translations.
-        public $urls = array('|/id/([0-9]+)/|'          => '/?action=view&id=$1',
-                             '|/page/(([^/]+)/)+|'      => '/?action=page&url=$2',
-                             '|/search/|'               => '/?action=search',
-                             '|/search/([^/]+)/|'       => '/?action=search&query=$1',
-                             '|/archive/([0-9]{4})/([0-9]{2})/|'
-                                                        => '/?action=archive&year=$1&month=$2',
-                             '|/archive/([0-9]{4})/([0-9]{2})/([0-9]{2})/|'
-                                                        => '/?action=archive&year=$1&month=$2&day=$3',
-                             '|/([^/]+)/feed/([^/]+)/|' => '/?action=$1&feed&title=$2',
-                             '|/([^/]+)/feed/|'         => '/?action=$1&feed');
+        public $urls = array(
+            '|/id/([0-9]+)/|'                              => '/?action=view&id=$1',
+            '|/page/(([^/]+)/)+|'                          => '/?action=page&url=$2',
+            '|/author/(([^/]+)/)+|'                        => '/?action=author&login=$2',
+            '|/search/|'                                   => '/?action=search',
+            '|/search/([^/]+)/|'                           => '/?action=search&query=$1',
+            '|/archive/([0-9]{4})/([0-9]{2})/([0-9]{2})/|' => '/?action=archive&year=$1&month=$2&day=$3',
+            '|/archive/([0-9]{4})/([0-9]{2})/|'            => '/?action=archive&year=$1&month=$2',
+            '|/archive/([0-9]{4})/|'                       => '/?action=archive&year=$1',
+            '|/([^/]+)/feed/([^/]+)/|'                     => '/?action=$1&feed&title=$2',
+            '|/([^/]+)/feed/|'                             => '/?action=$1&feed');
 
         # Boolean: $displayed
         # Has anything been displayed?
@@ -118,6 +119,14 @@
                 return $route->action = "search";
             }
 
+            # Author
+            if ($route->arg[0] == "author") {
+                if (isset($route->arg[1]))
+                    $_GET['login'] = $route->arg[1];
+
+                return $route->action = "author";
+            }
+
             # Custom pages added by Modules, Feathers, Themes, etc.
             foreach ($config->routes as $path => $action) {
                 if (is_numeric($action))
@@ -189,7 +198,7 @@
 
             if (preg_match("/^$url_regex/", ltrim($request, "/"), $matches)) {
                 $post_url_attrs = array();
-                for ($i = 0; $i < count($url_parameters); $i++)
+                for ($i = 0, $max = count($url_parameters); $i < $max; $i++)
                     $post_url_attrs[$url_parameters[$i]] = urldecode($matches[$i + 1]);
 
                 if ($return_post)
@@ -301,7 +310,7 @@
                                               "timestamp" => $month,
                                               "url" => url("archive/".when("Y/m/", $time->created_at)));
 
-                    $archive_hierarchy[$year][$month] = $posts; 
+                    $archive_hierarchy[$year][$month] = $posts;
                 }
 
                 $this->display("pages/archive",
@@ -441,7 +450,28 @@
             if ($page->no_results)
                 return false; # Page not found; the 404 handling is handled externally.
 
+            $visitor = Visitor::current();
+
+            if (!$page->public and !$visitor->group->can("view_page"))
+                show_403(__("Access Denied"), __("You do not have sufficient privileges to view this page."));
+
             $this->display(array("pages/page", "pages/".$page->url), array("page" => $page), $page->title);
+        }
+
+        /**
+         * Function: author
+         * Handles author viewing.
+         */
+        public function author($urls = null) {
+            if (isset($urls)) { # Viewing with clean URLs, e.g. /author/login/
+                $author = User::find(array("where" => array("login" => $urls)));
+            } else
+                $author = new User(array("login" => $_GET['login']));
+
+            if ($author->no_results)
+                Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($_GET['login'])), "/");
+
+            $this->display(array("pages/author"), array("author" => $author), $author->login);
         }
 
         /**
@@ -473,6 +503,17 @@
                 unset($_SESSION['hide_admin']);
 
             redirect("/");
+        }
+
+        /**
+         * Function: cookies_notification
+         * Deliver a notification to comply with EU Directive 2002/58 on Privacy and Electronic Communications.
+         */
+        public function cookies_notification() {
+            if (!isset($_SESSION['cookies_notified']) and Config::current()->cookies_notification) {
+                Flash::notice(__("By browsing this website you are agreeing to our use of cookies."));
+                $_SESSION['cookies_notified'] = true;
+            }
         }
 
         /**
@@ -515,7 +556,7 @@
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], "", "", 5, false);
+                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', false, 5);
                         $sent = email($to, $subject, $message, $headers);
 
                         if ($sent)
@@ -628,18 +669,36 @@
             if (!empty($_POST)) {
                 $visitor = Visitor::current();
 
-                $password = (!empty($_POST['new_password1']) and $_POST['new_password1'] == $_POST['new_password2']) ?
-                                User::hashPassword($_POST['new_password1']) :
-                                $visitor->password ;
+                if (!empty($_POST['new_password1']) and $_POST['new_password1'] != $_POST['new_password2'])
+                    Flash::warning(__("Passwords do not match."));
 
-                $visitor->update($visitor->login,
-                                 $password,
-                                 $_POST['email'],
-                                 $_POST['full_name'],
-                                 $_POST['website'],
-                                 $visitor->group->id);
+                if (empty($_POST['email']))
+                    Flash::warning(__("E-mail address cannot be blank."));
+                elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
+                    Flash::warning(__("Invalid e-mail address."));
 
-                Flash::notice(__("Your profile has been updated."), "/");
+                if (!Flash::exists("warning")) {
+                    $password = (!empty($_POST['new_password1']) and $_POST['new_password1'] == $_POST['new_password2']) ?
+                                    User::hashPassword($_POST['new_password1']) :
+                                    $visitor->password ;
+
+                    if (empty($_FILES['avatar']['size']))
+                        $avatar = $this->avatar ?: null;
+                    else
+                        $avatar = upload($_FILES['avatar'], array("jpg", "png", "jpeg", "gif"));
+
+                    $visitor->update($visitor->login,
+                                     $password,
+                                     $_POST['email'],
+                                     $_POST['full_name'],
+                                     $_POST['bio'],
+                                     $_POST['website'],
+                                     $avatar,
+                                     $visitor->approved,
+                                     $visitor->group->id);
+
+                    Flash::notice(__("Your profile has been updated."), "/");
+                }
             }
 
             $this->display("forms/user/controls", array(), __("Controls"));
@@ -694,25 +753,15 @@
          * Grabs a random post and redirects to it.
          */
         public function random() {
-            $sql = SQL::current();
-            if (isset($_GET['feather'])) {
-                $feather = preg_replace( '|[^a-z]|i', '', $_GET['feather'] );
-                $random = $sql->select("posts",
-                                       "posts.url",
+            $param = preg_replace('|[^a-z]|i', '', $_GET['feather']);
+            $feather = isset($param) ? $param : 'text';
+            $random = SQL::current()->select("posts",
+                                             "posts.url",
                                        array("posts.feather" => $feather,
                                              "posts.status" => "public"),
                                        array("ORDER BY" => "RAND()"),
                                        array("LIMIT" => 1))->fetchObject();
-                $post = new Post(array("url" => $random->url));
-        	} else {
-                $random = $sql->select("posts",
-                                       "posts.url",
-                                       array("posts.status" => "public"),
-                                       array("ORDER BY" => "RAND()"),
-                                       array("LIMIT" => 1))->fetchObject();
-                $post = new Post(array("url" => $random->url));
-        	}
-
+            $post = new Post(array("url" => $random->url));
             redirect($post->url());
         }
 
@@ -760,7 +809,7 @@
          */
         public function display($file, $context = array(), $title = "") {
             if (is_array($file))
-                for ($i = 0; $i < count($file); $i++) {
+                for ($i = 0, $max = count($file); $i < $max; $i++) {
                     $check = ($file[$i][0] == "/" or preg_match("/[a-zA-Z]:\\\/", $file[$i])) ?
                                  $file[$i] :
                                  THEME_DIR."/".$file[$i] ;
@@ -782,6 +831,8 @@
                 if (isset($context["posts"]))
                     return $this->feed($context["posts"]);
             }
+
+            $this->cookies_notification();
 
             $this->context = array_merge($context, $this->context);
 
@@ -808,6 +859,7 @@
             $this->context["GET"]          = $_GET;
             $this->context["sql_queries"] =& SQL::current()->queries;
             $this->context["captcha"]      = generate_captcha();
+            $this->context["site_author"]  = new User(1);
 
             $this->context["visitor"]->logged_in = logged_in();
 
@@ -815,7 +867,7 @@
             foreach ($config->enabled_modules as $module)
                 $this->context["enabled_modules"][$module] = true;
 
-            $context["enabled_feathers"] = array();
+            $this->context["enabled_feathers"] = array();
             foreach ($config->enabled_feathers as $feather)
                 $this->context["enabled_feathers"][$feather] = true;
 
@@ -853,7 +905,7 @@
          */
         public static function & current() {
             static $instance = null;
-            return $instance = (empty($instance)) ? new self() : $instance ;
+            $instance = (empty($instance)) ? new self() : $instance ;
+            return $instance;
         }
     }
-

@@ -1,97 +1,150 @@
-Chyrp is a blogging engine designed to be lightweight while retaining functionality. It is driven by PHP and MySQL (or SQLite), and has a great standard theme and robust module engine. You can personalize and modify it any way you want.
+Chyrp
+=====
 
-All of your content is powered by a unique Feathers system that allows Chyrp to be whatever you want it to be. You can post anything and everything, or just stick to the default Text feather and run a regular blog. Chyrp destroys the fine line between a blog and a tumblelog.
+Chyrp is a blogging engine designed to be lightweight while retaining functionality. It runs on PHP with MySQL or MariaDB, has a clean standard theme and a robust module engine, and you can personalize and modify it any way you want.
+
+All of your content is powered by a unique Feathers system that lets Chyrp be whatever you want it to be. You can post anything and everything, or just stick to the default Text feather and run a regular blog. Chyrp blurs the line between a blog and a tumblelog.
+
+What's new in each release is in the [changelog](CHANGELOG.md).
 
 Requirements
 ============
-Chyrp will thrive on virtually any server setup, but we guarantee Chyrp to run on no less than:
 
-* PHP 5 >= 5.2.0
-* MySQL:
-  - MySQL 4.1+
-* SQLite:
-  - SQLite 3+
-  - PDO
+* **PHP 7.4 or newer.** Chyrp 2.6 is tested on PHP 8.6.
+  * The MySQLi extension for MySQL/MariaDB (or PDO for SQLite or PostgreSQL).
+  * The GD extension, for photo thumbnails.
+* **A database:** MySQL or MariaDB. Chyrp 2.6 is tested on MariaDB 11.8. The installer also offers SQLite 3 and PostgreSQL, but those haven't been tested with this release.
+* **A web server** such as Apache or nginx. For clean URLs (`/2026/12/12/my-post/` instead of `/?action=view&url=my-post`):
+  * **Apache:** enable `mod_rewrite`; the installer writes the `.htaccess` file for you.
+  * **nginx:** send unknown paths to `index.php`:
 
-These requirements are more of guidelines, as these are the earliest versions of the services that we have tested Chyrp on. If you are successfully running Chyrp on an earlier version of these services, let us know.
+        location / {
+            try_files $uri $uri/ /index.php?$args;
+        }
+
+Internet Explorer isn't supported.
 
 Installation
 ============
-Installing Chyrp is easier than you expect. You can do it in four steps:
 
-1. If using MySQL, create a MySQL database with a username and password.
-2. Download, unzip, and upload.
-3. Open your web browser and navigate to where you uploaded Chyrp.
-4. Follow through the installer at [index.php]().
-
-That's it! Chyrp will be up and running and ready for you to use.
+1. Download the latest `chyrp-X.Y.Z.zip` (or `.tar.gz`) from the [releases page](https://github.com/chyrp/chyrp/releases). Each archive has a `.sha256` file you can use to check the download.
+2. Create a database and a user that can access it.
+3. Unzip Chyrp and upload its contents to your web server.
+4. Make sure the web server can write to `includes/` (for the configuration file) and `uploads/` (for uploaded files).
+5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.
+6. Delete `install.php` once the installer says it's done.
 
 Upgrading
 =========
-Keeping Chyrp up to date is important to make sure that your blog is as safe and as awesome as possible.
 
-1. Download the latest version of Chyrp from [http://chyrp.net/](http://chyrp.net/).
-2. Copy your config files<sup>1</sup> to somewhere safe.
-3. Disable any Modules/Feathers that you downloaded for the release you're upgrading from.
-4. Overwrite your current Chyrp installation files with the new ones.
-5. Restore your config files<sup>1</sup> back to /includes/.
-6. Upgrade by navigating to [upgrade.php](), and restore any backups.
-7. Re-enable your Modules/Feathers.
-8. Run the upgrader again. It will run the Module/Feather upgrade tasks.
+Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [changelog](CHANGELOG.md) first; some releases need extra steps (for example, reCAPTCHA keys in 2.6).
 
-<sup>1</sup> The config files vary depending on what you're upgrading from. Any of these in are considered "config files":
+1. Back up your database and your Chyrp folder.
+2. Download the latest release from the [releases page](https://github.com/chyrp/chyrp/releases).
+3. Copy your config files<sup>1</sup> and the `uploads/` folder somewhere safe.
+4. Disable any modules and feathers that didn't come with Chyrp.
+5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your `uploads/` folder back in place.
+6. Open `upgrade.php` in your browser and run the upgrader.
+7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
 
-* `/includes/config.yaml.php`
-* `/includes/database.yaml.php`
-* `/includes/config.yml.php`
-* `/includes/database.yml.php`
-* `/includes/config.php`
-* `/includes/database.php`
+<sup>1</sup> Depending on the version you're upgrading from, any of these in `includes/`: `config.yaml.php`, `database.yaml.php`, `config.yml.php`, `database.yml.php`, `config.php`, `database.php`.
 
 Extensions
 ==========
-Chyrp isn't complete without activating a few extensions. Extensions add functionality (ex. audio clips, video, photos) to Chyrp. You can find extensions for Chyrp made by the Chyrp community at [http://chyrp.net/extend](http://chyrp.net/extend).
 
-Installing Extensions
-=====================
-To install extensions, you have to determine what type of extension it is. It can be a *module*, a *feather*, a *theme*, or a *localization*. There's a different setup process for each type.
+Extensions add functionality to Chyrp. There are four kinds: *feathers* (post types), *modules* (features), *themes* and *localizations* (translations).
+
+Chyrp comes with:
+
+* **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
+* **Modules:** Aggregator, Cacher, Cascade, Categorize, Comment System, EmailBlog, Extension Manager, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor, WordPress Post Types Importer and Dropbox. (The Dropbox module no longer works: Dropbox shut down the API it uses.)
+* **Theme:** Stardust.
 
 ## Feathers
-Feathers add new *post types* to Chyrp. Post types determine what kind of media you can display in your blog.
 
-1. Download and unzip the feather
-2. Upload the feather to the `feathers/` folder.
-3. Open your web browser and navigate to your Chyrp administration panel.
-4. Click on the *Extend* tab, and then the *Feathers* sub tab.
-5. Drag it from the Disabled pane to the Enabled pane.
+Feathers add new *post types*, which determine what kind of media you can post.
 
-You can now use the feather by navigating to the Write tab and choosing the feather you uploaded.
+1. Download and unzip the feather, and upload it to the `feathers/` folder.
+2. In the administration panel, go to *Extend* → *Feathers*.
+3. Drag it from the Disabled pane to the Enabled pane.
+
+You can now choose the feather on the *Write* tab.
 
 ## Modules
-Installing modules is quick, easy, and painless with Chyrp. They add extra functionality to Chyrp.
 
-1. Download and unzip the module.
-2. Upload the module to the `modules/` folder.
-3. Open your web browser and navigate to your Chyrp administration panel.
-4. Click on the *Extend* tab and drag it from the Disabled pane to the Enabled pane.
+Modules add extra features.
 
-The module is now installed and is ready for action. Keep in mind that some modules may conflict with each other if they do similar tasks. They are marked with red lines between them on the Modules page.
+1. Download and unzip the module, and upload it to the `modules/` folder.
+2. In the administration panel, go to *Extend* and drag it from the Disabled pane to the Enabled pane.
+
+Some modules conflict with each other because they do similar things; the Modules page marks them with red lines between them.
 
 ## Themes
-Chyrp makes applying themes to your blog easy. With a single click you can change the look of your blog.
 
-1. Download and unzip the theme.
-2. Upload the theme to the `themes/` folder. Make sure that it is contained in it's own folder.
-3. Open your web browser and navigate to your Chyrp administration panel.
-4. Click on the *Extend* tab, and then the *Themes* sub tab.
-5. Click on the screenshot of the theme you just uploaded to apply it to your blog.
-
-Chyrp can even show you what the theme will look like before anyone else sees it. In the Themes sub tab, click on the Preview button below the theme screenshot to see the theme.
+1. Download and unzip the theme, and upload it to the `themes/` folder, in its own folder.
+2. In the administration panel, go to *Extend* → *Themes*.
+3. Click the theme's screenshot to apply it, or *Preview* to see it first without anyone else seeing it.
 
 ## Localization
-Chyrp is multilingual! If your first language isn't English, you can apply a new localization to Chyrp to make it speak your language.
+
+Chyrp is multilingual. To use it in another language:
 
 1. Download and unzip the localization.
-1. Upload the `.mo` file to the `includes/locale/` folder. You don't need anything else for the translation to work.
-1. Open your web browser and navigate to your Chyrp administration panel.
-1. Click on the *Settings* tab, and change the *Language* option to the language you just uploaded.
+2. Upload the `.mo` file to `includes/locale/`. Feathers, modules and themes keep their own translations in their `locale/` folders.
+3. In the administration panel, go to *Settings* and choose the language.
+
+Development
+===========
+
+You need only PHP to run Chyrp. To work on it, you also need [Composer](https://getcomposer.org) and [Node.js](https://nodejs.org) with npm. Third-party libraries come from Composer and npm, and the parts Chyrp needs are built into `includes/lib/` and committed, so that installing Chyrp never needs either tool.
+
+## Local environment
+
+The repository includes a [DDEV](https://ddev.com) configuration (PHP 8.6, nginx and MariaDB 11.8):
+
+    ddev start
+    composer install && npm ci --ignore-scripts
+
+Then open the site DDEV shows (for example `https://chyrp-relaunch.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `composer run build` | Copy the PHP packages' code into `includes/lib/packages/`. |
+| `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor) into `includes/lib/`. |
+| `composer test` | Run the HTTP tests against a running site (see below). |
+| `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
+| `composer run gettext` | Regenerate the translation templates (`locale/en_US.pot`). |
+| `composer run triggers` | Regenerate `triggers_list`, the list of triggers and filters. |
+| `composer release` | Build and verify the release archives in `dist/`. |
+| `composer publish` | Release a new version on GitHub (see below). |
+
+To update a library, change its version in `composer.json` or `package.json`, run the update (`composer update <package>` or `npm install`), rebuild and commit the result.
+
+## Tests
+
+The tests send real HTTP requests to a running Chyrp site, by default the DDEV one. They create their own posts and pages and delete them afterwards, and never change settings.
+
+    CHYRP_TEST_LOGIN=admin CHYRP_TEST_PASSWORD=… composer test
+
+Set `CHYRP_TEST_URL` to test another site. Without a login, only the tests for visitors run. The tests need PHP 8.4 or newer.
+
+## Releasing
+
+Add what changed under an `## Unreleased` heading in [CHANGELOG.md](CHANGELOG.md) as you go. To release:
+
+    composer publish -- minor --branch develop --dry-run   # check everything first
+    composer publish -- minor --branch develop             # then do it
+
+This bumps the version (`major`, `minor`, `patch` or an exact version like `2.7.0`), dates the changelog section, regenerates the translation templates, commits "Chyrp X.Y.Z", builds and verifies the archives, pushes the commit and the tag `vX.Y.Z`, and creates the GitHub release with the changelog section as its notes. It asks you to type the version before publishing; `--yes` skips that, and `--draft` creates a draft release you publish on GitHub yourself. See `tools/publish.sh --help` for all options.
+
+Contributing
+============
+
+Contributions are welcome: fork the repository, make your changes on a branch, and open a pull request. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+License
+=======
+
+Chyrp is free software under the MIT license; see [COPYING](COPYING).

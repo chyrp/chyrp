@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    HTTP tests for a running Chyrp install. Run with `composer test` from the project root.
+
+    Environment variables:
+      CHYRP_TEST_URL       Site to test (default: the ddev site below).
+      CHYRP_TEST_LOGIN     An administrator's username; tests that need it are skipped without it.
+      CHYRP_TEST_PASSWORD  That administrator's password.
+
+    Tests create their own posts and pages and delete them afterwards. They never
+    change settings or touch content they didn't create.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="http">
+            <directory>http</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="CHYRP_TEST_URL" value="https://chyrp-relaunch.ddev.site" force="false"/>
+    </php>
+</phpunit>

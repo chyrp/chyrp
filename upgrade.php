@@ -22,8 +22,8 @@
     define('INSTALLING',   false);
     define('TESTER',       true);
     define('INDEX',        false);
-    define('MAIN_DIR',     dirname(__FILE__));
-    define('INCLUDES_DIR', dirname(__FILE__)."/includes");
+    define('MAIN_DIR',     __DIR__);
+    define('INCLUDES_DIR', __DIR__ ."/includes");
     define('MODULES_DIR',  MAIN_DIR."/modules");
     define('FEATHERS_DIR', MAIN_DIR."/feathers");
     define('THEMES_DIR',   MAIN_DIR."/themes");
@@ -281,31 +281,31 @@
 
     /**
      * Function: download_new_version
-     * Downloads the newest version of chyrp 
+     * Downloads the newest version of chyrp
      */
     function download_new_version() {
         $version = file_get_contents("http://chyrp.net/api/1/version.php");
-        
+
         if (version_compare($version, CHYRP_VERSION, "<="))
             return;
 
         $e = 0;
         # delete everything from 2 versions back
         if (is_dir("old"))
-            if (!rmdir("old")) 
+            if (!rmdir("old"))
                 echo __("Please manually delete the directory root/updates");
                 $e = 1;
 
         if (is_dir("updates"))
-            if (!rmdir("updates")) 
+            if (!rmdir("updates"))
                 echo __("Please manually delete the directory root/updates");
                 $e = 1;
 
-        if (!mkdir("updates")) 
+        if (!mkdir("updates"))
             echo __("Please manually create the directory root/updates");
             $e = 1;
 
-        if (!mkdir("old")) 
+        if (!mkdir("old"))
             echo __("Please manually create the directory root/old");
             $e = 1;
 
@@ -353,7 +353,7 @@
                         echo __("Please manually copy the file root/old/includes/config.yaml.php to root/includes/config.yaml.php");
 
                 if (is_dir("updates"))
-                    if (!rmdir("updates")) 
+                    if (!rmdir("updates"))
                         echo __("Please manually delete the directory root/updates");
             }
         }
@@ -1104,10 +1104,11 @@
                                             `login` varchar(64) DEFAULT '',
                                             `password` varchar(60) DEFAULT NULL,
                                             `full_name` varchar(250) DEFAULT '',
+                                            `bio` varchar(250) DEFAULT '',
                                             `email` varchar(128) DEFAULT '',
                                             `website` varchar(128) DEFAULT '',
-                                            `group_id` int(11) DEFAULT '0',
                                             `approved` BOOLEAN DEFAULT '1',
+                                            `group_id` int(11) DEFAULT '0',
                                             `joined_at` datetime DEFAULT NULL,
                                             PRIMARY KEY (`id`),
                                             UNIQUE KEY `login` (`login`)
@@ -1140,7 +1141,7 @@
             return;
 
         echo __("Adding approved column to users table...").
-             test(SQL::current()->query("ALTER TABLE __users ADD approved BOOLEAN DEFAULT '1' AFTER group_id"));
+             test(SQL::current()->query("ALTER TABLE __users ADD approved BOOLEAN DEFAULT '1' BEFORE group_id"));
     }
 
     /**
@@ -1177,10 +1178,11 @@
                                             `login` varchar(64) DEFAULT '',
                                             `password` varchar(60) DEFAULT NULL,
                                             `full_name` varchar(250) DEFAULT '',
+                                            `bio` varchar(250) DEFAULT '',
                                             `email` varchar(128) DEFAULT '',
                                             `website` varchar(128) DEFAULT '',
-                                            `group_id` int(11) DEFAULT '0',
                                             `approved` tinyint(1) DEFAULT '1',
+                                            `group_id` int(11) DEFAULT '0',
                                             `joined_at` datetime DEFAULT NULL,
                                             PRIMARY KEY (`id`),
                                             UNIQUE KEY `login` (`login`)
@@ -1200,6 +1202,64 @@
         }
 
         echo " -".test(true);
+    }
+
+    /**
+     * Function: pages_public_column
+     * Adds the @public@ column to the "pages" table.
+     *
+     * Versions: 2.5 => Chyrp 2.6
+     */
+    function pages_public_column() {
+        if (SQL::current()->query("SELECT public FROM __pages"))
+            return;
+
+        echo __("Adding public column to pages table...").
+             test(SQL::current()->query("ALTER TABLE __pages ADD public BOOLEAN DEFAULT '1' AFTER body"));
+    }
+
+    /**
+     * Function: add_view_page_permission
+     * Adds the "View Pages" permission to the Groups table.
+     *
+     * Versions: 2.5 => Chyrp 2.6
+     */
+    function add_view_page_permission() {
+        if (SQL::current()->count("permissions", array("id" => "view_page", "group_id" => 0)))
+            return; # Permission already exists.
+
+        echo _f("Inserting permission \"%s\"...", "View Pages").
+            test(SQL::current()->insert("permissions",
+                                             array("id" => "view_page",
+                                                   "name" => "View Pages")));
+    }
+
+    /**
+     * Function: add_user_bio_column
+     * Adds the @bio@ column on the "users" table.
+     *
+     * Versions: 2.5 => 2.6
+     */
+    function add_user_bio_column() {
+        if (SQL::current()->query("SELECT bio FROM __users"))
+            return;
+
+        echo __("Adding bio column to users table...").
+             test(SQL::current()->query("ALTER TABLE __users ADD bio varchar(250) DEFAULT '' AFTER full_name"));
+    }
+
+    /**
+     * Function: add_user_avatar_column
+     * Adds the @avatar@ column on the "users" table.
+     *
+     * Versions: 2.5 => 2.6
+     */
+    function add_user_avatar_column() {
+        if (SQL::current()->query("SELECT avatar FROM __users"))
+            return;
+
+        echo __("Adding avatar column to users table...").
+             test(SQL::current()->query("ALTER TABLE __users ADD avatar VARCHAR(250) DEFAULT NULL"));
     }
 
 ?>
@@ -1239,6 +1299,7 @@
                 font-size: 3em;
                 margin: 1em 0 .5em;
                 text-align: center;
+                line-height: 1;
             }
             h1.first {
                 margin-top: .25em;
@@ -1342,8 +1403,14 @@
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
 
+        // Added in 2.6
+        Config::fallback("default_post_status", "public");
+
         Config::remove("rss_posts");
         Config::remove("time_offset");
+
+        // Added in 2.6
+        Config::fallback("check_updates_last", 0);
 
         move_upload();
 
@@ -1400,6 +1467,14 @@
         update_user_password_column();
 
         add_user_approved_column();
+
+        pages_public_column();
+
+        add_view_page_permission();
+
+        add_user_bio_column();
+
+        add_user_avatar_column();
 
         # Perform Module/Feather upgrades.
 

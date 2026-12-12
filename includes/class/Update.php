@@ -9,20 +9,25 @@
          * Loads the update XML file.
          */
         private static function xml() {
-            $xml = simplexml_load_string(get_remote("http://chyrp.net/update.xml"));
-            return $xml;
+            return @simplexml_load_string(get_remote("https://chyrp.net/update.xml"));
         }
 
         /**
          * Function: check_update
-         * Checks if the a new version of Chyrp is available.
+         * Checks if a new version of Chyrp is available.
          */
         public static function check_update() {
-            if (!Config::current()->check_updates)
+            $config = Config::current();
+            $curver = CHYRP_VERSION;
+
+            if (!$config->check_updates)
                 return;
 
-            $xml = self::xml();
-            $curver = CHYRP_VERSION;
+            if (!$xml = self::xml())
+                return;
+
+            if ((time() - $config->check_updates_last) < 86400 )
+                return; # Check for updates once per day
 
             foreach ($xml->channel->item as $item) {
                 $newver = $item->version;
@@ -34,6 +39,8 @@
                     break;
                 }
             }
+
+            $config->set("check_updates_last", time());
 
             return $return;
         }
@@ -94,7 +101,7 @@
          * Grabs update off the server.
          */
         public static function get_update() {
-            if (self::check_update() == false)
+            if (self::check_update() === false)
                 $message = __("<h2>Chyrp is up to date!</h2>");
             else {
                 $ch = curl_init(self::update_url());
@@ -104,7 +111,7 @@
                 $filedata = curl_exec($ch);
                 curl_close($ch);
                 file_put_contents(MAIN_DIR."/update.zip", $filedata);
-                
+
                 if (file_exists(MAIN_DIR."/update.zip"))
                     $message = __("<h2>File downloaded!</h2>");
 

@@ -1,0 +1,155 @@
+<?php
+
+namespace Chyrp\Tests;
+
+/**
+ * Base class for HTTP tests against a running Chyrp install (see phpunit.xml).
+ * Everything a test creates is named with a unique marker and deleted afterwards.
+ */
+abstract class TestCase extends \PHPUnit\Framework\TestCase
+{
+    private static ?Client $admin = null;
+    private static ?string $hash = null;
+
+    /** @var array<int, array{string, int}> [type, id] of everything created, for cleanup. */
+    private static array $created = [];
+
+    protected static function baseUrl(): string
+    {
+        return rtrim((string) getenv("CHYRP_TEST_URL"), "/");
+    }
+
+    /** A fresh, logged-out session. */
+    protected function guest(): Client
+    {
+        return new Client(self::baseUrl());
+    }
+
+    /** A logged-in administrator session (shared per run); skips the test without credentials. */
+    protected function admin(): Client
+    {
+        $login = getenv("CHYRP_TEST_LOGIN");
+        $password = getenv("CHYRP_TEST_PASSWORD");
+        if (!$login or $password === false)
+            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+
+        if (self::$admin === null) {
+            $client = new Client(self::baseUrl());
+            $client->get("/?action=login");
+            $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            if ($response->status !== 302)
+                $this->fail("Logging in as $login failed (HTTP {$response->status}).");
+            self::$admin = $client;
+        }
+        return self::$admin;
+    }
+
+    /** The admin security hash that forms must send back. */
+    protected function hash(): string
+    {
+        if (self::$hash === null) {
+            self::$hash = $this->page($this->admin(), "/admin/?action=write_post")->inputValue("hash")
+                ?? $this->fail("No security hash on the write page.");
+        }
+        return self::$hash;
+    }
+
+    /** A unique, recognisable name for things a test creates; it ends in a random token. */
+    protected static function marker(string $label): string
+    {
+        return "Chyrp test ".$label." ".bin2hex(random_bytes(4));
+    }
+
+    /**
+     * The random token at the end of a marker. Use it to find a title in HTML: themes may
+     * change the spacing of titles (e.g. a non-breaking space before the last word).
+     */
+    protected static function token(string $marker): string
+    {
+        return substr($marker, strrpos($marker, " ") + 1);
+    }
+
+    /** GETs a page and checks it is a clean 200: the expected status and no PHP errors. */
+    protected function page(Client $client, string $path, int $status = 200): Response
+    {
+        $response = $client->get($path);
+        $this->assertCleanResponse($response, $status);
+        return $response;
+    }
+
+    protected function assertCleanResponse(Response $response, int $status = 200): void
+    {
+        $this->assertSame($status, $response->status, "Unexpected HTTP status for {$response->url}");
+        $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
+    }
+
+    /** Creates a text post as the admin and returns its id. */
+    protected function createPost(string $title, string $body, string $status = "public"): int
+    {
+        $now = date("Y-m-d H:i:s");
+        $response = $this->admin()->post("/admin/?action=add_post", [
+            "feather" => "text", "hash" => $this->hash(), "title" => $title, "body" => $body,
+            "status" => $status, "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ]);
+        $this->assertSame(302, $response->status, "Creating post \"$title\" didn't redirect.");
+        return $this->remember("post", $this->findId("post", $title));
+    }
+
+    /** Creates a page as the admin and returns its id. */
+    protected function createPage(string $title, string $body): int
+    {
+        $response = $this->admin()->post("/admin/?action=add_page", [
+            "hash" => $this->hash(), "title" => $title, "body" => $body, "parent_id" => "0",
+            "public" => "on", "show_in_list" => "on", "slug" => "",
+        ]);
+        $this->assertSame(302, $response->status, "Creating page \"$title\" didn't redirect.");
+        return $this->remember("page", $this->findId("page", $title));
+    }
+
+    protected function deletePost(int $id): void
+    {
+        $this->destroy("post", $id);
+    }
+
+    protected function deletePage(int $id): void
+    {
+        $this->destroy("page", $id);
+    }
+
+    /** Finds the id of a post or page by its title's unique token in the admin's Manage lists. */
+    private function findId(string $type, string $title): int
+    {
+        $token = self::token($title);
+        $list = $this->page($this->admin(), "/admin/?action=manage_{$type}s&query=".urlencode($token));
+        preg_match_all('~<tr id="'.$type.'_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote($token, "~").'~',
+                       $list->body, $matches);
+        if (count($matches[1]) !== 1)
+            $this->fail("Expected one $type matching \"$token\" in Manage, found ".count($matches[1]).".");
+        return (int) $matches[1][0];
+    }
+
+    private function remember(string $type, int $id): int
+    {
+        self::$created[] = [$type, $id];
+        return $id;
+    }
+
+    private function destroy(string $type, int $id): void
+    {
+        $response = $this->admin()->post("/admin/?action=destroy_$type",
+                                         ["id" => (string) $id, "hash" => $this->hash(), "destroy" => "indubitably"]);
+        $this->assertSame(302, $response->status, "Deleting $type $id didn't redirect.");
+        self::$created = array_values(array_filter(self::$created, fn($item) => $item !== [$type, $id]));
+    }
+
+    /** Deletes anything a test created but didn't delete itself (e.g. after a failure). */
+    public static function tearDownAfterClass(): void
+    {
+        if (self::$admin === null or self::$hash === null)
+            return;
+        foreach (self::$created as [$type, $id])
+            self::$admin->post("/admin/?action=destroy_$type",
+                               ["id" => (string) $id, "hash" => self::$hash, "destroy" => "indubitably"]);
+        self::$created = [];
+    }
+}

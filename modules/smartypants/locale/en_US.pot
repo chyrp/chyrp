@@ -1,14 +1,14 @@
-# Chyrp v2.5 Translation File.
-# Copyright (C) 2013 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.5 package.
+# Chyrp v2.6 Translation File.
+# Copyright (C) 2026 Chyrp Team
+# This file is distributed under the same license as the Chyrp v2.6 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.5\n"
+"Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2013-12-27 18:14+0000\n"
+"POT-Creation-Date: 2026-12-12 22:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,10 +18,10 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: modules/smartypants/info.yaml:1
-msgid "A SmartyPants wrapper for posts, pages, and comments. Uses <a href=\"http://michelf.com/projects/php-smartypants/\">SmartyPants Typographer 1.0</a>."
+msgid "SmartyPants"
 msgstr ""
 
-#: modules/smartypants/info.yaml:3
-msgid "SmartyPants"
+#: modules/smartypants/info.yaml:4
+msgid "A SmartyPants wrapper for posts, pages, and comments. Uses <a href=\"http://michelf.ca/projects/php-smartypants/\">SmartyPants Typographer 1.0.1</a>."
 msgstr ""
 
