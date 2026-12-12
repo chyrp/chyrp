@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-12 23:11+0000\n"
+"POT-Creation-Date: 2026-12-12 23:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -1391,7 +1391,7 @@ msgstr ""
 #: includes/controller/Main.php:616
 #: includes/controller/Main.php:652
 #: includes/controller/Main.php:667
-#: includes/controller/Main.php:889
+#: includes/controller/Main.php:891
 #: includes/helpers.php:1327
 #: includes/helpers.php:1329
 #: includes/helpers.php:1540
@@ -1949,12 +1949,12 @@ msgid "Extend"
 msgstr ""
 
 #: includes/controller/Admin.php:2566
-#: includes/controller/Main.php:880
+#: includes/controller/Main.php:882
 msgid "Template Missing"
 msgstr ""
 
 #: includes/controller/Admin.php:2566
-#: includes/controller/Main.php:880
+#: includes/controller/Main.php:882
 #, php-format
 msgid "Couldn't load template: <code>%s</code>"
 msgstr ""
