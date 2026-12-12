@@ -1,0 +1,17 @@
+{
+  "name": "chyrp-assets",
+  "private": true,
+  "description": "Build tooling for Chyrp's bundled browser libraries. Only needed to update them; built files are committed.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.js"
+  },
+  "devDependencies": {
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1",
+    "esbuild": "0.28.2"
+  }
+}

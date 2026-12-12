@@ -11,3 +11,5 @@ themes/*
 
 .idea/
 .vscode/
+
+node_modules/
