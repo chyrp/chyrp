@@ -1,0 +1,67 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/** Pages a visitor sees, without logging in. */
+final class PublicPagesTest extends TestCase
+{
+    public function testIndex(): void
+    {
+        $response = $this->page($this->guest(), "/");
+        $this->assertStringContainsString("</html>", $response->body);
+    }
+
+    public function testFeedIsAtom(): void
+    {
+        $response = $this->page($this->guest(), "/?action=feed");
+        $this->assertStringStartsWith("application/atom+xml", (string) $response->header("content-type"));
+        $this->assertNotFalse(@simplexml_load_string($response->body), "The feed is not well-formed XML.");
+    }
+
+    public function testArchives(): void
+    {
+        $guest = $this->guest();
+        $this->page($guest, "/?action=archive");
+        $this->page($guest, "/?action=archive&year=".date("Y"));
+        $this->page($guest, "/?action=archive&year=".date("Y")."&month=".date("m"));
+        $this->page($guest, "/?action=archive&year=".date("Y")."&month=".date("m")."&day=".date("d"));
+    }
+
+    public function testSearchWithoutResults(): void
+    {
+        $this->page($this->guest(), "/?action=search&query=".urlencode(self::marker("nothing")));
+    }
+
+    public function testLoginPage(): void
+    {
+        $response = $this->page($this->guest(), "/?action=login");
+        $this->assertStringContainsString('name="password"', $response->body);
+    }
+
+    public function testUnknownActionIs404(): void
+    {
+        $this->assertSame(404, $this->guest()->get("/?action=rghtueighntrwiu5ytn5ueygn")->status);
+    }
+
+    public function testUnknownPathIs404(): void
+    {
+        $this->assertSame(404, $this->guest()->get("/rghtueighntrwiu5ytn5ueygn/")->status);
+    }
+
+    public function testBundledScriptsAreServed(): void
+    {
+        $guest = $this->guest();
+        foreach (["jquery.js" => "jQuery v3.", "plugins.js" => "jQuery UI"] as $file => $expected) {
+            $response = $guest->get("/includes/lib/gz.php?file=".$file);
+            $this->assertSame(200, $response->status, $file);
+            $this->assertStringContainsString($expected, substr($response->body, 0, 400), $file);
+        }
+    }
+
+    public function testAdminRequiresLogin(): void
+    {
+        $this->assertSame(403, $this->guest()->get("/admin/")->status);
+    }
+}

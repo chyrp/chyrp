@@ -17,5 +17,5 @@
 /STYLE               export-ignore
 
 /setuptx.py          export-ignore
-/tester.rb           export-ignore
+/tests               export-ignore
 /triggers_list       export-ignore

@@ -19,3 +19,7 @@ node_modules/
 
 # Release archives built by tools/release.sh.
 /dist/
+
+# Test dependencies and caches.
+/tests/vendor/
+/tests/.phpunit.cache/

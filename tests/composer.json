@@ -1,0 +1,21 @@
+{
+    "name": "chyrp/tests",
+    "description": "HTTP tests for Chyrp, run against a running install. Developer-only; not part of releases.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4.1",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "phpunit/phpunit": "13.4.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chyrp\\Tests\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {}
+    }
+}
