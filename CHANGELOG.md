@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Stardust theme
+
+- **Works on phones and tablets.** The layout adapts to the screen: up to
+  940 px wide on large screens, and one column on narrow ones, with the
+  sidebar below the posts. Images, video, code blocks and form fields stay
+  within the column, and the audio player fits small screens (its volume
+  slider is hidden there).
+- **Larger text.** Body text goes from 11 px to 15 px, and post text from
+  12 px to 16.5 px.
+
 ## 2.6.0 — 2026-12-12
 
 Chyrp 2.6 brings the 2.x series to current PHP and MySQL/MariaDB, replaces the

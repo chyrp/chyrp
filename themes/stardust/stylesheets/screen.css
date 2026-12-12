@@ -12,17 +12,25 @@ a { text-decoration: none; color: inherit; }
 html {
     font-size: 62.5%;
     height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 body {
     background-color: #fff;
     color: #111;
-    font: normal 1.1em/1.5em 'Helvetica Neue', Helvetica, Arial, Verdana, sans-serif;
+    font: normal 1.5em/1.55 'Helvetica Neue', Helvetica, Arial, Verdana, sans-serif;
     margin: 0;
     height: 100%;
 }
 
 pre {
-    font-size: 10px;
+    font-size: .85em;
+    overflow-x: auto;
 }
 code {
     font-family: monospace;
@@ -176,9 +184,10 @@ input[type="file"] {
 input[type="text"],
 input[type="password"] {
     width: 20em;
+    max-width: 100%;
 }
 textarea.wide {
-    width: 432px;
+    width: 100%;
 }
 input.big {
     font-size: 1.5em;
@@ -192,8 +201,8 @@ div#controls {
 }
 div#controls ul {
     margin: 0 auto;
-    padding: .4em;
-    width: 660px;
+    max-width: 940px;
+    padding: .4em 1.25em;
 }
 div#controls ul li {
     background: none;
@@ -220,22 +229,29 @@ div#controls ul li.close a:hover {
 }
 
 div#wrapper {
-    width: 660px;
+    display: flex;
+    align-items: flex-start;
+    gap: 2.5em;
+    max-width: 940px;
     margin: 2em auto;
-    padding: 0 0 1em 0;
+    padding: 0 1.25em 1em;
+}
+div#wrapper > .clear {
+    display: none;
 }
 
 div#content {
-    width: 440px;
-    float: left;
+    flex: 1 1 0;
+    min-width: 0;
+    order: 1;
 }
 
 div#sidebar {
     background: url('../images/dots-grey.gif') top left repeat;
-    float: right;
+    flex: 0 0 15em;
     margin: 0 0 2em 0;
+    order: 2;
     padding: 1.5em 1em;
-    width: 165px;
 }
 div#sidebar a:link,
 div#sidebar a:visited {
@@ -257,7 +273,7 @@ div#sidebar input#search {
     background-color: #fff;
     border: 0;
     margin: -5px auto 0;
-    width: 150px;
+    width: 100%;
     padding: .4em .7em;
     display: block;
 }
@@ -274,7 +290,8 @@ div#header {
 }
 div#header .header_box {
     margin: auto;
-    width: 660px;
+    max-width: 940px;
+    padding: 0 1.25em;
 }
 div#header h1 {
     margin-bottom: .2em;
@@ -572,7 +589,7 @@ div.page span.controls {
     border: none;
     color: #eee;
     padding: .4em;
-    width: 410px;
+    width: 100%;
 }
 .inline_edit .more_options_link:link {
     color: #5B7C99;
@@ -731,4 +748,75 @@ span.waiting {
     font-weight: bold;
     color: #666;
     float: right;
+}
+
+/* Media never wider than the column */
+div.post img,
+div.page img,
+div.post video,
+div.post iframe,
+div.post embed,
+div.post object {
+    max-width: 100%;
+}
+div.post img,
+div.page img {
+    height: auto;
+}
+/* The audio/video player skin is laid out for content-box sizing. */
+div.post div.jp-audio,
+div.post div.jp-audio *,
+div.post div.jp-video,
+div.post div.jp-video * {
+    box-sizing: content-box;
+}
+div.post div.jp-audio,
+div.post div.jp-video {
+    max-width: 100%;
+}
+div.post div.jp-audio ul.jp-controls {
+    width: auto;
+}
+
+/* Phones and narrow tablets: one column, sidebar below the content */
+@media (max-width: 760px) {
+    div#header {
+        padding: 1.25em 0 .5em;
+        margin: 0 0 1.5em;
+    }
+    div#header h1 {
+        font-size: 2em;
+    }
+    div#header h2 {
+        font-size: 1.5em;
+    }
+    div#wrapper {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        margin-top: 1.5em;
+    }
+    div#sidebar {
+        flex: none;
+    }
+    div.post h2.title {
+        font-size: 1.75em;
+    }
+    .inline_edit .more_options p {
+        float: none;
+        width: 100%;
+    }
+    /* Leave the progress bar room: volume is on the device anyway. */
+    div.post div.jp-audio div.jp-volume-bar,
+    div.post div.jp-audio a.jp-volume-max {
+        display: none !important;   /* jPlayer sets inline display styles */
+    }
+    div.post div.jp-audio div.jp-type-single a.jp-mute,
+    div.post div.jp-audio div.jp-type-single a.jp-unmute {
+        right: 20px;
+    }
+    div.post div.jp-audio div.jp-type-single div.jp-progress,
+    div.post div.jp-audio div.jp-type-single div.jp-time-holder {
+        right: 55px;
+    }
 }
