@@ -124,11 +124,14 @@ To update a library, change its version in `composer.json` or `package.json`, ru
 
 ## Tests
 
-The tests send real HTTP requests to a running Chyrp site, by default the DDEV one. They create their own posts and pages and delete them afterwards, and never change settings.
+There are two kinds of tests, both run by `composer test` (they need PHP 8.4 or newer):
 
-    CHYRP_TEST_LOGIN=admin CHYRP_TEST_PASSWORD=… composer test
+* **Unit tests** (`tests/unit/`) check Chyrp's own PHP code directly, without a database, a running site or the network. Run only these with `composer test -- --testsuite unit`.
+* **HTTP tests** (`tests/http/`) send real requests to a running Chyrp site, by default the DDEV one. They create their own posts and pages and delete them afterwards, and never change settings.
 
-Set `CHYRP_TEST_URL` to test another site. Without a login, only the tests for visitors run. The tests need PHP 8.4 or newer.
+      CHYRP_TEST_LOGIN=admin CHYRP_TEST_PASSWORD=… composer test
+
+  Set `CHYRP_TEST_URL` to test another site. Without a login, only the tests for visitors run.
 
 ## Releasing
 

@@ -280,86 +280,6 @@
     }
 
     /**
-     * Function: download_new_version
-     * Downloads the newest version of chyrp
-     */
-    function download_new_version() {
-        $version = file_get_contents("http://chyrp.net/api/1/version.php");
-
-        if (version_compare($version, CHYRP_VERSION, "<="))
-            return;
-
-        $e = 0;
-        # delete everything from 2 versions back
-        if (is_dir("old"))
-            if (!rmdir("old"))
-                echo __("Please manually delete the directory root/updates");
-                $e = 1;
-
-        if (is_dir("updates"))
-            if (!rmdir("updates"))
-                echo __("Please manually delete the directory root/updates");
-                $e = 1;
-
-        if (!mkdir("updates"))
-            echo __("Please manually create the directory root/updates");
-            $e = 1;
-
-        if (!mkdir("old"))
-            echo __("Please manually create the directory root/old");
-            $e = 1;
-
-        $files = array("includes",
-                       "admin",
-                       "index.php",
-                       "upgrade.php",
-                       "modules",
-                       "feathers",
-                       "themes");
-        if ($e == 0) {
-            foreach ($files as $file)
-                if (file_exists($file)) {
-                   # move stuff to the old dir so we can download the new one
-                   rename($file, "old/".$file);
-                   if (!rename($file, "old/".$file))
-                        echo __("Please move the file at root/".$file." to root/old/".$file);
-                }
-
-            $fp = fopen ("updates/latest.zip", "w+");
-            $ch = curl_init("http://chyrp.net/releases/chyrp_v".$version.".zip"); # Here is the file we are downloading
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
-            curl_setopt($ch, CURLOPT_FILE, $fp);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 50);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-            curl_exec($ch);
-            curl_close($ch);
-            fclose($fp);
-            if (function_exists("zip_open")) {
-                $zip = new ZipArchive();
-                $x = $zip->open("updates/latest.zip");
-                if ($x === true) {
-                    $zip->extractTo("updates/");
-                    $zip->close();
-                    unlink("updates/latest.zip");
-                }
-
-                foreach($files as $file)
-                    if (file_exists("updates/chyrp/".$file))
-                       if (!rename("updates/chyrp/".$file, $file))
-                            echo __("Please move the file at root/updates/chyrp/".$file." to root/".$file);
-
-                if (file_exists("old/includes/config.yaml.php"))
-                    if (!copy("old/includes/config.yaml.php", "includes/config.yaml.php"))
-                        echo __("Please manually copy the file root/old/includes/config.yaml.php to root/includes/config.yaml.php");
-
-                if (is_dir("updates"))
-                    if (!rmdir("updates"))
-                        echo __("Please manually delete the directory root/updates");
-            }
-        }
-    }
-
-    /**
      * Function: tweets_to_posts
      * Enacts the "tweet" to "post" rename.
      *
@@ -1268,6 +1188,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
     <head>
         <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title><?php echo __("Chyrp Upgrader"); ?></title>
         <style type="text/css" media="screen">
             html, body, ul, ol, li,
@@ -1279,20 +1200,21 @@
             }
             html {
                 font-size: 62.5%;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
             }
             body {
-                font: 1.25em/1.5em normal Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
                 color: #626262;
                 background: #e8e8e8;
                 padding: 0 0 5em;
             }
             .window {
-                width: 30em;
+                max-width: 30em;
                 background: #fff;
                 padding: 2em;
                 margin: 5em auto 0;
-                -webkit-border-radius: 2em;
-                -moz-border-radius: 2em;
+                border-radius: 2em;
             }
             h1 {
                 color: #ccc;
@@ -1310,21 +1232,21 @@
             code {
                 color: #06B;
                 font-family: Monaco, monospace;
+                overflow-wrap: anywhere;
             }
             a:link, a:visited {
                 color: #6B0;
             }
             pre.pane {
-                height: 15em;
-                overflow-y: auto;
-                margin: -2.68em -2.68em 4em;
-                padding: 2.5em;
+                font: .85em/1.5 Monaco, monospace;
+                height: 18em;
+                overflow: auto;
+                white-space: pre-wrap;
+                margin: -2.35em -2.35em 3em;   /* the .window padding, in this font size */
+                padding: 2.35em;
                 background: #333;
                 color: #fff;
-                -webkit-border-top-left-radius: 2.5em;
-                -webkit-border-top-right-radius: 2.5em;
-                -moz-border-radius-topleft: 2.5em;
-                -moz-border-radius-topright: 2.5em;
+                border-radius: 2.35em 2.35em 0 0;
             }
             span.yay { color: #0f0; }
             span.boo { color: #f00; }
@@ -1337,12 +1259,11 @@
                 padding: .75em 1em;
                 color: #777;
                 text-shadow: #fff .1em .1em 0;
-                font: 1em normal "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
                 text-decoration: none;
                 border: 0;
                 cursor: pointer;
-                -webkit-border-radius: .5em;
-                -moz-border-radius: .5em;
+                border-radius: .5em;
             }
             button {
                 width: 100%;
@@ -1367,6 +1288,24 @@
             p {
                 margin-bottom: 1em;
             }
+            @media (max-width: 34em) {
+                .window {
+                    margin: 1em;
+                    padding: 1.25em;
+                    border-radius: 1em;
+                }
+                pre.pane {
+                    margin: -1.47em -1.47em 2em;
+                    padding: 1.47em;
+                    border-radius: 1.17em 1.17em 0 0;
+                }
+                h1 {
+                    font-size: 2.25em;
+                }
+                ul, ol {
+                    margin-left: 1.5em;
+                }
+            }
         </style>
     </head>
     <body>
@@ -1374,8 +1313,6 @@
 <?php if ((!empty($_POST) and $_POST['upgrade'] == "yes") or isset($_GET['task']) == "upgrade") : ?>
             <pre class="pane"><?php
         # Begin with file/config upgrade tasks.
-        download_new_version();
-
         fix_htaccess();
 
         remove_beginning_slash_from_post_url();

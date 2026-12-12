@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-12 22:43+0000\n"
+"POT-Creation-Date: 2026-12-12 23:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -48,7 +48,7 @@ msgid "!"
 msgstr ""
 
 #: themes/stardust/content/post.twig:11
-#: themes/stardust/layouts/default.twig:63
+#: themes/stardust/layouts/default.twig:64
 #: themes/stardust/pages/view.twig:21
 #, php-format
 msgid "Page %d of %d"
@@ -304,59 +304,59 @@ msgstr ""
 msgid "Search..."
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:23
+#: themes/stardust/layouts/default.twig:24
 msgid "Write"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:25
+#: themes/stardust/layouts/default.twig:26
 msgid "Write Draft"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:28
+#: themes/stardust/layouts/default.twig:29
 msgid "Add Page"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:31
+#: themes/stardust/layouts/default.twig:32
 msgid "Your Drafts"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:34
+#: themes/stardust/layouts/default.twig:35
 msgid "Admin"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:36
+#: themes/stardust/layouts/default.twig:37
 msgid "Close"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:67
+#: themes/stardust/layouts/default.twig:68
 msgid "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:76
+#: themes/stardust/layouts/default.twig:77
 msgid "Toggle"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:77
+#: themes/stardust/layouts/default.twig:78
 msgid "Stats"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:80
+#: themes/stardust/layouts/default.twig:81
 msgid "Queries:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:81
+#: themes/stardust/layouts/default.twig:82
 msgid "Load Time:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:81
+#: themes/stardust/layouts/default.twig:82
 msgid "seconds"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:84
+#: themes/stardust/layouts/default.twig:85
 msgid "Queries"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:89
+#: themes/stardust/layouts/default.twig:90
 #, php-format
 msgid "Called from <strong>%s</strong> on line <strong>%d</strong> at %ss."
 msgstr ""

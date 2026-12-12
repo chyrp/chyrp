@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    HTTP tests for a running Chyrp install. Run with `composer test` from the project root.
+    Tests for Chyrp. Run with `composer test` from the project root; to run
+    one suite, pass PHPUnit's testsuite option with the suite name (unit or http).
+
+    unit/  Chyrp's own PHP code, without a database, site or network.
+    http/  HTTP tests against a running install.
 
     Environment variables:
       CHYRP_TEST_URL       Site to test (default: the ddev site below).
@@ -18,6 +22,9 @@
          failOnWarning="true"
          failOnRisky="true">
     <testsuites>
+        <testsuite name="unit">
+            <directory>unit</directory>
+        </testsuite>
         <testsuite name="http">
             <directory>http</directory>
         </testsuite>

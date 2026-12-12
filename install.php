@@ -366,6 +366,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
     <head>
         <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Chyrp Installer</title>
         <style type="text/css" media="screen">
             html, body, ul, ol, li,
@@ -377,9 +378,11 @@
             }
             html {
                 font-size: 62.5%;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
             }
             body {
-                font: 1.25em/1.5em normal Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
                 color: #626262;
                 background: #e8e8e8;
                 padding: 0 0 5em;
@@ -389,13 +392,11 @@
                 font-weight: bold;
             }
             input[type="password"], input[type="text"], textarea, select {
-                font-size: 1.25em;
-                width: 23.3em;
+                box-sizing: border-box;
+                font-size: 1.1em;
+                width: 100%;
                 padding: .3em;
                 border: .1em solid #ddd;
-            }
-            textarea {
-                width: 97.75%;
             }
             select {
                 width: 100%;
@@ -428,12 +429,11 @@
                 margin: 0 0 1em 0;
             }
             .window {
-                width: 30em;
+                max-width: 30em;
                 background: #fff;
                 padding: 2em;
                 margin: 5em auto 0;
-                -webkit-border-radius: 2em;
-                -moz-border-radius: 2em;
+                border-radius: 2em;
             }
             h1 {
                 color: #ccc;
@@ -445,6 +445,7 @@
             code {
                 color: #06B;
                 font-family: Monaco, monospace;
+                overflow-wrap: anywhere;
             }
             label {
                 display: block;
@@ -473,12 +474,11 @@
                 padding: .75em 1em;
                 color: #777;
                 text-shadow: #fff .1em .1em 0;
-                font: 1em normal "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
                 text-decoration: none;
                 border: 0;
                 cursor: pointer;
-                -webkit-border-radius: .5em;
-                -moz-border-radius: .5em;
+                border-radius: .5em;
             }
             button {
                 width: 100%;
@@ -503,6 +503,19 @@
             }
             .center {
                 text-align: center;
+            }
+            @media (max-width: 34em) {
+                .window {
+                    margin: 1em;
+                    padding: 1.25em;
+                    border-radius: 1em;
+                }
+                h1 {
+                    font-size: 2.25em;
+                }
+                ol {
+                    margin-left: 1.5em;
+                }
             }
         </style>
         <script src="includes/lib/jquery.js" type="text/javascript" charset="utf-8"></script>

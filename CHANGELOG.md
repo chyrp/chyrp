@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.6.1 — 2026-12-13
+
+### Stardust theme
+
+- **Works on phones and tablets.** The layout adapts to the screen: up to
+  940 px wide on large screens, and one column on narrow ones, with the
+  sidebar below the posts. Images, video, code blocks and form fields stay
+  within the column, and the audio player fits small screens (its volume
+  slider is hidden there).
+- **Larger text.** Body text goes from 11 px to 15 px, and post text from
+  12 px to 16.5 px.
+
+### Update notices
+
+- The admin tells you when a new Chyrp release is out again: it checks
+  GitHub's releases once a day (Settings → General → Check for Updates). The
+  Update page shows the release notes, a download link and the upgrade steps.
+  It used to ask chyrp.net, which no longer exists.
+
+### Security
+
+- Removed the automatic self-update from the upgrader and the admin's Update
+  page. It downloaded code from chyrp.net over plain HTTP, without any
+  verification, and unpacked it into the site; the upgrader's part also put
+  two PHP warnings at the top of every upgrade. Upgrade by hand instead (see
+  the README).
+
+### Fixes
+
+- Chyrp's message pages (such as "Access Denied") fit small screens, use
+  larger text, and no longer load an outdated copy of jQuery over plain HTTP,
+  which browsers blocked on HTTPS sites and which left the page without its
+  Back button.
+- The installer and upgrader fit small screens too, and show their text in
+  the intended Verdana at 15 px (an invalid style left it at 10 px in the
+  browser's default font).
+
 ## 2.6.0 — 2026-12-12
 
 Chyrp 2.6 brings the 2.x series to current PHP and MySQL/MariaDB, replaces the

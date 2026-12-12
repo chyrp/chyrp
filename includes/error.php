@@ -15,18 +15,14 @@
             $body.= "\n"._f("%s on line %d", array($trace["file"], fallback($trace["line"], 0)));
         exit($body."HEY_JAVASCRIPT_THIS_IS_AN_ERROR_JUST_SO_YOU_KNOW");
     }
-
-    $jquery = is_callable(array("Config", "current")) ?
-              Config::current()->url."/includes/lib/gz.php?file=jquery.js" :
-              "http://ajax.googleapis.com/ajax/libs/jquery/1.4.4/jquery.min.js" ;
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Chyrp: <?php echo $title; ?></title>
-        <script src="<?php echo $jquery; ?>" type="text/javascript" charset="utf-8"></script>
         <style type="text/css">
             html, body, ul, ol, li,
             h1, h2, h3, h4, h5, h6,
@@ -37,20 +33,21 @@
             }
             html {
                 font-size: 62.5%;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
             }
             body {
-                font: 1.25em/1.5em normal Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
                 color: #626262;
                 background: #e8e8e8;
                 padding: 0 0 5em;
             }
             .window {
-                width: 30em;
+                max-width: 30em;
                 background: #fff;
                 padding: 2em;
                 margin: 5em auto 0;
-                -webkit-border-radius: 2em;
-                -moz-border-radius: 2em;
+                border-radius: 2em;
             }
             h1 {
                 color: #ccc;
@@ -66,6 +63,7 @@
             code {
                 color: #06B;
                 font-family: Monaco, monospace;
+                overflow-wrap: anywhere;
             }
             ul, ol {
                 margin: 1em 3em;
@@ -81,7 +79,7 @@
             }
             .error {
                 color: #F22;
-                font-size: 12px;
+                font-size: .85em;
             }
             a:link, a:visited {
                 color: #6B0;
@@ -96,10 +94,9 @@
                 padding: .75em 1em;
                 color: #777;
                 text-shadow: #fff 1px 1px 0;
-                font: 1em normal "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
                 text-decoration: none;
-                -webkit-border-radius: .5em;
-                -moz-border-radius: .5em;
+                border-radius: .5em;
             }
             a.big:hover {
                 background: #f5f5f5;
@@ -109,29 +106,39 @@
             }
 <?php if (!logged_in()): ?>
             a.big.back {
-                -webkit-border-top-right-radius: 0 !important;
-                -webkit-border-bottom-right-radius: 0 !important;
-                width: 42%;
+                border-top-right-radius: 0 !important;
+                border-bottom-right-radius: 0 !important;
+                box-sizing: border-box;
+                width: 48%;
                 float: left;
             }
             a.big.login {
                 float: right;
                 text-align: right;
-                -webkit-border-top-left-radius: 0 !important;
-                -webkit-border-bottom-left-radius: 0 !important;
+                border-top-left-radius: 0 !important;
+                border-bottom-left-radius: 0 !important;
                 background: #f5f5f5;
-                width: 42%;
+                box-sizing: border-box;
+                width: 48%;
             }
 <?php endif; ?>
             .clear {
                 clear: both;
             }
+            @media (max-width: 34em) {
+                .window {
+                    margin: 1em;
+                    padding: 1.25em;
+                    border-radius: 1em;
+                }
+                h1 {
+                    font-size: 2.25em;
+                }
+                ul, ol {
+                    margin: 1em 0 1em 1.5em;
+                }
+            }
         </style>
-        <script type="text/javascript" charset="utf-8">
-            $(function(){
-                $('<a class="big back" href="javascript:history.back()">&larr; <?php echo __("Back"); ?></a>').insertBefore(".clear.last")
-            })
-        </script>
     </head>
     <body>
         <div class="window">
@@ -150,6 +157,7 @@
             <?php if (class_exists("Route") and !logged_in() and $body != __("Route was initiated without a Controller.")): ?>
                 <a href="<?php echo url("login", MainController::current()); ?>" class="big login"><?php echo __("Log In"); ?> &rarr;</a>
             <?php endif; ?>
+                <a class="big back" href="javascript:history.back()">&larr; <?php echo __("Back"); ?></a>
                 <div class="clear last"></div>
             </div>
         </div>
