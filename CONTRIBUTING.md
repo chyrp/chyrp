@@ -12,7 +12,7 @@ Another method of grabbing Chyrp and staying up to date with its development, is
             To do this you must have Git installed.
 
 * Initial clone:
-            <pre><code>git clone https://github.com/chyrp/chyrp.git</code></pre>
+            <pre><code>git clone git@github.com:chyrp/chyrp.git</code></pre>
 * Stay updated:
             <pre><code>git pull # and then run upgrade.php</code></pre>
 
