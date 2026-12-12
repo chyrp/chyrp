@@ -1,5 +1,5 @@
 # Chyrp v2.5 Translation File.
-# Copyright (C) 2013 Chyrp Team
+# Copyright (C) 2026 Chyrp Team
 # This file is distributed under the same license as the Chyrp v2.5 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.5\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2013-12-27 18:14+0000\n"
+"POT-Creation-Date: 2026-12-12 22:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,39 +18,43 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: modules/submission/info.yaml:1
+msgid "Submission"
+msgstr ""
+
+#: modules/submission/info.yaml:4
 msgid "Add feature to allow visitors submit content for your blog."
 msgstr ""
 
-#: modules/submission/submission.php:45
+#: modules/submission/info.yaml:7
+msgid "Please remember to update the permission settings for each group."
+msgstr ""
+
+#: modules/submission/pages/submit.php:4
 msgid "Submit a Text Post"
 msgstr ""
 
-#: modules/submission/submission.php:30
-msgid "Invalid security key."
+#: modules/submission/pages/submit.php:8
+msgid "Title"
 msgstr ""
 
-#: modules/submission/submission.php:33
-msgid "Post body can't be empty!"
+#: modules/submission/pages/submit.php:11
+msgid "Body"
 msgstr ""
 
-#: modules/submission/submission.php:25
-msgid "You do not have sufficient privileges to submit articles."
+#: modules/submission/pages/submit.php:18
+#, php-format
+msgid "I accept the <a href=\"%s\" target=\"_blank\">Terms of Submission</a>"
 msgstr ""
 
-#: modules/submission/info.yaml:8
-msgid "Submission"
+#: modules/submission/pages/submit.php:36
+msgid "Submit"
 msgstr ""
 
 #: modules/submission/submission.php:5
 msgid "Submit Aritcles"
 msgstr ""
 
-#: modules/submission/submission.php:25
-#: modules/submission/submission.php:30
-msgid "Access Denied"
-msgstr ""
-
-#: modules/submission/info.yaml:3
-msgid "Please remember to update the permission settings for each group."
+#: modules/submission/submission.php:41
+msgid "Thank you for your submission. "
 msgstr ""
 
