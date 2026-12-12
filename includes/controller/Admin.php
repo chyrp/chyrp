@@ -2311,7 +2311,8 @@
          * Sets the $title and $body for various help IDs.
          */
         public function help() {
-            list($title, $body) = Trigger::current()->call("help_".$_GET['id']);
+            $help = Trigger::current()->call("help_".$_GET['id']);
+            list($title, $body) = is_array($help) ? $help : array(null, null);
 
             switch($_GET['id']) {
                 case "filtering_results":
