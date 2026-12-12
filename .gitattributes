@@ -1,0 +1,25 @@
+# Files for developing Chyrp, left out of release archives (`git archive`,
+# GitHub's "Source code" downloads, tools/release.sh).
+
+/.ddev               export-ignore
+/.tx                 export-ignore
+/.vscode             export-ignore
+/.gitattributes      export-ignore
+/.gitignore          export-ignore
+/tools               export-ignore
+
+/package.json        export-ignore
+/package-lock.json   export-ignore
+/composer.json       export-ignore
+/composer.lock       export-ignore
+
+/CONTRIBUTING.md     export-ignore
+/STYLE               export-ignore
+
+/gettext.rb          export-ignore
+/update_gettext      export-ignore
+/sanitize.py         export-ignore
+/setuptx.py          export-ignore
+/tester.rb           export-ignore
+/triggers.rb         export-ignore
+/triggers_list       export-ignore
