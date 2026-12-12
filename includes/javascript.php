@@ -14,7 +14,7 @@ $(function(){
     })<?php echo "\n\n\n\n"; # Balance out the line numbers in this script and in the output to help debugging. ?>
 
     $(".toggle_admin").click(function(){
-        if (!$("#admin_bar:visible, #controls:visible").size())
+        if (!$("#admin_bar:visible, #controls:visible").length)
             Cookie.destroy("hide_admin")
         else
             Cookie.set("hide_admin", "true", 30)

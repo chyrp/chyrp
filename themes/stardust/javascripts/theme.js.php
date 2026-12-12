@@ -23,7 +23,7 @@ $(function(){
             placeholder: "<?php echo __("Search...", "theme"); ?>"
         });
 
-    if ($("#debug").size())
+    if ($("#debug").length)
         $("#wrapper").css("padding-bottom", $("#debug").height());
 
     $("#debug .toggle").click(function(){
@@ -40,7 +40,7 @@ $(function(){
         }
     })
 
-    $("input#slug").live("keyup", function(e){
+    $(document).on("keyup", "input#slug", function(e){
         if (/^([a-zA-Z0-9\-\._:]*)$/.test($(this).val()))
             $(this).css("background", "")
         else

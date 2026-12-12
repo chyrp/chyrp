@@ -6,7 +6,7 @@
 ?>
 <!-- --><script>
 $(function(){
-    if ($(".comments:not(:header)").size()) {
+    if ($(".comments:not(:header)").length) {
 <?php if ($config->auto_reload_comments and $config->enable_reload_comments): ?>
         var updater = setInterval("Comment.reload()", <?php echo $config->auto_reload_comments * 1000; ?>);
 <?php endif; ?>
@@ -15,7 +15,7 @@ $(function(){
             $("#add_comment").loader();
         }, success: function(json){
             $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "show_comment", comment_id: json.comment_id, reason: "added" }, function(data) {
-                if ($(".comment_count").size() && $(".comment_plural").size()) {
+                if ($(".comment_count").length && $(".comment_plural").length) {
                     var count = parseInt($(".comment_count:first").text())
                     count++
                     $(".comment_count").text(count)
@@ -78,7 +78,7 @@ var Comment = {
         if ($(".comments:not(:header)").attr("id") == undefined) return;
 
         var id = $(".comments:not(:header)").attr("id").replace(/comments_/, "")
-        if (editing == 0 && notice == 0 && $(".comments:not(:header)").children().size() < <?php echo $config->comments_per_page; ?>) {
+        if (editing == 0 && notice == 0 && $(".comments:not(:header)").children().length < <?php echo $config->comments_per_page; ?>) {
             $.ajax({ type: "post", dataType: "json", url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php", data: "action=reload_comments&post_id="+id+"&last_comment="+$("#last_comment").val(), success: function(json) {
                 $("#last_comment").val(json.last_comment)
                 $.each(json.comment_ids, function(i, id) {
@@ -143,7 +143,7 @@ var Comment = {
                     $(this).remove()
                 })
 
-            if ($(".comment_count").size() && $(".comment_plural").size()) {
+            if ($(".comment_count").length && $(".comment_plural").length) {
                 var count = parseInt($(".comment_count:first").text())
                 count--
                 $(".comment_count").text(count)

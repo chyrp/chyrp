@@ -101,7 +101,7 @@
           return clearInterval(this.interval)
 
       var html = this.textarea.val().replace(/(<|>|&)/g, '&#160;');
-      html = ($.browser.msie) ? html.replace(/\n/g, '<BR>new') : html.replace(/\n/g, '<br>new');
+      html = html.replace(/\n/g, '<br>new');
 
       var fixed = html.replace(/&#160;/g, '&nbsp;');
 
@@ -154,7 +154,7 @@ $.fn.tree = function(options){
       if ($(this).parent().hasClass("sort-dragging"))
         return;
 
-      if (!$(this).parent().find("ul").size())
+      if (!$(this).parent().find("ul").length)
         $(this).parent().append(document.createElement("ul"));
 
       $(this).parent().find("ul:first").append(ui.draggable);
@@ -169,7 +169,7 @@ $.fn.fixsvg = function(){
 		var filename = $(this).attr('src');
 		if ( filename.indexOf(".svg") > -1 ) {
 			var fallback = filename.replace("svg","png");
-			$(this).error(function() {
+			$(this).on("error", function() {
 	    		$(this).off('error'); this.src = fallback;
 			})
     	}
@@ -179,7 +179,7 @@ $.fn.fixsvg = function(){
 // Our custom field expander
 $.fn.expand = function(){
   $(this).each(function(){
-    if ($(this).parent().parent().hasClass("more_options") || $.browser.msie)
+    if ($(this).parent().parent().hasClass("more_options"))
         return
 
     var id = $(this).attr("id")
@@ -202,17 +202,6 @@ $.fn.expand = function(){
       if ( $(dummy).width() > $(this).width() ) $(this).outerWidth("100%")
 
     })
-
-    if ($.browser.safari)
-      $(this).keydown(function(e){
-        $(dummy).text($(this).val() + String.fromCharCode(e.which))
-
-        if (e.which == 8)
-          $(dummy).text($(this).val().substring(0, $(this).val().length - 1))
-
-        if ( $(dummy).width() > $(this).width() ) $(this).outerWidth("100%")
-
-      })
   })
 }
 
@@ -254,9 +243,8 @@ $.fn.loader = function(remove) {
 	    zIndex: 100,
 	    width: $(this).outerWidth(),
 	    height: $(this).outerHeight(),
-	    background: ($.browser.msie) ? "transparent" : "transparent url('"+site_url+"/includes/trans.png')",
+	    background: "transparent url('"+site_url+"/includes/trans.png')",
 	    textAlign: "center",
-	    filter: ($.browser.msie) ? "progid:DXImageTransform.Microsoft.AlphaImageLoader(enabled=true, sizingMethod=scale, src='"+site_url+"/includes/trans.png');" : ""
 	  }).click(function(){ $(this).remove() })
 
 	  return this

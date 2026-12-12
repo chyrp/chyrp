@@ -150,10 +150,10 @@ var Admin = {
             .appendTo(".bookmarklet")
     },
     prepare_previewer: function() {
-        if (!$(".preview_me").size())
+        if (!$(".preview_me").length)
             return
 
-        var feather = ($("#feather").size()) ? $("#feather").val() : ""
+        var feather = ($("#feather").length) ? $("#feather").val() : ""
 
         $(".preview_me").each(function(){
             var id = $(this).attr("id")
@@ -182,7 +182,7 @@ var Admin = {
             .appendTo(".buttons")
     },
     more_options: function(){
-        if ($("#more_options").size()) {
+        if ($("#more_options").length) {
             if (Cookie.get("show_more_options") == "true")
                 var more_options_text = "<?php echo __("&uarr; Fewer Options"); ?>";
             else

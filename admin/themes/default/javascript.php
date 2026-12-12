@@ -199,7 +199,7 @@ var Extend = {
 
         Extend.equalize_lists()
 
-        if ($(".feather").size())
+        if ($(".feather").length)
             <?php $tip = _f("(tip: drag the tabs on the <a href=\\\"%s\\\">write</a> page to reorder them)",
                             array(url("/admin/?action=write"))); ?>
             $(document.createElement("small")).html("<?php echo $tip; ?>").css({
@@ -285,7 +285,7 @@ var Extend = {
                                     })
                                     .css("cursor", "move")
             }
-        } else if ($(".depends_"+ Extend.Drop.extension.name).size()) {
+        } else if ($(".depends_"+ Extend.Drop.extension.name).length) {
             $(".depends_"+ Extend.Drop.extension.name).find(".description").parent().show()
             $(".depends_"+ Extend.Drop.extension.name)
                 .find(".dependencies_list")
@@ -324,7 +324,7 @@ var Extend = {
     draw_conflicts: function(){
         if (!$.support.boxModel ||
             Route.action != "modules" ||
-            (!$(".extend li.conflict").size()))
+            (!$(".extend li.conflict").length))
             return false
 
         $("#conflicts_canvas").remove()
@@ -437,7 +437,7 @@ var Extend = {
     draw_dependencies: function() {
         if (!$.support.boxModel ||
             Route.action != "modules" ||
-            (!$(".extend li.depends").size()))
+            (!$(".extend li.depends").length))
             return false
 
         $("#depends_canvas").remove()
