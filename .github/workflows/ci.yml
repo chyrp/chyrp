@@ -43,17 +43,18 @@ jobs:
       - name: PHP lint
         run: |
           git ls-files -z '*.php' \
-            | xargs -0 -n 1 -P 4 php -d error_reporting='E_ALL&~E_DEPRECATED' -d display_errors=stderr -l > lint.log 2>&1 \
-            || { grep -v '^No syntax errors' lint.log; exit 1; }
-          echo "$(grep -c '^No syntax errors' lint.log) files OK"
+            | xargs -0 -n 1 -P 4 php -d error_reporting='E_ALL&~E_DEPRECATED' -d display_errors=stderr -l > "$RUNNER_TEMP/lint.log" 2>&1 \
+            || { grep -v '^No syntax errors' "$RUNNER_TEMP/lint.log"; exit 1; }
+          echo "$(grep -c '^No syntax errors' "$RUNNER_TEMP/lint.log") files OK"
 
       - name: No new whitespace problems
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE="$(git rev-list --max-parents=0 HEAD | tail -1)"; fi
-          git diff --name-only --diff-filter=AMR "$BASE" HEAD > changed.txt
-          if [ -s changed.txt ]; then xargs -a changed.txt php tools/whitespace.php; else echo "No changed files."; fi
+          changed="$RUNNER_TEMP/changed.txt"
+          git diff --name-only --diff-filter=AMR "$BASE" HEAD > "$changed"
+          if [ -s "$changed" ]; then xargs -a "$changed" php tools/whitespace.php; else echo "No changed files."; fi
 
       - name: Build output is up to date
         run: |
@@ -103,7 +104,7 @@ jobs:
       - name: Start Chyrp
         run: |
           PHP_CLI_SERVER_WORKERS=4 php -d display_errors=1 -d error_reporting=E_ALL \
-            -S localhost:8000 -t . > server.log 2>&1 &
+            -S localhost:8000 -t . > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/install.php && break; sleep 1; done
 
       - name: Install Chyrp
@@ -111,15 +112,15 @@ jobs:
           password="$(openssl rand -hex 16)"
           echo "::add-mask::$password"
           echo "CHYRP_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
-          curl -sf -o install.html http://localhost:8000/install.php \
+          curl -sf -o "$RUNNER_TEMP/install.html" http://localhost:8000/install.php \
             --data-urlencode adapter=mysql --data-urlencode host=127.0.0.1 \
             --data-urlencode username=chyrp --data-urlencode password=chyrp --data-urlencode database=chyrp \
             --data-urlencode prefix= --data-urlencode "name=Chyrp CI" --data-urlencode description=CI \
             --data-urlencode timezone=UTC --data-urlencode login=admin \
             --data-urlencode "password_1=$password" --data-urlencode "password_2=$password" \
             --data-urlencode email=admin@example.test
-          if ! grep -q "successfully installed" install.html; then
-            sed -e 's/<[^>]*>//g' install.html | grep -v '^\s*$' | tail -30
+          if ! grep -q "successfully installed" "$RUNNER_TEMP/install.html"; then
+            sed -e 's/<[^>]*>//g' "$RUNNER_TEMP/install.html" | grep -v '^\s*$' | tail -30
             echo "::error::The installer didn't finish."
             exit 1
           fi
@@ -129,4 +130,4 @@ jobs:
 
       - name: Web server log
         if: failure()
-        run: cat server.log
+        run: cat "$RUNNER_TEMP/server.log"
