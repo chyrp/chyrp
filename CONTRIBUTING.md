@@ -4,6 +4,8 @@ Chyrp is developed using a community approach and we encourage participation. If
 contributing please take a second to read our [Coding Style](STYLE). Any contributions that do not meet these guidelines will not be accepted. Otherwise:
 fork, commit &amp; make pull-request. If you don't know how: [http://help.github.com/forking/]
 (http://help.github.com/forking/)
+
+To set up a local copy, run the tests and use the other developer tools, see the [Development section of the README](README.markdown#development).
 		
 ### Git the Source
 
