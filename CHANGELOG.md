@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Admin panel
+
+- **Larger text:** 15 px instead of 12.5 px, in the intended Lucida Grande (a
+  malformed font rule had made browsers fall back to Helvetica).
+- **Better input fields:** one consistent height and font, rounded corners, a
+  clear focus ring, softer disabled fields and placeholders, and checkboxes in
+  Chyrp's green. Title fields on the write pages use the full width, and text
+  fields on settings pages are wider.
+- **Phones:** you can zoom again (the page no longer disables it), and the
+  footer fits small screens.
+
+### Fixes
+
+- The Atom feed no longer shows PHP warnings on a site without posts yet.
+- "Access Denied" pages now send a real 403 status on Apache (mod_php) and
+  other setups that aren't FastCGI; they used to go out as 200.
+
+### For developers
+
+- Pull requests run GitHub Actions CI (PHP lint, no new whitespace problems,
+  build output up to date, unit tests, and the HTTP tests against a fresh
+  install with MariaDB), which must pass before merging into `main`.
+- `tools/whitespace.php --diff=REF` checks only lines added since REF.
+
 ## 2.6.1 — 2026-12-13
 
 ### Stardust theme
@@ -34,8 +60,8 @@
   which browsers blocked on HTTPS sites and which left the page without its
   Back button.
 - The installer and upgrader fit small screens too, and show their text in
-  the intended Verdana at 15 px (an invalid style left it at 10 px in the
-  browser's default font).
+  the intended Verdana at 15 px (a malformed font rule had made browsers fall
+  back to Helvetica at 12.5 px).
 
 ## 2.6.0 — 2026-12-12
 
