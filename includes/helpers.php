@@ -117,7 +117,7 @@
      *     $body - The message for the error dialog.
      */
     function show_403($title, $body) {
-        header("Status: 403");
+        http_response_code(403);
         error($title, $body);
     }
 
