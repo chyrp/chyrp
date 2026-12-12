@@ -170,7 +170,7 @@
     			trigger_error(_f("%s is <strong>deprecated</strong> since version %s.", $f, $v));
         }
 
-        error_reporting(E_ALL | E_STRICT);
+        error_reporting(E_ALL);
         ini_set("display_errors", 0);
     }
 

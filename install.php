@@ -14,8 +14,8 @@
     define('INCLUDES_DIR', MAIN_DIR."/includes");
     define('USE_ZLIB',     false);
 
-    # Make sure E_STRICT is on so Chyrp remains errorless.
-    error_reporting(E_ALL | E_STRICT);
+    # Report all errors so Chyrp remains errorless.
+    error_reporting(E_ALL);
     ini_set('display_errors', true);
 
     ob_start();
