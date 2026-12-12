@@ -52,9 +52,7 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE="$(git rev-list --max-parents=0 HEAD | tail -1)"; fi
-          changed="$RUNNER_TEMP/changed.txt"
-          git diff --name-only --diff-filter=AMR "$BASE" HEAD > "$changed"
-          if [ -s "$changed" ]; then xargs -a "$changed" php tools/whitespace.php; else echo "No changed files."; fi
+          php tools/whitespace.php --diff="$BASE"
 
       - name: Build output is up to date
         run: |
