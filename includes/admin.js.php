@@ -29,28 +29,19 @@ $(function(){
     $(".flexnav").flexNav({ 'animationSpeed' : 'fast' });
     
     <?php if (Config::current()->enable_wysiwyg) : ?>
-    // Use RedactorJS for <textarea> elements.
-    var fullStack = ["#body_field", "#body"]
-    $.each(fullStack, function(index, element) {
-        $(element).redactor({
-            toolbarFixedBox: true,
-            minHeight: 140,
-            focus: true,
-            imageUpload: "../includes/uploader.php",
-            imageGetJson: "../includes/uploaded.php"
+    // Use the Tiptap-based editor (includes/lib/tiptap) for <textarea> elements.
+    if (window.ChyrpEditor) {
+        ChyrpEditor.attach("#body_field, #body", {
+            toolbar: "full",
+            autofocus: true,
+            uploadUrl: site_url + "/includes/uploader.php",
+            imagesUrl: site_url + "/includes/uploaded.php"
         })
-    })
 
-    var miniStack = ["#quote_field", "#description_field", "#caption_field", "#dialogue_field"]
-    $.each(miniStack, function(index, element) {
-        $(element).redactor({
-            toolbarFixedBox: true,
-            minHeight: 140,
-            focus: true,
-            buttons: ['html', '|', 'formatting', '|', 'bold', 'italic', 'deleted', '|',
-                      'unorderedlist', 'orderedlist', 'link']
+        ChyrpEditor.attach("#quote_field, #description_field, #caption_field, #dialogue_field", {
+            toolbar: "mini"
         })
-    })
+    }
     <?php endif; ?>
 
     // SVG fallback for browsers that do not support SVG images
