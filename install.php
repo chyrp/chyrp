@@ -14,8 +14,8 @@
     define('INCLUDES_DIR', MAIN_DIR."/includes");
     define('USE_ZLIB',     false);
 
-    # Report all errors so Chyrp remains errorless.
-    error_reporting(E_ALL);
+    # Report all errors except PHP 8 deprecations, which do not affect behaviour.
+    error_reporting(E_ALL & ~E_DEPRECATED);
     ini_set('display_errors', true);
 
     ob_start();
