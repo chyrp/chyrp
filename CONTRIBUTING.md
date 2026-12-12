@@ -2,8 +2,7 @@
 
 Chyrp is developed using a community approach and we encourage participation. If you are interested in
 contributing please take a second to read our [Coding Style](STYLE). Any contributions that do not meet these guidelines will not be accepted. Otherwise:
-fork, commit &amp; make pull-request. If you don't know how: [http://help.github.com/forking/]
-(http://help.github.com/forking/)
+fork, commit &amp; make pull-request. If you don't know how, see GitHub's guide to [forking a repository](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo).
 
 To set up a local copy, run the tests and use the other developer tools, see the [Development section of the README](README.markdown#development).
 		
@@ -13,7 +12,7 @@ Another method of grabbing Chyrp and staying up to date with its development, is
             To do this you must have Git installed.
 
 * Initial clone:
-            <pre><code>git clone git://github.com/chyrp/chyrp.git</code></pre>
+            <pre><code>git clone https://github.com/chyrp/chyrp.git</code></pre>
 * Stay updated:
             <pre><code>git pull # and then run upgrade.php</code></pre>
 
