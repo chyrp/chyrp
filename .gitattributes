@@ -2,7 +2,6 @@
 # GitHub's "Source code" downloads, tools/release.sh).
 
 /.ddev               export-ignore
-/.tx                 export-ignore
 /.vscode             export-ignore
 /.gitattributes      export-ignore
 /.gitignore          export-ignore
@@ -16,6 +15,5 @@
 /CONTRIBUTING.md     export-ignore
 /STYLE               export-ignore
 
-/setuptx.py          export-ignore
 /tests               export-ignore
 /triggers_list       export-ignore
