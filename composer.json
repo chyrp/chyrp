@@ -13,8 +13,13 @@
         "platform": {
             "php": "7.4.0"
         },
-        "optimize-autoloader": true,
         "sort-packages": true,
         "allow-plugins": {}
+    },
+    "scripts": {
+        "build": "@php tools/composer-build.php"
+    },
+    "scripts-descriptions": {
+        "build": "Copy the packages' runtime code into includes/lib/packages/ (committed)."
     }
 }

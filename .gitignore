@@ -14,7 +14,5 @@ themes/*
 
 node_modules/
 
-# Composer packages are committed, minus their tests and repository metadata.
-/vendor/*/*/test/
-/vendor/*/*/tests/
-/vendor/*/*/.github/
+# Composer is a developer tool; `composer run build` copies what Chyrp needs into includes/lib/packages/.
+/vendor/
