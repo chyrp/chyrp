@@ -4,7 +4,7 @@
 //
 // Output goes to includes/lib/ and is committed, so running Chyrp never needs Node.
 
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,4 +51,47 @@ async function buildEditor() {
     console.log(`tiptap/editor.min.js: ${packages.size} packages`);
 }
 
+function version(name) {
+    return JSON.parse(readFileSync(join(root, "node_modules", name, "package.json"), "utf8")).version;
+}
+
+// includes/lib/jquery.js: the stock minified jQuery.
+function buildJQuery() {
+    copyFileSync(join(root, "node_modules", "jquery", "dist", "jquery.min.js"), join(lib, "jquery.js"));
+    console.log(`jquery.js: jQuery ${version("jquery")}`);
+}
+
+// jQuery UI modules Chyrp uses, in dependency order (closure of mouse,
+// draggable, droppable and sortable). Each file falls back to the global
+// jQuery when no AMD loader is present, so they can simply be concatenated.
+const JQUERY_UI_MODULES = ["version", "widget", "widgets/mouse", "data", "plugin", "scroll-parent",
+                           "widgets/draggable", "widgets/droppable", "widgets/sortable"];
+
+// includes/lib/plugins.js: jQuery UI subset, jQuery Migrate (muted), the
+// jQuery Form plugin, then Chyrp's own plugins from tools/plugins/chyrp.js.
+async function buildPlugins() {
+    const read = (...parts) => readFileSync(join(root, ...parts), "utf8");
+    const ui = JQUERY_UI_MODULES.map(m => read("node_modules", "jquery-ui", "ui", `${m}.js`)).join("\n");
+    const uiMin = (await transform(ui, { minify: true, legalComments: "none", target: "es2015" })).code;
+
+    const parts = [
+        `/*! Built by tools/build.js. Do not edit; change the sources and run \`npm run build\`.\n` +
+        ` * jQuery UI ${version("jquery-ui")} (${JQUERY_UI_MODULES.join(", ")}) | (c) OpenJS Foundation and other contributors | MIT\n` +
+        ` * jQuery Migrate ${version("jquery-migrate")} | (c) OpenJS Foundation and other contributors | MIT\n` +
+        ` * jQuery Form ${version("jquery-form")} | (c) M. Alsup, Kevin Morris and contributors | MIT (or LGPL-2.1+)\n` +
+        ` * Chyrp plugins: tools/plugins/chyrp.js | MIT */`,
+        uiMin.trim(),
+        // Keep Migrate quiet in the console, as before; warnings are still
+        // recorded in jQuery.migrateWarnings for debugging.
+        "jQuery.migrateMute = true;",
+        read("node_modules", "jquery-migrate", "dist", "jquery-migrate.min.js").trim(),
+        read("node_modules", "jquery-form", "dist", "jquery.form.min.js").replace(/\/\/# sourceMappingURL=.*$/m, "").trim(),
+        read("tools", "plugins", "chyrp.js"),
+    ];
+    writeFileSync(join(lib, "plugins.js"), parts.join("\n\n"));
+    console.log(`plugins.js: jQuery UI ${version("jquery-ui")}, Migrate ${version("jquery-migrate")}, Form ${version("jquery-form")}`);
+}
+
 await buildEditor();
+buildJQuery();
+await buildPlugins();
