@@ -17,9 +17,11 @@
         "allow-plugins": {}
     },
     "scripts": {
-        "build": "@php tools/composer-build.php"
+        "build": "@php tools/composer-build.php",
+        "whitespace": "@php tools/whitespace.php"
     },
     "scripts-descriptions": {
-        "build": "Copy the packages' runtime code into includes/lib/packages/ (committed)."
+        "build": "Copy the packages' runtime code into includes/lib/packages/ (committed).",
+        "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them)."
     }
 }

@@ -18,7 +18,6 @@
 
 /gettext.rb          export-ignore
 /update_gettext      export-ignore
-/sanitize.py         export-ignore
 /setuptx.py          export-ignore
 /tester.rb           export-ignore
 /triggers.rb         export-ignore
