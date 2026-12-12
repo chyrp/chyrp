@@ -1,0 +1,70 @@
+# Changelog
+
+## 2.6.0 — 2026-12-12
+
+Chyrp 2.6 brings the 2.x series to current PHP and MySQL/MariaDB, replaces the
+bundled third-party libraries that had gone stale or been discontinued, and
+collects the fixes made on the 2.x branch since 2.5.2.
+
+### Requirements
+
+- PHP 7.4 or newer. Tested on PHP 8.6 with MariaDB 11.8.
+- Internet Explorer is no longer supported.
+
+### Highlights
+
+- **Runs on PHP 8.** Fixes for everything that broke or warned on PHP 8.x:
+  constructors in the bundled libraries that PHP 8 no longer calls (Markdown,
+  SmartyPants, Textile, gettext translations, XML-RPC), removed syntax and
+  functions, error handling, and sessions.
+- **New post editor.** The WYSIWYG editor is now built on [Tiptap](https://tiptap.dev),
+  replacing the discontinued commercial Redactor 9. Image upload and the image
+  picker still work. Posts containing HTML the visual editor can't keep
+  unchanged (tables, custom classes, Markdown text) open in HTML mode instead of
+  being rewritten.
+- **reCAPTCHA v3.** The reCAPTCHA module now uses Google's current, invisible
+  reCAPTCHA v3; v1 was shut down in 2018. Keys and the minimum score are set
+  under Settings → reCAPTCHA, and registration forms get it automatically.
+- **Updated libraries.** jQuery 3.8, jQuery UI 1.14, PHP Markdown 2.0,
+  PHP SmartyPants 1.8, php-textile 4.1, php-gettext 1.0.12 and jPlayer 2.9.
+- **Authors for themes.** An author route (`/author/username/`), user avatars
+  and bios, and a Gravatar function that themes can use. (Stardust doesn't
+  include an author page template yet.)
+
+### Fixes
+
+- Audio posts in MP4, Ogg and WebM formats now play (previously only MP3 did).
+- XML-RPC calls without parameters (such as `system.listMethods`) work again.
+- Translations no longer cause a fatal error on non-English sites.
+- Textile footnotes and paragraphs render correctly again.
+- The admin's JavaScript no longer breaks other scripts (it replaced the
+  browser's built-in `Array.prototype.find`).
+- Tags module: deleting a tag now checks the security key.
+- Comments: nested replies keep their parent, the Reply link works with clean
+  URLs, and authors can see their own pending comments.
+- Pingback and trackback comments are recorded correctly.
+- Photo feather: images include `srcset` for high-resolution screens.
+- Many smaller fixes for warnings and edge cases.
+
+### Upgrading from 2.5
+
+- Back up your database and files, replace the Chyrp files with this release,
+  keep your `includes/config.yaml.php` and `uploads/`, then run `upgrade.php`.
+- **reCAPTCHA:** create new *score based (v3)* keys at
+  google.com/recaptcha/admin and enter them under Settings → reCAPTCHA. Until
+  then, registration isn't protected by reCAPTCHA.
+- **Themes:** jQuery 3 is loaded, with jQuery Migrate for compatibility. Themes
+  that use `$.browser` or `.live()` need updating. Stylesheets named for
+  Internet Explorer (`ie.css`, `ie8.css`, …) are no longer loaded.
+- Translation templates (`.pot` files) have been regenerated for the first time
+  since 2014; existing translations may need updating.
+
+### For developers
+
+- Developer tools are now written in PHP and run through Composer:
+  `composer test` (PHPUnit), `composer run gettext`, `composer run triggers`,
+  `composer run whitespace`, `composer release` and `composer publish`. The old
+  Ruby and Python scripts are gone.
+- Third-party code is managed with npm and Composer and bundled at build time;
+  installing Chyrp still needs only PHP.
+- A [DDEV](https://ddev.com) configuration is included for local development.
