@@ -102,8 +102,8 @@
      * Exits and states where the error occurred.
      */
     function error_panicker($errno, $message, $file, $line) {
-        if (error_reporting() === 0)
-            return; # Suppressed error.
+        if (!(error_reporting() & $errno))
+            return; # Suppressed or not reported.
 
         exit("ERROR: ".$errno." ".$message." (".$file." on line ".$line.")");
     }

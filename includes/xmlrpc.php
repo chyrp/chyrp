@@ -518,7 +518,7 @@
         # Function: error_handler
         #
         public static function error_handler($errno, $errstr, $errfile, $errline) {
-            if (error_reporting() === 0 or $errno == E_STRICT) return;
+            if (!(error_reporting() & $errno)) return; # Suppressed or not reported.
             throw new Exception(sprintf("%s in %s on line %s", $errstr, $errfile, $errline));
         }
 
