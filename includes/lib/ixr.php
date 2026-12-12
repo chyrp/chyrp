@@ -147,7 +147,7 @@ class IXR_Message
     var $faultCode;
     var $faultString;
     var $methodName;
-    var $params;
+    var $params = array();
 
     // Current variable stacks
     var $_arraystructs = array();   // The stack used to keep track of the current array/struct
