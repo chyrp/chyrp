@@ -14,9 +14,11 @@ a:link, a:visited { text-decoration: none; color: inherit; }
 /* @group Core */
 html {
     font-size: 62.5%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 body {
-    font: 1.25em/1.5em normal Lucida Grande, Helvetica, Arial, sans-serif;
+    font: normal 1.5em/1.5 "Lucida Grande", "Helvetica Neue", Helvetica, Arial, sans-serif;
     color: #333;
     background: #efefef;
     min-width: 320px;
@@ -124,7 +126,9 @@ a:visited {
 
 /* @group Footer */
 #footer {
-    width: 425px;
+    box-sizing: border-box;
+    max-width: 425px;
+    padding: 0 1em;
     margin: 2.5em auto !important;
     font-size: 1.25em;
     text-align: center;
@@ -427,11 +431,17 @@ form.split label {
     float: left;
     text-align: right;
     font-weight: bold;
-    padding: 4px 2% 5px;
-    color: #999;
+    padding: .6em 2% .5em;
+    color: #777;
 }
 form.split label .sub {
     display: block;
+}
+form.split input.text:not([size]),
+form.split input[type="text"]:not([size]),
+form.split input[type="email"]:not([size]),
+form.split input[type="url"]:not([size]) {
+    width: 25em;
 }
 form.split label input {
     margin: -.5em 0;
@@ -453,7 +463,7 @@ form .buttons {
 }
 label {
     display: block;
-    font-size: 1.1em;
+    font-size: 1em;
 }
 form p .sub,
 label .sub,
@@ -465,17 +475,68 @@ tr .sub {
 input.text,
 input[type="text"],
 input[type="password"],
-input.file,
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="search"],
+select,
 textarea {
-    -moz-box-sizing: border-box;
     box-sizing: border-box;
-    font-size: 1.25em;
-    padding: 3px;
-    border: 1px solid #ddd;
-    background: #fff;
-    border-radius: 0em;
+    max-width: 100%;
+    font: inherit;
+    font-size: 1em;
+    line-height: 1.4;
+    color: #222;
+    padding: .5em .65em;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+input.text:hover,
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="email"]:hover,
+input[type="url"]:hover,
+input[type="number"]:hover,
+input[type="search"]:hover,
+select:hover,
+textarea:hover {
+    border-color: #aaa;
+}
+input.text:focus,
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #3b82c4;
+    box-shadow: 0 0 0 3px rgba(59, 130, 196, .25);
+}
+input[disabled],
+select[disabled],
+textarea[disabled] {
+    background-color: #f3f3f3;
+    color: #888;
+    cursor: not-allowed;
+}
+::placeholder {
+    color: #aaa;
+    opacity: 1;
+}
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #189100;
+    width: 1.1em;
+    height: 1.1em;
 }
 input.file {
+    font: inherit;
     border: none;
 }
 input.text,
@@ -495,14 +556,16 @@ span.checkbox {
     top: -3px;
 }
 textarea {
-    font-size: 1.1em;
     font-family: "Monaco", "Consolas", monospace;
+    font-size: .9em;
+    line-height: 1.5;
+    resize: vertical;
 }
 textarea.wide,
-input.text.wide {
-    padding: .5%;
-    width: 99%;
-    _width: 100%; /* Hooray for IE6's randomized box model. */
+input.text.wide,
+input.text[id$="_field"],
+input.text#title {
+    width: 100%;
 }
 input.code,
 textarea.code,

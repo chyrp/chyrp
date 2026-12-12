@@ -1,0 +1,131 @@
+# Checks every pull request and every push to develop and main.
+# Both jobs are required status checks for merging into main.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_VERSION: "8.6"
+  NODE_VERSION: "24"
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: curl, dom, gd, mbstring, mysqli
+          tools: composer
+          coverage: none
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: PHP lint
+        run: |
+          git ls-files -z '*.php' \
+            | xargs -0 -n 1 -P 4 php -d error_reporting='E_ALL&~E_DEPRECATED' -d display_errors=stderr -l > "$RUNNER_TEMP/lint.log" 2>&1 \
+            || { grep -v '^No syntax errors' "$RUNNER_TEMP/lint.log"; exit 1; }
+          echo "$(grep -c '^No syntax errors' "$RUNNER_TEMP/lint.log") files OK"
+
+      - name: No new whitespace problems
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE="$(git rev-list --max-parents=0 HEAD | tail -1)"; fi
+          php tools/whitespace.php --diff="$BASE"
+
+      - name: Build output is up to date
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          composer install --no-dev --no-scripts --no-plugins --no-interaction --no-progress
+          composer run build
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "::error::Committed build output differs from a fresh build. Run 'npm run build' and 'composer run build', then commit."
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: composer test -- --testsuite unit
+
+  http-tests:
+    name: HTTP tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: chyrp
+          MARIADB_USER: chyrp
+          MARIADB_PASSWORD: chyrp
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      CHYRP_TEST_URL: http://localhost:8000
+      CHYRP_TEST_LOGIN: admin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: curl, dom, gd, mbstring, mysqli
+          tools: composer
+          coverage: none
+
+      - name: Start Chyrp
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -d display_errors=1 -d error_reporting=E_ALL \
+            -S localhost:8000 -t . > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/install.php && break; sleep 1; done
+
+      - name: Install Chyrp
+        run: |
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          echo "CHYRP_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
+          curl -sf -o "$RUNNER_TEMP/install.html" http://localhost:8000/install.php \
+            --data-urlencode adapter=mysql --data-urlencode host=127.0.0.1 \
+            --data-urlencode username=chyrp --data-urlencode password=chyrp --data-urlencode database=chyrp \
+            --data-urlencode prefix= --data-urlencode "name=Chyrp CI" --data-urlencode description=CI \
+            --data-urlencode timezone=UTC --data-urlencode login=admin \
+            --data-urlencode "password_1=$password" --data-urlencode "password_2=$password" \
+            --data-urlencode email=admin@example.test
+          if ! grep -q "successfully installed" "$RUNNER_TEMP/install.html"; then
+            sed -e 's/<[^>]*>//g' "$RUNNER_TEMP/install.html" | grep -v '^\s*$' | tail -30
+            echo "::error::The installer didn't finish."
+            exit 1
+          fi
+
+      - name: HTTP tests
+        run: composer test -- --testsuite http
+
+      - name: Web server log
+        if: failure()
+        run: cat "$RUNNER_TEMP/server.log"

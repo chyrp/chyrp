@@ -785,7 +785,9 @@
 
             header("Content-Type: application/atom+xml; charset=UTF-8");
 
-            if (!is_array($posts))
+            if (!isset($posts))
+                $posts = array(); # No public posts yet.
+            elseif (!is_array($posts))
                 $posts = $posts->paginated;
 
             $latest_timestamp = 0;
