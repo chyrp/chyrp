@@ -110,4 +110,25 @@
                                    array(":thirty_days" => datetime(strtotime("-30 days"))));
             return true;
         }
+
+        /**
+         * Function: create_sid
+         * Generates a new session ID (32 hex characters, like PHP's default).
+         * Required by SessionHandlerInterface as of PHP 9; unused before PHP 8.6.
+         */
+        public function create_sid() {
+            return bin2hex(random_bytes(16));
+        }
+
+        /**
+         * Function: validateId
+         * Checks that a session with this ID exists (used with session.use_strict_mode).
+         * Required by SessionHandlerInterface as of PHP 9; unused before PHP 8.6.
+         *
+         * Parameters:
+         *     $id - Session ID.
+         */
+        public function validateId($id) {
+            return (bool) SQL::current()->count("sessions", array("id" => $id));
+        }
     }
