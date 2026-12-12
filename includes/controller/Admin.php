@@ -160,7 +160,7 @@
             fallback($_GET['feather'], reset($config->enabled_feathers));
 
             $post = new stdClass();
-            $post->status = $config->default_post_status;
+            $post->status = isset($config->default_post_status) ? $config->default_post_status : "public";
 
             $this->display("write_post",
                            array("groups" => Group::find(array("order" => "id ASC")),
