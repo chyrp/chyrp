@@ -230,17 +230,12 @@
                 if (substr_count($file, ".inc.css") or (substr($file, -4) != ".css" and substr($file, -4) != ".php"))
                     continue;
 
-                if ($file == "ie.css")
-                    $stylesheets.= "<!--[if IE]>";
-                if (preg_match("/^ie([0-9\.]+)\.css/", $file, $matches))
-                    $stylesheets.= "<!--[if IE ".$matches[1]."]>";
-                elseif (preg_match("/(lte?|gte?)ie([0-9\.]+)\.css/", $file, $matches))
-                    $stylesheets.= "<!--[if ".$matches[1]." IE ".$matches[2]."]>";
+                # Internet Explorer is not supported; skip IE-only stylesheets
+                # (ie.css, ie8.css, ltie9.css, gteie8.css, ...).
+                if (preg_match("/^((lt|gt)e?)?ie([0-9\.]+)?\.css$/", $file))
+                    continue;
 
                 $stylesheets.= '<link rel="stylesheet" href="'.$config->chyrp_url.$path.'" type="text/css" media="'.($file == "print.css" ? "print" : "screen").'" charset="utf-8" />';
-
-                if ($file == "ie.css" or preg_match("/(lt|gt)?ie([0-9\.]+)\.css/", $file))
-                    $stylesheets.= "<![endif]-->";
 
                 $stylesheets.= "\n\t";
             }
