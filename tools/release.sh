@@ -18,7 +18,7 @@
 #      packages load.
 #   7. Write SHA-256 checksums.
 #
-# It never tags, commits or pushes; it prints the commands for that at the end.
+# It never tags, commits or pushes; tools/publish.sh does that.
 
 set -euo pipefail
 
@@ -165,8 +165,5 @@ for file in "$ZIP" "$TGZ"; do
 done
 cat <<EOF
 
-To publish this release (not done by this script):
-    git tag -a v$VERSION $COMMIT -m "Chyrp $VERSION"
-    git push origin v$VERSION
-and attach the files in ${OUT#"$ROOT"/}/ to the release.
+To publish it on GitHub (tag, push the tag, create the release): tools/publish.sh
 EOF
