@@ -1,0 +1,39 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "reCAPTCHA Settings" | translate("recaptcha") }{% endblock %}
+
+{% block content %}
+            <form id="recaptcha_settings" class="split" action="{% admin "recaptcha_settings" %}" method="post">
+                <fieldset>
+                    {% if not recaptcha_configured %}
+                    <p class="message">${ "reCAPTCHA is not active until both keys are saved." | translate("recaptcha") }</p>
+                    {% endif %}
+                    {% if not site.enable_recaptcha %}
+                    <p class="message">${ "Registration checks are off. Turn on <em>Enable Recaptcha</em> under <a href=\"%s\">User settings</a>." | translate("recaptcha") | format(site.chyrp_url ~ "/admin/?action=user_settings") }</p>
+                    {% endif %}
+                    <p>
+                        <label for="recaptcha_site_key">${ "Site Key" | translate("recaptcha") }</label>
+                        <input class="text code" type="text" name="recaptcha_site_key" value="${ site.recaptcha_site_key | escape }" id="recaptcha_site_key" autocomplete="off" />
+                        <small>${ "Create a <strong>score based (v3)</strong> key for this domain at <a href=\"https://www.google.com/recaptcha/admin\">google.com/recaptcha/admin</a>." | translate("recaptcha") }</small>
+                    </p>
+                    <p>
+                        <label for="recaptcha_secret_key">${ "Secret Key" | translate("recaptcha") }</label>
+                        <input class="text code" type="password" name="recaptcha_secret_key" value="" id="recaptcha_secret_key" autocomplete="new-password" placeholder="{% if recaptcha_has_secret %}${ "(saved; leave empty to keep)" | translate("recaptcha") }{% endif %}" />
+                        {% if recaptcha_has_secret %}
+                        <small><input type="checkbox" class="checkbox" name="recaptcha_clear_secret" id="recaptcha_clear_secret" /> <label for="recaptcha_clear_secret" class="inline">${ "Remove the saved secret key" | translate("recaptcha") }</label></small>
+                        {% endif %}
+                    </p>
+                    <p>
+                        <label for="recaptcha_min_score">${ "Minimum Score" | translate("recaptcha") }</label>
+                        <input class="text" type="number" name="recaptcha_min_score" value="${ site.recaptcha_min_score | escape }" id="recaptcha_min_score" min="0" max="1" step="0.1" size="3" />
+                        <small>${ "From 0.0 (likely a bot) to 1.0 (likely a person). Google suggests 0.5." | translate("recaptcha") }</small>
+                    </p>
+
+                    <p class="buttons">
+                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
+                    </p>
+
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}
