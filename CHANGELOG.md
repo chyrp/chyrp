@@ -18,6 +18,9 @@
   larger text, and no longer load an outdated copy of jQuery over plain HTTP,
   which browsers blocked on HTTPS sites and which left the page without its
   Back button.
+- The installer and upgrader fit small screens too, and show their text in
+  the intended Verdana at 15 px (an invalid style left it at 10 px in the
+  browser's default font).
 
 ## 2.6.0 — 2026-12-12
 

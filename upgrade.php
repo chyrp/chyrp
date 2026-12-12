@@ -1268,6 +1268,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
     <head>
         <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title><?php echo __("Chyrp Upgrader"); ?></title>
         <style type="text/css" media="screen">
             html, body, ul, ol, li,
@@ -1279,20 +1280,21 @@
             }
             html {
                 font-size: 62.5%;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
             }
             body {
-                font: 1.25em/1.5em normal Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
                 color: #626262;
                 background: #e8e8e8;
                 padding: 0 0 5em;
             }
             .window {
-                width: 30em;
+                max-width: 30em;
                 background: #fff;
                 padding: 2em;
                 margin: 5em auto 0;
-                -webkit-border-radius: 2em;
-                -moz-border-radius: 2em;
+                border-radius: 2em;
             }
             h1 {
                 color: #ccc;
@@ -1310,21 +1312,21 @@
             code {
                 color: #06B;
                 font-family: Monaco, monospace;
+                overflow-wrap: anywhere;
             }
             a:link, a:visited {
                 color: #6B0;
             }
             pre.pane {
-                height: 15em;
-                overflow-y: auto;
-                margin: -2.68em -2.68em 4em;
-                padding: 2.5em;
+                font: .85em/1.5 Monaco, monospace;
+                height: 18em;
+                overflow: auto;
+                white-space: pre-wrap;
+                margin: -2.35em -2.35em 3em;   /* the .window padding, in this font size */
+                padding: 2.35em;
                 background: #333;
                 color: #fff;
-                -webkit-border-top-left-radius: 2.5em;
-                -webkit-border-top-right-radius: 2.5em;
-                -moz-border-radius-topleft: 2.5em;
-                -moz-border-radius-topright: 2.5em;
+                border-radius: 2.35em 2.35em 0 0;
             }
             span.yay { color: #0f0; }
             span.boo { color: #f00; }
@@ -1337,12 +1339,11 @@
                 padding: .75em 1em;
                 color: #777;
                 text-shadow: #fff .1em .1em 0;
-                font: 1em normal "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
+                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
                 text-decoration: none;
                 border: 0;
                 cursor: pointer;
-                -webkit-border-radius: .5em;
-                -moz-border-radius: .5em;
+                border-radius: .5em;
             }
             button {
                 width: 100%;
@@ -1366,6 +1367,24 @@
             }
             p {
                 margin-bottom: 1em;
+            }
+            @media (max-width: 34em) {
+                .window {
+                    margin: 1em;
+                    padding: 1.25em;
+                    border-radius: 1em;
+                }
+                pre.pane {
+                    margin: -1.47em -1.47em 2em;
+                    padding: 1.47em;
+                    border-radius: 1.17em 1.17em 0 0;
+                }
+                h1 {
+                    font-size: 2.25em;
+                }
+                ul, ol {
+                    margin-left: 1.5em;
+                }
             }
         </style>
     </head>
