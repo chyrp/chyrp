@@ -236,6 +236,31 @@ final class UsersTest extends TestCase
         }
     }
 
+    public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $login = "chyrptest$token";
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, "Friend", true, $password);
+        try {
+            $this->fillProfile($login, $password, $token);
+            $before = $this->exportedUser($login);
+
+            $response = $this->login($login, $password)->post("/?action=controls", [
+                "email" => "$login@example.test", "full_name" => "Test $token", "bio" => "New bio $token",
+                "website" => "https://$token.example.test", "new_password1" => "", "new_password2" => "",
+            ]);
+            $this->assertSame([], $response->phpErrors(), "Saving the profile without a new avatar raised PHP errors.");
+            $this->assertSame(302, $response->status);
+
+            $after = $this->exportedUser($login);
+            $this->assertSame("New bio $token", $this->field($after, "bio"), "The profile wasn't saved.");
+            $this->assertSame($this->field($before, "avatar"), $this->field($after, "avatar"), "Saving the profile without a new avatar changed the avatar.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testLostPasswordChangesOnlyThePassword(): void
     {
         $token = bin2hex(random_bytes(4));
