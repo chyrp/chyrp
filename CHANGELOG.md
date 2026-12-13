@@ -32,9 +32,12 @@
 
 - New bundled module, Attachments (#324): chyrp.net's model for attaching
   uploaded files to other content, which its forum and extension directory
-  use. It has no pages of its own; other modules use `Attachment::upload()`
-  or `upload()` plus `Attachment::add()`, and themes show
-  `attachment.thumbnail` and `attachment.delete_link`.
+  use. It has no pages of its own: other modules store files with
+  `Attachment::upload()`, and themes show `attachment.thumbnail` and
+  `attachment.delete_link`. `Attachment::add()` still attaches a file that
+  is already in the uploads directory, as before, but now refuses one the
+  settings don't allow and leaves that file in place, so callers that use
+  `upload()` and then `add()` should switch to `Attachment::upload()`.
 - Settings → Attachments sets the file types that can be attached (common
   images, PDF, text and zip by default) and the largest file size (10 MB by
   default). Types that web servers run as code are never allowed.
@@ -44,7 +47,8 @@
   uploads directory.
 - A site that used chyrp.net's copy can replace `modules/attachments` with
   this one. Its `attachments` table and files keep working, and the
-  settings start at their defaults.
+  settings start at their defaults: add the other file types it accepted
+  (such as `rar` or `patch`) under Settings → Attachments.
 
 ## 2.7.3 — 2026-12-13
 
