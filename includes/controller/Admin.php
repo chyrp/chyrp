@@ -1200,7 +1200,10 @@
                                           $user["password"],
                                           $user["email"],
                                           $user["full_name"],
+                                          $user["bio"] ?? "",
                                           $user["website"],
+                                          $user["avatar"] ?? null,
+                                          $user["approved"] ?? true,
                                           $group,
                                           $user["joined_at"]);
 
@@ -1691,7 +1694,10 @@
                         $author["author_email"],
                         ($author["author_nickname"] != $author["author_name"] ?
                                                        $author["author_nickname"] : ""),
+                        "",
                         $author["author_url"],
+                        null,
+                        true,
                         ($author["author_can_create_blog"] == "1" ? $visitor->group : null),
                         $author["author_created_on"],
                         false

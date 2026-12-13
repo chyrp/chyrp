@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- The Chyrp and MovableType importers put users' profile details, groups and
+  join dates in the right fields again. MovableType passwords are no longer
+  hashed a second time (#272).
 - Model relationships can use `(field)` placeholders for the related model
   and its query conditions again on PHP 7 and later (#275, fixed by
   @babyakd in #307).
