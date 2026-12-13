@@ -96,7 +96,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Creates a page as the admin and returns its id. */
-    protected function createPage(string $title, string $body, bool $inList = true): int
+    protected function createPage(string $title, string $body, bool $inList = true, bool $isPublic = true): int
     {
         $fields = [
             "hash" => $this->hash(), "title" => $title, "body" => $body, "parent_id" => "0",
@@ -104,6 +104,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         ];
         if (!$inList)
             unset($fields["show_in_list"]);
+        if (!$isPublic)
+            unset($fields["public"]);
 
         $response = $this->admin()->post("/admin/?action=add_page", $fields);
         $this->assertSame(302, $response->status, "Creating page \"$title\" didn't redirect.");

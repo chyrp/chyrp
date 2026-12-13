@@ -54,18 +54,38 @@ final class ContentTest extends TestCase
 
     public function testPageCanBeLeftOutOfThePageList(): void
     {
-        $title = self::marker("hidden page");
-        $id = $this->createPage($title, "Body of the hidden page.", inList: false);
+        $listed = self::marker("listed page");
+        $hidden = self::marker("hidden page");
+        $listedId = $this->createPage($listed, "Body of the listed page.");
+        $hiddenId = $this->createPage($hidden, "Body of the hidden page.", inList: false);
 
-        $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), "/")->body,
-                                             "A page left out of the page list is in the front page's page list.");
+        $front = $this->page($this->guest(), "/")->body;
+        $this->assertStringContainsString(self::token($listed), $front, "A listed page isn't in the front page's page list.");
+        $this->assertStringNotContainsString(self::token($hidden), $front, "A page left out of the page list is in it.");
+        $this->assertStringContainsString("Body of the hidden page.", $this->page($this->guest(), $this->pageUrl($hiddenId))->body);
 
-        $list = $this->page($this->admin(), "/admin/?action=manage_pages");
-        preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
-        $this->assertNotEmpty($m, "The hidden page isn't in Manage Pages.");
-        $this->assertStringContainsString("Body of the hidden page.", $this->page($this->guest(), html_entity_decode($m[1]))->body);
+        $this->deletePage($listedId);
+        $this->deletePage($hiddenId);
+    }
+
+    public function testPrivatePageIsOnlyVisibleWhenLoggedIn(): void
+    {
+        $title = self::marker("private page");
+        $id = $this->createPage($title, "Body of the private page.", isPublic: false);
+        $url = $this->pageUrl($id);
+
+        $this->assertStringContainsString("Body of the private page.", $this->page($this->admin(), $url)->body);
+        $this->assertStringNotContainsString("Body of the private page.", $this->page($this->guest(), $url, 403)->body);
 
         $this->deletePage($id);
+    }
+
+    private function pageUrl(int $id): string
+    {
+        $list = $this->page($this->admin(), "/admin/?action=manage_pages");
+        preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
+        $this->assertNotEmpty($m, "Page $id isn't in Manage Pages.");
+        return html_entity_decode($m[1]);
     }
 
     public function testSearchFindsPost(): void
