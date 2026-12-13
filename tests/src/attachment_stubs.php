@@ -3,8 +3,9 @@
 /*
  * Stand-ins for the Attachments module's unit tests, which run in their own
  * processes with the real SQL class on an in-memory SQLite database. Config
- * keeps settings in memory, Trigger records the calls it gets, and
- * AttachmentOwner is an entity whose editable() answer the test sets.
+ * keeps settings in memory, Trigger records the calls it gets,
+ * AttachmentOwner is an entity whose editable() answer the test sets, and the
+ * visitor's Group has the permissions the test lists.
  */
 
 foreach (['DEBUG', 'UPGRADING', 'INSTALLING', 'XML_RPC', 'ADMIN', 'AJAX'] as $constant)
@@ -83,3 +84,37 @@ if (!class_exists('AttachmentOwner', false)) {
         }
     }
 }
+
+if (!class_exists('Group', false)) {
+    class Group {
+        public static $permissions = [];
+
+        public function can(...$permissions) {
+            return (bool) array_intersect($permissions, self::$permissions);
+        }
+
+        static function add_permission($id, $name = null) {
+            SQL::current()->insert('permissions', ['id' => $id, 'name' => $name, 'group_id' => 0]);
+        }
+
+        static function remove_permission($id) {
+            SQL::current()->delete('permissions', ['id' => $id]);
+        }
+    }
+}
+
+if (!class_exists('Visitor', false)) {
+    class Visitor {
+        public $group;
+
+        public static function & current() {
+            static $visitor = null;
+            if ($visitor === null) {
+                $visitor = new self;
+                $visitor->group = new Group;
+            }
+            return $visitor;
+        }
+    }
+}
+

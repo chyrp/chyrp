@@ -75,4 +75,27 @@ final class AttachmentsTest extends TestCase {
         $this->assertSame($extensions, $page->inputValue('extensions'));
         $this->assertSame($max_size, $page->inputValue('max_size'));
     }
+
+    public function testManagePageIsForGroupsThatManageAttachments(): void {
+        $admin = $this->admin();
+        $this->assertStringContainsString('action=manage_attachments', $this->page($admin, '/admin/?action=manage_posts')->body,
+                                          'Manage has no Attachments tab for an administrator.');
+
+        $page = $this->page($admin, '/admin/?action=manage_attachments');
+        foreach (['File', 'Size', 'Attached To'] as $column)
+            $this->assertStringContainsString("<th>$column</th>", $page->body, "The list has no $column column.");
+
+        $page = $this->page($admin, '/admin/?action=manage_attachments&query=chyrp-test-no-such-file');
+        $this->assertStringContainsString('(none)', $page->body, 'A search with no matches listed attachments.');
+
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser("chyrptest$token", 'Member', true, $password);
+        try {
+            $this->assertSame(403, $this->login("chyrptest$token", $password)->get('/admin/?action=manage_attachments')->status,
+                              'A member could open Manage Attachments.');
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
 }
