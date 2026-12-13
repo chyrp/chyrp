@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Audio posts
+
+- Audio posts use the browser's own audio player instead of jPlayer, which
+  hasn't been updated since 2014. It plays the same formats, works with the
+  keyboard and screen readers, fits small screens and follows the system's
+  light or dark mode. Starting one audio post still pauses the others.
+
 ### Fixes
 
 - The New Group, New User and New Aggregate headings are translated; a typo
@@ -20,6 +27,9 @@
 - The template engine no longer triggers PHP 8 deprecation notices.
 - Unit tests for the template engine, and a check that every template that
   comes with Chyrp compiles and uses only filters that exist.
+- Themes: the audio player is an `<audio class="audio_player">` element.
+  jPlayer's markup and skin are gone, and a theme's `stylesheets/jplayer.css`
+  no longer has anything to style.
 - `composer publish` also brings the release into `main`: it opens or reuses
   the pull request, waits for CI, merges it and fast-forwards `develop`.
 
