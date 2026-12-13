@@ -26,12 +26,10 @@ final class LoginRedirectTest extends UnitTestCase
             $this->assertFalse(url_is_under($url, self::SITE), "$url was treated as part of the site.");
     }
 
-    public function testQueryStringBasesMatchWithFurtherParameters(): void
+    public function testEncodedUserInfoAfterTheHostIsRefused(): void
     {
-        $logout = self::SITE."/?action=logout";
-        $this->assertTrue(url_is_under($logout, $logout));
-        $this->assertTrue(url_is_under($logout."&x=1", $logout));
-        $this->assertFalse(url_is_under(self::SITE."/?action=logoutx", $logout));
+        $this->assertFalse(url_is_under("https://blog.example.test&#64;evil.example/", "https://blog.example.test"));
+        $this->assertFalse(url_is_under("https://blog.example.test&x", "https://blog.example.test"));
     }
 
     public function testNonStringsAndEmptyBasesAreRefused(): void

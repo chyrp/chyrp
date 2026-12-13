@@ -1033,7 +1033,7 @@
      *     $base - The base URL, such as the site's address.
      *
      * Returns:
-     *     @true@ if $url equals $base or continues it with "/", "?", "&" or "#".
+     *     @true@ if $url equals $base or continues it with "/", "?" or "#".
      */
     function url_is_under($url, $base) {
         $base = rtrim((string) $base, "/");
@@ -1041,7 +1041,7 @@
             return false;
 
         $next = substr($url, strlen($base), 1);
-        return $next === false or in_array($next, array("", "/", "?", "&", "#"), true);
+        return $next === false or in_array($next, array("", "/", "?", "#"), true);
     }
 
     /**

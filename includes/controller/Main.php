@@ -632,7 +632,7 @@
                 $local = (url_is_under($referer, $config->url) or url_is_under($referer, $config->chyrp_url));
 
                 foreach (array("login", "logout", "register", "lost_password", "reset_password") as $action)
-                    if (url_is_under($referer, url($action, $this)))
+                    if (strpos($referer, url($action, $this)) === 0)
                         $local = false;
 
                 if ($local)
