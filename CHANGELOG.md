@@ -53,6 +53,13 @@
   settings start at their defaults: add the other file types it accepted
   (such as `rar` or `patch`) under Settings → Attachments.
 
+### Fixes
+
+- `upgrade.php` no longer fills its output with deprecation notices from
+  the database classes on PHP 8.2 and later ("Creation of dynamic property
+  SQL::$host" and the like for every query, and "Returning a value from a
+  constructor" on PHP 8.6) (#319).
+
 ## 2.7.3 — 2026-12-13
 
 ### Security
