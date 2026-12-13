@@ -10,6 +10,7 @@ if (!class_exists("Config", false)) {
     class Config
     {
         public $enabled_modules = array();
+        public $allow_nested_comments = false;
 
         public static function & current()
         {

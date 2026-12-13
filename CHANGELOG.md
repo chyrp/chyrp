@@ -13,6 +13,8 @@
   on no longer stops with a fatal error at the first post. The modules'
   import hooks used database functions that PHP 7 removed, and imported
   comments were saved with their fields in the wrong places (#284).
+- With nested comments enabled, replies to replies stay in their thread
+  instead of appearing after unrelated comments (#310).
 
 ## 2.7.1 — 2026-12-13
 

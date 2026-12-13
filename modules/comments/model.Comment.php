@@ -433,12 +433,23 @@
         public $children = array();
 
         function __construct($comments) {
+            # A reply can be visible even when its parent is hidden.
+            $ids = array_flip(array_column($comments, "id"));
             foreach ($comments as $comment) {
-                if ($comment['parent_id'] == 0)
+                if (!isset($ids[$comment['parent_id']]))
                     $this->parents[$comment['id']][] = $comment;
                 else
                     $this->children[$comment['parent_id']][] = $comment;
             }
+        }
+
+        public function ordered() {
+            $ordered = array();
+            foreach ($this->parents as $parents)
+                foreach ($this->walk($parents) as $comment)
+                    $ordered[] = $comment;
+
+            return $ordered;
         }
 
         private function format_comment($comment, $depth) {
@@ -449,18 +460,19 @@
             echo "\n";
         }
 
-        private function print_parent($comment, $depth = 0) {
+        private function walk($comment, $depth = 0) {
             foreach ($comment as $c) {
-                $this->format_comment($c, $depth);
+                yield $depth => $c;
 
                 if (isset($this->children[$c['id']]))
-                    $this->print_parent($this->children[$c['id']], $depth + 1);
+                    yield from $this->walk($this->children[$c['id']], $depth + 1);
             }
         }
 
         public function print_comments() {
-            foreach ($this->parents as $c)
-                $this->print_parent($c);
+            foreach ($this->parents as $parents)
+                foreach ($this->walk($parents) as $depth => $comment)
+                    $this->format_comment($comment, $depth);
         }
 
     }
