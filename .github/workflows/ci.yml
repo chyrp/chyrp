@@ -1,5 +1,5 @@
 # Checks every pull request and every push to develop and main.
-# Checks and the MariaDB "HTTP tests" job are required status checks for merging into main.
+# Every job, including each HTTP tests database, is a required status check for merging into main.
 
 name: CI
 
