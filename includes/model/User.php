@@ -19,7 +19,7 @@
             parent::grab($this, $user_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             Trigger::current()->filter($this, "user");
         }
