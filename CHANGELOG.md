@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Uploaded files are served with `X-Content-Type-Options: nosniff` on
+  Apache with mod_headers, so browsers don't treat them as a different type
+  of file than the server says. On nginx, add the `uploads/` location block
+  from the README, which also stops scripts there from running.
+
 ## 2.7.3 — 2026-12-13
 
 ### Security
