@@ -41,6 +41,9 @@ class Twig_Lexer
     const REGEX_NUMBER = '/[0-9]+(?:\.[0-9])?/A';
     const REGEX_STRING = '/(?:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')/Asm';
     const REGEX_OPERATOR = '/<=?|>=?|[!=]=|[(){}.,%*\/+~|-]|\[|\]/A';
+    // Whitespace inside tags. The constructor turns line breaks into the two
+    // characters \n, so those count as whitespace too.
+    const SPACE = '(?:\s|\\\\n)';
 
     public function __construct($code, $filename=NULL)
     {
@@ -192,7 +195,7 @@ class Twig_Lexer
     private function lexBlock()
     {
         $match = NULL;
-        if (preg_match('/\s*%\}/A', $this->code, $match, 0, $this->cursor)) {
+        if (preg_match('/' . self::SPACE . '*%\}/A', $this->code, $match, 0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $lineno = $this->lineno;
             $this->lineno += substr_count($match[0], '\n');
@@ -205,7 +208,7 @@ class Twig_Lexer
     private function lexVar()
     {
         $match = NULL;
-        if (preg_match('/\s*\}/A', $this->code, $match, 0, $this->cursor)) {
+        if (preg_match('/' . self::SPACE . '*\}/A', $this->code, $match, 0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $lineno = $this->lineno;
             $this->lineno += substr_count($match[0], '\n');
@@ -220,7 +223,7 @@ class Twig_Lexer
         $match = NULL;
 
         // skip whitespace
-        while (preg_match('/\s+/A', $this->code, $match, 0,
+        while (preg_match('/' . self::SPACE . '+/A', $this->code, $match, 0,
                       $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $this->lineno += substr_count($match[0], '\n');
