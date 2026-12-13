@@ -80,6 +80,21 @@ final class TrackbackTest extends TestCase {
         }
     }
 
+    public function testTrackbackToAPostWithClosedCommentsIsRefused(): void {
+        $title = self::marker('trackback closed');
+        $token = self::token($title);
+        $id = $this->createPost($title, "Body $token", 'public', ['option[comment_status]' => 'closed']);
+        try {
+            $response = $this->sendTrackback($this->guest(), $id, ['url' => "http://blog-$token.example.test/", 'title' => "Entry $token",
+                                                                    'excerpt' => "Excerpt $token", 'blog_name' => "Blog $token"]);
+            $this->assertTrackbackResponse($response, '1');
+            $this->assertStringContainsString('<message>You cannot comment on this post.</message>', $response->body);
+            $this->assertCount(0, $this->exportedComments($token), 'A trackback to a post with closed comments was saved.');
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     /** @param array<string, string> $fields Sent form-encoded, as trackback senders do. */
     private function sendTrackback(Client $sender, int $id, array $fields): Response {
         return $sender->postRaw("/includes/trackback.php?id=$id", http_build_query($fields), 'application/x-www-form-urlencoded');
