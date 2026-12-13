@@ -47,7 +47,7 @@ jobs:
             || { grep -v '^No syntax errors' "$RUNNER_TEMP/lint.log"; exit 1; }
           echo "$(grep -c '^No syntax errors' "$RUNNER_TEMP/lint.log") files OK"
 
-      - name: No new whitespace problems
+      - name: No new whitespace or style problems
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -56,7 +56,10 @@ jobs:
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             BASE="$(git merge-base HEAD origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)"
           fi
-          php tools/whitespace.php --diff="$BASE"
+          status=0
+          php tools/whitespace.php --diff="$BASE" || status=1
+          php tools/style.php --diff="$BASE" || status=1
+          exit $status
 
       - name: Build output is up to date
         run: |
