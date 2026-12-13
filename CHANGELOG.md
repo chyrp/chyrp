@@ -4,12 +4,15 @@
 
 ### Security
 
-- Search no longer passes text from the search box into the database
-  query. A search term of the form `name:value` used `name` as a column
-  name without checking it, which let anyone, without logging in, run SQL
-  through the public search and read data from the database. Such a term
-  now only filters on a real column; on posts, other names search post
-  attributes, as before.
+- Text from the search box can no longer become part of a database query,
+  which let anyone, without logging in, run SQL through the public search
+  and read data from the database. A search term of the form `name:value`
+  used `name` as a column name without checking it; now it only filters on
+  a real column (on posts, other names search post attributes, as before).
+  On MySQL and MariaDB, a value that contained the name of another query
+  parameter could also end up outside its quotes; parameters are now
+  filled in all at once, and a condition value is only left unquoted when
+  it is a bare parameter name.
 - `upgrade.php` refuses a security key that isn't a non-empty piece of
   text, in case the config's `secure_hashkey` was edited into something
   else.
