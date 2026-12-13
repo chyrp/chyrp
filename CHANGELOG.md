@@ -12,6 +12,11 @@
   other schemes, such as `mailto:` or `ftp:`, are no longer stored or
   linked, and editing a comment clears one. The name in reply links is
   escaped too.
+- Links that Markdown creates in comments can no longer run script: link and
+  image addresses other than http, https, mailto and relative ones are
+  removed from comments by visitors who can't use HTML. Before, a comment
+  such as `[click](javascript:…)` became a link that ran script for anyone
+  who clicked it.
 - The session cookie is always HttpOnly, so scripts can't read it, whatever
   the server's PHP configuration says. Its Secure and SameSite settings
   still come from PHP's configuration.
