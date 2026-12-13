@@ -201,11 +201,11 @@
                             ON (__posts.id = __post_attributes.post_id
                             AND __post_attributes.name = 'category_id')
                         LEFT JOIN __categorize
-                            ON (__post_attributes.value = __categorize.id
+                            ON (__post_attributes.value = ".Category::sqlconcat(array('__categorize.id', "''"))."
                             AND __post_attributes.name = 'category_id')
                         WHERE (__categorize.show_on_home = 1
                             OR __post_attributes.value IS NULL
-                            OR __post_attributes.value = 0)
+                            OR __post_attributes.value IN ('0', ''))
                         GROUP BY __posts.id
                     ");
 
