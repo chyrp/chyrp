@@ -729,30 +729,38 @@
         }
 
         public function comments_process(&$comments) {
-            $config = Config::current();
+            if (!Config::current()->allow_nested_comments or !isset($comments[0]) or !is_array($comments[0]))
+                return;
 
-            if ($config->allow_nested_comments) {
-                $comments_threaded = new Threaded($comments[0]);
-                $comment_ids = array_unique(
-                    array_merge(
-                        array_keys($comments_threaded->parents),
-                        array_keys($comments_threaded->children)
-                    )
-                );
+            $threaded = new Threaded($comments[0]);
+            $loaded = array_flip(array_column($comments[0], 'id'));
+            $processed = array();
+            $listed = array();
 
-                sort($comment_ids);
+            foreach ($comments[0] as $row)
+                if ($row['parent_id'] == 0 or !isset($loaded[$row['parent_id']]))
+                    self::thread_rows(array($row), $threaded->children, $processed, $listed);
 
-                $comments_processed = array();
-                foreach ($comment_ids as $comment_id) {
-                    if (array_key_exists($comment_id, $comments_threaded->parents))
-                        $comments_processed[] = $comments_threaded->parents[$comment_id][0];
+            foreach ($comments[0] as $row)
+                self::thread_rows(array($row), $threaded->children, $processed, $listed);
 
-                    if (array_key_exists($comment_id, $comments_threaded->children))
-                        foreach ($comments_threaded->children[$comment_id] as $comment_child)
-                            $comments_processed[] = $comment_child;
-                }
+            $comments[0] = $processed;
+        }
 
-                $comments[0] = $comments_processed;
+        /**
+         * Function: thread_rows
+         * Adds comment rows to $processed, each followed by its replies at every depth, in the order given.
+         */
+        private static function thread_rows($rows, $children, &$processed, &$listed) {
+            foreach ($rows as $row) {
+                if (isset($listed[$row['id']]))
+                    continue;
+
+                $processed[] = $row;
+                $listed[$row['id']] = true;
+
+                if (isset($children[$row['id']]))
+                    self::thread_rows($children[$row['id']], $children, $processed, $listed);
             }
         }
 

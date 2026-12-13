@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- With nested comments on, a reply to a reply is listed under the comment
+  it answers, not after later comments (#310), and exporting posts with
+  comments no longer fails (#346).
 - Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
 - Importing a Chyrp posts export no longer stops at the first post on
   PHP 8 (#344).
