@@ -62,8 +62,12 @@
          */
         #[\ReturnTypeWillChange]
         public function write($id, $data) {
-            if (empty($data))
-                return false;
+            if (empty($data)) {
+                if (!empty(self::$data))
+                    SQL::current()->delete("sessions", array("id" => $id));
+
+                return true;
+            }
 
             if ($data === self::$data)
                 return true;
