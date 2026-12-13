@@ -876,7 +876,7 @@
          * Export posts, pages, etc.
          */
         public function export() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to export content."));
 
             if (empty($_POST))
@@ -1093,7 +1093,7 @@
          * Importing content from other systems.
          */
         public function import() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             $this->display("import");
@@ -1108,7 +1108,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1235,7 +1235,7 @@
          * WordPress importing.
          */
         public function import_wordpress() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1400,7 +1400,7 @@
          * Tumblr importing.
          */
         public function import_tumblr() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1545,7 +1545,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1620,7 +1620,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -2404,9 +2404,9 @@
             $trigger->filter($subnav["manage"], "manage_nav");
 
             $subnav["manage"]["import"] = array("title" => __("Import"),
-                                                "show" => ($visitor->group->can("add_post")));
+                                                "show" => ($visitor->group->can("change_settings")));
             $subnav["manage"]["export"] = array("title" => __("Export"),
-                                                "show" => ($visitor->group->can("add_post")));
+                                                "show" => ($visitor->group->can("change_settings")));
 
             $pages["manage"][] = "new_user";
             $pages["manage"][] = "new_group";
