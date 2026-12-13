@@ -11,6 +11,13 @@
 
 ### Fixes
 
+- Users → Edit User saves the group and "Approved" setting again; it used to
+  keep the old group and store the setting in the user's avatar.
+- Deleting a group moves its users to the chosen group; it used to leave them
+  where they were and copy their website into their bio.
+- Resetting a lost password changes only the password; it used to copy the
+  user's website into their bio and their group number into their website.
+- Saving your profile without a new image keeps your avatar (#290).
 - Requests with an empty session no longer log "Failed to write session
   data" warnings, and a session that has been emptied no longer keeps its old
   data in the database (#267).

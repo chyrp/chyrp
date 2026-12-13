@@ -638,7 +638,7 @@
 
             $approved = (isset($_POST['approved'])) ? 1 : 0;
 
-            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, $approved, $_POST['group']);
+            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
 
             if ($_POST['id'] == $visitor->id)
                 $_SESSION['password'] = $password;
@@ -836,7 +836,7 @@
 
             $group = new Group($_POST['id']);
             foreach ($group->users as $user)
-                $user->update($user->login, $user->password, $user->email, $user->full_name, $user->website, $_POST['move_group']);
+                $user->update(null, null, null, null, null, null, null, null, $_POST['move_group']);
 
             $config = Config::current();
             if (!empty($_POST['default_group']))

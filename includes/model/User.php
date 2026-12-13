@@ -177,7 +177,7 @@
 
             $old = clone $this;
 
-            foreach (array("login", "password", "email", "full_name", "bio", "website", "approved", "group_id", "joined_at") as $attr)
+            foreach (array("login", "password", "email", "full_name", "bio", "website", "avatar", "approved", "group_id", "joined_at") as $attr)
                 $this->$attr = $$attr = ($$attr !== null ? $$attr : $this->$attr);
 
             $new_values = array("login"     => strip_tags($login),

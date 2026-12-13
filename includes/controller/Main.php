@@ -734,22 +734,12 @@
                                  array($user->login, Config::current()->name, $new_password)));
 
                 if ($sent) {
-                    $user->update($user->login,
-                                  User::hashPassword($new_password),
-                                  $user->email,
-                                  $user->full_name,
-                                  $user->website,
-                                  $user->group_id);
+                    $user->update(null, User::hashPassword($new_password));
 
                     Flash::notice(_f("An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>.", array(url("controls"))));
                 } else {
                     # Set their password back to what it was originally.
-                    $user->update($user->login,
-                                  $user->password,
-                                  $user->email,
-                                  $user->full_name,
-                                  $user->website,
-                                  $user->group_id);
+                    $user->update(null, $user->password);
 
                     Flash::warning(__("E-Mail could not be sent. Password change cancelled."));
                 }
