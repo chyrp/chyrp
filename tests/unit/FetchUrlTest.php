@@ -49,9 +49,12 @@ final class FetchUrlTest extends UnitTestCase {
 
         self::$base = "http://127.0.0.1:$port";
         self::$server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", __DIR__.'/../src/fetch_router.php'],
-                                  [['pipe', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes);
-        for ($i = 0; $i < 50 and !@fsockopen('127.0.0.1', $port); $i++)
+                                  [['file', '/dev/null', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes);
+        $this->assertNotFalse(self::$server, "PHP's built-in server didn't start.");
+
+        for ($i = 0; $i < 50 and !($up = @fsockopen('127.0.0.1', $port)); $i++)
             usleep(100000);
+        $this->assertNotFalse($up, "PHP's built-in server isn't answering on port $port.");
     }
 
     protected function tearDown(): void {
@@ -75,6 +78,14 @@ final class FetchUrlTest extends UnitTestCase {
                                          stream_context_create(['http' => ['ignore_errors' => true]]));
         $this->assertSame('gone', $content);
         $this->assertStringContainsString(' 404 ', $headers[0]);
+    }
+
+    public function testFetchUrlFollowsRedirectsAndKeepsEveryResponsesHeaders(): void {
+        [$content, $headers] = fetch_url(self::$base.'/redirect');
+        $this->assertSame('hello', $content);
+        $this->assertStringContainsString(' 302 ', $headers[0]);
+        $this->assertContains('X-Chyrp-Test: redirect', $headers);
+        $this->assertContains('X-Chyrp-Test: found', $headers);
     }
 
     public function testFetchUrlOfAnUnreachableAddressIsFalse(): void {
