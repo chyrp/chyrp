@@ -1184,8 +1184,7 @@
 
     /**
      * Function: remove_unsafe_thumbnails
-     * Removes cached thumbnails that aren't images. Before 2.6.4, includes/thumb.php could be made
-     * to save scripts there.
+     * Removes cached thumbnails that aren't images.
      */
     function remove_unsafe_thumbnails() {
         foreach ((array) glob(INCLUDES_DIR."/caches/thumb_*") as $file)
