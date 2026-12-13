@@ -580,6 +580,25 @@
     }
 
     /**
+     * Function: web_address
+     * Returns a web address as an http or https URL, adding http:// when it has no scheme, or an empty string if it
+     * isn't a plain http or https address.
+     *
+     * Parameters:
+     *     $url - The address.
+     */
+    function web_address($url) {
+        $url = trim((string) $url);
+        if ($url === '' or preg_match('~^https?://$~i', $url))
+            return '';
+
+        if (!@parse_url($url, PHP_URL_SCHEME))
+            $url = 'http://'.$url;
+
+        return preg_match('~^https?://[^\s"\'<>]+$~i', $url) ? $url : '';
+    }
+
+    /**
      * Function: safe_html
      * Rebuilds the tags in HTML with only the attributes that text markup and
      * comment HTML need, and only web, mail and relative addresses.
