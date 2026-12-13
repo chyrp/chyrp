@@ -40,7 +40,7 @@ $options = array('project'    => 'Chyrp v'.implode('.', array_slice(explode('.',
                  'domain'     => null,
                  'msgstr'     => '',
                  'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',
-                                       'node_modules', 'vendor', '.ddev', 'tools', 'dist'),
+                                       'node_modules', 'vendor', '.ddev', 'tools', 'tests', 'dist'),
                  'keys'       => array('name', 'description', 'plural', 'notifications', 'confirm'));
 
 $start = null;
