@@ -13,6 +13,10 @@
   pages escape it. A registered user could save a website that ran a
   script for an administrator on Delete User or Manage Users. Run
   `upgrade.php` to clean websites that are already stored.
+- Pingbacks are refused for posts whose comments are closed, private or
+  for registered users only, and for posts that aren't public. Anyone who
+  linked to a post could add a comment to it however its comments were
+  set, and pingbacks to drafts and private posts were accepted.
 
 ### Fixes
 
