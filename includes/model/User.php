@@ -204,6 +204,28 @@
         }
 
         /**
+         * Function: reset_token_valid
+         * Checks a lost password link's token against the stored one.
+         *
+         * Parameters:
+         *     $stored - The user's stored token.
+         *     $token - The token from the link.
+         *     $now - The current time.
+         *
+         * Returns:
+         *     @true@ if the token matches and is less than a day old.
+         */
+        static function reset_token_valid($stored, $token, $now) {
+            if (empty($stored) or !preg_match("/^(\d+)-[0-9a-f]{32}\z/", $token, $match))
+                return false;
+
+            if ($match[1] > $now or $now - $match[1] > 86400)
+                return false;
+
+            return hash_equals($stored, sha1($token));
+        }
+
+        /**
          * Function: delete
          * Deletes a given user. Calls the @delete_user@ trigger and passes the <User> as an argument.
          *

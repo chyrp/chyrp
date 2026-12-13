@@ -721,36 +721,67 @@
 
         /**
          * Function: lost_password
-         * Handles e-mailing lost passwords to a user's email address.
+         * E-mails a user a link that sends them a new password.
          */
         public function lost_password() {
             if (!empty($_POST)) {
-                $user = new User(array("login" => $_POST['login']));
-                if ($user->no_results) {
+                $user = new User(array("login" => (string) $_POST['login']));
+                if ($user->no_results or !$user->approved) {
                     Flash::warning(__("Invalid user specified."));
                     return $this->display("forms/user/lost_password", array(), __("Lost Password"));
                 }
 
-                $new_password = random(16);
+                $config = Config::current();
+                $token = time()."-".bin2hex(random_bytes(16));
+                $sql = SQL::current();
+                $sql->update("users", array("id" => $user->id), array("token" => sha1($token)));
 
                 $sent = email($user->email,
                               __("Lost Password Request"),
-                              _f("%s,\n\nWe have received a request for a new password for your account at %s.\n\nPlease log in with the following password, and feel free to change it once you've successfully logged in:\n\t%s",
-                                 array($user->login, Config::current()->name, $new_password)));
+                              _f("%s,\n\nWe have received a request for a new password for your account at %s.\n\nTo have a new password sent to you, go to %s\n\nThe link works once, for a day. If you didn't ask for a new password, ignore this e-mail; your password hasn't changed.",
+                                 array($user->login,
+                                       $config->name,
+                                       $config->chyrp_url."/?action=reset_password&login=".urlencode($user->login)."&token=".$token)));
 
                 if ($sent) {
-                    $user->update(null, User::hashPassword($new_password));
-
-                    Flash::notice(_f("An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>.", array(url("controls"))));
+                    Flash::notice(__("An e-mail has been sent to your e-mail address with a link that sends you a new password."));
                 } else {
-                    # Set their password back to what it was originally.
-                    $user->update(null, $user->password);
+                    $sql->update("users", array("id" => $user->id), array("token" => null));
 
                     Flash::warning(__("E-Mail could not be sent. Password change cancelled."));
                 }
             }
 
             $this->display("forms/user/lost_password", array(), __("Lost Password"));
+        }
+
+        /**
+         * Function: reset_password
+         * E-mails a user a new password, if the link from <lost_password> is valid.
+         */
+        public function reset_password() {
+            if (logged_in())
+                error(__("Error"), __("You're already logged in."));
+
+            $user = new User(array("login" => (string) @$_GET['login']));
+
+            if (!User::reset_token_valid($user->no_results ? null : $user->token, (string) @$_GET['token'], time()) or !$user->approved)
+                error(__("Error"), __("This link is invalid or has expired."));
+
+            $new_password = random(16);
+
+            $sent = email($user->email,
+                          __("Lost Password Request"),
+                          _f("%s,\n\nHere is the new password for your account at %s:\n\t%s\n\nYou can change it at User Controls once you've logged in.",
+                             array($user->login, Config::current()->name, $new_password)));
+
+            if (!$sent)
+                Flash::warning(__("E-Mail could not be sent. Password change cancelled."), "/?action=lost_password");
+
+            $user->update(null, User::hashPassword($new_password));
+            SQL::current()->update("users", array("id" => $user->id), array("token" => null));
+
+            Flash::notice(_f("An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>.", array(url("controls"))), "/?action=login");
         }
 
         /**
