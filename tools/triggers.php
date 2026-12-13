@@ -76,8 +76,8 @@ class Triggers {
             return;
 
         $content = file_get_contents($path);
-        if (preg_match('/(\$trigger|Trigger::current\(\))->call\("[^"]+"(.*?)\)/', $content) or
-            preg_match('/(\$trigger|Trigger::current\(\))->filter\(([^,]+), ?"[^"]+"(.*?)\)/', $content) or
+        if (preg_match('/(\$trigger|Trigger::current\(\))->call\(["\']([^"\']+)["\'](.*?)\)/', $content) or
+            preg_match('/(\$trigger|Trigger::current\(\))->filter\(([^,]+), ?["\']([^"\']+)["\'](.*?)\)/', $content) or
             preg_match('/\$\{ ?trigger\.call\("[^"]+"(, ?(.+))?\) ?\}/', $content))
             $this->files[] = array($cleaned, $path);
     }
@@ -94,11 +94,11 @@ class Triggers {
                 # So that [^"]+ doesn't stop at escaped quotes.
                 $line = str_replace('\\"', "{QUOTE}", $line);
 
-                if (preg_match_all('/(\$trigger|Trigger::current\(\))->call\("([^"]+)"(, ?(.+))?\)/', $line, $matches, $flags))
+                if (preg_match_all('/(\$trigger|Trigger::current\(\))->call\(["\']([^"\']+)["\'](, ?(.+))?\)/', $line, $matches, $flags))
                     foreach ($matches as $m)
                         $this->add($this->calls, $m[2], $place, array("arguments" => $m[4]));
 
-                if (preg_match_all('/(\$trigger|Trigger::current\(\))->filter\(([^,]+), ?"([^"]+)"(, ?(.+))?\)/', $line, $matches, $flags))
+                if (preg_match_all('/(\$trigger|Trigger::current\(\))->filter\(([^,]+), ?["\']([^"\']+)["\'](, ?(.+))?\)/', $line, $matches, $flags))
                     foreach ($matches as $m)
                         $this->add($this->filters, $m[3], $place, array("target" => $m[2], "arguments" => $m[5]));
 
