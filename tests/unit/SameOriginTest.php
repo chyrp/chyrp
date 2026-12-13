@@ -71,7 +71,22 @@ final class SameOriginTest extends UnitTestCase {
             $this->assertTrue(same_origin(), "$origin was refused.");
         }
 
-        $_SERVER['HTTP_ORIGIN'] = 'https://www.example.test';
+        $_SERVER['HTTP_ORIGIN'] = 'https://example.test:9000';
         $this->assertFalse(same_origin(), 'A configured host on another port was accepted.');
+    }
+
+    public function testWwwAndBareHostsAreTheSameSite(): void {
+        $_SERVER['HTTP_HOST'] = 'example.test';
+        $_SERVER['HTTP_ORIGIN'] = 'https://www.example.test';
+        $this->assertTrue(same_origin());
+
+        $_SERVER['HTTP_HOST'] = 'www.example.test';
+        $_SERVER['HTTP_ORIGIN'] = 'https://example.test';
+        $this->assertTrue(same_origin());
+
+        $_SERVER['HTTP_ORIGIN'] = 'https://blog.example.test';
+        $this->assertFalse(same_origin(), 'Another subdomain was accepted.');
+        $_SERVER['HTTP_ORIGIN'] = 'https://www.www.example.test';
+        $this->assertFalse(same_origin());
     }
 }

@@ -542,8 +542,8 @@
     /**
      * Function: same_origin
      * Checks that a request comes from a page of this site (the requested host,
-     * or the host of the url or chyrp_url setting), going by its Origin or,
-     * without one, its Referer.
+     * or the host of the url or chyrp_url setting, with or without "www."),
+     * going by its Origin or, without one, its Referer.
      *
      * Returns:
      *     @false@ if the request names another host or an opaque origin, @true@
@@ -560,6 +560,9 @@
                 if (is_string($address) and ($host = parse_url($address, PHP_URL_HOST)))
                     $hosts[] = strtolower($host.(($port = parse_url($address, PHP_URL_PORT)) ? ':'.$port : ''));
             }
+
+        foreach ($hosts as $host)
+            $hosts[] = (strpos($host, 'www.') === 0) ? substr($host, 4) : 'www.'.$host;
 
         foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $header) {
             if (!isset($_SERVER[$header]) or $_SERVER[$header] === '')
