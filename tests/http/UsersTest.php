@@ -187,21 +187,24 @@ final class UsersTest extends TestCase
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
         $id = $this->createUser($login, "Friend", true, $password);
-        $this->fillProfile($login, $password, $token);
-        $before = $this->exportedUser($login);
+        try {
+            $this->fillProfile($login, $password, $token);
+            $before = $this->exportedUser($login);
 
-        $response = $this->admin()->post("/admin/?action=update_user", [
-            "id" => (string) $id, "hash" => $this->hash(), "login" => $login, "email" => "$login@example.test",
-            "full_name" => "Test $token", "bio" => "Bio $token", "website" => "https://$token.example.test",
-            "group" => $this->groupId("Member"),
-        ]);
-        $this->assertSame(302, $response->status);
+            $response = $this->admin()->post("/admin/?action=update_user", [
+                "id" => (string) $id, "hash" => $this->hash(), "login" => $login, "email" => "$login@example.test",
+                "full_name" => "Test $token", "bio" => "Bio $token", "website" => "https://$token.example.test",
+                "group" => $this->groupId("Member"),
+            ]);
+            $this->assertSame(302, $response->status);
 
-        $after = $this->exportedUser($login);
-        $this->deleteUser($id);
-        $this->assertSame("Member", $this->field($after, "group"), "Edit User didn't change the group.");
-        $this->assertSame("0", $this->field($after, "approved"), "Edit User didn't take the approval away.");
-        $this->assertSame($this->field($before, "avatar"), $this->field($after, "avatar"), "Edit User changed the avatar.");
+            $after = $this->exportedUser($login);
+            $this->assertSame("Member", $this->field($after, "group"), "Edit User didn't change the group.");
+            $this->assertSame("0", $this->field($after, "approved"), "Edit User didn't take the approval away.");
+            $this->assertSame($this->field($before, "avatar"), $this->field($after, "avatar"), "Edit User changed the avatar.");
+        } finally {
+            $this->deleteUser($id);
+        }
     }
 
     public function testDeletingAGroupMovesItsUsersAndKeepsTheirProfile(): void
@@ -211,19 +214,26 @@ final class UsersTest extends TestCase
         $password = bin2hex(random_bytes(8));
         $group = $this->createGroup("Chyrp test move $token", ["view_site"]);
         $id = $this->createUser($login, "Chyrp test move $token", true, $password);
-        $this->fillProfile($login, $password, $token);
-        $before = $this->exportedUser($login);
+        $deleted = false;
+        try {
+            $this->fillProfile($login, $password, $token);
+            $before = $this->exportedUser($login);
 
-        $response = $this->admin()->post("/admin/?action=destroy_group", [
-            "id" => (string) $group, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $this->groupId("Member"),
-        ]);
-        $this->assertSame(302, $response->status);
+            $response = $this->admin()->post("/admin/?action=destroy_group", [
+                "id" => (string) $group, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $this->groupId("Member"),
+            ]);
+            $this->assertSame(302, $response->status);
+            $deleted = true;
 
-        $after = $this->exportedUser($login);
-        $this->deleteUser($id);
-        $this->assertSame("Member", $this->field($after, "group"), "Deleting the group didn't move its user.");
-        foreach (["bio", "website", "avatar", "email", "full_name"] as $name)
-            $this->assertSame($this->field($before, $name), $this->field($after, $name), "Deleting the group changed the user's $name.");
+            $after = $this->exportedUser($login);
+            $this->assertSame("Member", $this->field($after, "group"), "Deleting the group didn't move its user.");
+            foreach (["bio", "website", "avatar", "email", "full_name"] as $name)
+                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Deleting the group changed the user's $name.");
+        } finally {
+            $this->deleteUser($id);
+            if (!$deleted)
+                $this->deleteGroup($group);
+        }
     }
 
     public function testLostPasswordChangesOnlyThePassword(): void
@@ -232,16 +242,29 @@ final class UsersTest extends TestCase
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
         $id = $this->createUser($login, "Friend", true, $password);
-        $this->fillProfile($login, $password, $token);
-        $before = $this->exportedUser($login);
+        try {
+            $this->fillProfile($login, $password, $token);
+            $before = $this->exportedUser($login);
 
-        $guest = $this->guest();
-        $guest->get("/?action=lost_password");
-        $guest->post("/?action=lost_password", ["login" => $login]);
+            $guest = $this->guest();
+            $guest->get("/?action=lost_password");
+            $body = $guest->post("/?action=lost_password", ["login" => $login])->body;
+            $sent = str_contains($body, "An e-mail has been sent");
+            $this->assertTrue($sent or str_contains($body, "E-Mail could not be sent"), "The lost password page didn't say what happened.");
 
-        $after = $this->exportedUser($login);
-        $this->deleteUser($id);
-        foreach (["bio", "website", "avatar", "email", "full_name", "group", "approved"] as $name)
-            $this->assertSame($this->field($before, $name), $this->field($after, $name), "Resetting the password changed the user's $name.");
+            $after = $this->exportedUser($login);
+            foreach (["bio", "website", "avatar", "email", "full_name", "group", "approved"] as $name)
+                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Resetting the password changed the user's $name.");
+
+            $client = $this->guest();
+            $client->get("/?action=login");
+            $status = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"])->status;
+            if ($sent)
+                $this->assertNotSame(302, $status, "The old password still works after a new one was sent.");
+            else
+                $this->assertSame(302, $status, "The old password stopped working although no email was sent.");
+        } finally {
+            $this->deleteUser($id);
+        }
     }
 }
