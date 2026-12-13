@@ -101,8 +101,6 @@ class Twig_LoopContextIterator implements Iterator
         $this->parent = $parent;
     }
 
-    # The attributes keep PHP 8.1+ from asking for return types, which
-    # PHP 7.4 doesn't support; PHP 7.4 reads them as comments.
     #[\ReturnTypeWillChange]
     public function rewind() {}
 
