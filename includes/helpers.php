@@ -1814,12 +1814,15 @@
         $where   = array();
         $params  = array();
 
-        if ($table)
-            $columns = SQL::current()->select($table)->fetch();
+        $columns = null;
+        if ($table) {
+            $row = SQL::current()->select($table, '*', null, null, array(), 1)->fetch();
+            $columns = is_array($row) ? array_keys($row) : array();
+        }
 
         $queries = explode(" ", $query);
         foreach ($queries as $query)
-            if (!preg_match("/([a-z0-9_]+):(.+)/", $query))
+            if (!preg_match('/^([a-z0-9_]+):(.+)$/', $query))
                 $search[] = $query;
             else
                 $matches[] = $query;
@@ -1861,20 +1864,13 @@
             } elseif ($test == "group") {
                 $group = new Group(array("name" => $equals));
                 $where["group_id"] = $equals = ($group->no_results) ? 0 : $group->id;
-            } else
+            } elseif (!isset($columns) or in_array($test, $columns, true))
                 $where[$test] = $equals;
+            elseif ($table == 'posts') {
+                $where['post_attributes.name'] = $test;
+                $where['post_attributes.value like'] = '%'.$equals.'%';
+            }
         }
-
-        if ($table)
-            foreach ($where as $col => $val)
-                if (!isset($where[$col])) {
-                    if ($table == "posts") {
-                        $where["post_attributes.name"] = $col;
-                        $where["post_attributes.value like"] = "%".$val."%";
-                    }
-
-                    unset($where[$col]);
-                }
 
         if (!empty($search)) {
             $where[] = $plain;

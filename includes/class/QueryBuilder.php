@@ -263,15 +263,31 @@
         /**
          * Function: build_list
          * Returns ('one', 'two', '', 1, 0) from array("one", "two", null, true, false)
+         *
+         * Parameters:
+         *     $vals - The values.
+         *     &$params - Parameters already in the query; with $bind, the values are added to it.
+         *     $bind - Name to bind the values under, as :name_0, :name_1 and so on, instead of writing them into the list.
          */
-        public static function build_list($vals, $params = array()) {
+        public static function build_list($vals, &$params = array(), $bind = null) {
             $return = array();
 
-            foreach ($vals as $val) {
+            foreach (array_values($vals) as $index => $val) {
                 if (is_object($val)) # Useful catch, e.g. empty SimpleXML objects.
                     $val = "";
 
-                $return[] = (isset($params[$val])) ? $val : SQL::current()->escape($val) ;
+                if (is_string($val) and isset($params[$val]))
+                    $return[] = $val;
+                elseif (isset($bind)) {
+                    $base = ':'.trim(preg_replace('/_+/', '_', $bind), '_').'_'.$index;
+                    $name = $base;
+                    for ($copy = 1; isset($params[$name]); $copy++)
+                        $name = $base.'x'.$copy;
+
+                    $params[$name] = is_bool($val) ? (int) $val : (string) $val;
+                    $return[] = $name;
+                } else
+                    $return[] = SQL::current()->escape($val);
             }
 
             return "(".join(", ", $return).")";
@@ -311,7 +327,7 @@
                 if (is_int($key)) # Full expression
                     $cond = $val;
                 else { # Key => Val expression
-                    if (is_string($val) and strlen($val) and $val[0] == ":")
+                    if (is_string($val) and preg_match('/^:[a-zA-Z0-9_]+$/', $val))
                         $cond = self::safecol($key)." = ".$val;
                     else {
                         if (is_bool($val))
@@ -321,7 +337,7 @@
                             $key = self::safecol(substr($key, 0, -4));
                             $param = str_replace(array("(", ")", "."), "_", $key);
                             if (is_array($val))
-                                $cond = $key." NOT IN ".self::build_list($val, $params);
+                                $cond = $key.' NOT IN '.self::build_list($val, $params, $param.'_not_in');
                             elseif ($val === null)
                                 $cond = $key." IS NOT NULL";
                             else {
@@ -378,7 +394,7 @@
                             $params[":".$param] = $val;
                         } else { # Equation
                             if (is_array($val))
-                                $cond = self::safecol($key)." IN ".self::build_list($val, $params);
+                                $cond = self::safecol($key).' IN '.self::build_list($val, $params, str_replace(array('(', ')', '.'), '_', $key).'_in');
                             elseif ($val === null and $insert)
                                 $cond = self::safecol($key)." = ''";
                             elseif ($val === null)
