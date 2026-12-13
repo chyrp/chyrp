@@ -42,4 +42,100 @@ final class UsersTest extends TestCase
         $this->assertSame(403, $export->status, "A writer exported the users, with their emails and password hashes.");
         $this->assertSame(403, $import->status, "A writer could open Import.");
     }
+
+    public function testConfirmationLinkActivatesOnce(): void
+    {
+        $settings = $this->page($this->admin(), "/admin/?action=user_settings")->body;
+        $original = ["hash" => $this->hash()];
+        $names = [];
+        foreach (["can_register", "email_activation", "enable_recaptcha"] as $box)
+            if (preg_match('~name="'.$box.'"[^>]*checked~', $settings))
+                $original[$box] = "on";
+        foreach (["default_group", "guest_group"] as $select) {
+            $this->assertMatchesRegularExpression('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings);
+            preg_match('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings, $m);
+            $original[$select] = $m[1];
+            $names[$select] = trim($m[2]);
+        }
+
+        $response = $this->admin()->post("/admin/?action=user_settings", [
+            "hash" => $this->hash(), "can_register" => "on", "email_activation" => "on",
+            "default_group" => $original["default_group"], "guest_group" => $original["guest_group"],
+        ]);
+        $this->assertSame(302, $response->status, "Changing the user settings didn't redirect.");
+
+        $exported = function (string $login): string {
+            $zip = tempnam(sys_get_temp_dir(), "chyrp");
+            file_put_contents($zip, $this->admin()->post("/admin/?action=export", ["users" => "on", "filter_users" => $login])->body);
+            $archive = new \ZipArchive();
+            $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
+            $yaml = (string) $archive->getFromName("users.yaml");
+            $archive->close();
+            unlink($zip);
+            $this->assertStringContainsString("$login:", $yaml);
+            return $yaml;
+        };
+
+        $register = function (string $login): int {
+            $password = bin2hex(random_bytes(8));
+            $guest = $this->guest();
+            $guest->get("/?action=register");
+            $guest->post("/?action=register", ["login" => $login, "email" => md5($login)."@example.test",
+                                               "password1" => $password, "password2" => $password]);
+
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
+                       $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+            $this->assertNotEmpty($m, "Registering $login didn't create the user.");
+            return (int) $m[1];
+        };
+
+        $ids = [];
+        try {
+            $login = "chyrptest+é".bin2hex(random_bytes(4));
+            $ids[] = $id = $register($login);
+
+            $pending = $exported($login);
+            $this->assertStringContainsString("approved: 0", $pending);
+            $this->assertStringContainsString("group: ".$names["guest_group"], $pending);
+            $this->assertMatchesRegularExpression('~token: "?([0-9a-f]{40})~', $pending, "No token stored for $login.");
+            preg_match('~token: "?([0-9a-f]{40})~', $pending, $t);
+            $guessable = sha1($login.md5($login)."@example.test");
+            $this->assertNotSame($guessable, $t[1]);
+
+            $wrong = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=$guessable");
+            $this->assertStringContainsString("Invalid token.", $wrong->body);
+            $this->assertSame($pending, $exported($login), "A wrong token changed $login.");
+
+            $first = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
+            $this->assertSame(302, $first->status);
+            $this->assertStringContainsString("action=login", (string) $first->header("location"));
+
+            $active = $exported($login);
+            $this->assertStringContainsString("approved: 1", $active, "Activating didn't approve $login.");
+            $this->assertStringContainsString("group: ".$names["default_group"], $active, "Activating didn't move $login to the default group.");
+            $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, "The token can be used again.");
+
+            $again = $this->guest();
+            $second = $again->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
+            $this->assertSame(302, $second->status);
+            $this->assertStringNotContainsString("action=login", (string) $second->header("location"));
+            $this->assertStringContainsString("already been activated", $again->get("/")->body);
+            $this->assertSame($active, $exported($login), "Following the link again changed $login.");
+
+            $other = "chyrptest".bin2hex(random_bytes(4));
+            $ids[] = $otherId = $register($other);
+            preg_match('~token: "?([0-9a-f]{40})~', $exported($other), $t);
+            $this->assertNotEmpty($t, "No token stored for $other.");
+            $this->assertSame(302, $this->admin()->post("/admin/?action=update_user", [
+                "id" => (string) $otherId, "hash" => $this->hash(), "login" => $other, "email" => md5($other)."@example.test",
+                "full_name" => "", "bio" => "", "website" => "", "group" => $original["default_group"], "approved" => "on",
+            ])->status);
+            $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $exported($other),
+                                                       "Approving $other in the admin left the confirmation token in place.");
+        } finally {
+            foreach ($ids as $id)
+                $this->deleteUser($id);
+            $this->admin()->post("/admin/?action=user_settings", $original);
+        }
+    }
 }

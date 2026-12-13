@@ -191,6 +191,9 @@
                                 "group_id"  => $group_id,
                                 "joined_at" => $joined_at);
 
+            if ($approved)
+                $new_values["token"] = $this->token = null;
+
             $trigger->filter($new_values, "before_update_user");
 
             $sql->update("users",

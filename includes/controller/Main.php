@@ -549,14 +549,19 @@
 
                 if (!Flash::exists("warning")) {
                     if ($config->email_activation) {
+                        $token   = bin2hex(random_bytes(20));
                         $to      = $_POST['email'];
                         $subject = _f($config->name." Registration Pending");
-                        $message = _f("Hello, ".fix($_POST['login']).".\n\nYou are receiving this message because you recently registered at ".$config->chyrp_url."\nTo complete your registration, go to ".$config->chyrp_url."/?action=validate&login=".fix($_POST['login'])."&token=".sha1($_POST['login'].$_POST['email']));
+                        $message = _f("Hello, %s.\n\nYou are receiving this message because you recently registered at %s\nTo complete your registration, go to %s",
+                                      array(fix($_POST['login']),
+                                            $config->chyrp_url,
+                                            $config->chyrp_url."/?action=validate&login=".urlencode($_POST['login'])."&token=".$token));
                         $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
                         $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, $config->guest_group);
+                        SQL::current()->update("users", array("id" => $user->id), array("token" => $token));
                         $sent = email($to, $subject, $message, $headers);
 
                         if ($sent)
@@ -594,17 +599,22 @@
             if ($user->no_results)
                 Flash::warning(__("A user with that email doesn't seem to exist in our database."), "/");
 
-            if (sha1($user->login.$user->email) !== $_GET['token'])
+            if ($user->approved)
+                Flash::notice(__("Your account has already been activated."), "/");
+
+            if (empty($user->token) or !hash_equals($user->token, (string) $_GET['token']))
                 error(__("Error"), __("Invalid token."));
 
-            if (!$user->approved or $user->group_id = 5) {
-                SQL::current()->update("users",
-                                 array("login" => $user->login),
-                                 array("approved" => true, "group_id" => 2));
+            $config = Config::current();
+            SQL::current()->update("users",
+                                   array("id" => $user->id),
+                                   array("approved" => true,
+                                         "token" => null,
+                                         "group_id" => ($user->group_id == $config->guest_group) ?
+                                                           $config->default_group :
+                                                           $user->group_id));
 
-                Flash::notice(__("Your account is now active. Welcome aboard!"), "/?action=login");
-            } else
-                Flash::notice(__("Your account has already been activated."), "/");
+            Flash::notice(__("Your account is now active. Welcome aboard!"), "/?action=login");
         }
 
         /**

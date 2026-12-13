@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Email confirmation links use a random token that works once. The old link
+  could be worked out from the login and email address, and following it
+  again put the account back into the Member group, un-banning a banned user
+  (#271).
+
+### Upgrading
+
+- Run `upgrade.php`: it adds a `token` column to the users table.
+  Confirmation links mailed before the upgrade no longer work; approve those
+  accounts under Users, or have them register again.
+
 ## 2.7.0 — 2026-12-13
 
 ### Security
