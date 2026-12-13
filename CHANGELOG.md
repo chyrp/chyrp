@@ -6,6 +6,12 @@
 
 - The New Group, New User and New Aggregate headings are translated; a typo
   in their templates kept them in English.
+- Shortened text keeps its start when there's no space to break at: long
+  words, and titles Chyrp makes from Chinese or Japanese posts, used to
+  become just "...".
+- Templates print a `$` that doesn't start a variable, such as "costs $ 5";
+  it used to disappear. `$$` still prints one `$`.
+- Template tags and expressions can span several lines.
 
 ### For developers
 
