@@ -136,7 +136,6 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $this->remember("page", $this->findId("page", $title));
     }
 
-    /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
     /** A logged-in session for another user. */
     protected function login(string $login, string $password): Client
     {
@@ -167,6 +166,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         $this->destroy("group", $id);
     }
 
+    /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
     protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int
     {
         preg_match('~<option value="(\d+)">'.preg_quote($group, "~").'</option>~',
