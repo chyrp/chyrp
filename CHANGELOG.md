@@ -5,6 +5,12 @@
 ### Fixes
 
 - Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
+- Importing a Chyrp posts export no longer stops at the first post on
+  PHP 8 (#344).
+- With the Comments module on, Chyrp and WordPress imports save each
+  comment on its post with its author, status and dates (#313). Before,
+  the import stopped at the first comment on MySQL/MariaDB, WordPress
+  comments were left out, and Chyrp comments lost their edit dates.
 
 ## 2.7.5 — 2026-12-13
 
