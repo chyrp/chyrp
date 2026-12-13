@@ -340,7 +340,7 @@
 
             $name = strtolower(get_class($this));
 
-            echo $before.'<a href="#add_comment" title="Reply to '.$this->author.'" class="'.($classes ? $classes." " : '').$name.'_reply_link reply_to" id="comment_reply_to_'.$this->id.'">'.$text.'</a>'.$after;
+            echo $before.'<a href="#add_comment" title="Reply to '.fix($this->author, true).'" class="'.($classes ? $classes.' ' : '').$name.'_reply_link reply_to" id="comment_reply_to_'.$this->id.'">'.$text.'</a>'.$after;
         }
 
         /**
