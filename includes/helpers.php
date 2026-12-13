@@ -489,6 +489,7 @@
      * Function: strftime_format
      * Formats a timestamp with the conversion codes of @strftime@, which PHP deprecates.
      * Names follow the LC_TIME locale when the intl extension is loaded, and are in English otherwise.
+     * In English, %c, %x and %X give the C locale's forms; glibc flags such as %-d aren't supported.
      *
      * Parameters:
      *     $format - The format, with @strftime@ codes such as @%B %d, %Y@.
@@ -504,7 +505,10 @@
         if (in_array($locale, array('', 'C', 'POSIX')))
             $locale = 'en_US';
 
-        $intl = extension_loaded('intl');
+        $intl = (extension_loaded('intl') and strpos($locale, 'en') !== 0);
+        if (!$intl)
+            $format = strtr($format, array('%c' => '%a %b %e %H:%M:%S %Y', '%x' => '%m/%d/%y', '%X' => '%H:%M:%S'));
+
         $context = preg_match('/%[de]/', $format) ? 'M' : 'L';
         $named = function ($pattern, $english) use ($intl, $locale, $time) {
             if (!$intl)
@@ -514,10 +518,7 @@
                                                date_default_timezone_get(), null, $pattern);
             return $formatter->format($time);
         };
-        $styled = function ($date, $clock, $english) use ($intl, $locale, $time) {
-            if (!$intl)
-                return date($english, $time);
-
+        $styled = function ($date, $clock) use ($locale, $time) {
             return (new IntlDateFormatter($locale, $date, $clock, date_default_timezone_get()))->format($time);
         };
 
@@ -529,9 +530,9 @@
                 case 'B': return $named($context == 'M' ? 'MMMM' : 'LLLL', 'F');
                 case 'p': return $named('a', 'A');
                 case 'P': return strtolower($named('a', 'A'));
-                case 'c': return $styled(IntlDateFormatter::MEDIUM, IntlDateFormatter::MEDIUM, 'D M j H:i:s Y');
-                case 'x': return $styled(IntlDateFormatter::SHORT, IntlDateFormatter::NONE, 'm/d/y');
-                case 'X': return $styled(IntlDateFormatter::NONE, IntlDateFormatter::MEDIUM, 'H:i:s');
+                case 'c': return $styled(IntlDateFormatter::MEDIUM, IntlDateFormatter::MEDIUM);
+                case 'x': return $styled(IntlDateFormatter::SHORT, IntlDateFormatter::NONE);
+                case 'X': return $styled(IntlDateFormatter::NONE, IntlDateFormatter::MEDIUM);
                 case 'C': return sprintf('%02d', intdiv((int) date('Y', $time), 100));
                 case 'd': return date('d', $time);
                 case 'e': return sprintf('%2d', date('j', $time));
