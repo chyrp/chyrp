@@ -25,6 +25,7 @@
   PHP 8.5 and later (#335).
 - With the Categorize module enabled, pages load on MariaDB with
   `ONLY_FULL_GROUP_BY` in its SQL mode (#391).
+- Liking a post you already like no longer shows a database error (#118).
 
 ## 2.7.7 — 2026-12-13
 
