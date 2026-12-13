@@ -9,6 +9,10 @@
     class Post extends Model {
         public $belongs_to = "user";
 
+        # Array: $columns
+        # The columns of the "posts" table. Post attributes can't use these names.
+        static $columns = array("id", "feather", "clean", "url", "pinned", "status", "user_id", "created_at", "updated_at");
+
         # Array: $url_attrs
         # The translation array of the post URL setting to regular expressions.
         # Passed through the route_code filter.
@@ -87,7 +91,7 @@
             fallback($this->clean, $this->url);
 
             foreach($this->attributes as $key => $val)
-                if (!empty($key))
+                if (!empty($key) and !in_array($key, self::$columns))
                     $this->$key =  $val;
 
             Trigger::current()->filter($this, "post");
@@ -191,7 +195,7 @@
             $trigger = Trigger::current();
 
             fallback($feather,    oneof(@$_POST['feather'], ""));
-            fallback($user_id,    oneof(@$_POST['user_id'], Visitor::current()->id));
+            fallback($user_id,    Visitor::current()->id);
             fallback($pinned,     (int) !empty($_POST['pinned']));
             fallback($status,     (isset($_POST['draft'])) ? "draft" : oneof(@$_POST['status'], "public"));
             fallback($created_at, (!empty($_POST['created_at']) and
@@ -201,6 +205,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
+            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
 
             if (isset($clean) and !isset($url))
                 $url = self::check_url($clean);
@@ -300,7 +305,7 @@
             $given = (array) $values;
 
             fallback($values,     array_combine($this->attribute_names, $this->attribute_values));
-            fallback($user_id,    oneof(@$_POST['user_id'], $this->user_id));
+            fallback($user_id,    $this->user_id);
             fallback($pinned,     (int) !empty($_POST['pinned']));
             fallback($status,     (isset($_POST['draft'])) ? "draft" : oneof(@$_POST['status'], $this->status));
             fallback($clean,      $this->clean);
@@ -310,6 +315,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
+            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
 
             if ($url != $this->url) # If they edited the slug, the clean URL should change too.
                 $clean = $url;

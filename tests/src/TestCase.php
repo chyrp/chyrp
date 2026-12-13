@@ -83,6 +83,30 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
+    /** Uploads a file with XML-RPC's metaWeblog.newMediaObject and returns the parsed response (faults included). */
+    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement
+    {
+        $login = getenv("CHYRP_TEST_LOGIN");
+        $password = getenv("CHYRP_TEST_PASSWORD");
+        if (!$login or $password === false)
+            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+
+        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>".
+               "<param><value><string>1</string></value></param>".
+               "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
+               "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
+               "<param><value><struct>".
+               "<member><name>name</name><value><string>".htmlspecialchars($name)."</string></value></member>".
+               "<member><name>bits</name><value><base64>".base64_encode($bits)."</base64></value></member>".
+               "</struct></value></param></params></methodCall>";
+
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+        $this->assertSame(200, $response->status);
+        $parsed = @simplexml_load_string($response->body);
+        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        return $parsed;
+    }
+
     /** Creates a text post as the admin and returns its id. */
     protected function createPost(string $title, string $body, string $status = "public"): int
     {
@@ -112,14 +136,44 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $this->remember("page", $this->findId("page", $title));
     }
 
+    /** A logged-in session for another user. */
+    protected function login(string $login, string $password): Client
+    {
+        $client = new Client(self::baseUrl());
+        $client->get("/?action=login");
+        $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+        $this->assertSame(302, $response->status, "Logging in as $login failed.");
+        return $client;
+    }
+
+    /** @param string[] $permissions */
+    protected function createGroup(string $name, array $permissions): int
+    {
+        $fields = ["hash" => $this->hash(), "name" => $name];
+        foreach ($permissions as $permission)
+            $fields["permissions[$permission]"] = "on";
+        $response = $this->admin()->post("/admin/?action=add_group", $fields);
+        $this->assertSame(302, $response->status, "Adding group \"$name\" didn't redirect.");
+
+        preg_match('~<option value="(\d+)">'.preg_quote($name, "~").'</option>~',
+                   $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
+        $this->assertNotEmpty($m, "Group \"$name\" isn't in New User.");
+        return $this->remember("group", (int) $m[1]);
+    }
+
+    protected function deleteGroup(int $id): void
+    {
+        $this->destroy("group", $id);
+    }
+
     /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
-    protected function createUser(string $login, string $group, bool $approved): int
+    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int
     {
         preg_match('~<option value="(\d+)">'.preg_quote($group, "~").'</option>~',
                    $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$group\" in New User.");
 
-        $password = bin2hex(random_bytes(8));
+        $password ??= bin2hex(random_bytes(8));
         $fields = [
             "hash" => $this->hash(), "login" => $login, "password1" => $password, "password2" => $password,
             "email" => "$login@example.test", "full_name" => "", "bio" => "", "website" => "",

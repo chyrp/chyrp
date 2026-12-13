@@ -1,5 +1,78 @@
 # Changelog
 
+## 2.7.0 — 2026-12-13
+
+### Security
+
+- Uploads can no longer be used to run code on the server. Files that web
+  servers run as code, such as PHP, are refused everywhere; the File feather
+  accepts common document, image, audio, video and archive types; and the
+  XML-RPC media upload saves files in the uploads folder only, as images,
+  audio, video or PDF. A user who could write posts was able to upload a
+  script and run it.
+- Thumbnails (`includes/thumb.php`) are only made from images in the uploads
+  folder, and their cached copies are always saved as images. Anyone could
+  ask for a thumbnail of any file on the server, and could make it save a
+  `.php` file in `includes/caches/`.
+- `uploads/` and `includes/caches/` come with an `.htaccess` that stops
+  scripts from running there on Apache, including ones put there before
+  this release.
+- Audio, Photo and File posts only use files uploaded for them, and Photo
+  posts made by the WordPress Post Type Import module get their own copy of
+  the image. A user who could write posts was able to name someone else's
+  upload and have it deleted.
+- Hidden form fields can no longer give a post another author, turn it into
+  another type of post or set other fields, including in XML-RPC requests.
+- "From URL" uploads, trackbacks, pingbacks, the importers, the aggregator
+  and the Flickr bookmarklet only fetch from or send to public web
+  addresses, and only connect to the address they checked. They could be
+  used to make the server fetch pages from its own network, such as a
+  cloud provider's metadata service, and pingbacks could do this without
+  logging in.
+- Only administrators (users who can change settings) can import and export.
+  Any user who could write posts was able to export every user's email
+  address and password hash, and to import users, groups and posts under
+  any author.
+- Users who may only edit drafts can no longer publish them by editing,
+  on the site or over XML-RPC.
+- Files the importers and the aggregator copy from other sites are limited
+  to images, audio, video and PDF.
+- Crafted links can no longer add markup or scripts to public pages through
+  the theme's script and feed links. Anyone who opened such a link, an
+  administrator included, could have run an attacker's script on the site.
+- The installer escapes quotes in the values it puts back into its form, and
+  the script files write the page's action as a proper JavaScript string. A
+  crafted request could otherwise end the string or the form field (#245,
+  #246, #248).
+
+### Fixes
+
+- Editing an Audio, File or Photo post keeps its file when the new one can't
+  be saved; it used to be deleted first.
+
+### Upgrading
+
+- Import and Export need the "Change Settings" permission.
+
+- Importers and the aggregator no longer copy files from addresses on your
+  own network, such as an intranet or staging server: those links are left
+  as they are.
+
+- When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
+  from this release. On nginx, add the equivalent rule to your site, and the
+  same rule for `/includes/caches/`:
+  `location ^~ /uploads/ { location ~* \.(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp)(\.|$) { deny all; } }`.
+- If uploaded images or thumbnails return a "500 Internal Server Error"
+  after the upgrade, your server doesn't allow these settings in `.htaccess`
+  files: delete `uploads/.htaccess` and `includes/caches/.htaccess` and add
+  the rules to your server's configuration instead.
+- The upgrader removes cached thumbnails in `includes/caches/` that aren't
+  images.
+- Check your site for files you didn't put there, and delete them: `.php` and
+  other scripts in `uploads/` and `includes/caches/`, and new files anywhere
+  Chyrp can write, including the main folder, `includes/` and `themes/`, and
+  hidden files such as `.htaccess` or `.user.ini`.
+
 ## 2.6.4 — 2026-12-13
 
 ### Security

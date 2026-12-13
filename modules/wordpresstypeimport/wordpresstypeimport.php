@@ -184,8 +184,9 @@
             
             foreach($images as $image) {
                 // check image dimensions to choose the biggest image as source
-                if (is_readable(MAIN_DIR.$config->uploads_path.$image)) {
-                    $imginfo = getimagesize(MAIN_DIR.$config->uploads_path.$image);
+                if (is_upload_name($image) and is_readable(MAIN_DIR.$config->uploads_path.$image) and
+                    in_array(strtolower(pathinfo($image, PATHINFO_EXTENSION)), array("jpg", "jpeg", "png", "gif", "bmp")) and
+                    ($imginfo = @getimagesize(MAIN_DIR.$config->uploads_path.$image))) {
                     $squarepixel = $imginfo[0] * $imginfo[1]; // size in square pixel
                     $images_sizes[$squarepixel] = $image;
                 }
@@ -193,10 +194,9 @@
             
             if (count($images_sizes) > 0) {
                 ksort($images_sizes, SORT_NUMERIC);
-                $photodata['filename'] = array_pop($images_sizes);
-            }
-            elseif (count($images) > 0) {
-                $photodata['filename'] = $images[0];
+                $image = array_pop($images_sizes);
+                $photodata['filename'] = upload(array("name" => $image, "tmp_name" => MAIN_DIR.$config->uploads_path.$image),
+                                                array("jpg", "jpeg", "png", "gif", "bmp"), "", true);
             }
             
             // everything else is the photo caption

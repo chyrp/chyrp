@@ -1,14 +1,14 @@
-# Chyrp v2.6 Translation File.
+# Chyrp v2.7 Translation File.
 # Copyright (C) 2026 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.6 package.
+# This file is distributed under the same license as the Chyrp v2.7 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.6\n"
+"Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 05:57+0000\n"
+"POT-Creation-Date: 2026-12-13 06:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,26 +17,26 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: feathers/file/file.php:11
+#: feathers/file/file.php:17
 #: feathers/file/info.yaml:1
 msgid "File"
 msgstr ""
 
-#: feathers/file/file.php:20
-#: feathers/file/file.php:44
-#: feathers/file/file.php:68
+#: feathers/file/file.php:26
+#: feathers/file/file.php:50
+#: feathers/file/file.php:74
 msgid "From URL?"
 msgstr ""
 
-#: feathers/file/file.php:26
+#: feathers/file/file.php:32
 msgid "Title"
 msgstr ""
 
-#: feathers/file/file.php:33
+#: feathers/file/file.php:39
 msgid "Caption"
 msgstr ""
 
-#: feathers/file/file.php:63
+#: feathers/file/file.php:69
 msgid "Source"
 msgstr ""
 

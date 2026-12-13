@@ -25,4 +25,21 @@ final class UsersTest extends TestCase
         $this->deleteUser($approvedId);
         $this->deleteUser($pendingId);
     }
+
+    public function testOnlyAdministratorsCanImportOrExport(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test writers $token", ["view_site", "add_post", "edit_own_post"]);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $writer = $this->login("chyrp-test-$token", $password);
+
+        $export = $writer->post("/admin/?action=export", ["users" => "on", "filter_users" => ""]);
+        $import = $writer->get("/admin/?action=import");
+
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->assertSame(403, $export->status, "A writer exported the users, with their emails and password hashes.");
+        $this->assertSame(403, $import->status, "A writer could open Import.");
+    }
 }

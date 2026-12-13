@@ -31,10 +31,10 @@
             $this->respondTo("post_options", "add_option");
 
             if (isset($_GET['url']) and
-                preg_match("/http:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/", $_GET['url'])) {
+                preg_match("/^https?:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/", $_GET['url'])) {
                 $this->bookmarkletSelected();
 
-                $page = get_remote($_GET['url']);
+                $page = get_public_remote($_GET['url']);
                 preg_match("/class=\"photoImgDiv\">\n<img src=\"([^\?\"]+)/", $page, $image);
 
                 $this->setField(array("title" => $_POST['title'],
@@ -58,17 +58,13 @@
         }
 
         public function submit() {
-            if (!isset($_POST['filename'])) {
-                if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0)
-                    $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "bmp"));
-                elseif (!empty($_POST['from_url']))
-                    $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "bmp"));
-                else
-                    error(__("Error"), __("Couldn't upload photo."));
-            } elseif (is_upload_name($_POST['filename']))
-                $filename = $_POST['filename'];
+            if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0)
+                $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "bmp"));
+            elseif (!empty($_POST['from_url']))
+                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "bmp")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Invalid file name."));
+                error(__("Error"), __("Couldn't upload photo."));
                 
             // Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -84,22 +80,15 @@
         }
 
         public function update($post) {
-            if (!isset($_POST['filename']))
-                if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0) {
-                    $this->delete_file($post);
-                    $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
-                } elseif (!empty($_POST['from_url'])) {
-                    $this->delete_file($post);
-                    $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
-                } else
-                    $filename = $post->filename;
-            else {
-                if (!is_upload_name($_POST['filename']))
-                    error(__("Error"), __("Invalid file name."));
-
+            if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0) {
+                $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
                 $this->delete_file($post);
-                $filename = $_POST['filename'];
-            }
+            } elseif (!empty($_POST['from_url'])) {
+                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $this->delete_file($post);
+            } else
+                $filename = $post->filename;
             
             // Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
