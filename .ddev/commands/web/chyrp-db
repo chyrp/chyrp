@@ -86,6 +86,8 @@ case "$target" in
         sudo mkdir -p "$sqlite_dir"
         sudo chown "$(id -u):$(id -g)" "$sqlite_dir"
         rm -f "$sqlite_file"
+        sudo kill -USR2 "$(cat "/run/php/php${DDEV_PHP_VERSION}-fpm.pid")"
+        sleep 1
         db=(host= username= password= "database=$sqlite_file")
         label=SQLite
         ;;
