@@ -196,7 +196,7 @@
          *     $setting - The setting to remove.
          */
         static function remove($setting) {
-            if (!self::check($setting)) return;
+            if (!array_key_exists($setting, Config::$yaml['config'])) return;
 
             unset(Config::$yaml["config"][$setting]);
 
