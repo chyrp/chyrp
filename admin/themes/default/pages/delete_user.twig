@@ -14,7 +14,7 @@
                             {% endif %}
                             <li><strong>${ "E-Mail:" | translate }</strong> $user.email</li>
                             {% if user.website %}
-                            <li><strong>${ "Website:" | translate }</strong> <a href="$user.website">$user.website</a></li>
+                            <li><strong>${ "Website:" | translate }</strong> <a href="${ user.website | escape }">${ user.website | escape }</a></li>
                             {% endif %}
                             <li><strong>${ "Group:" | translate }</strong> $user.group.name</li>
                         </ul>

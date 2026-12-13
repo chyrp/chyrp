@@ -21,7 +21,7 @@
             parent::grab($this, $page_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             $this->slug = $this->url;
 
@@ -93,6 +93,8 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
+            $created_at = oneof($created_at, datetime());
+
             $new_values = array("title" =>        $title,
                                 "body" =>         $body,
                                 "user_id" =>      oneof($user_id,      $visitor->id),
@@ -102,8 +104,8 @@
                                 "list_order" =>   oneof($list_order,   0),
                                 "clean" =>        oneof($clean,        sanitize($title)),
                                 "url" =>          oneof($url,          self::check_url($clean)),
-                                "created_at" =>   oneof($created_at,   datetime()),
-                                "updated_at" =>   oneof($updated_at,   datetime()));
+                                'created_at' =>   $created_at,
+                                'updated_at' =>   oneof($updated_at,   $created_at));
 
             $trigger->filter($new_values, "before_add_page");
 

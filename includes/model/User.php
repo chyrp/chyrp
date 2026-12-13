@@ -19,7 +19,7 @@
             parent::grab($this, $user_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             Trigger::current()->filter($this, "user");
         }
@@ -53,19 +53,13 @@
             else {
                 if (self::checkPassword($password, $check->password))
                     return true;
-                elseif (md5($password) == $check->password) {
+                elseif (is_string($check->password) and preg_match('/^[0-9a-f]{32}$/i', $check->password) and
+                        hash_equals(strtolower($check->password), md5($password))) {
                     # Backwards-compatibility:
                     # if their old password is stored as MD5, update
                     # it on authentication to the new hashing scheme.
                     SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                     return true;
-                } elseif (SQL::current()->adapter == "mysql") {
-                    # Some imports might use MySQL password hashing (such as MovableType 3).
-                    # Try those too, and update the user if they match.
-                    if ($password == $check->password) {
-                        SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
-                        return true;
-                    }
                 }
             }
 
@@ -122,7 +116,7 @@
                                 "email"     => strip_tags($email),
                                 "full_name" => strip_tags($full_name),
                                 "bio"       => strip_tags($bio),
-                                "website"   => strip_tags($website),
+                                'website'   => web_address($website),
                                 "avatar"    => strip_tags($avatar),
                                 "approved"  => oneof($approved, true),
                                 "group_id"  => $group_id,
@@ -185,7 +179,7 @@
                                 "email"     => strip_tags($email),
                                 "full_name" => strip_tags($full_name),
                                 "bio"       => strip_tags($bio),
-                                "website"   => strip_tags($website),
+                                'website'   => web_address($website),
                                 "avatar"    => strip_tags($avatar),
                                 "approved"  => $approved,
                                 "group_id"  => $group_id,

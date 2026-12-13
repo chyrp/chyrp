@@ -1194,15 +1194,20 @@
                     $group_id = $sql->select("groups", "id", array("name" => $user["group"]), "id DESC")->fetchColumn();
 
                     $group = ($group_id) ? $group_id : $config->default_group ;
+                    fallback($user['bio'], '');
 
                     if (!$sql->count("users", array("login" => $login)))
                         $user = User::add($login,
-                                          $user["password"],
-                                          $user["email"],
-                                          $user["full_name"],
-                                          $user["website"],
+                                          $user['password'],
+                                          $user['email'],
+                                          $user['full_name'],
+                                          $user['bio'],
+                                          $user['website'],
+                                          null,
+                                          true,
                                           $group,
-                                          $user["joined_at"]);
+                                          $user['joined_at'],
+                                          false);
 
                     $trigger->call("import_chyrp_user", $user);
                 }
@@ -1229,7 +1234,7 @@
                                       (bool) (int) $chyrp->pinned,
                                       $chyrp->status,
                                       datetime($entry->published),
-                                      ($entry->updated == $entry->published) ?
+                                      ((string) $entry->updated == (string) $entry->published) ?
                                           null :
                                           datetime($entry->updated),
                                       "",
@@ -1256,7 +1261,7 @@
                                       $chyrp->clean,
                                       Page::check_url($chyrp->url),
                                       datetime($entry->published),
-                                      ($entry->updated == $entry->published) ? null : datetime($entry->updated));
+                                      ((string) $entry->updated == (string) $entry->published) ? null : datetime($entry->updated));
 
                     $trigger->call("import_chyrp_page", $entry, $page);
                 }
@@ -1685,15 +1690,23 @@
                     || $author["author_email"]    == $visitor->email) {
                     $users[$author["author_id"]] = $visitor;
                 } else {
+                    $password = $author['author_password'];
+
+                    if (empty($password) or $password == '(none)')
+                        $password = User::hashPassword(random(32));
+
                     $users[$author["author_id"]] = User::add(
-                        $author["author_name"],
-                        $author["author_password"],
-                        $author["author_email"],
-                        ($author["author_nickname"] != $author["author_name"] ?
-                                                       $author["author_nickname"] : ""),
-                        $author["author_url"],
-                        ($author["author_can_create_blog"] == "1" ? $visitor->group : null),
-                        $author["author_created_on"],
+                        $author['author_name'],
+                        $password,
+                        $author['author_email'],
+                        ($author['author_nickname'] != $author['author_name'] ?
+                                                       $author['author_nickname'] : ''),
+                        '',
+                        $author['author_url'],
+                        null,
+                        true,
+                        ($author['author_can_create_blog'] == '1' ? $visitor->group : null),
+                        $author['author_created_on'],
                         false
                     );
                 }

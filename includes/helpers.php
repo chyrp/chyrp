@@ -522,7 +522,7 @@
      *     $string - String to unfix.
      */
     function unfix($string) {
-        return htmlspecialchars_decode($string, ENT_QUOTES, "utf-8");
+        return htmlspecialchars_decode($string, ENT_QUOTES);
     }
 
     /**
@@ -577,6 +577,25 @@
         }
 
         return true;
+    }
+
+    /**
+     * Function: web_address
+     * Returns a web address as an http or https URL, adding http:// when it has no scheme, or an empty string if it
+     * isn't a plain http or https address.
+     *
+     * Parameters:
+     *     $url - The address.
+     */
+    function web_address($url) {
+        $url = trim((string) $url);
+        if ($url === '' or preg_match('~^https?://$~i', $url))
+            return '';
+
+        if (!@parse_url($url, PHP_URL_SCHEME))
+            $url = 'http://'.$url;
+
+        return preg_match('~^https?://[^\s"\'<>]+$~i', $url) ? $url : '';
     }
 
     /**
@@ -1432,16 +1451,17 @@
         $name = explode(".", $name);
 
         # Handle common double extensions
-        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $extension) {
-            list($first, $second) = explode(".", $extension);
-            $file_first =& $name[count($name) - 2];
-            if ($file_first == $first and end($name) == $second) {
-                $file_first = $first.".".$second;
-                array_pop($name);
+        if (count($name) > 2)
+            foreach (array('tar.gz', 'tar.bz', 'tar.bz2') as $extension) {
+                list($first, $second) = explode('.', $extension);
+                $file_first =& $name[count($name) - 2];
+                if ($file_first == $first and end($name) == $second) {
+                    $file_first = $first.'.'.$second;
+                    array_pop($name);
+                }
             }
-        }
 
-        $ext = ".".array_pop($name);
+        $ext = (count($name) > 1) ? '.'.array_pop($name) : '' ;
 
         $try = implode(".", $name)."-".$num.$ext;
         if (!file_exists(MAIN_DIR.Config::current()->uploads_path.$path."/".$try))
@@ -1471,19 +1491,21 @@
         if (!file_exists($dir))
             mkdir($dir, 0777, true);
 
-        $original_ext = end($file_split);
+        $has_ext = (count($file_split) > 1);
+        $original_ext = $has_ext ? end($file_split) : '' ;
 
         # Handle common double extensions
-        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $ext) {
-            list($first, $second) = explode(".", $ext);
-            $file_first =& $file_split[count($file_split) - 2];
-            if ($file_first == $first and end($file_split) == $second) {
-                $file_first = $first.".".$second;
-                array_pop($file_split);
+        if (count($file_split) > 2)
+            foreach (array('tar.gz', 'tar.bz', 'tar.bz2') as $ext) {
+                list($first, $second) = explode('.', $ext);
+                $file_first =& $file_split[count($file_split) - 2];
+                if ($file_first == $first and end($file_split) == $second) {
+                    $file_first = $first.'.'.$second;
+                    array_pop($file_split);
+                }
             }
-        }
 
-        $file_ext = end($file_split);
+        $file_ext = $has_ext ? end($file_split) : '' ;
 
         if (is_executable_extension($file_ext) or is_executable_extension($original_ext))
             error(__('Invalid Extension'), __("Files of this type can't be uploaded."));
@@ -1504,9 +1526,11 @@
                   strtolower($original_ext) != strtolower($extension))
             error(__("Invalid Extension"), _f("Only %s files are supported.", array("*.".$extension)));
 
-        array_pop($file_split);
+        if ($has_ext)
+            array_pop($file_split);
+
         $file_clean = sanitize(implode('.', $file_split), false);
-        $file_clean = oneof($file_clean, 'file').'.'.$file_ext;
+        $file_clean = oneof($file_clean, 'file').($file_ext === '' ? '' : '.'.$file_ext);
         $filename = unique_filename($file_clean, $path);
 
         $message = __("Couldn't upload file. CHMOD <code>".$dir."</code> to 777 and try again. If this problem persists, it's probably timing out; in which case, you must contact your system administrator to increase the maximum POST and upload sizes.");
@@ -1898,7 +1922,7 @@
         $parse = (array) $parse;
 
         foreach ($parse as &$val)
-            if (get_class($val) == "SimpleXMLElement")
+            if ($val instanceof SimpleXMLElement)
                 $val = xml2arr($val);
 
         return $parse;

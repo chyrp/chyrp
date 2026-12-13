@@ -16,7 +16,7 @@
                              author VARCHAR(250) DEFAULT '',
                              author_url VARCHAR(128) DEFAULT '',
                              author_email VARCHAR(128) DEFAULT '',
-                             author_ip INTEGER DEFAULT '0',
+                             author_ip VARCHAR(45) DEFAULT '',
                              author_agent VARCHAR(255) DEFAULT '',
                              status VARCHAR(32) default 'denied',
                              post_id INTEGER DEFAULT 0,
@@ -210,21 +210,23 @@
         }
 
         static function trackback_receive($url, $title, $excerpt, $blog_name) {
-            $sql = SQL::current();
-            $count = $sql->count("comments",
-                                 array("post_id" => $_GET['id'],
-                                       "author_url" => $_POST['url']));
-            if ($count)
-                trackback_respond(true, __("A ping from that URL is already registered.", "comments"));
-
-            $post = new Post($_GET["id"]);
+            $post = new Post($_GET['id']);
             if ($post->no_results)
                 return false;
 
+            if (!empty($post->comment_status) and $post->comment_status != 'open')
+                trackback_respond(true, __('You cannot comment on this post.', 'comments'));
+
+            $count = SQL::current()->count('comments',
+                                           array('post_id' => $post->id,
+                                                 'author_url' => Comment::website($url)));
+            if ($count)
+                trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
+
             Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
-                            "",
-                            $_POST["url"],
                             $blog_name,
+                            $url,
+                            '',
                             $post,
                             0,
                             0,
@@ -232,6 +234,9 @@
         }
 
         public function pingback($post, $to, $from, $title, $excerpt) {
+            if (!empty($post->comment_status) and $post->comment_status != 'open')
+                return new IXR_Error(49, __('You cannot comment on this post.', 'comments'));
+
             $sql = SQL::current();
             $count = $sql->count("comments",
                                  array("post_id" => $post->id,
@@ -551,29 +556,31 @@
                 $chyrp = $comment->children("http://chyrp.net/export/1.0/");
                 $comment = $comment->children("http://www.w3.org/2005/Atom");
 
-                $login = $comment->author->children("http://chyrp.net/export/1.0/")->login;
-                $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                $author = $comment->author->children('http://chyrp.net/export/1.0/');
+                $user_id = $sql->select('users', 'id', array('login' => $author->login), 'id DESC')->fetchColumn();
 
                 Comment::add(unfix($comment->content),
                              unfix($comment->author->name),
                              unfix($comment->author->uri),
                              unfix($comment->author->email),
-                             $chyrp->author->ip,
-                             unfix($chyrp->author->agent),
+                             $author->ip,
+                             unfix($author->agent),
                              $chyrp->status,
+                             $post->id,
+                             ($user_id ? $user_id : 0),
+                             0,
+                             0,
                              datetime($comment->published),
-                             ($comment->published == $comment->updated) ? null : datetime($comment->updated),
-                             $post,
-                             ($user_id ? $user_id : 0));
+                             ((string) $comment->published == (string) $comment->updated) ? null : datetime($comment->updated));
             }
         }
 
         static function import_wordpress_post($item, $post) {
-            $wordpress = $item->children("http://wordpress.org/export/1.0/");
+            $wordpress = $item->children('http://wordpress.org/export/1.2/');
             if (!isset($wordpress->comment)) return;
 
             foreach ($wordpress->comment as $comment) {
-                $comment = $comment->children("http://wordpress.org/export/1.0/");
+                $comment = $comment->children('http://wordpress.org/export/1.2/');
                 fallback($comment->comment_content, "");
                 fallback($comment->comment_author, "");
                 fallback($comment->comment_author_url, "");
@@ -587,10 +594,11 @@
                              $comment->comment_author_IP,
                              "",
                              ((isset($comment->comment_approved) and $comment->comment_approved == "1") ? "approved" : "denied"),
-                             $comment->comment_date,
-                             null,
-                             $post,
-                             0);
+                             $post->id,
+                             0,
+                             0,
+                             0,
+                             $comment->comment_date);
             }
         }
 
@@ -726,30 +734,38 @@
         }
 
         public function comments_process(&$comments) {
-            $config = Config::current();
+            if (!Config::current()->allow_nested_comments or !isset($comments[0]) or !is_array($comments[0]))
+                return;
 
-            if ($config->allow_nested_comments) {
-                $comments_threaded = new Threaded($comments[0]);
-                $comment_ids = array_unique(
-                    array_merge(
-                        array_keys($comments_threaded->parents),
-                        array_keys($comments_threaded->children)
-                    )
-                );
+            $threaded = new Threaded($comments[0]);
+            $loaded = array_flip(array_column($comments[0], 'id'));
+            $processed = array();
+            $listed = array();
 
-                sort($comment_ids);
+            foreach ($comments[0] as $row)
+                if ($row['parent_id'] == 0 or !isset($loaded[$row['parent_id']]))
+                    self::thread_rows(array($row), $threaded->children, $processed, $listed);
 
-                $comments_processed = array();
-                foreach ($comment_ids as $comment_id) {
-                    if (array_key_exists($comment_id, $comments_threaded->parents))
-                        $comments_processed[] = $comments_threaded->parents[$comment_id][0];
+            foreach ($comments[0] as $row)
+                self::thread_rows(array($row), $threaded->children, $processed, $listed);
 
-                    if (array_key_exists($comment_id, $comments_threaded->children))
-                        foreach ($comments_threaded->children[$comment_id] as $comment_child)
-                            $comments_processed[] = $comment_child;
-                }
+            $comments[0] = $processed;
+        }
 
-                $comments[0] = $comments_processed;
+        /**
+         * Function: thread_rows
+         * Adds comment rows to $processed, each followed by its replies at every depth, in the order given.
+         */
+        private static function thread_rows($rows, $children, &$processed, &$listed) {
+            foreach ($rows as $row) {
+                if (isset($listed[$row['id']]))
+                    continue;
+
+                $processed[] = $row;
+                $listed[$row['id']] = true;
+
+                if (isset($children[$row['id']]))
+                    self::thread_rows($children[$row['id']], $children, $processed, $listed);
             }
         }
 
@@ -778,7 +794,7 @@
                 $atom.= "                <uri>".fix($comment->author_url)."</uri>\r";
                 $atom.= "                <email>".fix($comment->author_email)."</email>\r";
                 $atom.= "                <chyrp:login>".fix(@$comment->user->login)."</chyrp:login>\r";
-                $atom.= "                <chyrp:ip>".long2ip($comment->author_ip)."</chyrp:ip>\r";
+                $atom.= '                <chyrp:ip>'.fix($comment->author_ip)."</chyrp:ip>\r";
                 $atom.= "                <chyrp:agent>".fix($comment->author_agent)."</chyrp:agent>\r";
                 $atom.= "            </author>\r";
                 $atom.= "            <content>".fix($comment->body)."</content>\r";

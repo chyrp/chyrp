@@ -1,5 +1,64 @@
 # Changelog
 
+## 2.7.6 — 2026-12-13
+
+### Security
+
+- On MySQL and MariaDB, a user's stored password hash no longer works as
+  their password. Anyone who had the hashes, for example from a backup or
+  an export, could log in as any user that way. Passwords stored in plain
+  text, which only that check accepted, no longer work either; those users
+  can set a new one with Lost Password.
+- A user's website is kept only as an `http` or `https` address, and admin
+  pages escape it. A registered user could save a website that ran a
+  script for an administrator on Delete User or Manage Users. Run
+  `upgrade.php` to clean websites that are already stored.
+- Pingbacks are refused for posts whose comments are closed, private or
+  for registered users only, and for posts that aren't public. Anyone who
+  linked to a post could add a comment to it however its comments were
+  set, and pingbacks to drafts and private posts were accepted.
+
+### Fixes
+
+- With nested comments on, a reply to a reply is listed under the comment
+  it answers, not after later comments (#310), and exporting posts with
+  comments no longer fails (#346).
+- Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
+- Importing a Chyrp posts export no longer stops at the first post on
+  PHP 8 (#344).
+- With the Comments module on, Chyrp and WordPress imports save each
+  comment on its post with its author, status and dates (#313). Before,
+  the import stopped at the first comment on MySQL/MariaDB, WordPress
+  comments were left out, and Chyrp comments lost their edit dates.
+- Visitors whose IPv4 address is 128.0.0.0 or higher, such as 192.168.x.x,
+  can comment on MySQL and MariaDB again instead of getting a Database
+  Error (#300). Commenters' addresses are now stored as text, so IPv6
+  addresses are kept too. Run `upgrade.php` to convert the addresses of
+  existing comments.
+- Users imported from a Chyrp `users.yaml` export or a MovableType
+  database get their bio, website, group and join date in the right
+  fields, and can log in with their old password (#272). MovableType users
+  are no longer left unapproved. MovableType users without a password of
+  their own, such as commenters who signed in through another service,
+  need Lost Password to set one. MovableType authors who could create
+  blogs join the importing administrator's group, so check their
+  permissions in MovableType before importing.
+- Comments imported from a Chyrp export keep their IP address and user
+  agent (#347).
+- Posts and pages imported from a Chyrp export keep the date they were
+  last edited (#348).
+- Trackbacks work again (#323). Every trackback got an error page ("Route
+  was initiated without a Controller") and nothing was saved. A trackback
+  is now saved as a comment credited to the sending blog's name and
+  linked to its URL, and the sender gets the trackback response instead
+  of a redirect. A repeated trackback from the same URL is refused, and
+  so is one to a post that visitors can't see, such as a draft, or whose
+  comments aren't open. Trackbacks are shown without moderation, whatever
+  the Default Comment Status; to stop them, turn off Enable Trackbacking
+  in Settings → Content.
+- A page imported without edits no longer shows as edited at the time of the
+  import (#356).
+
 ## 2.7.5 — 2026-12-13
 
 ### Security
