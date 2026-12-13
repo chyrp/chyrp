@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Pingbacks show the linking page's title as their author, linked to the
+  page, instead of no name (#358).
 - Pingbacks from pages served over `https://` are accepted (#361). Before,
   they always failed because the source address was mangled.
 - Saving a draft, private, scheduled or registered-only post no longer
