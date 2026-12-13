@@ -64,8 +64,7 @@ final class UsersTest extends TestCase
         ]);
         $this->assertSame(302, $response->status, "Changing the user settings didn't redirect.");
 
-        $login = "chyrptest".bin2hex(random_bytes(4));
-        $exported = function () use ($login): string {
+        $exported = function (string $login): string {
             $zip = tempnam(sys_get_temp_dir(), "chyrp");
             file_put_contents($zip, $this->admin()->post("/admin/?action=export", ["users" => "on", "filter_users" => $login])->body);
             $archive = new \ZipArchive();
@@ -77,7 +76,7 @@ final class UsersTest extends TestCase
             return $yaml;
         };
 
-        try {
+        $register = function (string $login): int {
             $password = bin2hex(random_bytes(8));
             $guest = $this->guest();
             $guest->get("/?action=register");
@@ -87,9 +86,15 @@ final class UsersTest extends TestCase
             preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
                        $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
             $this->assertNotEmpty($m, "Registering $login didn't create the user.");
-            $id = (int) $m[1];
+            return (int) $m[1];
+        };
 
-            $pending = $exported();
+        $ids = [];
+        try {
+            $login = "chyrptest".bin2hex(random_bytes(4));
+            $ids[] = $id = $register($login);
+
+            $pending = $exported($login);
             $this->assertStringContainsString("approved: 0", $pending);
             $this->assertStringContainsString("group: ".$names["guest_group"], $pending);
             $this->assertMatchesRegularExpression('~token: "?([0-9a-f]{40})~', $pending, "No token stored for $login.");
@@ -99,13 +104,13 @@ final class UsersTest extends TestCase
 
             $wrong = $this->guest()->get("/?action=validate&login=$login&token=$guessable");
             $this->assertStringContainsString("Invalid token.", $wrong->body);
-            $this->assertSame($pending, $exported(), "A wrong token changed $login.");
+            $this->assertSame($pending, $exported($login), "A wrong token changed $login.");
 
             $first = $this->guest()->get("/?action=validate&login=$login&token=".$t[1]);
             $this->assertSame(302, $first->status);
             $this->assertStringContainsString("action=login", (string) $first->header("location"));
 
-            $active = $exported();
+            $active = $exported($login);
             $this->assertStringContainsString("approved: 1", $active, "Activating didn't approve $login.");
             $this->assertStringContainsString("group: ".$names["default_group"], $active, "Activating didn't move $login to the default group.");
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, "The token can be used again.");
@@ -115,10 +120,21 @@ final class UsersTest extends TestCase
             $this->assertSame(302, $second->status);
             $this->assertStringNotContainsString("action=login", (string) $second->header("location"));
             $this->assertStringContainsString("already been activated", $again->get("/")->body);
-            $this->assertSame($active, $exported(), "Following the link again changed $login.");
+            $this->assertSame($active, $exported($login), "Following the link again changed $login.");
 
-            $this->deleteUser($id);
+            $other = "chyrptest".bin2hex(random_bytes(4));
+            $ids[] = $otherId = $register($other);
+            preg_match('~token: "?([0-9a-f]{40})~', $exported($other), $t);
+            $this->assertNotEmpty($t, "No token stored for $other.");
+            $this->assertSame(302, $this->admin()->post("/admin/?action=update_user", [
+                "id" => (string) $otherId, "hash" => $this->hash(), "login" => $other, "email" => "$other@example.test",
+                "full_name" => "", "bio" => "", "website" => "", "group" => $original["default_group"], "approved" => "on",
+            ])->status);
+            $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $exported($other),
+                                                       "Approving $other in the admin left the confirmation token in place.");
         } finally {
+            foreach ($ids as $id)
+                $this->deleteUser($id);
             $this->admin()->post("/admin/?action=user_settings", $original);
         }
     }
