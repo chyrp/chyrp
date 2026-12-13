@@ -6,7 +6,7 @@
  */
 
 :root {
-    --accent: #3f5161;              /* links */
+    --accent: #3f5161;
     --accent-hover: #2c3944;
     --accent-bg: #f9f9f9;
     --plum: #664761;
@@ -21,7 +21,7 @@
     --dot-blue: #c9e0ff;
     --dot-red: #ffbba6;
     --dotted-text: #111;
-    --label-bg: #eee;               /* the Edit | Delete label */
+    --label-bg: #eee;
     --label-rule: #ccc;
     --button-bg: #e2e2e2;
     --button-text: #3c4d69;
@@ -71,11 +71,6 @@
     }
 }
 
-/*
- * The light/dark toggle sets data-theme on <html>. Simple.css only follows
- * the system setting, so its colours are repeated here for both choices.
- * Keep the dark values in step with the block above.
- */
 :root[data-theme="light"] {
     color-scheme: light;
     --bg: #fff;
@@ -123,11 +118,11 @@
 }
 :root[data-theme="dark"] :is(img, video) { opacity: .8; }
 
-/* Layout: Stardust's 940px column with the sidebar on the right. */
+/* Layout */
 body {
     grid-template-columns: 1fr min(var(--width), calc(100% - 2rem)) 1fr;
     font-family: var(--sans);
-    font-size: .9375rem;            /* 15px, as in Stardust 2.6.1 */
+    font-size: .9375rem;
     line-height: 1.55;
 }
 
@@ -157,11 +152,6 @@ a:hover { text-decoration: underline; }
 img, video { border-radius: 0; }
 td, th { border-color: var(--rule); }
 
-/*
- * Stardust's dotted backgrounds: a dot every other pixel on the diagonal,
- * like its dots-*.gif images, drawn in CSS so they follow light and dark.
- * Each element sets --dot to its colour.
- */
 .date, #sidebar, body > footer, div.notice, div.message, div.warning {
     background:
         conic-gradient(at 1px 1px, #0000 75%, var(--dot) 0) 2px 0 / 4px 4px,
@@ -191,7 +181,7 @@ body > #controls {
 #controls .close a, #controls .close a:visited { color: #e35533; }
 #controls .close a:hover { color: #ff6039; }
 
-/* Header: the title and description on the left, the light/dark toggle on the right. */
+/* Header */
 body > header {
     --inset: max(1rem, (100% - var(--width)) / 2);
     position: relative;
@@ -202,7 +192,7 @@ body > header {
     text-align: start;
 }
 body > header h1 {
-    margin: 0 3rem .2rem 0;         /* clear of the toggle */
+    margin: 0 3rem .2rem 0;
     max-width: none;
     font: italic bold 2.6rem/1.15 Georgia, serif;
 }
@@ -315,7 +305,6 @@ article.post {
 }
 .post blockquote p { margin: 0; }
 
-/* The black time label and the grey Edit | Delete label under each post. */
 .post .info, .post .controls, .page .controls {
     float: left;
     margin: .6em 0 0;
@@ -372,7 +361,7 @@ a.next_page:hover, a.prev_page:hover, a.next_post:hover, a.prev_post:hover {
 }
 span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 
-/* Comments: dark speech bubbles. */
+/* Comments */
 h2.comments { margin: 0 0 1em; }
 ol.comments { margin: 0 0 1em; padding: 0; list-style: none; overflow-wrap: break-word; }
 ol.comments li { margin-bottom: 1.5em; }
@@ -421,7 +410,7 @@ body > footer a.chyrp:hover { color: #6189a3; }
 body > footer a.atom, body > footer a.atom:visited { float: right; padding: .1em .6em; background: #bbb; color: #222; }
 body > footer a.atom:hover { background: #eea64a; }
 
-/* Inline editing (for admins, on the site itself) */
+/* Inline editing */
 .inline_edit {
     padding: 1rem;
     background: var(--accent-bg);
@@ -441,7 +430,7 @@ body > footer a.atom:hover { background: #eea64a; }
 .right { float: right; }
 .left { float: left; }
 
-/* Debug panel (admins with debug mode on) */
+/* Debug panel */
 #debug {
     position: fixed;
     inset: auto 0 0 0;
@@ -455,7 +444,7 @@ body > footer a.atom:hover { background: #eea64a; }
 }
 #debug h5 { margin: 0; font-size: 1rem; }
 #debug .toggle { float: right; font-weight: bold; }
-#debug.collapsed > :not(h5:first-child) { display: none; }   /* just the title row */
+#debug.collapsed > :not(h5:first-child) { display: none; }
 #debug pre { color: #333; background: #fff; white-space: pre-wrap; }
 
 @media (width <= 760px) {

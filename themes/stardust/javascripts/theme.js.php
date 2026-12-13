@@ -6,8 +6,6 @@
 ?>
 <!-- --><script>
 $(function(){
-    // Light/dark toggle. The choice is kept in localStorage and applied by a
-    // script in the layout's <head>; picking the system's own mode forgets it.
     var root = document.documentElement,
         system = window.matchMedia("(prefers-color-scheme: dark)"),
         toggle = $("#theme-toggle");
@@ -55,7 +53,6 @@ $(function(){
             placeholder: "<?php echo __("Search...", "theme"); ?>"
         });
 
-    // The debug panel is fixed to the bottom of the window: leave room for it.
     function debug_room() {
         $("body").css("padding-bottom", $("#debug").outerHeight() || "");
     }
