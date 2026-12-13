@@ -1408,6 +1408,7 @@
         Config::fallback("enable_wysiwyg", true);
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
+        Config::fallback('cookies_notification', true);
 
         # Added in 2.6
         Config::fallback('default_post_status', 'public');
@@ -1493,6 +1494,19 @@
         remove_extension_manager();
 
         fix_session_owners();
+
+        Config::fallback('locale', 'en_US');
+        Config::fallback('theme', 'stardust');
+        Config::fallback('posts_per_page', 5);
+        Config::fallback('feed_items', 20);
+        Config::fallback('feed_url', '');
+        Config::fallback('enable_trackbacking', true);
+        Config::fallback('send_pingbacks', false);
+        Config::fallback('can_register', false);
+        Config::fallback('clean_urls', false);
+        Config::fallback('post_url', '(year)/(month)/(day)/(url)/');
+        Config::fallback('enabled_modules', array());
+        Config::fallback('enabled_feathers', array('text'));
 
         # Perform Module/Feather upgrades.
 
