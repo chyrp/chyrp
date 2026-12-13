@@ -405,6 +405,13 @@ ol.comments li cite a:link,
 ol.comments li cite a:visited {
     color: #bbb;
 }
+ol.comments li cite img.avatar {
+    width: 24px;
+    height: 24px;
+    margin: 0 .5em 0 0;
+    object-fit: cover;
+    vertical-align: middle;
+}
 ol.comments li cite a.permalink:link,
 ol.comments li cite a.permalink:visited {
     color: #666;
