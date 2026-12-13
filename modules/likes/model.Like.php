@@ -136,10 +136,16 @@
                           session_hash VARCHAR(32) NOT NULL
                         ) DEFAULT CHARSET=UTF8");
 
-            $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
-                                        WHERE (TABLE_NAME = '__likes'
-                                          AND CONSTRAINT_NAME = 'key_post_id_sh_pair'
-                                          AND CONSTRAINT_TYPE = 'UNIQUE')")->fetchObject();
+            if ($sql->adapter == 'sqlite')
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM sqlite_master
+                                            WHERE (type = 'index'
+                                              AND tbl_name = '__likes'
+                                              AND name = 'key_post_id_sh_pair')")->fetchObject();
+            else
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+                                            WHERE (TABLE_NAME = '__likes'
+                                              AND CONSTRAINT_NAME = 'key_post_id_sh_pair'
+                                              AND CONSTRAINT_TYPE = 'UNIQUE')")->fetchObject();
 
             if ($constraints->unique_keys == 0) {
               $sql->query("CREATE INDEX key_post_id ON __likes (post_id)");
