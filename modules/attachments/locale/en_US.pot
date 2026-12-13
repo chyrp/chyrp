@@ -1,0 +1,106 @@
+# Chyrp v2.7 Translation File.
+# Copyright (C) 2026 Chyrp Team
+# This file is distributed under the same license as the Chyrp v2.7 package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Chyrp v2.7\n"
+"Report-Msgid-Bugs-To: email@chyrp.net\n"
+"POT-Creation-Date: 2026-12-13 18:47+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
+"Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: modules/attachments/attachments.php:70
+#: modules/attachments/attachments.php:88
+msgid "An ID is required to delete an attachment."
+msgstr ""
+
+#: modules/attachments/attachments.php:74
+#: modules/attachments/attachments.php:103
+msgid "Invalid attachment ID specified."
+msgstr ""
+
+#: modules/attachments/attachments.php:77
+#: modules/attachments/attachments.php:106
+msgid "You do not have sufficient privileges to delete this attachment."
+msgstr ""
+
+#: modules/attachments/attachments.php:82
+msgid "Delete Attachment"
+msgstr ""
+
+#: modules/attachments/attachments.php:110
+msgid "Attachment deleted."
+msgstr ""
+
+#: modules/attachments/attachments.php:121
+#: modules/attachments/pages/admin/attachment_settings.twig:3
+msgid "Attachment Settings"
+msgstr ""
+
+#: modules/attachments/attachments.php:128
+msgid "The largest file size must be a number of megabytes above zero."
+msgstr ""
+
+#: modules/attachments/attachments.php:141
+#: modules/attachments/info.yaml:1
+msgid "Attachments"
+msgstr ""
+
+#: modules/attachments/info.yaml:4
+msgid "Lets other modules attach uploaded files to their content. You choose the file types and the largest size allowed."
+msgstr ""
+
+#: modules/attachments/info.yaml:7
+msgid "Do you want to delete the attachments and their files?"
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:95
+msgid "No file was uploaded."
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:102
+msgid "Couldn't upload the file."
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:106
+msgid "No file types are allowed for attachments."
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:249
+msgid "The file to attach must be in the uploads directory."
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:253
+msgid "Files of this type can't be attached."
+msgstr ""
+
+#: modules/attachments/model.Attachment.php:325
+#, php-format
+msgid "Attachments can be at most %s MB."
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:9
+msgid "Allowed File Types"
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:11
+msgid "File extensions, separated by commas. Types that web servers run as code, such as <code>php</code>, are never allowed."
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:14
+msgid "Largest File Size"
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:16
+#, php-format
+msgid "This server accepts uploads of at most %s."
+msgstr ""
+

@@ -1,0 +1,145 @@
+<?php
+    require_once 'model.Attachment.php';
+
+    class Attachments extends Modules {
+        # Array: $defaults
+        # The settings and their values when the module is enabled.
+        static $defaults = array('attachment_extensions' => array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip'),
+                                 'attachment_max_size'   => 10);
+
+        public function __init() {
+            $config = Config::current();
+            foreach (self::$defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->$setting = $value;
+        }
+
+        static function __install() {
+            SQL::current()->query('CREATE TABLE IF NOT EXISTS __attachments (
+                                       id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                                       filename VARCHAR(100) DEFAULT \'\',
+                                       path VARCHAR(100) DEFAULT \'\',
+                                       entity_type VARCHAR(100) DEFAULT \'\',
+                                       entity_id INTEGER DEFAULT 0
+                                   ) DEFAULT CHARSET=utf8');
+
+            $config = Config::current();
+            foreach (self::$defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
+        }
+
+        static function __uninstall($confirm) {
+            if ($confirm) {
+                foreach (Attachment::find() as $attachment)
+                    if ($file = Attachment::file($attachment->path))
+                        @unlink($file);
+
+                SQL::current()->query('DROP TABLE __attachments');
+            }
+
+            foreach (array_keys(self::$defaults) as $setting)
+                Config::current()->remove($setting);
+        }
+
+        public function parse_urls($urls) {
+            $urls['|/delete_attachment/([0-9]+)/|'] = '/?action=delete_attachment&id=$1';
+            return $urls;
+        }
+
+        public function parse_url($route) {
+            if ($route->arg[0] == 'delete_attachment' and isset($route->arg[1]) and ctype_digit($route->arg[1])) {
+                $_GET['id'] = $route->arg[1];
+                $route->action = 'delete_attachment';
+            }
+        }
+
+        /**
+         * Function: destination
+         * Returns where to go after deleting an attachment: the given URL if it's on this site, the home page otherwise.
+         */
+        static function destination($url) {
+            $config = Config::current();
+            return (is_string($url) and (url_is_under($url, $config->url) or url_is_under($url, $config->chyrp_url))) ?
+                       $url :
+                       '/' ;
+        }
+
+        static function admin_delete_attachment($admin) {
+            if (empty($_GET['id']) or !is_string($_GET['id']) or !ctype_digit($_GET['id']))
+                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'));
+
+            $attachment = new Attachment($_GET['id']);
+            if ($attachment->no_results)
+                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'));
+
+            if (!$attachment->deletable())
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to delete this attachment.', 'attachments'));
+
+            $admin->display('delete_attachment',
+                            array('attachment' => $attachment,
+                                  'redirect_to' => self::destination(@$_GET['redirect_to'])),
+                            __('Delete Attachment', 'attachments'));
+        }
+
+        public function main_delete_attachment() {
+            $id = isset($_POST['id']) ? $_POST['id'] : @$_GET['id'] ;
+            if (!is_string($id) or !ctype_digit($id))
+                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'));
+
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST')
+                redirect('/admin/?action=delete_attachment&id='.$id, true);
+
+            if (!isset($_POST['hash']) or !is_string($_POST['hash']) or !hash_equals(Config::current()->secure_hashkey, $_POST['hash']))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            $redirect = self::destination(@$_POST['redirect_to']);
+
+            if (@$_POST['destroy'] == 'bollocks')
+                redirect($redirect);
+
+            $attachment = new Attachment($id);
+            if ($attachment->no_results)
+                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'));
+
+            if (!$attachment->deletable())
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to delete this attachment.', 'attachments'));
+
+            Attachment::delete($attachment->id);
+
+            Flash::notice(__('Attachment deleted.', 'attachments'), $redirect);
+        }
+
+        static function admin_attachment_settings($admin) {
+            if (!Visitor::current()->group->can('change_settings'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to change settings.'));
+
+            if (empty($_POST))
+                return $admin->display('attachment_settings',
+                                       array('extensions' => implode(', ', Attachment::extensions()),
+                                             'server_max_size' => ini_get('upload_max_filesize')),
+                                       __('Attachment Settings', 'attachments'));
+
+            if (!isset($_POST['hash']) or !is_string($_POST['hash']) or !hash_equals(Config::current()->secure_hashkey, $_POST['hash']))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            $max_size = isset($_POST['max_size']) ? str_replace(',', '.', trim((string) $_POST['max_size'])) : '' ;
+            if (!is_numeric($max_size) or $max_size <= 0)
+                Flash::warning(__('The largest file size must be a number of megabytes above zero.', 'attachments'),
+                               '/admin/?action=attachment_settings');
+
+            $config = Config::current();
+            $set = array($config->set('attachment_extensions', Attachment::parse_extensions(@$_POST['extensions'])),
+                         $config->set('attachment_max_size', $max_size + 0));
+
+            if (!in_array(false, $set))
+                Flash::notice(__('Settings updated.'), '/admin/?action=attachment_settings');
+        }
+
+        static function settings_nav($navs) {
+            if (Visitor::current()->group->can('change_settings'))
+                $navs['attachment_settings'] = array('title' => __('Attachments', 'attachments'));
+
+            return $navs;
+        }
+    }
