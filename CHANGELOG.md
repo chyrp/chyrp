@@ -31,6 +31,8 @@
   be notified about the post. It used to call `mail()` with no recipients,
   which logged "no To addresses specified" on some servers, and it emailed
   commenters about their own comments (#266).
+- Comment notification emails now link to the right post with clean URLs
+  turned off. The link used to contain `&amp;` instead of `&` (#302).
 - Requests with an empty session no longer log "Failed to write session
   data" warnings, and a session that has been emptied no longer keeps its old
   data in the database (#267).
