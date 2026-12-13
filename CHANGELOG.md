@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.4 — 2026-12-13
+## Unreleased
 
 ### Security
 
@@ -25,9 +25,6 @@
 - "From URL" uploads only copy from public web addresses. They could be used
   to make the server fetch pages from its own network, such as a cloud
   provider's metadata service.
-- Audio, Photo and File posts can no longer be used to delete files outside
-  the uploads folder. A user who could write posts was able to make Chyrp
-  delete other files on the server, such as its configuration.
 
 ### Upgrading
 
@@ -45,6 +42,14 @@
   other scripts in `uploads/` and `includes/caches/`, and new files anywhere
   Chyrp can write, including the main folder, `includes/` and `themes/`, and
   hidden files such as `.htaccess` or `.user.ini`.
+
+## 2.6.4 — 2026-12-13
+
+### Security
+
+- Audio, Photo and File posts can no longer be used to delete files outside
+  the uploads folder. A user who could write posts was able to make Chyrp
+  delete other files on the server, such as its configuration.
 
 ### Fixes
 
