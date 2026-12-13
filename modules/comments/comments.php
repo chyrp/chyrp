@@ -214,6 +214,9 @@
             if ($post->no_results)
                 return false;
 
+            if (!empty($post->comment_status) and $post->comment_status != 'open')
+                trackback_respond(true, __('You cannot comment on this post.', 'comments'));
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
                                                  'author_url' => Comment::website($url)));
