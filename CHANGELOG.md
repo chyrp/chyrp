@@ -13,6 +13,9 @@
   "dynamic property" deprecation notices on PHP 8.2 and later (#336).
 - Posts, pages and comments no longer raise "implicitly nullable"
   deprecation notices on PHP 8.4 and later (#409).
+- Listing or deleting posts, pages, users, groups, comments and attachments
+  no longer raises a `get_class()` deprecation notice on PHP 8.3 and later
+  (#411).
 
 ## 2.7.8 — 2026-12-14
 

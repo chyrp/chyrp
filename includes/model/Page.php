@@ -48,7 +48,7 @@
          *     <Model::search>
          */
         static function find($options = array(), $options_for_object = array()) {
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -202,7 +202,7 @@
                     self::delete($child->id);
             }
 
-            parent::destroy(get_class(), $page_id);
+            parent::destroy(self::class, $page_id);
         }
 
         /**

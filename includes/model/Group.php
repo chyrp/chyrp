@@ -41,7 +41,7 @@
             $options["select"][] = "groups.*";
             $options["select"][] = "permissions.id AS permissions";
 
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -173,7 +173,7 @@
          *     $id - The group to delete.
          */
         static function delete($id) {
-            parent::destroy(get_class(), $id);
+            parent::destroy(self::class, $id);
         }
 
         /**
