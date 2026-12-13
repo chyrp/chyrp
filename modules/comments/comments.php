@@ -730,11 +730,13 @@
                 return;
 
             $threaded = new Threaded($comments[0]);
+            $loaded = array_flip(array_column($comments[0], 'id'));
             $processed = array();
             $listed = array();
 
-            foreach ($threaded->parents as $rows)
-                self::thread_rows($rows, $threaded->children, $processed, $listed);
+            foreach ($comments[0] as $row)
+                if ($row['parent_id'] == 0 or !isset($loaded[$row['parent_id']]))
+                    self::thread_rows(array($row), $threaded->children, $processed, $listed);
 
             foreach ($comments[0] as $row)
                 self::thread_rows(array($row), $threaded->children, $processed, $listed);
