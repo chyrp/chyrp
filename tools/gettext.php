@@ -77,9 +77,10 @@ class Gettext {
         $this->start = $start;
         $this->options = $options;
         $domain = $options['domain'];
-        $this->domain = ($domain === null) ? '' : ', "'.preg_quote($domain, '/').'"';
-        $this->twig_domain = ($domain === null or $domain === 'theme') ? '' : '\("'.preg_quote($domain, '/').'"\)';
-        $this->twig_arg_domain = ($domain === null or $domain === 'theme') ? '' : ', "'.preg_quote($domain, '/').'"';
+        $quoted = ($domain === null) ? '' : '["\']'.preg_quote($domain, '/').'["\']';
+        $this->domain = ($domain === null) ? '' : ', '.$quoted;
+        $this->twig_domain = ($domain === null or $domain === 'theme') ? '' : '\('.$quoted.'\)';
+        $this->twig_arg_domain = ($domain === null or $domain === 'theme') ? '' : ', '.$quoted;
     }
 
     public function run() {
