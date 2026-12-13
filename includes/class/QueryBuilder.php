@@ -279,9 +279,10 @@
                 if (is_string($val) and isset($params[$val]))
                     $return[] = $val;
                 elseif (isset($bind)) {
-                    $name = ':'.$bind.'_'.$index;
-                    while (isset($params[$name]))
-                        $name.= '_';
+                    $base = ':'.trim(preg_replace('/_+/', '_', $bind), '_').'_'.$index;
+                    $name = $base;
+                    for ($copy = 1; isset($params[$name]); $copy++)
+                        $name = $base.'x'.$copy;
 
                     $params[$name] = is_bool($val) ? (int) $val : (string) $val;
                     $return[] = $name;
