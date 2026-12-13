@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Forms and AJAX actions no longer accept POSTs sent from other sites. A
+  page that a logged-in user visited could change their password or email
+  under User Controls (taking over the account), delete posts and comments,
+  enable or disable modules, moderate comments, upload images, or log them
+  into another account. Requests whose Origin or Referer names another site
+  are now refused, and the session cookie defaults to `SameSite=Lax`. The
+  admin links that enable or disable modules and feathers, switch themes,
+  delete tags or categories, and delete all spam now carry the security key
+  and don't work without it.
+- The security key in forms and admin links is now different for each
+  logged-in session. It used to be the same for everyone, and authors could
+  see it, so they could send an administrator a link that acted for them.
+- `upgrade.php` asks for the site's security key before it upgrades. Anyone
+  could run it before.
+- The Cacher module no longer caches pages for logged-in visitors, or serves
+  them cached pages. A page cached while someone was logged in, showing
+  their name, edit links and security key, could be served to anyone.
+- The Extension Manager module is removed. When enabled, it let anyone,
+  without logging in, make the server download and unpack code from any
+  address into `modules/`. It relied on the chyrp.net extension API, which
+  no longer exists.
+
+### Upgrading
+
+- Run `upgrade.php`, entering the `secure_hashkey` value from
+  `includes/config.yaml.php` when it asks: it disables the Extension Manager
+  and deletes `modules/extension_manager`. If you upgrade by copying files over the old
+  ones and don't run it, delete that folder yourself.
+- POSTs whose Origin or Referer doesn't match your site are refused. Make
+  sure the Chyrp URL and website URL under Settings match the address
+  visitors use, including `https://`. The `www.` and bare forms of a
+  hostname count as the same site. Other hostnames of the site, and proxies
+  that change the Host header, work as long as one of those settings names
+  the address visitors use.
+
 ## 2.7.2 — 2026-12-13
 
 ### Security

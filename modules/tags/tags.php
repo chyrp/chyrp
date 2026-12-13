@@ -320,6 +320,9 @@
             if (!Visitor::current()->group->can("edit_post"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete tags.", "tags"));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             $sql = SQL::current();
 
             foreach($sql->select("post_attributes",

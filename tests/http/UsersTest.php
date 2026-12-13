@@ -330,8 +330,10 @@ final class UsersTest extends TestCase {
         $before = [$this->setting('default_group'), $this->setting('guest_group')];
         try {
             $deleter = $this->login($login, $password);
+            $hash = $this->hash($deleter, "/admin/?action=delete_group&id=$throwaway");
+            $this->assertNotSame($this->hash(), $hash, "Another user's session has the admin's security key.");
             $response = $deleter->post('/admin/?action=destroy_group', [
-                'id' => (string) $throwaway, 'hash' => $this->hash(), 'destroy' => 'indubitably',
+                'id' => (string) $throwaway, 'hash' => $hash, 'destroy' => 'indubitably',
                 'move_group' => $admin, 'default_group' => $admin, 'guest_group' => $admin,
             ]);
             $this->assertSame(302, $response->status, 'Deleting an empty group failed.');
@@ -339,7 +341,7 @@ final class UsersTest extends TestCase {
                               'Deleting a group changed the default or guest group.');
 
             $response = $deleter->post('/admin/?action=destroy_group', [
-                'id' => (string) $deleters, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'move_group' => $admin,
+                'id' => (string) $deleters, 'hash' => $hash, 'destroy' => 'indubitably', 'move_group' => $admin,
             ]);
             $this->assertSame(403, $response->status, "Someone without Edit Users moved a group's members.");
             $this->assertSame("Chyrp test deleters $token", $this->field($this->exportedUser($login), 'group'),

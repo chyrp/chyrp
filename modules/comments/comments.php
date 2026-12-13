@@ -178,6 +178,9 @@
             if (!Visitor::current()->group->can("delete_comment"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete comments.", "comments"));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             SQL::current()->delete("comments", "status = 'spam'");
 
             Flash::notice(__("All spam deleted.", "comments"), "/admin/?action=manage_spam");

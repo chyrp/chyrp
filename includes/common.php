@@ -312,6 +312,9 @@
     # Example usage scenario: custom auth systems (e.g. OpenID)
     $trigger->filter($visitor, "visitor");
 
+    # Give each logged-in visitor's session its own security key.
+    $config->secure_hashkey = hash_hmac('sha1', logged_in() ? $visitor->id.'|'.session_id() : 'guest', $config->secure_hashkey);
+
     # First general-purpose trigger. There are many cases you may want to use @route_init@ instead of this, however.
     $trigger->call("runtime");
 

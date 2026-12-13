@@ -13,6 +13,7 @@ final class GuestSessionTest extends TestCase {
         try {
             $client = $this->guest();
             $before($client);
+            $client->sendHeader('Referer: '.self::baseUrl().'/?action=login');
             $response = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
             $this->assertSame(302, $response->status, 'Logging in failed.');
             return (string) $response->header('location');

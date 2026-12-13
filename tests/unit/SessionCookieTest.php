@@ -29,4 +29,8 @@ final class SessionCookieTest extends UnitTestCase {
 
         $this->assertFalse($this->cookie('session.cookie_secure=0')['secure']);
     }
+
+    public function testSameSiteDefaultsToLax(): void {
+        $this->assertSame('Lax', $this->cookie('session.cookie_samesite=')['samesite']);
+    }
 }

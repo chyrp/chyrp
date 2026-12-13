@@ -16,7 +16,8 @@
             elseif (count(explode('.', $host)) >= 2)
                 $domain = preg_replace("/^www\./", '.', $host);
 
-            session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true));
+            session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true,
+                                            'samesite' => ini_get('session.cookie_samesite') ?: 'Lax'));
             session_name('ChyrpSession');
         }
 

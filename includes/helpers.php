@@ -540,6 +540,46 @@
     }
 
     /**
+     * Function: same_origin
+     * Checks that a request comes from a page of this site (the requested host,
+     * or the host of the url or chyrp_url setting, with or without "www."),
+     * going by its Origin or, without one, its Referer.
+     *
+     * Returns:
+     *     @false@ if the request names another host or an opaque origin, @true@
+     *     otherwise, including when it names none (requests not made by a page).
+     */
+    function same_origin() {
+        $hosts = array();
+        if (isset($_SERVER['HTTP_HOST']))
+            $hosts[] = strtolower($_SERVER['HTTP_HOST']);
+
+        if (class_exists('Config', false))
+            foreach (array('url', 'chyrp_url') as $setting) {
+                $address = isset(Config::current()->$setting) ? Config::current()->$setting : null;
+                if (is_string($address) and ($host = parse_url($address, PHP_URL_HOST)))
+                    $hosts[] = strtolower($host.(($port = parse_url($address, PHP_URL_PORT)) ? ':'.$port : ''));
+            }
+
+        foreach ($hosts as $host)
+            $hosts[] = (strpos($host, 'www.') === 0) ? substr($host, 4) : 'www.'.$host;
+
+        foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $header) {
+            if (!isset($_SERVER[$header]) or $_SERVER[$header] === '')
+                continue;
+
+            $host = parse_url($_SERVER[$header], PHP_URL_HOST);
+            $port = parse_url($_SERVER[$header], PHP_URL_PORT);
+            if (!is_string($host) or $host === '')
+                return false;
+
+            return in_array(strtolower($host.($port ? ':'.$port : '')), $hosts, true);
+        }
+
+        return true;
+    }
+
+    /**
      * Function: safe_html
      * Rebuilds the tags in HTML with only the attributes that text markup and
      * comment HTML need, and only web, mail and relative addresses.
@@ -2015,14 +2055,14 @@
            $dir .= '/';
 
        if ($handle = opendir($dir)) {
-           while ($obj = readdir($handle)) {
-               if ($obj != '.' && $obj != '..')
-                   if (is_dir($dir.$obj))
+           while (($obj = readdir($handle)) !== false) {
+               if ($obj != '.' && $obj != '..') {
+                   if (is_dir($dir.$obj) and !is_link($dir.$obj)) {
                        if (!delete_dir($dir.$obj))
                            return false;
-                   elseif (is_file($dir.$obj))
-                       if (!unlink($dir.$obj))
-                           return false;
+                   } elseif (!unlink($dir.$obj))
+                       return false;
+               }
            }
 
            closedir($handle);

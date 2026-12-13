@@ -10,6 +10,9 @@
     # Parse the route.
     $route = Route::current($main);
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' and !same_origin())
+        show_403(__('Access Denied'), __('This request came from another site.'));
+
     # Check if the user can view the site.
     if (!$visitor->group->can("view_site") and
         !in_array($route->action, array('login', 'logout', 'register', 'lost_password', 'reset_password')))
