@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Fetching a remote address no longer raises a deprecation notice on
+  PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
+
 ## 2.7.8 — 2026-12-14
 
 ### Requirements
