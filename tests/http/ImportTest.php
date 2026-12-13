@@ -7,8 +7,9 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Importing posts with their comments from a Chyrp export and a WordPress WXR
- * file. The Comments module is enabled for each test and disabled again
- * afterwards if it wasn't enabled before; its table stays.
+ * file, and users from a Chyrp users.yaml export. The Comments module is
+ * enabled for each test and disabled again afterwards if it wasn't enabled
+ * before; its table stays.
  */
 final class ImportTest extends TestCase {
     private bool $enabled_here = false;
@@ -99,10 +100,7 @@ final class ImportTest extends TestCase {
             $guest = $this->guest();
             $post = $guest->follow($guest->get("/?action=id&id=$id"));
             $this->assertCleanResponse($post);
-            $this->assertStringContainsString("Tom & Jerry $token", $post->body, "The approved comment isn't on the imported post.");
-            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
-                                              "The approved comment's author isn't on the imported post.");
-            $this->assertStringContainsString('January 03, 2020', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertComment($post, "Tom (&|&amp;) Jerry $token", $token, 'January 03, 2020|2020-01-03');
             $this->assertStringNotContainsString("Denied comment $token", $post->body, 'The denied comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
@@ -170,14 +168,64 @@ final class ImportTest extends TestCase {
             $guest = $this->guest();
             $post = $guest->follow($guest->get("/?action=id&id=$id"));
             $this->assertCleanResponse($post);
-            $this->assertStringContainsString("Approved comment $token", $post->body, "The approved comment isn't on the imported post.");
-            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
-                                              "The approved comment's author isn't on the imported post.");
-            $this->assertStringContainsString('May 07, 2019', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertComment($post, "Approved comment $token", $token, 'May 07, 2019|2019-05-07');
             $this->assertStringNotContainsString("Held comment $token", $post->body, 'The unapproved comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
         }
+    }
+
+    public function testChyrpUsersImportKeepsTheirFieldsAndPassword(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $hash = password_hash($password, PASSWORD_BCRYPT);
+        $yaml = <<<YAML
+            ---
+            $login:
+              password: '$hash'
+              email: $login@example.test
+              full_name: Imported $login
+              bio: Bio of $login
+              website: http://$login.example.test/
+              avatar: ""
+              approved: 1
+              joined_at: 2015-03-04 05:06:07
+              group: Friend
+            YAML;
+
+        $response = $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
+        ]);
+        $this->assertImported($response, 'Chyrp');
+
+        $list = $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body;
+        preg_match('~<tr id="user_(\d+)"[^>]*>((?:(?!</tr>).)*\('.$login.'\)(?:(?!</tr>).)*)</tr>~s', $list, $row);
+        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
+        $id = (int) $row[1];
+
+        try {
+            $this->assertStringContainsString('2015-03-04', $row[2], "The imported user's join date wasn't kept.");
+
+            $form = $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body;
+            $this->assertMatchesRegularExpression('~<option value="\d+" selected="selected">Friend</option>~', $form,
+                                                  "The imported user isn't in the Friend group.");
+            $this->assertMatchesRegularExpression("~<textarea[^>]*name=\"bio\"[^>]*>Bio of $login</textarea>~", $form,
+                                                  "The imported user's bio wasn't kept.");
+            $this->assertMatchesRegularExpression("~<input[^>]*name=\"website\" value=\"http://$login\\.example\\.test/\"~", $form,
+                                                  "The imported user's website wasn't kept.");
+
+            $this->login($login, $password);
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
+    private function assertComment(Response $post, string $text, string $token, string $date): void {
+        $this->assertMatchesRegularExpression("~$text~", $post->body, "The approved comment isn't on the imported post.");
+        $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://approved-$token\\.example\\.test/\"[^>]*>\\s*Approved $token\\s*</a>~", $post->body,
+                                              "The approved comment's author isn't on the imported post.");
+        $this->assertMatchesRegularExpression("~$date~", $post->body, "The approved comment's date wasn't kept.");
     }
 
     private function assertImported(Response $response, string $source): void {
