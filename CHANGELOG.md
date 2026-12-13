@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### For developers
+
+- `composer publish` also brings the release into `main`: it opens or reuses
+  the pull request, waits for CI, merges it and fast-forwards `develop`.
+
 ## 2.6.2 — 2026-12-13
 
 ### Admin panel
