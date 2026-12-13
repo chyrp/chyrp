@@ -86,6 +86,9 @@ jobs:
         include:
           - name: HTTP tests
             adapter: mysql
+          - name: HTTP tests (MariaDB, strict)
+            adapter: mysql
+            sql_mode: ONLY_FULL_GROUP_BY,NO_ZERO_DATE,NO_ZERO_IN_DATE
           - name: HTTP tests (PostgreSQL)
             adapter: pgsql
           - name: HTTP tests (SQLite)
@@ -133,6 +136,14 @@ jobs:
             -S localhost:8000 -t . > "$RUNNER_TEMP/server.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/install.php && break; sleep 1; done
 
+      - name: Stricter SQL mode
+        if: matrix.sql_mode
+        env:
+          SQL_MODE: ${{ matrix.sql_mode }}
+        run: |
+          mysql -h 127.0.0.1 -u root -proot -e "SET GLOBAL sql_mode = CONCAT(@@GLOBAL.sql_mode, ',$SQL_MODE')"
+          mysql -h 127.0.0.1 -u root -proot -Ne "SELECT @@GLOBAL.sql_mode"
+
       - name: Install Chyrp
         env:
           ADAPTER: ${{ matrix.adapter }}
@@ -141,9 +152,8 @@ jobs:
           echo "::add-mask::$password"
           echo "CHYRP_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
           case "$ADAPTER" in
-            mysql)  database=(host=127.0.0.1 username=chyrp password=chyrp database=chyrp) ;;
-            pgsql)  database=(host=127.0.0.1 username=chyrp password=chyrp database=chyrp) ;;
-            sqlite) database=(host= username= password= "database=$RUNNER_TEMP/chyrp.db") ;;
+            mysql|pgsql) database=(host=127.0.0.1 username=chyrp password=chyrp database=chyrp) ;;
+            sqlite)      database=(host= username= password= "database=$RUNNER_TEMP/chyrp.db") ;;
           esac
           fields=()
           for field in "adapter=$ADAPTER" "${database[@]}" prefix= "name=Chyrp CI" description=CI timezone=UTC \
