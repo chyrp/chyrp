@@ -1363,7 +1363,7 @@
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
 
-        // Added in 2.6
+        # Added in 2.6
         Config::fallback('default_post_status', 'public');
 
         Config::remove("rss_posts");
