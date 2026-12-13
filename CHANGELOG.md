@@ -8,9 +8,13 @@
   link. Only http and https addresses are kept and linked, and the link is
   escaped, which also makes comments already stored safe. Before, any
   visitor who could comment was able to run script in the browser of
-  everyone who viewed the post once the comment was shown.
+  everyone who viewed the post once the comment was shown. Websites with
+  other schemes, such as `mailto:` or `ftp:`, are no longer stored or
+  linked, and editing a comment clears one. The name in reply links is
+  escaped too.
 - The session cookie is always HttpOnly, so scripts can't read it, whatever
-  the server's PHP configuration says.
+  the server's PHP configuration says. Its Secure and SameSite settings
+  still come from PHP's configuration.
 
 ### Fixes
 
