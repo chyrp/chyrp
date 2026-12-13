@@ -23,6 +23,8 @@
   Dropbox has shut down the API it uses, so it still can't fetch posts.
 - SQLite and PostgreSQL connections no longer raise deprecation notices on
   PHP 8.5 and later (#335).
+- With the Categorize module enabled, pages load on MariaDB with
+  `ONLY_FULL_GROUP_BY` in its SQL mode (#391).
 
 ## 2.7.7 — 2026-12-13
 
