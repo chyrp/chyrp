@@ -174,6 +174,13 @@
          * Function: fetchAll
          * Returns an array of every result.
          */
+        public function affected() {
+            if ($this->sql->method == 'mysqli')
+                return $this->db->affected_rows;
+
+            return ($this->query instanceof PDOStatement) ? $this->query->rowCount() : 0 ;
+        }
+
         public function fetchAll($style = null) {
             switch($this->sql->method) {
                 case "pdo":
