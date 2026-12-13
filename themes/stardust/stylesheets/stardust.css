@@ -20,7 +20,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
         --accent: #d4aacd;
         --accent-hover: #ecd0e6;
         --accent-bg: #2a2629;
@@ -31,6 +31,41 @@
         --chat-me: #f0968c;
     }
 }
+
+/*
+ * The light/dark toggle sets data-theme on <html>. Simple.css only follows
+ * the system setting, so its colours are repeated here for both choices.
+ * Keep the dark values in step with the block above.
+ */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #fff;
+    --text: #212121;
+    --text-light: #585858;
+    --code: #d81b60;
+    --preformatted: #444;
+    --disabled: #efefef;
+}
+:root[data-theme="light"] :is(img, video) { opacity: 1; }
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #212121;
+    --text: #dcdcdc;
+    --text-light: #ababab;
+    --code: #f06292;
+    --preformatted: #ccc;
+    --disabled: #111;
+    --accent: #d4aacd;
+    --accent-hover: #ecd0e6;
+    --accent-bg: #2a2629;
+    --heading: #bcc7ea;
+    --rule: #3a3539;
+    --header-bg: #0c0c0c;
+    --chat-them: #9fb0f0;
+    --chat-me: #f0968c;
+}
+:root[data-theme="dark"] :is(img, video) { opacity: .8; }
 
 /* Layout: a wider column than Simple.css's 45rem, with room for the sidebar. */
 body {
@@ -79,11 +114,35 @@ body > #controls {
 
 /* Header */
 body > header {
+    position: relative;
     background: var(--header-bg);
     border-bottom: 0;
     padding: 0 1rem 2rem;
 }
-body > header h1 { margin: 2rem auto .25rem; font-size: 3rem; }
+
+/* Light/dark toggle: shows a moon in light mode and a sun in dark mode. */
+#theme-toggle {
+    position: absolute;
+    top: .75rem;
+    right: 1rem;
+    margin: 0;
+    padding: .4rem;
+    line-height: 0;
+    color: var(--header-tagline);
+    background: transparent;
+    border: var(--border-width) solid #444;
+    border-radius: 50%;
+}
+#theme-toggle:enabled:hover { color: var(--header-text); background: transparent; border-color: var(--header-tagline); }
+#theme-toggle[hidden] { display: none; }
+#theme-toggle .sun { display: none; }
+:root[data-theme="dark"] #theme-toggle .sun { display: block; }
+:root[data-theme="dark"] #theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) #theme-toggle .sun { display: block; }
+    :root:not([data-theme="light"]) #theme-toggle .moon { display: none; }
+}
+body > header h1 { margin: 2rem auto .25rem; padding-inline: 2.5rem; font-size: 3rem; }   /* clear of the toggle */
 body > header h1 a, body > header h1 a:visited { color: var(--header-text); text-decoration: none; }
 body > header p {
     margin: 0 auto;

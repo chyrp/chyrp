@@ -6,6 +6,38 @@
 ?>
 <!-- --><script>
 $(function(){
+    // Light/dark toggle. The choice is kept in localStorage and applied by a
+    // script in the layout's <head>; picking the system's own mode forgets it.
+    var root = document.documentElement,
+        system = window.matchMedia("(prefers-color-scheme: dark)"),
+        toggle = $("#theme-toggle");
+
+    function current() {
+        return root.getAttribute("data-theme") || (system.matches ? "dark" : "light");
+    }
+
+    toggle.attr("aria-pressed", current() == "dark").prop("hidden", false).click(function(){
+        var theme = (current() == "dark") ? "light" : "dark";
+
+        try {
+            if (theme == (system.matches ? "dark" : "light")) {
+                root.removeAttribute("data-theme");
+                localStorage.removeItem("stardust-theme");
+            } else {
+                root.setAttribute("data-theme", theme);
+                localStorage.setItem("stardust-theme", theme);
+            }
+        } catch (e) {
+            root.setAttribute("data-theme", theme);
+        }
+
+        toggle.attr("aria-pressed", theme == "dark");
+    });
+
+    system.addEventListener("change", function(){
+        toggle.attr("aria-pressed", current() == "dark");
+    });
+
     $(".notice, .warning, .message").
         append("<span class=\"sub\"><?php echo __("(click to hide)", "theme"); ?></span>").
         click(function(){
