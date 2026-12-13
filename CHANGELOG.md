@@ -25,6 +25,10 @@
   user's website into their bio and their group number into their website.
 - Saving your profile without a new image keeps your avatar (#290), and no
   longer logs an "Undefined property" warning (#293).
+- A new comment only sends a notification email when someone else asked to
+  be notified about the post. It used to call `mail()` with no recipients,
+  which logged "no To addresses specified" on some servers, and it emailed
+  commenters about their own comments (#266).
 - Requests with an empty session no longer log "Failed to write session
   data" warnings, and a session that has been emptied no longer keeps its old
   data in the database (#267).
