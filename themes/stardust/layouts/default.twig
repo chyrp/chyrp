@@ -65,15 +65,17 @@ ${ trigger.call("head") }
                 {% if posts.paginated and posts.pages > 1 %}
                 <nav class="pagination">
                     $posts.prev_link
-                    <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
                     $posts.next_link
+                    <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
                 </nav>
                 {% endif %}
             </main>
 {% include "content/sidebar.twig" %}
         </div>
         <footer id="footer">
-            <p>${ "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>" | translate } &middot; Stardust theme &copy; 2008 <a href="mailto:aa.macdonald@gmail.com">Aaron MacDonald</a> &middot; <a class="atom" href="{% url "feed" %}">Atom feed</a></p>
+            <a class="atom" href="{% url "feed" %}">atom</a>
+            <p>Stardust theme &copy; 2008 <a href="mailto:aa.macdonald@gmail.com">Aaron MacDonald</a></p>
+            <p>${ "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>" | translate }</p>
         </footer>
         {% if debug and visitor.group.name == "Admin" %}
         <div id="debug">
