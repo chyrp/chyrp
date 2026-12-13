@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 06:46+0000\n"
+"POT-Creation-Date: 2026-12-13 15:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -61,94 +61,98 @@ msgstr ""
 msgid "E-Mail address can't be blank."
 msgstr ""
 
-#: modules/comments/comments.php:97
-#: modules/comments/comments.php:321
+#: modules/comments/comments.php:78
+msgid "Invalid e-mail address."
+msgstr ""
+
+#: modules/comments/comments.php:98
+#: modules/comments/comments.php:324
 msgid "You do not have sufficient privileges to edit this comment."
 msgstr ""
 
-#: modules/comments/comments.php:126
-#: modules/comments/comments.php:143
+#: modules/comments/comments.php:129
+#: modules/comments/comments.php:146
 msgid "You do not have sufficient privileges to delete this comment."
 msgstr ""
 
-#: modules/comments/comments.php:133
+#: modules/comments/comments.php:136
 msgid "An ID is required to delete a comment."
 msgstr ""
 
-#: modules/comments/comments.php:160
-#: modules/comments/comments.php:328
+#: modules/comments/comments.php:163
+#: modules/comments/comments.php:331
 msgid "You do not have sufficient privileges to manage any comments."
 msgstr ""
 
-#: modules/comments/comments.php:176
+#: modules/comments/comments.php:179
 msgid "You do not have sufficient privileges to delete comments."
 msgstr ""
 
-#: modules/comments/comments.php:180
+#: modules/comments/comments.php:183
 msgid "All spam deleted."
 msgstr ""
 
-#: modules/comments/comments.php:188
+#: modules/comments/comments.php:191
 msgid "Comment Status"
 msgstr ""
 
-#: modules/comments/comments.php:190
+#: modules/comments/comments.php:193
 msgid "Open"
 msgstr ""
 
-#: modules/comments/comments.php:193
+#: modules/comments/comments.php:196
 msgid "Closed"
 msgstr ""
 
-#: modules/comments/comments.php:196
+#: modules/comments/comments.php:199
 msgid "Private"
 msgstr ""
 
-#: modules/comments/comments.php:199
+#: modules/comments/comments.php:202
 msgid "Registered Only"
 msgstr ""
 
-#: modules/comments/comments.php:212
-#: modules/comments/comments.php:234
+#: modules/comments/comments.php:215
+#: modules/comments/comments.php:237
 msgid "A ping from that URL is already registered."
 msgstr ""
 
-#: modules/comments/comments.php:288
-#: modules/comments/comments.php:455
+#: modules/comments/comments.php:291
+#: modules/comments/comments.php:459
 msgid "Comments"
 msgstr ""
 
-#: modules/comments/comments.php:300
+#: modules/comments/comments.php:303
 #, php-format
 msgid "Comments (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:304
+#: modules/comments/comments.php:307
 #, php-format
 msgid "Spam (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:316
+#: modules/comments/comments.php:319
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:361
+#: modules/comments/comments.php:364
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:382
+#: modules/comments/comments.php:385
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:397
+#: modules/comments/comments.php:401
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:411
+#: modules/comments/comments.php:415
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:636
+#: modules/comments/comments.php:640
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
