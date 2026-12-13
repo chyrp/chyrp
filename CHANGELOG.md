@@ -8,6 +8,12 @@
   could be worked out from the login and email address, and following it
   again put the account back into the Member group, un-banning a banned user
   (#271).
+- Accounts that aren't approved can no longer log in, on the site or over
+  XML-RPC; they see "Your account isn't active yet." Unticking "Approved?"
+  under Users → Edit User now suspends an account and ends its sessions,
+  and registrations awaiting email confirmation can't log in until they
+  confirm. You can't untick it on your own account, and New User ticks it by
+  default (#294).
 
 ### Fixes
 
@@ -28,6 +34,10 @@
 - Run `upgrade.php`: it adds a `token` column to the users table.
   Confirmation links mailed before the upgrade no longer work; approve those
   accounts under Users, or have them register again.
+- Users who aren't approved can no longer log in. Earlier versions ignored
+  the setting, and New User left it unticked, so check users you added
+  yourself: tick "Approved?" under Users → Edit User for anyone who should
+  keep logging in.
 
 ## 2.7.0 — 2026-12-13
 
