@@ -43,6 +43,9 @@
 
                 $trigger->filter($this->body, array("markup_text", "markup_comment_text"));
 
+                if (!$group->can('code_in_comments'))
+                    $this->body = safe_links($this->body);
+
                 $trigger->filter($this, "filter_comment");
             }
         }
