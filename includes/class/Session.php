@@ -76,19 +76,20 @@
                 return true;
 
             $sql = SQL::current();
+            $user_id = !empty($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : (int) Visitor::current()->id;
 
-            if ($sql->count("sessions", array("id" => $id)))
-                $sql->update("sessions",
-                             array("id" => $id),
-                             array("data" => $data,
-                                   "user_id" => Visitor::current()->id,
-                                   "updated_at" => datetime()));
+            if ($sql->count('sessions', array('id' => $id)))
+                $sql->update('sessions',
+                             array('id' => $id),
+                             array('data'       => $data,
+                                   'user_id'    => $user_id,
+                                   'updated_at' => datetime()));
             else
-                $sql->insert("sessions",
-                             array("id" => $id,
-                                   "data" => $data,
-                                   "user_id" => Visitor::current()->id,
-                                   "created_at" => datetime()));
+                $sql->insert('sessions',
+                             array('id'         => $id,
+                                   'data'       => $data,
+                                   'user_id'    => $user_id,
+                                   'created_at' => datetime()));
 
             return true;
         }
