@@ -1300,7 +1300,7 @@
 
         $key = "";
         for($i = 0; $i < $length; $i++)
-            $key.= $pattern[rand(0, $len)];
+            $key.= $pattern[random_int(0, $len)];
 
         return $key;
     }
