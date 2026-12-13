@@ -24,12 +24,14 @@ final class PasswordChangeTest extends TestCase {
             $this->assertSame(302, $here->post('/?action=controls', $fields)->status);
             $this->assertTrue($this->loggedIn($elsewhere), 'Saving without a new password ended another session.');
 
+            $spare = $this->login($login, $password);
             $changed = bin2hex(random_bytes(8));
             $fields['new_password1'] = $fields['new_password2'] = $changed;
             $this->assertSame(302, $here->post('/?action=controls', $fields)->status);
 
             $this->assertTrue($this->loggedIn($here), 'Changing the password ended the session that changed it.');
             $this->assertFalse($this->loggedIn($elsewhere), 'Another session stayed logged in after the password changed.');
+            $this->assertFalse($this->loggedIn($spare), 'A session not used since it logged in stayed logged in.');
         } finally {
             $this->deleteUser($id);
         }
