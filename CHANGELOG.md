@@ -24,6 +24,9 @@
   when `upgrade.php` runs on a site that already has the module. Its
   holders can delete any attachment, including ones whose post or page is
   gone.
+- A Clean Up setting under Settings → Attachments, off by default, deletes
+  attachments and their files when the post, page or other item they're
+  attached to is deleted.
 
 ### Gravatar
 
