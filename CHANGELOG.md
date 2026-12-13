@@ -7,7 +7,10 @@
 - Saving a draft, private, scheduled or registered-only post no longer
   sends trackbacks and pingbacks (#362), which gave its title and an
   excerpt to the sites it linked to. They're sent when the post becomes
-  public, including when a scheduled post goes live.
+  public, including when a scheduled post goes live. The edit form's
+  Trackbacks field shows the addresses a post is waiting to send.
+- Scheduled posts go live on sites with the Categorize or Aggregator module
+  too. They're now published on any page visit once their time has come.
 
 ## 2.7.6 — 2026-12-13
 
