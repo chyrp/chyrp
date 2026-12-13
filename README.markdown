@@ -22,6 +22,15 @@ Requirements
             try_files $uri $uri/ /index.php?$args;
         }
 
+    nginx doesn't read `uploads/.htaccess`, so add its rules to the server block too. Use `/blog/uploads/` instead if Chyrp is in a `/blog/` subfolder; the block takes precedence over the location that runs PHP wherever you put it:
+
+        location ^~ /uploads/ {
+            add_header X-Content-Type-Options "nosniff" always;
+            location ~* \.(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp)(\.|$) {
+                deny all;
+            }
+        }
+
 Internet Explorer isn't supported.
 
 Installation

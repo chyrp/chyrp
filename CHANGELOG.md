@@ -4,6 +4,10 @@
 
 ### Security
 
+- Uploaded files are served with `X-Content-Type-Options: nosniff` on
+  Apache with mod_headers, so browsers don't treat them as a different type
+  of file than the server says. On nginx, add the `uploads/` location block
+  from the README, which also stops scripts there from running.
 - Changing a password ends the account's other sessions, so anyone else
   logged in as that user is logged out. This covers User Controls, Edit
   User and Lost Password links; the session that made the change stays
