@@ -162,13 +162,14 @@
                             throw new PDOException("No database specified.");
 
                         if ($this->adapter == "sqlite") {
-                            $this->db = new PDO("sqlite:".$this->database, null, null, array(PDO::ATTR_PERSISTENT => true));
-                            $this->db->sqliteCreateFunction("YEAR", array($this, "year_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("MONTH", array($this, "month_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("DAY", array($this, "day_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("HOUR", array($this, "hour_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("MINUTE", array($this, "minute_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("SECOND", array($this, "second_from_datetime"), 1);
+                            $options = array(PDO::ATTR_PERSISTENT => true);
+                            $this->db = method_exists('PDO', 'connect') ?
+                                PDO::connect('sqlite:'.$this->database, null, null, $options) :
+                                new PDO('sqlite:'.$this->database, null, null, $options);
+
+                            $create = method_exists($this->db, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
+                            foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)
+                                $this->db->$create(strtoupper($part), array($this, $part.'_from_datetime'), 1);
                         } else
                             $this->db = new PDO($this->adapter.":host=".$this->host.";".((isset($this->port)) ? "port=".$this->port.";" : "")."dbname=".$this->database,
                                                 $this->username,
