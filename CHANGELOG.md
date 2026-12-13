@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Security
+
+- A commenter's website can no longer add markup or script to their name's
+  link. Only http and https addresses are kept and linked, and the link is
+  escaped, which also makes comments already stored safe. Before, any
+  visitor who could comment was able to run script in the browser of
+  everyone who viewed the post once the comment was shown.
+- The session cookie is always HttpOnly, so scripts can't read it, whatever
+  the server's PHP configuration says.
+
 ### Fixes
 
 - Model relationships can use `(field)` placeholders for the related model
