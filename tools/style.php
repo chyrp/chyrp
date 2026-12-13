@@ -29,7 +29,7 @@ $root = dirname(__DIR__);
 chdir($root);
 
 $skip = array('includes/lib/', 'includes/class/Twig/', 'includes/class/Twig.php',
-              'modules/dropbox/lib/', 'modules/comments/lib/', 'modules/theme_editor/lib/', 'feathers/video/lib/');
+              'modules/comments/lib/', 'modules/theme_editor/lib/', 'feathers/video/lib/');
 
 $messages = array('quotes' => 'use single quotes',
                   'tabs' => 'indent with spaces, not tabs',
