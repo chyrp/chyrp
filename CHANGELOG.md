@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Pingbacks show the linking page's title as their author, linked to the
+  page, instead of no name (#358).
 - The Chyrp users import keeps each user's avatar, and accounts waiting for
   approval stay unapproved (from @babyakd's #312).
 - Pingbacks from pages served over `https://` are accepted (#361). Before,
