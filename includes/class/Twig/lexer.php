@@ -126,7 +126,7 @@ class Twig_Lexer
                 if (!preg_match('/.*?#\}/A', $this->code, $match,
                         0, $this->cursor))
                     throw new Twig_SyntaxError('unclosed comment',
-                                   $this->lineno);
+                                   $this->lineno, $this->filename);
                 $this->cursor += strlen($match[0]);
                 $this->lineno += substr_count($match[0], '\n');
                 return $result;
@@ -336,7 +336,7 @@ class Twig_TokenStream
         $token = $this->current;
         if (!$token->test($primary, $secondary))
             throw new Twig_SyntaxError('unexpected token',
-                           $this->current->lineno);
+                           $this->current->lineno, $this->filename);
         $this->next();
         return $token;
     }
