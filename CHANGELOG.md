@@ -5,6 +5,11 @@
 ### Fixes
 
 - Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
+- Visitors whose IPv4 address is 128.0.0.0 or higher, such as 192.168.x.x,
+  can comment on MySQL and MariaDB again instead of getting a Database
+  Error (#300). Commenters' addresses are now stored as text, so IPv6
+  addresses are kept too. Run `upgrade.php` to convert the addresses of
+  existing comments.
 
 ## 2.7.5 — 2026-12-13
 
