@@ -21,7 +21,7 @@
             parent::grab($this, $page_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             $this->slug = $this->url;
 
