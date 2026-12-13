@@ -1690,9 +1690,14 @@
                     || $author["author_email"]    == $visitor->email) {
                     $users[$author["author_id"]] = $visitor;
                 } else {
+                    $password = $author['author_password'];
+
+                    if (empty($password) or $password == '(none)')
+                        $password = User::hashPassword(random(32));
+
                     $users[$author["author_id"]] = User::add(
                         $author['author_name'],
-                        $author['author_password'],
+                        $password,
                         $author['author_email'],
                         ($author['author_nickname'] != $author['author_name'] ?
                                                        $author['author_nickname'] : ''),
