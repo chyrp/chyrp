@@ -1182,6 +1182,18 @@
              test(SQL::current()->query("ALTER TABLE __users ADD avatar VARCHAR(250) DEFAULT NULL"));
     }
 
+    /**
+     * Function: remove_unsafe_thumbnails
+     * Removes cached thumbnails that aren't images. Before 2.6.4, includes/thumb.php could be made
+     * to save scripts there.
+     */
+    function remove_unsafe_thumbnails() {
+        foreach ((array) glob(INCLUDES_DIR."/caches/thumb_*") as $file)
+            if (!preg_match("/\.(gif|jpg|png|bmp)$/", $file))
+                echo _f("Removing <code>%s</code>...", array("includes/caches/".basename($file))).
+                     test(@unlink($file));
+    }
+
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -1412,6 +1424,8 @@
         add_user_bio_column();
 
         add_user_avatar_column();
+
+        remove_unsafe_thumbnails();
 
         # Perform Module/Feather upgrades.
 
