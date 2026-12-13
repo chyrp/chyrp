@@ -160,7 +160,7 @@
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to manage attachments.', 'attachments'));
 
             $query = (isset($_GET['query']) and is_string($_GET['query'])) ? $_GET['query'] : '' ;
-            list($where, $params) = keywords($query, 'filename LIKE :query OR path LIKE :query OR entity_type LIKE :query', 'attachments');
+            list($where, $params) = keywords($query, '(filename LIKE :query OR path LIKE :query OR entity_type LIKE :query)', 'attachments');
 
             $admin->display('manage_attachments',
                             array('attachments' => new Paginator(Attachment::find(array('placeholders' => true,
