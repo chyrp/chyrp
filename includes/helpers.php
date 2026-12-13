@@ -580,6 +580,23 @@
     }
 
     /**
+     * Function: pingback_source
+     * Returns a pingback's source address with http:// added when it has no scheme, or @false@ unless it is an
+     * http or https address with a host.
+     *
+     * Parameters:
+     *     $url - The source address.
+     */
+    function pingback_source($url) {
+        $url = trim((string) $url);
+        if (!preg_match('~^[a-z][a-z0-9+.-]*://~i', $url))
+            $url = 'http://'.ltrim($url, '/');
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        return (in_array($scheme, array('http', 'https')) and parse_url($url, PHP_URL_HOST)) ? $url : false ;
+    }
+
+    /**
      * Function: web_address
      * Returns a web address as an http or https URL, adding http:// when it has no scheme, or an empty string if it
      * isn't a plain http or https address.

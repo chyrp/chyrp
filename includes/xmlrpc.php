@@ -98,13 +98,9 @@
             # Wait for the "from" server to publish
             sleep(1);
 
-            $from = parse_url($linked_from);
-
-            if (empty($from["host"]))
-                return false;
-
-            if (empty($from["scheme"]) or $from["scheme"] != "http")
-                $linked_from = "http://".$linked_from;
+            $linked_from = pingback_source($linked_from);
+            if ($linked_from === false)
+                return new IXR_Error(16, __('The source URL does not exist.'));
 
             # Grab the page that linked here.
             $content = get_public_remote($linked_from);
