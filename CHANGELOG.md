@@ -9,6 +9,8 @@
 - The Likes module can be enabled on SQLite (#368). Before, it failed with a
   database error.
 - Installing on PostgreSQL no longer stops at the users table (#367).
+- On PostgreSQL, modules with their own tables (Attachments, Comments,
+  Categorize, Likes) can be enabled again after being disabled (#375).
 
 ## 2.7.7 — 2026-12-13
 
