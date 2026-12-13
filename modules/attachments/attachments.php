@@ -29,7 +29,8 @@
 
             $trigger = Trigger::current();
             foreach ($types->fetchAll() as $row)
-                if (is_string($row['entity_type']) and preg_match('/^[a-z_][a-z0-9_]*$/i', $row['entity_type']))
+                if (is_string($row['entity_type']) and preg_match('/^[a-z_][a-z0-9_]*$/i', $row['entity_type']) and
+                    strtolower($row['entity_type']) != 'attachment')
                     $trigger->priorities['delete_'.strtolower($row['entity_type'])][] = array('priority' => 10, 'function' => 'Attachments::entity_deleted');
         }
 
