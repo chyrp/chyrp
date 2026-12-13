@@ -178,10 +178,22 @@ class Gettext {
     }
 
     private function add($msgid, $place, $filter, $plural) {
+        $msgid = $this->po_string($msgid);
+        if ($plural !== false)
+            $plural = $this->po_string($plural);
+
         if (!isset($this->translations[$msgid]))
             $this->translations[$msgid] = array("places" => array($place), "filter" => $filter, "plural" => $plural);
         elseif (!in_array($place, $this->translations[$msgid]["places"], true))
             $this->translations[$msgid]["places"][] = $place;
+    }
+
+    private function po_string($literal) {
+        if ($literal === '' or $literal[0] !== "'")
+            return $literal;
+
+        $value = strtr(substr($literal, 1, -1), array('\\\\' => '\\', "\\'" => "'"));
+        return '"'.addcslashes($value, '"\\').'"';
     }
 
     private function pofile() {
