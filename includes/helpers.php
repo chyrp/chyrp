@@ -548,8 +548,9 @@
      *     $html - The HTML to clean, such as a comment after Markdown or Textile.
      *
      * Returns:
-     *     The HTML without event handlers, styles or other attributes, and
-     *     without links or sources that use schemes such as javascript:.
+     *     The HTML without event handlers, styles or other attributes, without
+     *     links or sources that use schemes such as javascript:, and with ids
+     *     and classes only for footnotes.
      */
     function safe_html($html) {
         $allowed = array('href', 'src', 'cite', 'alt', 'title', 'id', 'class', 'role', 'lang', 'dir',
@@ -575,6 +576,9 @@
                 if (in_array($name, $addresses, true) and
                     preg_match('/^([a-z][a-z0-9+.-]*):/i', preg_replace('/[\x00-\x20\x7f]+/', '', $value), $scheme) and
                     !in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
+                    continue;
+
+                if (($name === 'id' and !preg_match('/^fn/i', $value)) or ($name === 'class' and !preg_match('/^footnote/i', $value)))
                     continue;
 
                 $rebuilt.= ' '.$name.'="'.fix($value, true, true).'"';
