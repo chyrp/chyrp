@@ -30,22 +30,22 @@
             $this->respondTo("feed_item", "enclose_audio");
             $this->respondTo("filter_post", "filter_post");
             $this->respondTo("post_options", "add_option");
-            $this->respondTo("scripts", "add_player_script");
+            $this->respondTo('scripts', 'add_player_script');
         }
 
         public function add_player_script($scripts) {
-            $scripts[] = Config::current()->chyrp_url."/feathers/audio/audio.js";
+            $scripts[] = Config::current()->chyrp_url.'/feathers/audio/audio.js';
             return $scripts;
         }
 
         public function submit() {
             if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0)
-                $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
+                $filename = upload($_FILES['audio'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm'));
             elseif (!empty($_POST['from_url']))
-                $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm")) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $filename = upload_from_url($_POST['from_url'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm')) or
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Couldn't upload audio file.", "audio"));
+                error(__('Error'), __("Couldn't upload audio file.", 'audio'));
 
             return Post::add(array("title" => $_POST['title'],
                                    "filename" => $filename,
@@ -56,11 +56,11 @@
 
         public function update($post) {
             if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0) {
-                $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
+                $filename = upload($_FILES['audio'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm'));
                 $this->delete_file($post);
             } elseif (!empty($_POST['from_url'])) {
-                $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm")) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $filename = upload_from_url($_POST['from_url'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm')) or
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
                 $this->delete_file($post);
             } else
                 $filename = $post->filename;
@@ -83,7 +83,7 @@
         }
 
         public function delete_file($post) {
-            if ($post->feather != "audio" or !is_upload_name($post->filename)) return;
+            if ($post->feather != 'audio' or !is_upload_name($post->filename)) return;
             unlink(MAIN_DIR.Config::current()->uploads_path.$post->filename);
         }
 
@@ -114,7 +114,7 @@
         }
 
         public function enclose_audio($post) {
-            if ($post->feather != "audio" or !is_upload_name($post->filename) or !file_exists(uploaded($post->filename, false)))
+            if ($post->feather != 'audio' or !is_upload_name($post->filename) or !file_exists(uploaded($post->filename, false)))
                 return;
 
             $length = filesize(uploaded($post->filename, false));
@@ -137,7 +137,7 @@
 
             $player = "\n\t".'<audio class="audio_player" controls preload="metadata">';
             $player.= "\n\t\t".'<source src="'.$url.'" type="'.$this->audio_type($filename).'" />';
-            $player.= "\n\t\t".'<a href="'.$url.'">'.__("Download the audio file", "audio").'</a>';
+            $player.= "\n\t\t".'<a href="'.$url.'">'.__('Download the audio file', 'audio').'</a>';
             $player.= "\n\t".'</audio>'."\n";
 
             return $player;

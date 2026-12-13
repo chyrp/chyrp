@@ -159,7 +159,7 @@
 
             if (isset($_SESSION[$type])) {
                 $this->$type = $_SESSION[$type];
-                $_SESSION[$type] = array();
+                unset($_SESSION[$type]);
             }
 
             return $this->$type;

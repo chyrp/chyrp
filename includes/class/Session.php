@@ -16,7 +16,7 @@
             elseif (count(explode('.', $host)) >= 2)
                 $domain = preg_replace("/^www\./", '.', $host);
 
-            session_set_cookie_params(60 * 60 * 24 * 30, '/', $domain);
+            session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true));
             session_name('ChyrpSession');
         }
 
@@ -64,7 +64,7 @@
         public function write($id, $data) {
             if (empty($data)) {
                 if (!empty(self::$data))
-                    SQL::current()->delete("sessions", array("id" => $id));
+                    SQL::current()->delete('sessions', array('id' => $id));
 
                 self::$data = false;
 
@@ -135,6 +135,6 @@
          *     $id - Session ID.
          */
         public function validateId($id) {
-            return (bool) SQL::current()->count("sessions", array("id" => $id));
+            return (bool) SQL::current()->count('sessions', array('id' => $id));
         }
     }

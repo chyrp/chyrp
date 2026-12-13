@@ -9,31 +9,26 @@
  * markup_text. This one knows a single module filter, "shout".
  */
 
-if (!class_exists("Modules", false)) {
-    class Modules
-    {
+if (!class_exists('Modules', false)) {
+    class Modules {
         public static $instances = array();
     }
 }
 
-if (!class_exists("Trigger", false)) {
-    class Trigger
-    {
-        public static function & current()
-        {
+if (!class_exists('Trigger', false)) {
+    class Trigger {
+        public static function & current() {
             static $instance = null;
             $instance = $instance ?: new self;
             return $instance;
         }
 
-        public function exists($name)
-        {
-            return $name === "shout";
+        public function exists($name) {
+            return $name === 'shout';
         }
 
-        public function filter(&$target, $name)
-        {
-            return $name === "shout" ? strtoupper($target)."!" : $target;
+        public function filter(&$target, $name) {
+            return $name === 'shout' ? strtoupper($target).'!' : $target;
         }
     }
 }

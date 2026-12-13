@@ -157,7 +157,7 @@
             <?php if (class_exists("Route") and !logged_in() and $body != __("Route was initiated without a Controller.")): ?>
                 <a href="<?php echo url("login", MainController::current()); ?>" class="big login"><?php echo __("Log In"); ?> &rarr;</a>
             <?php endif; ?>
-                <a class="big back" href="javascript:history.back()">&larr; <?php echo __("Back"); ?></a>
+                <a class="big back" href="javascript:history.back()">&larr; <?php echo __('Back'); ?></a>
                 <div class="clear last"></div>
             </div>
         </div>

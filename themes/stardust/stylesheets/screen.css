@@ -373,6 +373,9 @@ ol.comments li {
     margin-bottom: 1.5em;
     width: auto;
 }
+ol.comments > li.reply {
+    margin-inline-start: 2em;
+}
 ol.comments li blockquote {
     background: #111;
     color: #eee;

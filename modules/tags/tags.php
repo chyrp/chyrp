@@ -495,22 +495,23 @@
         }
 
         public function import_movabletype_post($array, $post, $link) {
-            $get_pointers = mysql_query("SELECT * FROM mt_objecttag WHERE objecttag_object_id = {$array["entry_id"]} ORDER BY objecttag_object_id ASC", $link) or error(__("Database Error"), mysql_error());
-            if (!mysql_num_rows($get_pointers))
+            $get_pointers = $link->query('SELECT * FROM mt_objecttag WHERE objecttag_object_id = '.(int) $array['entry_id'].' ORDER BY objecttag_object_id ASC') or error(__('Database Error'), $link->error);
+            if (!$get_pointers->num_rows)
                 return;
 
             $tags = array();
-            while ($pointer = mysql_fetch_array($get_pointers)) {
-                $get_dirty_tag = mysql_query("SELECT tag_name, tag_n8d_id FROM mt_tag WHERE tag_id = {$pointer["objecttag_tag_id"]}", $link) or error(__("Database Error"), mysql_error());
-                if (!mysql_num_rows($get_dirty_tag)) continue;
+            while ($pointer = $get_pointers->fetch_assoc()) {
+                $get_dirty_tag = $link->query('SELECT tag_name, tag_n8d_id FROM mt_tag WHERE tag_id = '.(int) $pointer['objecttag_tag_id']) or error(__('Database Error'), $link->error);
+                if (!$get_dirty_tag->num_rows) continue;
 
-                $dirty_tag = mysql_fetch_array($get_dirty_tag);
+                $dirty_tag = $get_dirty_tag->fetch_assoc();
                 $dirty = $dirty_tag["tag_name"];
 
-                $clean_tag = mysql_query("SELECT tag_name FROM mt_tag WHERE tag_id = {$dirty_tag["tag_n8d_id"]}", $link) or error(__("Database Error"), mysql_error());
-                if (mysql_num_rows($clean_tag))
-                    $clean = mysql_result($clean_tag, 0);
-                else
+                $clean_tag = $link->query('SELECT tag_name FROM mt_tag WHERE tag_id = '.(int) $dirty_tag['tag_n8d_id']) or error(__('Database Error'), $link->error);
+                if ($clean_tag->num_rows) {
+                    $row = $clean_tag->fetch_row();
+                    $clean = $row[0];
+                } else
                     $clean = $dirty;
 
                 $tags[$dirty] = $clean;

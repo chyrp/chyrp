@@ -11,8 +11,8 @@
  */
 
 $root = dirname(__DIR__);
-$vendor = $root."/vendor";
-$out = $root."/includes/lib/packages";
+$vendor = $root.'/vendor';
+$out = $root.'/includes/lib/packages';
 
 function fail($message) {
     fwrite(STDERR, "composer-build: $message\n");
@@ -38,7 +38,7 @@ function copy_php_tree($from, $to) {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
         $name = $file->getFilename();
-        if (substr($name, -4) !== ".php" or substr($name, -8) === ".inc.php")
+        if (substr($name, -4) !== '.php' or substr($name, -8) === '.inc.php')
             continue;
         $target = $to.substr($file->getPathname(), strlen($from));
         if (!is_dir(dirname($target)))
@@ -49,13 +49,13 @@ function copy_php_tree($from, $to) {
     return $count;
 }
 
-$installed = $vendor."/composer/installed.json";
+$installed = $vendor.'/composer/installed.json';
 if (!file_exists($installed))
-    fail("vendor/composer/installed.json not found; run `composer install` first");
+    fail('vendor/composer/installed.json not found; run `composer install` first');
 
 $data = json_decode(file_get_contents($installed), true);
-$packages = isset($data["packages"]) ? $data["packages"] : $data;
-$dev = isset($data["dev-package-names"]) ? $data["dev-package-names"] : array();
+$packages = isset($data['packages']) ? $data['packages'] : $data;
+$dev = isset($data['dev-package-names']) ? $data['dev-package-names'] : array();
 
 remove_tree($out);
 mkdir($out, 0755, true);
@@ -64,59 +64,59 @@ $map = array();      # namespace prefix => list of folders relative to $out
 $summary = array();
 
 foreach ($packages as $package) {
-    if (in_array($package["name"], $dev))
+    if (in_array($package['name'], $dev))
         continue;
 
-    $source = realpath($vendor."/composer/".$package["install-path"]);
+    $source = realpath($vendor.'/composer/'.$package['install-path']);
     if ($source === false)
-        fail("can't find {$package["name"]} in vendor/");
-    $target = $package["name"];
-    $autoload = isset($package["autoload"]) ? $package["autoload"] : array();
+        fail("can't find {$package['name']} in vendor/");
+    $target = $package['name'];
+    $autoload = isset($package['autoload']) ? $package['autoload'] : array();
 
     foreach (array_keys($autoload) as $type)
-        if (!in_array($type, array("psr-4", "psr-0")))
-            fail("{$package["name"]} uses \"$type\" autoloading, which this build doesn't support yet");
+        if (!in_array($type, array('psr-4', 'psr-0')))
+            fail("{$package['name']} uses \"$type\" autoloading, which this build doesn't support yet");
 
     $files = 0;
-    foreach (isset($autoload["psr-4"]) ? $autoload["psr-4"] : array() as $prefix => $dirs) {
+    foreach (isset($autoload['psr-4']) ? $autoload['psr-4'] : array() as $prefix => $dirs) {
         foreach ((array) $dirs as $dir) {
-            $dir = trim($dir, "/");
-            $files += copy_php_tree($source."/".$dir, $out."/".$target."/".$dir);
-            $map[rtrim($prefix, "\\")."\\"][] = $target."/".$dir;
+            $dir = trim($dir, '/');
+            $files += copy_php_tree($source.'/'.$dir, $out.'/'.$target.'/'.$dir);
+            $map[rtrim($prefix, '\\').'\\'][] = $target.'/'.$dir;
         }
     }
-    foreach (isset($autoload["psr-0"]) ? $autoload["psr-0"] : array() as $prefix => $dirs) {
-        if (strpos($prefix, "_") !== false and strpos($prefix, "\\") === false)
-            fail("{$package["name"]} uses PEAR-style PSR-0 prefix \"$prefix\", which this build doesn't support");
+    foreach (isset($autoload['psr-0']) ? $autoload['psr-0'] : array() as $prefix => $dirs) {
+        if (strpos($prefix, '_') !== false and strpos($prefix, '\\') === false)
+            fail("{$package['name']} uses PEAR-style PSR-0 prefix \"$prefix\", which this build doesn't support");
         # PSR-0 "Vendor\Pkg" under base B is the same as PSR-4 "Vendor\Pkg\" under B/Vendor/Pkg.
-        $sub = str_replace("\\", "/", trim($prefix, "\\"));
+        $sub = str_replace('\\', '/', trim($prefix, '\\'));
         foreach ((array) $dirs as $dir) {
-            $dir = trim(trim($dir, "/")."/".$sub, "/");
-            $files += copy_php_tree($source."/".$dir, $out."/".$target."/".$dir);
-            $map[rtrim($prefix, "\\")."\\"][] = $target."/".$dir;
+            $dir = trim(trim($dir, '/').'/'.$sub, '/');
+            $files += copy_php_tree($source.'/'.$dir, $out.'/'.$target.'/'.$dir);
+            $map[rtrim($prefix, '\\').'\\'][] = $target.'/'.$dir;
         }
     }
 
     $licence = null;
     foreach (scandir($source) as $name)
-        if (preg_match("/^(licen[cs]e|copying)(\.(md|txt))?$/i", $name)) {
-            copy($source."/".$name, $out."/".$target."/".$name);
+        if (preg_match('/^(licen[cs]e|copying)(\.(md|txt))?$/i', $name)) {
+            copy($source.'/'.$name, $out.'/'.$target.'/'.$name);
             $licence = $name;
             break;
         }
     if ($licence === null)
-        fail("no licence file found in {$package["name"]}");
+        fail("no licence file found in {$package['name']}");
 
-    $licenses = isset($package["license"]) ? implode(" OR ", (array) $package["license"]) : "unknown";
-    $summary[] = sprintf(" *   %s %s (%s)", $package["name"], $package["version"], $licenses);
-    printf("%-28s %-8s %d files + %s\n", $package["name"], $package["version"], $files, $licence);
+    $licenses = isset($package['license']) ? implode(' OR ', (array) $package['license']) : 'unknown';
+    $summary[] = sprintf(' *   %s %s (%s)', $package['name'], $package['version'], $licenses);
+    printf("%-28s %-8s %d files + %s\n", $package['name'], $package['version'], $files, $licence);
 }
 
 ksort($map);
 $map_php = var_export($map, true);
 $list = implode("\n", $summary);
 
-file_put_contents($out."/autoload.php", <<<PHP
+file_put_contents($out.'/autoload.php', <<<PHP
 <?php
 /**
  * Autoloader for third-party PHP packages bundled with Chyrp.

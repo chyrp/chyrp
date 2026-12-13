@@ -1,5 +1,52 @@
 # Changelog
 
+## 2.7.2 — 2026-12-13
+
+### Security
+
+- A commenter's website can no longer add markup or script to their name's
+  link. Only http and https addresses are kept and linked, and the link is
+  escaped, which also makes comments already stored safe. Before, any
+  visitor who could comment was able to run script in the browser of
+  everyone who viewed the post once the comment was shown. Websites with
+  other schemes, such as `mailto:` or `ftp:`, are no longer stored or
+  linked, and editing a comment clears one. The name in reply links is
+  escaped too.
+- Comments by visitors who can't use HTML can no longer run script through
+  Markdown. Before, a comment such as `[click](javascript:…)` became a
+  script link, and Markdown Extra's `{…}` attribute blocks could add event
+  handlers such as `onerror`, which ran as soon as the comment was shown,
+  including to an administrator moderating it. After Markdown or Textile,
+  such comments keep only the attributes these need (links, images, titles,
+  footnotes and table layout), and links and images only keep http,
+  https, mailto and relative addresses; `tel:`, `ftp:` and similar links are
+  removed. Textile's inline styles are removed from them too.
+- The session cookie is always HttpOnly, so scripts can't read it, whatever
+  the server's PHP configuration says. Its Secure and SameSite settings
+  still come from PHP's configuration.
+
+### Fixes
+
+- Model relationships can use `(field)` placeholders for the related model
+  and its query conditions again on PHP 7 and later (#275, fixed by
+  @babyakd in #307).
+- Stardust indents replies when nested comments are enabled (#268, fixed
+  by @babyakd in #305).
+- Importing from Textpattern or MovableType with the Comments or Tags module
+  on no longer stops with a fatal error at the first post. The modules'
+  import hooks used database functions that PHP 7 removed, and imported
+  comments were saved with their fields in the wrong places (#284).
+- Visitors who aren't logged in no longer get a session stored in the
+  database. Every page view used to store one, so crawlers that keep no
+  cookies could fill the sessions table with millions of rows (#236). The
+  login form now returns you to the page whose "Log In" link you followed,
+  and the cookie notice remembers that it was shown in its own cookie,
+  `ChyrpCookiesNotified`.
+
+### Contributors
+
+Thanks to @babyakd for #305 and #307.
+
 ## 2.7.1 — 2026-12-13
 
 ### Security

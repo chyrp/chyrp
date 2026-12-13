@@ -177,7 +177,7 @@
 
             $old = clone $this;
 
-            foreach (array("login", "password", "email", "full_name", "bio", "website", "avatar", "approved", "group_id", "joined_at") as $attr)
+            foreach (array('login', 'password', 'email', 'full_name', 'bio', 'website', 'avatar', 'approved', 'group_id', 'joined_at') as $attr)
                 $this->$attr = $$attr = ($$attr !== null ? $$attr : $this->$attr);
 
             $new_values = array("login"     => strip_tags($login),
@@ -192,7 +192,7 @@
                                 "joined_at" => $joined_at);
 
             if ($approved)
-                $new_values["token"] = $this->token = null;
+                $new_values['token'] = $this->token = null;
 
             $trigger->filter($new_values, "before_update_user");
 
@@ -211,7 +211,7 @@
          *     $token - The token from the link.
          */
         static function reset_token_hash($token) {
-            return "reset-".substr(hash("sha256", $token), 0, 34);
+            return 'reset-'.substr(hash('sha256', $token), 0, 34);
         }
 
         /**
@@ -227,7 +227,7 @@
          *     @true@ if the token matches and is less than a day old.
          */
         static function reset_token_valid($stored, $token, $now) {
-            if (empty($stored) or !preg_match("/^(\d+)-[0-9a-f]{32}\z/", $token, $match))
+            if (empty($stored) or !preg_match('/^(\d+)-[0-9a-f]{32}\z/', $token, $match))
                 return false;
 
             if ($match[1] > $now or $now - $match[1] > 86400)

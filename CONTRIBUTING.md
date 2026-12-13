@@ -6,6 +6,29 @@ fork, commit &amp; make pull-request. If you don't know how, see GitHub's guide 
 
 To set up a local copy, run the tests and use the other developer tools, see the [Development section of the README](README.markdown#development).
 		
+### Find something to work on
+
+Work on Chyrp 2.x is tracked on the public project board, [Chyrp 2.x](https://github.com/orgs/chyrp/projects/1). Each card is an issue, and its column says where it stands:
+
+- **Backlog**: reported, but not worked out yet. Comments that help reproduce the problem or pin down its cause are welcome.
+- **Ready**: the issue says what's wrong and why, and has an **Acceptance criteria** checklist. These are good to pick up.
+- **In Progress** and **In Review**: someone is working on it, or its pull request is being reviewed.
+- **Done**: merged into `develop`. It ships in the next release.
+
+Every issue has a type (**Bug**, **Feature** or **Task**) and labels for the part of Chyrp it touches: `core`, `module`, `feather`, `theme`, `helper` or `library`. Bugs also carry the `bug` label.
+
+Before you start on an issue, leave a comment on it, so that two people don't work on the same thing. To report something new, open an issue; it starts in Backlog.
+
+Security problems don't go on the board or in public issues. Report them privately, as [SECURITY.md](SECURITY.md) describes.
+
+### Pull requests
+
+- Branch from `develop`, and open the pull request against `develop`. `main` only receives releases.
+- Put `Fixes #123` in the description, and meet the issue's acceptance criteria.
+- Keep to one change per pull request. Add a unit test where the code can be tested without a running site, and add an entry under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md) for anything users would notice.
+- CI must pass: PHP lint, whitespace, [STYLE](STYLE) on the lines you add, unit tests and HTTP tests. `composer run style -- --diff=develop --fix` fixes most style problems before you push; it lists the ones to fix by hand.
+- Contributors are credited in the changelog and the release notes.
+
 ### Git the Source
 
 Another method of grabbing Chyrp and staying up to date with its development, is to use our Git repository. 

@@ -121,6 +121,7 @@ This enables every feather and the modules that work without outside services, a
 | `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor) into `includes/lib/`. |
 | `composer test` | Run the HTTP tests against a running site (see below). |
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
+| `composer run style` | Check PHP against [STYLE](STYLE); add `-- --diff=develop` to check only your changes, and `--fix` to fix what can be fixed automatically. CI checks the lines a pull request adds. |
 | `composer run gettext` | Regenerate the translation templates (`locale/en_US.pot`). |
 | `composer run triggers` | Regenerate `triggers_list`, the list of triggers and filters. |
 | `composer run seed` | Fill the site with sample content (see above; run it where the database is reachable, e.g. `ddev composer run seed -- --fresh`). |
@@ -154,7 +155,9 @@ It asks you to type the version before publishing; `--yes` skips that. `--no-mer
 Contributing
 ============
 
-Contributions are welcome: fork the repository, make your changes on a branch, and open a pull request. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome: fork the repository, make your changes on a branch from `develop`, and open a pull request against `develop`. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Open work is tracked on the public [Chyrp 2.x project board](https://github.com/orgs/chyrp/projects/1). Issues in **Ready** have acceptance criteria and are good to pick up. Report security problems privately; see [SECURITY.md](SECURITY.md).
 
 License
 =======

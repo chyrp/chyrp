@@ -43,6 +43,9 @@
 
                 $trigger->filter($this->body, array("markup_text", "markup_comment_text"));
 
+                if (!$group->can('code_in_comments'))
+                    $this->body = safe_html($this->body);
+
                 $trigger->filter($this, "filter_comment");
             }
         }
@@ -172,9 +175,7 @@
          *     $updated_at - The new comment's "last updated" timestamp.
          */
         static function add($body, $author, $url, $email, $ip, $agent, $status, $post, $user_id, $parent, $notify, $created_at = null, $updated_at = null) {
-            if (!empty($url)) # Add the http:// if it isn't there.
-                if (!@parse_url($url, PHP_URL_SCHEME))
-                    $url = "http://".$url;
+            $url = self::website($url);
 
             $ip = ip2long($ip);
             if ($ip === false)
@@ -216,7 +217,7 @@
                          array("id" => $this->id),
                          array("body" => sanitize_html($body),
                                "author" => strip_tags($author),
-                               "author_url" => strip_tags($url),
+                               'author_url' => strip_tags(self::website($url)),
                                "author_email" => strip_tags($email),
                                "status" => $status,
                                "notify" => $notify,
@@ -282,11 +283,30 @@
             return false;
         }
 
+        /**
+         * Function: website
+         * Returns a commenter's website as an http or https address, or an
+         * empty string if it's empty or uses another scheme.
+         *
+         * Parameters:
+         *     $url - The website as entered.
+         */
+        static function website($url) {
+            $url = trim((string) $url);
+            if ($url === '' or preg_match('~^https?://$~i', $url))
+                return '';
+
+            if (!@parse_url($url, PHP_URL_SCHEME))
+                $url = 'http://'.$url;
+
+            return preg_match('~^https?://[^\s"\'<>]+$~i', $url) ? $url : '';
+        }
+
         public function author_link() {
-            if ($this->author_url != "") # If a URL is set
-                return '<a href="'.$this->author_url.'">'.$this->author.'</a>';
-            else # If not, just return their name
-                return $this->author;
+            if (!preg_match('~^https?://~i', (string) $this->author_url))
+                return fix($this->author);
+
+            return '<a href="'.fix($this->author_url, true).'">'.fix($this->author).'</a>';
         }
 
         static function user_can($post) {
@@ -323,7 +343,7 @@
 
             $name = strtolower(get_class($this));
 
-            echo $before.'<a href="#add_comment" title="Reply to '.$this->author.'" class="'.($classes ? $classes." " : '').$name.'_reply_link reply_to" id="comment_reply_to_'.$this->id.'">'.$text.'</a>'.$after;
+            echo $before.'<a href="#add_comment" title="Reply to '.fix($this->author, true).'" class="'.($classes ? $classes.' ' : '').$name.'_reply_link reply_to" id="comment_reply_to_'.$this->id.'">'.$text.'</a>'.$after;
         }
 
         /**
@@ -336,15 +356,15 @@
          *     $post - The new comment post ID
          *     $email - The new comment author's email address
          */
-        static function notify($author, $body, $post, $email = "") {
+        static function notify($author, $body, $post, $email = '') {
             $post = new Post($post);
             $emails = SQL::current()->select("comments",
                                              "author_email",
-                                             array("notify" => 1,
-                                                   "post_id" => $post->id,
-                                                   "status" => "approved"))->fetchAll();
+                                             array('notify' => 1,
+                                                   'post_id' => $post->id,
+                                                   'status' => 'approved'))->fetchAll();
 
-            $list = self::recipients(array_column($emails, "author_email"), $email);
+            $list = self::recipients(array_column($emails, 'author_email'), $email);
 
             if (empty($list))
                 return;
@@ -352,7 +372,7 @@
             $config = Config::current();
 
             $subject = $config->name.__("New Comment");
-            $message = __("There is a new comment at ").htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
+            $message = __('There is a new comment at ').htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
             $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email."\r\n".
                                    "X-Mailer: PHP/".phpversion();
@@ -385,7 +405,7 @@
          *     $status - A comment status.
          */
         static function is_shown($status) {
-            return !in_array($status, array("spam", "denied"));
+            return !in_array($status, array('spam', 'denied'));
         }
 
         /**
@@ -397,7 +417,7 @@
          *     $author_email - The new comment author's email address
          */
         static function recipients($emails, $author_email) {
-            $skip = array(strtolower(trim($author_email)) => true, "" => true);
+            $skip = array(strtolower(trim($author_email)) => true, '' => true);
             $list = array();
 
             foreach ($emails as $email) {

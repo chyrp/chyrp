@@ -62,7 +62,7 @@ ok "git, node, npm, composer, php, unzip, tar"
 $(git status --short)"
 ok "working tree is clean"
 
-CODE_VERSION="$(sed -n 's/.*define(.CHYRP_VERSION., *"\([^"]*\)").*/\1/p' includes/common.php)"
+CODE_VERSION="$(sed -n "s/.*define(.CHYRP_VERSION., *[\"']\([^\"']*\)[\"']).*/\1/p" includes/common.php)"
 [ -n "$CODE_VERSION" ] || die "Couldn't read CHYRP_VERSION from includes/common.php."
 if [ -n "$VERSION" ] && [ "$VERSION" != "$CODE_VERSION" ]; then
     die "--version $VERSION doesn't match CHYRP_VERSION ($CODE_VERSION) in includes/common.php. Update it and commit first."

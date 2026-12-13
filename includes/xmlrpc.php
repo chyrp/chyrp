@@ -109,7 +109,7 @@
             # Grab the page that linked here.
             $content = get_public_remote($linked_from);
             if ($content === false)
-                return new IXR_Error(16, __("The source URL does not exist."));
+                return new IXR_Error(16, __('The source URL does not exist.'));
 
             # Get the title of the page.
             preg_match("/<title>([^<]+)<\/title>/i", $content, $title);
@@ -192,16 +192,16 @@
             $this->auth($args[1], $args[2]);
 
             $config = Config::current();
-            $name = basename(str_replace("\\", "/", (string) @$args[3]['name']));
-            $extensions = array("jpg", "jpeg", "png", "gif", "webp", "bmp",
-                                "mp3", "m4a", "ogg", "oga", "mp4", "m4v", "webm", "mov", "pdf");
+            $name = basename(str_replace('\\', '/', (string) @$args[3]['name']));
+            $extensions = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp',
+                                'mp3', 'm4a', 'ogg', 'oga', 'mp4', 'm4v', 'webm', 'mov', 'pdf');
 
             if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), $extensions))
                 return new IXR_Error(403, __("Files of this type can't be uploaded."));
 
-            $temp = tempnam(sys_get_temp_dir(), "chyrp");
+            $temp = tempnam(sys_get_temp_dir(), 'chyrp');
             if ($temp === false)
-                return new IXR_Error(500, __("Failed to write file."));
+                return new IXR_Error(500, __('Failed to write file.'));
 
             register_shutdown_function(function () use ($temp) {
                 if (is_file($temp))
@@ -211,7 +211,7 @@
             if (file_put_contents($temp, $args[3]['bits']) === false)
                 return new IXR_Error(500, __("Failed to write file."));
 
-            $file = upload(array("name" => $name, "tmp_name" => $temp), $extensions, "", true);
+            $file = upload(array('name' => $name, 'tmp_name' => $temp), $extensions, '', true);
             $path = MAIN_DIR.$config->uploads_path.$file;
 
             $url = $config->chyrp_url.$config->uploads_path.str_replace('+', '%20', urlencode($file));

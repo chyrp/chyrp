@@ -1187,11 +1187,11 @@
      * Adds the token column to the users table, for email confirmation links.
      */
     function add_user_token_column() {
-        if (SQL::current()->query("SELECT token FROM __users"))
+        if (SQL::current()->query('SELECT token FROM __users'))
             return;
 
-        echo __("Adding token column to users table...").
-             test(SQL::current()->query("ALTER TABLE __users ADD token VARCHAR(40) DEFAULT NULL"));
+        echo __('Adding token column to users table...').
+             test(SQL::current()->query('ALTER TABLE __users ADD token VARCHAR(40) DEFAULT NULL'));
     }
 
     /**
@@ -1199,9 +1199,9 @@
      * Removes cached thumbnails that aren't images.
      */
     function remove_unsafe_thumbnails() {
-        foreach ((array) glob(INCLUDES_DIR."/caches/thumb_*") as $file)
-            if (!preg_match("/\.(gif|jpg|png|bmp)$/", $file))
-                echo _f("Removing <code>%s</code>...", array(htmlspecialchars("includes/caches/".basename($file)))).
+        foreach ((array) glob(INCLUDES_DIR.'/caches/thumb_*') as $file)
+            if (!preg_match('/\.(gif|jpg|png|bmp)$/', $file))
+                echo _f('Removing <code>%s</code>...', array(htmlspecialchars('includes/caches/'.basename($file)))).
                      test(@unlink($file));
     }
 
@@ -1363,8 +1363,8 @@
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
 
-        // Added in 2.6
-        Config::fallback("default_post_status", "public");
+        # Added in 2.6
+        Config::fallback('default_post_status', 'public');
 
         Config::remove("rss_posts");
         Config::remove("time_offset");

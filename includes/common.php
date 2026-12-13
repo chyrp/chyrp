@@ -5,7 +5,7 @@
      * Chyrp - A Lightweight Blogging Engine
      *
      * Version:
-     *     v2.7.1
+     *     v2.7.2
      *
      * License:
      *     Modified MIT (See COPYING)
@@ -16,7 +16,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', "2.7.1");
+    define('CHYRP_VERSION', '2.7.2');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -115,7 +115,7 @@
 
     # File: Package autoloader
     # Third-party PHP packages, copied from Composer by `composer run build` (see composer.json).
-    require_once INCLUDES_DIR."/lib/packages/autoload.php";
+    require_once INCLUDES_DIR.'/lib/packages/autoload.php';
 
     # File: Helpers
     # Various functions used throughout Chyrp's code.
