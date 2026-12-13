@@ -21,6 +21,11 @@
 #   5. Show a summary and ask you to type the version (--yes skips this).
 #   6. Fast-forward your branch to the release commit, push it, create and push
 #      the tag vX.Y.Z, and create the GitHub release with the archives attached.
+#   7. Bring the release into main: reuse an open pull request from your branch
+#      into main or open one, wait for the required CI checks, and merge it with
+#      a merge commit.
+#   8. Fast-forward your branch to main (locally and on the remote), so both
+#      point at the same commit and the next pull request starts clean.
 #
 # Options:
 #   --branch NAME  Remote branch to push the release commit to
@@ -29,11 +34,16 @@
 #   --draft        Create the GitHub release as a draft.
 #   --prerelease   Mark it as a pre-release.
 #   --notes FILE   Use FILE (Markdown) as the release notes instead.
+#   --main NAME    Branch the release is merged into (default: main).
+#   --no-merge     Stop after step 6 (also the default with --draft).
+#   --merge-only   Only do steps 7-8, for a release that already exists (e.g.
+#                  after its CI checks failed and were fixed).
 #   --dry-run      Do steps 1-4 and show the summary, then discard everything.
 #   --yes          Don't ask for confirmation (for CI).
 #
 # If a run fails after the tag was pushed, run it again (without a version)
 # to finish: it builds from the tagged commit and creates the release.
+# If it fails in step 7 or 8, fix the cause and run it with --merge-only.
 
 set -euo pipefail
 
@@ -46,8 +56,11 @@ DRAFT=0
 PRERELEASE=0
 DRY_RUN=0
 YES=0
+MAIN="main"
+MERGE=1
+MERGE_ONLY=0
 
-usage() { sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,48p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -58,6 +71,9 @@ while [ $# -gt 0 ]; do
         --prerelease) PRERELEASE=1; shift ;;
         --dry-run) DRY_RUN=1; shift ;;
         --yes|-y) YES=1; shift ;;
+        --main) MAIN="${2:?--main needs a branch name}"; shift 2 ;;
+        --no-merge) MERGE=0; shift ;;
+        --merge-only) MERGE_ONLY=1; shift ;;
         -h|--help) usage 0 ;;
         -*) echo "Unknown option: $1" >&2; usage 1 ;;
         *) [ -z "$REQUESTED" ] || { echo "Only one version can be given." >&2; exit 1; }
@@ -80,6 +96,64 @@ if [ -n "$NOTES" ]; then   # resolve relative to where the command was run
     [ -f "$NOTES" ] || die "Notes file not found: $NOTES"
     NOTES="$(cd "$(dirname "$NOTES")" && pwd)/$(basename "$NOTES")"
 fi
+
+# Steps 7-8: merge the released branch into $MAIN through a pull request, then
+# fast-forward the branch to $MAIN. Uses REPO, REMOTE, BRANCH, MAIN, TAG, VERSION.
+merge_into_main() {
+    step "Merging into $MAIN"
+    git fetch --quiet "$REMOTE"
+    local release_commit pr pr_url body checks
+    release_commit="$(git rev-parse "$TAG^{commit}")"
+
+    if git merge-base --is-ancestor "$release_commit" "$REMOTE/$MAIN"; then
+        ok "$MAIN already contains $TAG"
+    else
+        pr="$(gh pr list --repo "$REPO" --base "$MAIN" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+        if [ -n "$pr" ]; then
+            ok "using the open pull request #$pr"
+        else
+            body="$(mktemp)"
+            printf 'Brings **Chyrp %s** into `%s`: %s\n\nOpened by `tools/publish.sh`, which merges it with a merge commit once the required checks pass.\n' \
+                   "$VERSION" "$MAIN" "$(gh release view "$TAG" --repo "$REPO" --json url --jq .url 2>/dev/null || echo "$TAG")" > "$body"
+            pr_url="$(gh pr create --repo "$REPO" --base "$MAIN" --head "$BRANCH" --title "Chyrp $VERSION" --body-file "$body")" \
+                || die "Couldn't open a pull request from $BRANCH into $MAIN."
+            rm -f "$body"
+            pr="${pr_url##*/}"
+            ok "opened pull request #$pr: $pr_url"
+        fi
+
+        # Wait for the checks to register for the branch's current commit, then for them to finish.
+        for _ in $(seq 1 40); do
+            checks="$(gh pr view "$pr" --repo "$REPO" --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)"
+            [ "${checks:-0}" -gt 0 ] && break
+            sleep 3
+        done
+        ok "waiting for the required checks on #$pr"
+        gh pr checks "$pr" --repo "$REPO" --required --watch --fail-fast --interval 10 >/dev/null 2>&1 \
+            || die "The required checks didn't pass on pull request #$pr. The release itself is published; fix the problem on $BRANCH, then run: tools/publish.sh --merge-only"
+        ok "required checks passed"
+
+        gh pr merge "$pr" --repo "$REPO" --merge >/dev/null 2>&1 \
+            || die "Merging pull request #$pr failed (see it on GitHub). Then run: tools/publish.sh --merge-only"
+        ok "merged #$pr into $MAIN with a merge commit"
+        git fetch --quiet "$REMOTE"
+    fi
+
+    if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
+        ok "$REMOTE/$BRANCH already contains $MAIN"
+    else
+        git merge-base --is-ancestor "$REMOTE/$BRANCH" "$REMOTE/$MAIN" \
+            || die "$BRANCH and $MAIN have diverged; merge $MAIN into $BRANCH by hand."
+        git push --quiet "$REMOTE" "$(git rev-parse "$REMOTE/$MAIN"):refs/heads/$BRANCH"
+        git fetch --quiet "$REMOTE"
+        ok "fast-forwarded $REMOTE/$BRANCH to $MAIN ($(git rev-parse --short "$REMOTE/$MAIN"))"
+    fi
+    # Only when the local branch is behind; if it's ahead (unpushed work), leave it.
+    if [ "$(git rev-parse HEAD)" != "$(git rev-parse "$REMOTE/$BRANCH")" ] && git merge-base --is-ancestor HEAD "$REMOTE/$BRANCH"; then
+        git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
+        ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
+    fi
+}
 
 cd "$ROOT"
 
@@ -114,6 +188,26 @@ ok "$REMOTE/$BRANCH can be fast-forwarded"
 
 CURRENT="$(version_of "$ROOT")"
 [ -n "$CURRENT" ] || die "Couldn't read CHYRP_VERSION from includes/common.php."
+
+[ "$DRAFT" -eq 1 ] && MERGE=0   # a draft is reviewed on GitHub before it goes anywhere
+if [ "$MERGE" -eq 1 ] || [ "$MERGE_ONLY" -eq 1 ]; then
+    [ "$BRANCH" != "$MAIN" ] || die "Releasing from $MAIN itself; pass --no-merge."
+    git rev-parse -q --verify "refs/remotes/$REMOTE/$MAIN" >/dev/null || die "Branch '$MAIN' doesn't exist on '$REMOTE'."
+    git merge-base --is-ancestor "$REMOTE/$MAIN" HEAD \
+        || die "$MAIN has commits that $LOCAL_BRANCH doesn't (so the release couldn't be merged cleanly). Merge $REMOTE/$MAIN into $LOCAL_BRANCH first."
+    ok "$LOCAL_BRANCH contains everything on $MAIN"
+fi
+
+if [ "$MERGE_ONLY" -eq 1 ]; then
+    [ -z "$REQUESTED" ] || die "--merge-only takes no version; it finishes the release of $CURRENT."
+    VERSION="$CURRENT"
+    TAG="v$VERSION"
+    gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || die "There's no GitHub release for $TAG yet; run without --merge-only."
+    git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git fetch --quiet "$REMOTE" "refs/tags/$TAG:refs/tags/$TAG"
+    merge_into_main
+    step "Chyrp $VERSION is on $MAIN"
+    exit 0
+fi
 
 # Resuming: the tag for the current version is on the remote but has no release yet.
 RESUME_COMMIT=""
@@ -253,6 +347,7 @@ cat <<EOF
     Branch:      $LOCAL_BRANCH and $REMOTE/$BRANCH will move to $SHORT
     Tag:         $TAG
     Notes:       ${NOTES#"$ROOT"/}
+    Then:        $([ "$MERGE" -eq 1 ] && echo "open or reuse a $BRANCH -> $MAIN pull request, wait for CI, merge it, fast-forward $BRANCH" || echo "no merge into $MAIN ($([ "$DRAFT" -eq 1 ] && echo "draft release" || echo "--no-merge"))")
     Assets:
 EOF
 for asset in "${ASSETS[@]}"; do
@@ -266,8 +361,8 @@ fi
 
 if [ "$YES" -eq 0 ]; then
     [ -t 0 ] || die "No terminal to confirm on; pass --yes to publish non-interactively."
-    printf '\nThis pushes %s to %s/%s, pushes the tag %s and creates a public %s on GitHub.\n' \
-           "$SHORT" "$REMOTE" "$BRANCH" "$TAG" "$KIND"
+    printf '\nThis pushes %s to %s/%s, pushes the tag %s and creates a public %s on GitHub%s.\n' \
+           "$SHORT" "$REMOTE" "$BRANCH" "$TAG" "$KIND" "$([ "$MERGE" -eq 1 ] && echo ", then merges it into $MAIN")"
     read -r -p "Type the version ($VERSION) to publish: " answer
     [ "$answer" = "$VERSION" ] || die "Not confirmed; nothing was published."
 fi
@@ -296,3 +391,8 @@ fi
 
 step "Published Chyrp $VERSION"
 echo "    $URL"
+
+if [ "$MERGE" -eq 1 ]; then
+    merge_into_main
+    step "Chyrp $VERSION is released and on $MAIN"
+fi
