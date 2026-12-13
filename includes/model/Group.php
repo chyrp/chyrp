@@ -25,7 +25,7 @@
             $this->permissions = (array) oneof(@$this->permissions, array());
 
             if ($this->no_results)
-                return false;
+                return;
 
             Trigger::current()->filter($this, "group");
         }

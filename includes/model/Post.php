@@ -76,7 +76,7 @@
             parent::grab($this, $post_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             $this->attribute_values = (array) $this->attribute_values;
             $this->attribute_names  = (array) $this->attribute_names;
