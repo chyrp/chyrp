@@ -79,6 +79,10 @@ final class PublicPagesTest extends TestCase
             $this->assertStringContainsString("javascript.php?", $body, "No script tag on $path.");
             $this->assertStringNotContainsString("<b>chyrp-test", $body, "$path added markup to the page.");
         }
+
+        $body = $this->guest()->get("/?action=search&query=".rawurlencode('x" data-chyrp-test="1'))->body;
+        $this->assertStringContainsString("<link rel=", $body);
+        $this->assertStringNotContainsString('" data-chyrp-test="1', $body, "The search query added an attribute to the feed link.");
     }
 
     public function testAdminRequiresLogin(): void

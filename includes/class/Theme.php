@@ -316,10 +316,10 @@
             # Generate <link> tags:
             $tags = array();
             foreach ($links as $link) {
-                $rel = oneof(@$link["rel"], "alternate");
-                $href = @$link["href"];
-                $type = @$link["type"];
-                $title = @$link["title"];
+                $rel = fix(oneof(@$link["rel"], "alternate"), true);
+                $href = fix((string) @$link["href"], true);
+                $type = fix((string) @$link["type"], true);
+                $title = fix((string) @$link["title"], true);
                 $tag = '<link rel="'.$rel.'" href="'.$href.'"';
 
                 if ($type)
