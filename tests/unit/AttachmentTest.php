@@ -335,4 +335,33 @@ final class AttachmentTest extends UnitTestCase {
         $this->assertSame('No such model #3', (new \Attachment(self::row('a.txt', 'no_such_model', 3)))->entity_link());
         $this->assertSame('No such model', (new \Attachment(self::row('a.txt', 'no_such_model', 3)))->entity_type_name());
     }
+
+    public function testDeletionsAreFollowedOnlyWithTheSettingOn(): void {
+        self::row('attachments/a.txt');
+        \Trigger::current()->priorities = [];
+
+        (new \Attachments)->__init();
+        $this->assertSame([], \Trigger::current()->priorities, 'Deletions were followed with the setting off.');
+
+        \Config::current()->attachment_delete_with_entity = true;
+        (new \Attachments)->__init();
+        $this->assertSame(['delete_attachmentowner'], array_keys(\Trigger::current()->priorities));
+        $this->assertSame('Attachments::entity_deleted', \Trigger::current()->priorities['delete_attachmentowner'][0]['function']);
+    }
+
+    public function testDeletingAnEntityDeletesItsAttachments(): void {
+        $mine = self::upload('attachments/mine.txt');
+        $other = self::upload('attachments/other.txt');
+        self::row('attachments/mine.txt', 'attachmentowner', 1);
+        self::row('attachments/other.txt', 'attachmentowner', 2);
+        \AttachmentOwner::$ids = [1, 2];
+
+        $owner = new \AttachmentOwner(1);
+        $owner->id = 1;
+        \Attachments::entity_deleted($owner);
+
+        $this->assertFileDoesNotExist($mine);
+        $this->assertFileExists($other, "Another entity's attachment was deleted.");
+        $this->assertSame(1, \SQL::current()->count('attachments'));
+    }
 }

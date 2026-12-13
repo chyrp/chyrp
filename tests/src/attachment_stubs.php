@@ -41,6 +41,7 @@ if (!class_exists('Config', false)) {
 if (!class_exists('Trigger', false)) {
     class Trigger {
         public $calls = [];
+        public $priorities = [];
 
         public static function & current() {
             static $instance = null;
@@ -73,6 +74,7 @@ if (!class_exists('AttachmentOwner', false)) {
     class AttachmentOwner extends Model {
         public static $ids = [];
         public static $editable = true;
+        public $id;
         public $no_results = true;
 
         public function __construct($id, $options = []) {
