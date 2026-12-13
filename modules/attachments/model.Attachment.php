@@ -369,6 +369,57 @@
         }
 
         /**
+         * Function: size
+         * Returns the size of the attachment's file in bytes, or @null@ if the file is missing.
+         */
+        public function size() {
+            $file = $this->no_results ? false : self::file($this->path);
+            return $file ? filesize($file) : null ;
+        }
+
+        /**
+         * Function: file_missing
+         * Returns whether the attachment's file is missing from the uploads directory.
+         */
+        public function file_missing() {
+            return $this->size() === null;
+        }
+
+        /**
+         * Function: url
+         * Returns the address of the attachment's file, or an empty string if its path isn't valid.
+         */
+        public function url() {
+            return (!$this->no_results and self::valid_path($this->path)) ? uploaded($this->path) : '' ;
+        }
+
+        /**
+         * Function: entity_type_name
+         * Returns the type of what the attachment is attached to, for display: "post", "forum_topic" becomes "Forum topic".
+         */
+        public function entity_type_name() {
+            return ucfirst(str_replace('_', ' ', (string) $this->entity_type));
+        }
+
+        /**
+         * Function: entity_link
+         * Returns HTML naming what the attachment is attached to, such as "Post #12", linked to it if it has an address.
+         */
+        public function entity_link() {
+            $label = fix($this->entity_type_name().' #'.(int) $this->entity_id);
+
+            if (!is_string($this->entity_type) or !preg_match('/^[a-z_][a-z0-9_]*$/i', $this->entity_type) or
+                !class_exists($this->entity_type) or !is_subclass_of($this->entity_type, 'Model'))
+                return $label;
+
+            $entity = $this->entity;
+            if (!$entity or !empty($entity->no_results))
+                return $label.' <span class="sub">'.__('(missing)', 'attachments').'</span>';
+
+            return method_exists($entity, 'url') ? '<a href="'.fix($entity->url(), true).'">'.$label.'</a>' : $label ;
+        }
+
+        /**
          * Function: delete_link
          * Outputs a link to the page that asks to confirm deleting the attachment, if the visitor can delete it.
          *

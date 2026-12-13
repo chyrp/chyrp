@@ -155,6 +155,34 @@
                 Flash::notice(__('Settings updated.'), '/admin/?action=attachment_settings');
         }
 
+        static function admin_manage_attachments($admin) {
+            if (!Visitor::current()->group->can('manage_attachments'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to manage attachments.', 'attachments'));
+
+            $query = (isset($_GET['query']) and is_string($_GET['query'])) ? $_GET['query'] : '' ;
+            list($where, $params) = keywords($query, 'filename LIKE :query OR path LIKE :query OR entity_type LIKE :query', 'attachments');
+
+            $admin->display('manage_attachments',
+                            array('attachments' => new Paginator(Attachment::find(array('placeholders' => true,
+                                                                                        'where'        => $where,
+                                                                                        'params'       => $params,
+                                                                                        'order'        => 'id DESC')), 25)),
+                            __('Manage Attachments', 'attachments'));
+        }
+
+        static function manage_nav($navs) {
+            if (Visitor::current()->group->can('manage_attachments'))
+                $navs['manage_attachments'] = array('title'    => __('Attachments', 'attachments'),
+                                                    'selected' => array('delete_attachment'));
+
+            return $navs;
+        }
+
+        static function manage_nav_pages($pages) {
+            array_push($pages, 'manage_attachments', 'delete_attachment');
+            return $pages;
+        }
+
         static function settings_nav($navs) {
             if (Visitor::current()->group->can('change_settings'))
                 $navs['attachment_settings'] = array('title' => __('Attachments', 'attachments'));
