@@ -59,9 +59,17 @@ final class TwigTest extends UnitTestCase
         $this->assertSame("Hello, Ann", self::render('$user.greeting, $user.name', ["user" => $user]));
     }
 
+    public function testDollarSignsThatDontStartAVariable(): void
+    {
+        $this->assertSame("costs $ 5, $", self::render('costs $ 5, $'));
+        $this->assertSame('$("#id")', self::render('$("#id")'));
+    }
+
     public function testDoubleDollarPrintsADollarSign(): void
     {
         $this->assertSame("costs $5", self::render('costs $$5'));
+        $this->assertSame('$("#id").hide()', self::render('$$("#id").hide()'));
+        $this->assertSame('$9.99', self::render('$$price', ["price" => "9.99"]));
     }
 
     public function testDoesNotEscapeUnlessAsked(): void
