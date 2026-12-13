@@ -17,16 +17,28 @@
 - `uploads/` and `includes/caches/` come with an `.htaccess` that stops
   scripts from running there on Apache, including ones put there before
   this release.
-- Audio, Photo and File posts only use files uploaded for them. A user who
-  could write posts was able to name someone else's upload and have it
-  deleted.
-- Posts can no longer be made to look like another type of post or to show
-  another author through hidden form fields.
-- "From URL" uploads only copy from public web addresses. They could be used
-  to make the server fetch pages from its own network, such as a cloud
-  provider's metadata service.
+- Audio, Photo and File posts only use files uploaded for them, and Photo
+  posts made by the WordPress Post Type Import module get their own copy of
+  the image. A user who could write posts was able to name someone else's
+  upload and have it deleted.
+- Hidden form fields can no longer give a post another author, turn it into
+  another type of post or set other fields, including in XML-RPC requests.
+- "From URL" uploads, pingbacks, the importers, the aggregator and the
+  Flickr bookmarklet only fetch from public web addresses, and only connect
+  to the address they checked. They could be used to make the server fetch
+  pages from its own network, such as a cloud provider's metadata service;
+  pingbacks without logging in.
+
+### Fixes
+
+- Editing an Audio, File or Photo post keeps its file when the new one can't
+  be saved; it used to be deleted first.
 
 ### Upgrading
+
+- Importers and the aggregator no longer copy files from addresses on your
+  own network, such as an intranet or staging server: those links are left
+  as they are.
 
 - When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
   from this release. On nginx, add the equivalent rule to your site, and the
