@@ -49,6 +49,36 @@ final class XmlRpcTest extends TestCase
         $this->assertSame($png, $this->guest()->get($url)->body);
     }
 
+    public function testNewPostIgnoresFormFields(): void
+    {
+        $login = getenv("CHYRP_TEST_LOGIN");
+        $password = getenv("CHYRP_TEST_PASSWORD");
+        if (!$login or $password === false)
+            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+
+        $title = self::marker("xmlrpc fields");
+        $xml = "<?xml version=\"1.0\"?><!--&pinned=1&--><methodCall><methodName>metaWeblog.newPost</methodName><params>".
+               "<param><value><string>1</string></value></param>".
+               "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
+               "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
+               "<param><value><struct>".
+               "<member><name>title</name><value><string>".htmlspecialchars($title)."</string></value></member>".
+               "<member><name>description</name><value><string>Posted over XML-RPC.</string></value></member>".
+               "</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>";
+
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "application/x-www-form-urlencoded");
+        $parsed = @simplexml_load_string($response->body);
+        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        $this->assertCount(0, $parsed->xpath("//fault"), "XML-RPC fault: ".$response->body);
+        $id = (int) (string) $parsed->xpath("//param/value/*")[0];
+        $this->assertGreaterThan(0, $id);
+
+        $post = $this->page($this->guest(), $this->guest()->get("/?action=id&id=$id")->header("location"))->body;
+        $this->deletePost($id);
+        $this->assertStringContainsString("Posted over XML-RPC.", $post);
+        $this->assertDoesNotMatchRegularExpression('~class="post [^"]*pinned~', $post, "A form field in the request pinned the post.");
+    }
+
     public function testListMethods(): void
     {
         $methods = array_map("strval", $this->call("system.listMethods")->xpath("//string"));
