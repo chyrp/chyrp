@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 15:35+0000\n"
+"POT-Creation-Date: 2026-12-13 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -103,7 +103,6 @@ msgstr ""
 #: includes/controller/Admin.php:2352
 #: includes/controller/Main.php:386
 #: includes/controller/Main.php:456
-#: includes/helpers.php:82
 #: includes/uploaded.php:5
 #: includes/uploader.php:5
 #: index.php:19
@@ -914,7 +913,7 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:29
 #: admin/themes/default/pages/manage_posts.twig:40
 #: admin/themes/default/pages/manage_users.twig:34
-#: includes/controller/Main.php:721
+#: includes/controller/Main.php:736
 msgid "Controls"
 msgstr ""
 
@@ -1202,7 +1201,6 @@ msgstr ""
 
 #: admin/themes/default/pages/write_post.twig:3
 #: includes/controller/Admin.php:2570
-#: tests/unit/TwigTest.php:147
 msgid "Write"
 msgstr ""
 
@@ -1376,7 +1374,7 @@ msgstr ""
 msgid "Database Error"
 msgstr ""
 
-#: includes/class/Route.php:230
+#: includes/class/Route.php:227
 #: includes/class/SQL.php:47
 #: includes/controller/Admin.php:376
 #: includes/controller/Admin.php:418
@@ -1397,18 +1395,18 @@ msgstr ""
 #: includes/controller/Main.php:596
 #: includes/controller/Main.php:607
 #: includes/controller/Main.php:627
-#: includes/controller/Main.php:669
 #: includes/controller/Main.php:684
-#: includes/controller/Main.php:766
-#: includes/controller/Main.php:771
-#: includes/controller/Main.php:929
-#: includes/helpers.php:1409
-#: includes/helpers.php:1411
-#: includes/helpers.php:1745
+#: includes/controller/Main.php:699
+#: includes/controller/Main.php:781
+#: includes/controller/Main.php:786
+#: includes/controller/Main.php:944
+#: includes/helpers.php:1476
+#: includes/helpers.php:1478
+#: includes/helpers.php:1812
 msgid "Error"
 msgstr ""
 
-#: includes/class/Route.php:230
+#: includes/class/Route.php:227
 #: includes/error.php:157
 msgid "Route was initiated without a Controller."
 msgstr ""
@@ -1621,20 +1619,20 @@ msgstr ""
 #: includes/controller/Admin.php:554
 #: includes/controller/Admin.php:629
 #: includes/controller/Main.php:540
-#: includes/controller/Main.php:690
+#: includes/controller/Main.php:705
 #: install.php:118
 msgid "Passwords do not match."
 msgstr ""
 
 #: includes/controller/Admin.php:557
 #: includes/controller/Main.php:543
-#: includes/controller/Main.php:693
+#: includes/controller/Main.php:708
 msgid "E-mail address cannot be blank."
 msgstr ""
 
 #: includes/controller/Admin.php:559
 #: includes/controller/Main.php:545
-#: includes/controller/Main.php:695
+#: includes/controller/Main.php:710
 msgid "Invalid e-mail address."
 msgstr ""
 
@@ -1975,12 +1973,12 @@ msgid "Extend"
 msgstr ""
 
 #: includes/controller/Admin.php:2614
-#: includes/controller/Main.php:920
+#: includes/controller/Main.php:935
 msgid "Template Missing"
 msgstr ""
 
 #: includes/controller/Admin.php:2614
-#: includes/controller/Main.php:920
+#: includes/controller/Main.php:935
 #, php-format
 msgid "Couldn't load template: <code>%s</code>"
 msgstr ""
@@ -2052,7 +2050,7 @@ msgstr ""
 #: includes/controller/Main.php:529
 #: includes/controller/Main.php:593
 #: includes/controller/Main.php:627
-#: includes/controller/Main.php:766
+#: includes/controller/Main.php:781
 msgid "You're already logged in."
 msgstr ""
 
@@ -2096,68 +2094,68 @@ msgstr ""
 msgid "Your account is now active. Welcome aboard!"
 msgstr ""
 
-#: includes/controller/Main.php:639
+#: includes/controller/Main.php:654
 msgid "Incorrect username and/or password, please try again."
 msgstr ""
 
-#: includes/controller/Main.php:644
+#: includes/controller/Main.php:659
 #: includes/xmlrpc.php:535
 msgid "Your account isn't active yet."
 msgstr ""
 
-#: includes/controller/Main.php:656
+#: includes/controller/Main.php:671
 msgid "Logged in."
 msgstr ""
 
-#: includes/controller/Main.php:660
+#: includes/controller/Main.php:675
 #: includes/error.php:158
 msgid "Log In"
 msgstr ""
 
-#: includes/controller/Main.php:669
+#: includes/controller/Main.php:684
 msgid "You aren't logged in."
 msgstr ""
 
-#: includes/controller/Main.php:675
+#: includes/controller/Main.php:690
 msgid "Logged out."
 msgstr ""
 
-#: includes/controller/Main.php:684
+#: includes/controller/Main.php:699
 msgid "You must be logged in to access this area."
 msgstr ""
 
-#: includes/controller/Main.php:717
+#: includes/controller/Main.php:732
 msgid "Your profile has been updated."
 msgstr ""
 
-#: includes/controller/Main.php:732
+#: includes/controller/Main.php:747
 msgid "Invalid user specified."
 msgstr ""
 
-#: includes/controller/Main.php:733
-#: includes/controller/Main.php:757
+#: includes/controller/Main.php:748
+#: includes/controller/Main.php:772
 msgid "Lost Password"
 msgstr ""
 
-#: includes/controller/Main.php:742
-#: includes/controller/Main.php:776
+#: includes/controller/Main.php:757
+#: includes/controller/Main.php:791
 msgid "Lost Password Request"
 msgstr ""
 
-#: includes/controller/Main.php:749
+#: includes/controller/Main.php:764
 msgid "An e-mail has been sent to your e-mail address with a link that sends you a new password."
 msgstr ""
 
-#: includes/controller/Main.php:753
-#: includes/controller/Main.php:781
+#: includes/controller/Main.php:768
+#: includes/controller/Main.php:796
 msgid "E-Mail could not be sent. Your password hasn't changed."
 msgstr ""
 
-#: includes/controller/Main.php:771
+#: includes/controller/Main.php:786
 msgid "This link is invalid or has expired."
 msgstr ""
 
-#: includes/controller/Main.php:786
+#: includes/controller/Main.php:801
 #, php-format
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
@@ -2177,46 +2175,46 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: includes/helpers.php:145
+#: includes/helpers.php:142
 msgid "404 Not Found"
 msgstr ""
 
-#: includes/helpers.php:145
+#: includes/helpers.php:142
 msgid "The requested page could not be located."
 msgstr ""
 
-#: includes/helpers.php:168
+#: includes/helpers.php:165
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s! Use %s instead."
 msgstr ""
 
-#: includes/helpers.php:170
+#: includes/helpers.php:167
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""
 
-#: includes/helpers.php:1382
-#: includes/helpers.php:1393
-#: includes/helpers.php:1398
+#: includes/helpers.php:1449
+#: includes/helpers.php:1460
+#: includes/helpers.php:1465
 msgid "Invalid Extension"
 msgstr ""
 
-#: includes/helpers.php:1382
+#: includes/helpers.php:1449
 #: includes/xmlrpc.php:200
 msgid "Files of this type can't be uploaded."
 msgstr ""
 
-#: includes/helpers.php:1393
+#: includes/helpers.php:1460
 #, php-format
 msgid "Only %s files are accepted."
 msgstr ""
 
-#: includes/helpers.php:1398
+#: includes/helpers.php:1465
 #, php-format
 msgid "Only %s files are supported."
 msgstr ""
 
-#: includes/helpers.php:1900
+#: includes/helpers.php:1967
 msgid "and "
 msgstr ""
 

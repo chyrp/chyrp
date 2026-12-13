@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 15:35+0000\n"
+"POT-Creation-Date: 2026-12-13 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -42,13 +42,15 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: modules/categorize/categorize.php:262
-msgid "Category added."
-msgstr ""
-
+#: modules/categorize/categorize.php:247
+#: modules/categorize/categorize.php:256
 #: modules/categorize/categorize.php:272
 #: modules/categorize/categorize.php:291
 msgid "You do not have sufficient privileges to manage categories."
+msgstr ""
+
+#: modules/categorize/categorize.php:262
+msgid "Category added."
 msgstr ""
 
 #: modules/categorize/categorize.php:275
