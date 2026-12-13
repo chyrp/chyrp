@@ -455,6 +455,7 @@ body > footer a.atom:hover { background: #eea64a; }
 }
 #debug h5 { margin: 0; font-size: 1rem; }
 #debug .toggle { float: right; font-weight: bold; }
+#debug.collapsed > :not(h5:first-child) { display: none; }   /* just the title row */
 #debug pre { color: #333; background: #fff; white-space: pre-wrap; }
 
 @media (width <= 760px) {

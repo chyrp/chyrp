@@ -55,20 +55,28 @@ $(function(){
             placeholder: "<?php echo __("Search...", "theme"); ?>"
         });
 
-    if ($("#debug").length)
-        $("#wrapper").css("padding-bottom", $("#debug").height());
+    // The debug panel is fixed to the bottom of the window: leave room for it.
+    function debug_room() {
+        $("body").css("padding-bottom", $("#debug").outerHeight() || "");
+    }
+
+    function collapse_debug() {
+        $("#debug").addClass("collapsed");
+        $("#debug ul li").each(function(){
+            $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5:first");
+        });
+        debug_room();
+    }
 
     $("#debug .toggle").click(function(){
-        if (Cookie.get("hide_debug") == "true") {
+        if ($("#debug").hasClass("collapsed")) {
             Cookie.destroy("hide_debug");
             $("#debug h5:first span").remove();
-            $("#debug").animate({ height: "33%" });
+            $("#debug").removeClass("collapsed");
+            debug_room();
         } else {
             Cookie.set("hide_debug", "true", 30);
-            $("#debug").animate({ height: 15 });
-            $("#debug ul li").each(function(){
-                $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5").first();
-            })
+            collapse_debug();
         }
     })
 
@@ -79,11 +87,9 @@ $(function(){
             $(this).css("background", "#ff2222")
     })
 
-    if (Cookie.get("hide_debug") == "true") {
-        $("#debug").height(15);
-        $("#debug ul li").each(function(){
-            $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5").first();
-        })
-    }
+    if (Cookie.get("hide_debug") == "true")
+        collapse_debug();
+    else
+        debug_room();
 })
 <!-- --></script>
