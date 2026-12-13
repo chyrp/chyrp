@@ -41,6 +41,18 @@ final class GuestSessionTest extends TestCase
         $this->assertStringContainsString("action=archive", $location, "Logging in didn't return to the page the login link was on.");
     }
 
+    public function testOpeningTheLoginPageFromElsewhereForgetsAnEarlierPage(): void
+    {
+        $location = $this->loginAfter(function ($client) {
+            $client->sendHeader("Referer: ".self::baseUrl()."/?action=archive");
+            $this->page($client, "/?action=login");
+            $client->sendHeader("Referer: https://elsewhere.example/");
+            $this->page($client, "/?action=login");
+        });
+        $this->assertStringNotContainsString("action=archive", $location,
+                                             "Logging in went back to a page from an earlier visit to the login page.");
+    }
+
     public function testLoggingInFromAnotherSiteReturnsHome(): void
     {
         $location = $this->loginAfter(function ($client) {

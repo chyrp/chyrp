@@ -49,9 +49,12 @@ final class Client
                                    "CURLOPT_HTTPHEADER" => ["Content-Type: $contentType"]]);
     }
 
-    /** Sends this header with every request. */
+    /** Sends this header with every request, replacing an earlier header of the same name. */
     public function sendHeader(string $header): void
     {
+        $name = strtolower(strstr($header, ":", true));
+        $this->headers = array_values(array_filter($this->headers,
+                                                   fn($line) => strtolower(strstr($line, ":", true)) !== $name));
         $this->headers[] = $header;
     }
 
