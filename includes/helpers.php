@@ -1300,6 +1300,9 @@
 
         $file_ext = end($file_split);
 
+        if (is_executable_extension($file_ext) or is_executable_extension($original_ext))
+            error(__("Invalid Extension"), __("Files of this type can't be uploaded."));
+
         if (is_array($extension)) {
             if (!in_array(strtolower($file_ext), $extension) and !in_array(strtolower($original_ext), $extension)) {
                 $list = "";
@@ -1317,8 +1320,8 @@
             error(__("Invalid Extension"), _f("Only %s files are supported.", array("*.".$extension)));
 
         array_pop($file_split);
-        $file_clean = implode(".", $file_split);
-        $file_clean = sanitize($file_clean, false).".".$file_ext;
+        $file_clean = sanitize(implode(".", $file_split), false);
+        $file_clean = oneof($file_clean, "file").".".$file_ext;
         $filename = unique_filename($file_clean, $path);
 
         $message = __("Couldn't upload file. CHMOD <code>".$dir."</code> to 777 and try again. If this problem persists, it's probably timing out; in which case, you must contact your system administrator to increase the maximum POST and upload sizes.");
@@ -1352,6 +1355,18 @@
                            "tmp_name" => $file);
 
         return upload($fake_file, $extension, $path, true);
+    }
+
+    /**
+     * Function: is_executable_extension
+     * Checks whether a file extension is one web servers run as code or read as configuration.
+     *
+     * Parameters:
+     *     $extension - The extension, without the dot.
+     */
+    function is_executable_extension($extension) {
+        return is_string($extension) and
+               (bool) preg_match('/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp|htaccess|htpasswd|ini)$/i', trim($extension));
     }
 
     /**
