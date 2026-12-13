@@ -40,10 +40,13 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         return self::$admin;
     }
 
-    /** The admin security hash that forms must send back. */
-    protected function hash(): string {
+    /** The security hash that forms must send back: the admin's, or the one a form on $path shows $client. */
+    protected function hash(?Client $client = null, string $path = '/admin/?action=write_post'): string {
+        if ($client !== null)
+            return $this->page($client, $path)->inputValue('hash') ?? $this->fail("No security hash on $path.");
+
         if (self::$hash === null)
-            self::$hash = $this->page($this->admin(), '/admin/?action=write_post')->inputValue('hash')
+            self::$hash = $this->page($this->admin(), $path)->inputValue('hash')
                 ?? $this->fail('No security hash on the write page.');
 
         return self::$hash;

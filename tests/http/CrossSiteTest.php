@@ -57,4 +57,16 @@ final class CrossSiteTest extends TestCase {
         foreach (['%2e%2e', 'no-such-theme', 'x/../'.$theme] as $name)
             $this->assertNotSame(302, $admin->get("/admin/?action=change_theme&theme=$name&hash=$hash")->status, "Switched to the theme $name.");
     }
+
+    public function testSecurityKeysBelongToTheSession(): void {
+        $guest = $this->guest();
+        $this->assertSame(302, $guest->post('/?action=login', ['login' => getenv('CHYRP_TEST_LOGIN'), 'password' => getenv('CHYRP_TEST_PASSWORD'), 'submit' => '1'])->status,
+                          'Logging in a second time failed.');
+        $other = $this->hash($guest);
+        $this->assertNotSame($this->hash(), $other, 'Two sessions got the same security key.');
+
+        preg_match('/action=change_theme&amp;theme=([a-z0-9_-]+)&amp;hash=/', $this->admin()->get('/admin/?action=themes')->body, $link);
+        $this->assertSame(403, $this->admin()->get("/admin/?action=change_theme&theme={$link[1]}&hash=$other")->status,
+                          "Another session's security key was accepted.");
+    }
 }
