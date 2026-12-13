@@ -493,5 +493,9 @@ function twig_sort_filter($array) {
 }
 
 function twig_get_gravatar($text, $size = 80, $tag = false) {
-    return get_gravatar($text, $size, 'mm', 'g', $tag);
+    $config = Config::current();
+    if (empty($config->enable_gravatar))
+        return '';
+
+    return get_gravatar($text, $size, (string) $config->gravatar_default, 'g', $tag);
 }

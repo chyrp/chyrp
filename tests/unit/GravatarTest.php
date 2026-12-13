@@ -65,4 +65,12 @@ final class GravatarTest extends UnitTestCase {
         $this->assertSame('', self::user('myemailaddress@example.com')->avatar(40));
         $this->assertSame('', self::user('myemailaddress@example.com')->avatar(40, true));
     }
+
+    public function testTheHelperBuildsHttpsAddresses(): void {
+        $this->assertSame('https://www.gravatar.com/avatar/'.self::HASH.'?s=40&amp;d=identicon&amp;r=g',
+                          get_gravatar(' MyEmailAddress@Example.com ', 40, 'identicon'));
+        $this->assertSame('https://www.gravatar.com/avatar/'.self::HASH.'?s=40&amp;r=g', get_gravatar('myemailaddress@example.com', 40, ''));
+        $this->assertSame('<img src="https://www.gravatar.com/avatar/'.self::HASH.'?s=80&amp;d=mp&amp;r=g" alt="&quot;x&quot;" />',
+                          get_gravatar('myemailaddress@example.com', 80, 'mp', 'g', true, ['alt' => '"x"']));
+    }
 }
