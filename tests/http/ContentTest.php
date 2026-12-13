@@ -58,7 +58,7 @@ final class ContentTest extends TestCase
         $now = date("Y-m-d H:i:s");
         $response = $this->admin()->post("/admin/?action=add_post", [
             "feather" => "text", "hash" => $this->hash(), "title" => $title, "body" => "Body of the options test.",
-            "option[feather]" => "audio", "option[filename]" => "chyrp-test.mp3",
+            "option[feather]" => "audio", "option[filename]" => "chyrp-test.mp3", "user_id" => "999999",
             "status" => "public", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
         ]);
         $this->assertSame(302, $response->status, "Creating the post didn't redirect.");
@@ -68,9 +68,11 @@ final class ContentTest extends TestCase
         $this->assertStringNotContainsString("audio_player", $post, "option[feather] turned the post into an audio post.");
 
         $list = $this->page($this->admin(), "/admin/?action=manage_posts")->body;
-        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").'~', $list, $m);
+        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").
+                   '[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~', $list, $m);
         $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
         $this->deletePost((int) $m[1]);
+        $this->assertNotSame("", trim($m[2]), "user_id gave the post an author that doesn't exist.");
     }
 
     public function testPageCanBeLeftOutOfThePageList(): void

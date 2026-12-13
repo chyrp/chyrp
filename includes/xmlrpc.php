@@ -263,7 +263,6 @@
             $clean = sanitize(oneof(@$args[3]['mt_basename'], $args[3]['title']));
             $url = Post::check_url($clean);
 
-            $_POST['user_id'] = $user->id;
             $_POST['feather'] = XML_RPC_FEATHER;
             $_POST['created_at'] = oneof($this->convertFromDateCreated($args[3]), datetime());
 
@@ -280,7 +279,9 @@
                                     'title' => $args[3]['title'],
                                     'body'  => $body),
                               $clean,
-                              $url);
+                              $url,
+                              null,
+                              $user);
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));

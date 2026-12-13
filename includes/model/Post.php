@@ -195,7 +195,7 @@
             $trigger = Trigger::current();
 
             fallback($feather,    oneof(@$_POST['feather'], ""));
-            fallback($user_id,    oneof(@$_POST['user_id'], Visitor::current()->id));
+            fallback($user_id,    Visitor::current()->id);
             fallback($pinned,     (int) !empty($_POST['pinned']));
             fallback($status,     (isset($_POST['draft'])) ? "draft" : oneof(@$_POST['status'], "public"));
             fallback($created_at, (!empty($_POST['created_at']) and
@@ -305,7 +305,7 @@
             $given = (array) $values;
 
             fallback($values,     array_combine($this->attribute_names, $this->attribute_values));
-            fallback($user_id,    oneof(@$_POST['user_id'], $this->user_id));
+            fallback($user_id,    $this->user_id);
             fallback($pinned,     (int) !empty($_POST['pinned']));
             fallback($status,     (isset($_POST['draft'])) ? "draft" : oneof(@$_POST['status'], $this->status));
             fallback($clean,      $this->clean);
