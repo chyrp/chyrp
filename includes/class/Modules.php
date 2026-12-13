@@ -3,6 +3,7 @@
      * Class: Modules
      * Contains various functions, acts as the backbone for all modules.
      */
+    #[\AllowDynamicProperties]
     class Modules {
         # Array: $instances
         # Holds all Module instantiations.
