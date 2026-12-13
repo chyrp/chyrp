@@ -146,7 +146,7 @@
          *     $message - The message to display with test().
          */
         static function set($setting, $value, $message = null) {
-            if (self::get($setting) == $value) return;
+            if (array_key_exists($setting, Config::$yaml['config']) and Config::$yaml['config'][$setting] == $value) return;
 
             if (!isset($message))
                 $message = _f("Setting %s to %s...", array($setting, normalize(print_r($value, true))));
