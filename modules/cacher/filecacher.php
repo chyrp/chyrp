@@ -1,4 +1,5 @@
 <?php
+    #[\AllowDynamicProperties]
     class FileCacher{
         public function __construct($url, $config) {
             $this->user = (logged_in()) ? Visitor::current()->login : "guest" ;
