@@ -193,7 +193,7 @@
             }
 
             if ($this->adapter == "mysql")
-                new Query($this, "SET NAMES 'utf8'"); # Note: This doesn't increase the query debug/count.
+                new Query($this, "SET NAMES 'utf8mb4'"); # Note: This doesn't increase the query debug/count.
 
             return $this->connected = true;
         }
@@ -220,19 +220,22 @@
 
             $query = str_replace("__", $this->prefix ?? '', $query);
 
+            if ($this->adapter == 'mysql')
+                $query = preg_replace('/DEFAULT CHARSET=utf8(?!mb)/i', 'DEFAULT CHARSET=utf8mb4', $query);
+            else
+                $query = preg_replace('/\s*DEFAULT CHARSET=utf8(?:mb[34])?/i', '', $query);
+
             if ($this->adapter == "sqlite")
-                $query = str_ireplace(" DEFAULT CHARSET=utf8", "", str_ireplace("AUTO_INCREMENT", "AUTOINCREMENT", $query));
+                $query = str_ireplace('AUTO_INCREMENT', 'AUTOINCREMENT', $query);
 
             if ($this->adapter == "pgsql")
                 $query = str_ireplace(array('INTEGER PRIMARY KEY AUTO_INCREMENT',
-                                            ") DEFAULT CHARSET=utf8",
                                             "TINYINT",
                                             "DATETIME",
                                             "DEFAULT '0000-00-00 00:00:00'",
                                             "LONGTEXT",
                                             "REPLACE INTO"),
                                       array('SERIAL PRIMARY KEY',
-                                            ")",
                                             "SMALLINT",
                                             "TIMESTAMP",
                                             "",

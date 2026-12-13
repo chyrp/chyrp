@@ -1602,7 +1602,7 @@
                     "/admin/?action=import");
             }
 
-            $mysqli->query("SET NAMES 'utf8'");
+            $mysqli->query("SET NAMES 'utf8mb4'");
 
             $prefix = $mysqli->real_escape_string($_POST['prefix']);
             $result = $mysqli->query("SELECT * FROM {$prefix}textpattern ORDER BY ID ASC") or error(__("Database Error"), $mysqli->error);
@@ -1677,7 +1677,7 @@
                     "/admin/?action=import");
             }
 
-            $mysqli->query("SET NAMES 'utf8'");
+            $mysqli->query("SET NAMES 'utf8mb4'");
 
             $authors = array();
             $result = $mysqli->query("SELECT * FROM mt_author ORDER BY author_id ASC") or error(__("Database Error"), $mysqli->error);

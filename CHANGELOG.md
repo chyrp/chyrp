@@ -26,6 +26,13 @@
 - With the Categorize module enabled, pages load on MariaDB with
   `ONLY_FULL_GROUP_BY` in its SQL mode (#391).
 - Liking a post you already like no longer shows a database error (#118).
+- On MySQL and MariaDB, posts, pages and comments can contain emoji and
+  other 4-byte characters (#381). Chyrp now connects and creates its tables
+  as utf8mb4. Run `upgrade.php` to convert an existing site's tables. It
+  converts the tables of Chyrp and its bundled modules only: convert the
+  existing tables of other modules by hand
+  (`ALTER TABLE … CONVERT TO CHARACTER SET utf8mb4`). Other software's tables
+  in the same database aren't touched.
 
 ## 2.7.7 — 2026-12-13
 
