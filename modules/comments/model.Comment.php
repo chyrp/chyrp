@@ -336,15 +336,15 @@
          *     $post - The new comment post ID
          *     $email - The new comment author's email address
          */
-        static function notify($author, $body, $post, $email = "") {
+        static function notify($author, $body, $post, $email = '') {
             $post = new Post($post);
             $emails = SQL::current()->select("comments",
                                              "author_email",
-                                             array("notify" => 1,
-                                                   "post_id" => $post->id,
-                                                   "status" => "approved"))->fetchAll();
+                                             array('notify' => 1,
+                                                   'post_id' => $post->id,
+                                                   'status' => 'approved'))->fetchAll();
 
-            $list = self::recipients(array_column($emails, "author_email"), $email);
+            $list = self::recipients(array_column($emails, 'author_email'), $email);
 
             if (empty($list))
                 return;
@@ -352,7 +352,7 @@
             $config = Config::current();
 
             $subject = $config->name.__("New Comment");
-            $message = __("There is a new comment at ").htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
+            $message = __('There is a new comment at ').htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
             $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email."\r\n".
                                    "X-Mailer: PHP/".phpversion();
@@ -385,7 +385,7 @@
          *     $status - A comment status.
          */
         static function is_shown($status) {
-            return !in_array($status, array("spam", "denied"));
+            return !in_array($status, array('spam', 'denied'));
         }
 
         /**
@@ -397,7 +397,7 @@
          *     $author_email - The new comment author's email address
          */
         static function recipients($emails, $author_email) {
-            $skip = array(strtolower(trim($author_email)) => true, "" => true);
+            $skip = array(strtolower(trim($author_email)) => true, '' => true);
             $list = array();
 
             foreach ($emails as $email) {

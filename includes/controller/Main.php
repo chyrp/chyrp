@@ -512,7 +512,7 @@
         public function cookies_notification() {
             if (empty($_COOKIE['ChyrpCookiesNotified']) and Config::current()->cookies_notification) {
                 Flash::notice(__("By browsing this website you are agreeing to our use of cookies."));
-                setcookie("ChyrpCookiesNotified", "1", time() + 60 * 60 * 24 * 365, "/");
+                setcookie('ChyrpCookiesNotified', '1', time() + 60 * 60 * 24 * 365, '/');
             }
         }
 
@@ -555,13 +555,13 @@
                         $message = _f("Hello, %s.\n\nYou are receiving this message because you recently registered at %s\nTo complete your registration, go to %s",
                                       array(fix($_POST['login']),
                                             $config->chyrp_url,
-                                            $config->chyrp_url."/?action=validate&login=".urlencode($_POST['login'])."&token=".$token));
+                                            $config->chyrp_url.'/?action=validate&login='.urlencode($_POST['login']).'&token='.$token));
                         $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], "", "", "", null, false, $config->guest_group);
-                        SQL::current()->update("users", array("id" => $user->id), array("token" => $token));
+                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, $config->guest_group);
+                        SQL::current()->update('users', array('id' => $user->id), array('token' => $token));
                         $sent = email($to, $subject, $message, $headers);
 
                         if ($sent)
@@ -601,21 +601,21 @@
                 Flash::warning(__("A user with that email doesn't seem to exist in our database."), "/");
 
             if ($user->approved)
-                Flash::notice(__("Your account has already been activated."), "/");
+                Flash::notice(__('Your account has already been activated.'), '/');
 
-            if (empty($user->token) or strpos($user->token, "reset-") === 0 or !hash_equals($user->token, (string) $_GET['token']))
-                error(__("Error"), __("Invalid token."));
+            if (empty($user->token) or strpos($user->token, 'reset-') === 0 or !hash_equals($user->token, (string) $_GET['token']))
+                error(__('Error'), __('Invalid token.'));
 
             $config = Config::current();
-            SQL::current()->update("users",
-                                   array("id" => $user->id),
-                                   array("approved" => true,
-                                         "token" => null,
-                                         "group_id" => ($user->group_id == $config->guest_group) ?
+            SQL::current()->update('users',
+                                   array('id' => $user->id),
+                                   array('approved' => true,
+                                         'token' => null,
+                                         'group_id' => ($user->group_id == $config->guest_group) ?
                                                            $config->default_group :
                                                            $user->group_id));
 
-            Flash::notice(__("Your account is now active. Welcome aboard!"), "/?action=login");
+            Flash::notice(__('Your account is now active. Welcome aboard!'), '/?action=login');
         }
 
         /**
@@ -631,13 +631,13 @@
                 $referer = (string) @$_SERVER['HTTP_REFERER'];
                 $local = (url_is_under($referer, $config->url) or url_is_under($referer, $config->chyrp_url));
 
-                foreach (array("login", "logout", "register", "lost_password", "reset_password") as $action)
+                foreach (array('login', 'logout', 'register', 'lost_password', 'reset_password') as $action)
                     if (strpos($referer, url($action, $this)) === 0)
                         $local = false;
 
                 if ($local)
                     $_SESSION['redirect_to'] = $referer;
-                elseif (strpos($referer, url("login", $this)) !== 0)
+                elseif (strpos($referer, url('login', $this)) !== 0)
                     unset($_SESSION['redirect_to']);
             }
 
@@ -653,7 +653,7 @@
                 if (!User::authenticate($_POST['login'], $_POST['password']))
                     Flash::warning(__("Incorrect username and/or password, please try again."));
                 else {
-                    $user = new User(array("login" => $_POST['login']));
+                    $user = new User(array('login' => $_POST['login']));
 
                     if (!$user->approved)
                         Flash::warning(__("Your account isn't active yet."));
@@ -742,28 +742,28 @@
          */
         public function lost_password() {
             if (!empty($_POST)) {
-                $user = new User(array("login" => (string) $_POST['login']));
+                $user = new User(array('login' => (string) $_POST['login']));
                 if ($user->no_results or !$user->approved) {
                     Flash::warning(__("Invalid user specified."));
                     return $this->display("forms/user/lost_password", array(), __("Lost Password"));
                 }
 
                 $config = Config::current();
-                $token = time()."-".bin2hex(random_bytes(16));
+                $token = time().'-'.bin2hex(random_bytes(16));
                 $sql = SQL::current();
-                $sql->update("users", array("id" => $user->id), array("token" => User::reset_token_hash($token)));
+                $sql->update('users', array('id' => $user->id), array('token' => User::reset_token_hash($token)));
 
                 $sent = email($user->email,
                               __("Lost Password Request"),
                               _f("%s,\n\nWe have received a request for a new password for your account at %s.\n\nTo have a new password sent to you, go to %s\n\nThe link works once, for a day. If you didn't ask for a new password, ignore this e-mail; your password hasn't changed.",
                                  array($user->login,
                                        $config->name,
-                                       $config->chyrp_url."/?action=reset_password&login=".urlencode($user->login)."&token=".$token)));
+                                       $config->chyrp_url.'/?action=reset_password&login='.urlencode($user->login).'&token='.$token)));
 
                 if ($sent) {
-                    Flash::notice(__("An e-mail has been sent to your e-mail address with a link that sends you a new password."));
+                    Flash::notice(__('An e-mail has been sent to your e-mail address with a link that sends you a new password.'));
                 } else {
-                    $sql->update("users", array("id" => $user->id), array("token" => null));
+                    $sql->update('users', array('id' => $user->id), array('token' => null));
 
                     Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."));
                 }
@@ -778,27 +778,27 @@
          */
         public function reset_password() {
             if (logged_in())
-                error(__("Error"), __("You're already logged in."));
+                error(__('Error'), __("You're already logged in."));
 
-            $user = new User(array("login" => (string) @$_GET['login']));
+            $user = new User(array('login' => (string) @$_GET['login']));
 
             if (!User::reset_token_valid($user->no_results ? null : $user->token, (string) @$_GET['token'], time()) or !$user->approved)
-                error(__("Error"), __("This link is invalid or has expired."));
+                error(__('Error'), __('This link is invalid or has expired.'));
 
             $new_password = random(16);
 
             $sent = email($user->email,
-                          __("Lost Password Request"),
+                          __('Lost Password Request'),
                           _f("%s,\n\nHere is the new password for your account at %s:\n\t%s\n\nYou can change it at User Controls once you've logged in.",
                              array($user->login, Config::current()->name, $new_password)));
 
             if (!$sent)
-                Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."), "/?action=lost_password");
+                Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."), '/?action=lost_password');
 
             $user->update(null, User::hashPassword($new_password));
-            SQL::current()->update("users", array("id" => $user->id), array("token" => null));
+            SQL::current()->update('users', array('id' => $user->id), array('token' => null));
 
-            Flash::notice(_f("An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>.", array(url("controls"))), "/?action=login");
+            Flash::notice(_f('An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href="%s">User Controls</a>.', array(url('controls'))), '/?action=login');
         }
 
         /**

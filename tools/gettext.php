@@ -21,44 +21,42 @@
 
 # Same reporting level as Chyrp; warnings go to stderr so they can't end up in a .pot file.
 error_reporting(E_ALL & ~E_DEPRECATED);
-ini_set("display_errors", "stderr");
+ini_set('display_errors', 'stderr');
 
-define("STRING_RE", '(?s:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')');
+define('STRING_RE', '(?s:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')');
 
 $root = dirname(__DIR__);
 
 function chyrp_version($root) {
-    if (!preg_match('/define\(\'CHYRP_VERSION\', *"([^"]+)"\)/', file_get_contents($root."/includes/common.php"), $m)) {
+    if (!preg_match('/define\(\'CHYRP_VERSION\', *["\']([^"\']+)["\']\)/', file_get_contents($root.'/includes/common.php'), $m)) {
         fwrite(STDERR, "Couldn't read CHYRP_VERSION from includes/common.php.\n");
         exit(1);
     }
     return $m[1];
 }
 
-$options = array(
-    "project"    => "Chyrp v".implode(".", array_slice(explode(".", chyrp_version($root)), 0, 2)),
-    "maintainer" => "Chyrp Team <email@chyrp.net>",
-    "domain"     => null,
-    "msgstr"     => "",
-    "exclude"    => array(".git", "modules", "lib", "feathers", "themes", "config.yaml.php",
-                          "node_modules", "vendor", ".ddev", "tools", "dist"),
-    "keys"       => array("name", "description", "plural", "notifications", "confirm"),
-);
+$options = array('project'    => 'Chyrp v'.implode('.', array_slice(explode('.', chyrp_version($root)), 0, 2)),
+                 'maintainer' => 'Chyrp Team <email@chyrp.net>',
+                 'domain'     => null,
+                 'msgstr'     => '',
+                 'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',
+                                       'node_modules', 'vendor', '.ddev', 'tools', 'tests', 'dist'),
+                 'keys'       => array('name', 'description', 'plural', 'notifications', 'confirm'));
 
 $start = null;
 $all = false;
 $args = array_slice($argv, 1);
 while ($args) {
     $arg = array_shift($args);
-    if ($arg === "-h" or $arg === "--help") {
-        echo preg_replace("/^ ?\* ?/m", "", substr(file_get_contents(__FILE__), 8, strpos(file_get_contents(__FILE__), "*/") - 8)), "\n";
+    if ($arg === '-h' or $arg === '--help') {
+        echo preg_replace('/^ ?\* ?/m', '', substr(file_get_contents(__FILE__), 8, strpos(file_get_contents(__FILE__), '*/') - 8)), "\n";
         exit(0);
-    } elseif ($arg === "--all") {
+    } elseif ($arg === '--all') {
         $all = true;
-    } elseif (preg_match("/^--(project|maintainer|domain|msgstr|exclude|keys)(?:=(.*))?$/s", $arg, $m)) {
+    } elseif (preg_match('/^--(project|maintainer|domain|msgstr|exclude|keys)(?:=(.*))?$/s', $arg, $m)) {
         $value = isset($m[2]) ? $m[2] : array_shift($args);
-        $options[$m[1]] = in_array($m[1], array("exclude", "keys")) ? explode(",", $value) : $value;
-    } elseif (substr($arg, 0, 2) === "--") {
+        $options[$m[1]] = in_array($m[1], array('exclude', 'keys')) ? explode(',', $value) : $value;
+    } elseif (substr($arg, 0, 2) === '--') {
         fwrite(STDERR, "Unknown option: $arg\n");
         exit(1);
     } else {
@@ -78,10 +76,11 @@ class Gettext {
     public function __construct($start, $options) {
         $this->start = $start;
         $this->options = $options;
-        $domain = $options["domain"];
-        $this->domain = ($domain === null) ? "" : ', "'.preg_quote($domain, "/").'"';
-        $this->twig_domain = ($domain === null or $domain === "theme") ? "" : '\("'.preg_quote($domain, "/").'"\)';
-        $this->twig_arg_domain = ($domain === null or $domain === "theme") ? "" : ', "'.preg_quote($domain, "/").'"';
+        $domain = $options['domain'];
+        $quoted = ($domain === null) ? '' : '["\']'.preg_quote($domain, '/').'["\']';
+        $this->domain = ($domain === null) ? '' : ', '.$quoted;
+        $this->twig_domain = ($domain === null or $domain === 'theme') ? '' : '\('.$quoted.'\)';
+        $this->twig_arg_domain = ($domain === null or $domain === 'theme') ? '' : ', '.$quoted;
     }
 
     public function run() {
@@ -92,21 +91,21 @@ class Gettext {
 
     # Depth-first walk with sorted entries, like Ruby's Find.find.
     private function find($path) {
-        $cleaned = preg_replace("/\.\//", "", $path, 1);
+        $cleaned = preg_replace('/\.\//', '', $path, 1);
 
         if (is_dir($path)) {
-            if (in_array($cleaned, $this->options["exclude"]))
+            if (in_array($cleaned, $this->options['exclude']))
                 return;
             if (is_link($path) and $path !== $this->start)
                 return;
-            $entries = array_diff(scandir($path), array(".", ".."));
+            $entries = array_diff(scandir($path), array('.', '..'));
             sort($entries, SORT_STRING);
             foreach ($entries as $entry)
-                $this->find(rtrim($path, "/")."/".$entry);
+                $this->find(rtrim($path, '/').'/'.$entry);
             return;
         }
 
-        if (!preg_match("/\.(php|twig|yaml)/", $path))
+        if (!preg_match('/\.(php|twig|yaml)/', $path))
             return;
 
         $s = STRING_RE;
@@ -115,27 +114,25 @@ class Gettext {
             preg_match("/Group::add_permission\(([^,]+), ($s)\)/", $content) or
             preg_match("/($s)\s*\|\s*translate{$this->twig_domain}/", $content) or
             preg_match("/($s)\s*\|\s*translate_plural\(($s),\s*.*?{$this->domain}\)\s*\|\s*format\(.*?\)/", $content) or
-            preg_match("/\.yaml/", $path))
+            preg_match('/\.yaml/', $path))
             $this->files[] = array($cleaned, $path);
     }
 
     private function scan() {
         $s = STRING_RE;
-        $patterns = array(
-            # pattern, group of msgid, group of plural (or 0), php-format?
-            array("/__\(($s){$this->domain}\)/", 1, 0, false),
-            array("/Group::add_permission\(([^,]+), ($s)\)/", 2, 0, false),
-            array("/_f\(($s), .*?{$this->domain}\)/", 1, 0, true),
-            array("/_p\(($s), ($s), .*?{$this->domain}\)/", 1, 4, true),
-            array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}(?!\s*\|\s*format)/", 1, 0, false),
-            array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}\s*\|\s*format\(.*?\).*?/", 1, 0, true),
-            array("/[\s\{\(]($s)\s*\|\s*translate_plural\(($s),.*?{$this->twig_arg_domain}\)\s*\|\s*format\(.*?\)/", 1, 4, true),
-        );
+        # pattern, group of msgid, group of plural (or 0), php-format?
+        $patterns = array(array("/__\(($s){$this->domain}\)/", 1, 0, false),
+                          array("/Group::add_permission\(([^,]+), ($s)\)/", 2, 0, false),
+                          array("/_f\(($s), .*?{$this->domain}\)/", 1, 0, true),
+                          array("/_p\(($s), ($s), .*?{$this->domain}\)/", 1, 4, true),
+                          array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}(?!\s*\|\s*format)/", 1, 0, false),
+                          array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}\s*\|\s*format\(.*?\).*?/", 1, 0, true),
+                          array("/[\s\{\(]($s)\s*\|\s*translate_plural\(($s),.*?{$this->twig_arg_domain}\)\s*\|\s*format\(.*?\)/", 1, 4, true));
 
         foreach ($this->files as $file) {
             list($cleaned, $path) = $file;
 
-            if (preg_match("/\.yaml$/", basename($path))) {
+            if (preg_match('/\.yaml$/', basename($path))) {
                 $this->scan_yaml($path, $cleaned);
                 continue;
             }
@@ -148,7 +145,7 @@ class Gettext {
                     if (!preg_match_all($regex, $line, $matches, PREG_SET_ORDER))
                         continue;
                     foreach ($matches as $match)
-                        $this->add($match[$id_group], $cleaned.":".($index + 1), $filter,
+                        $this->add($match[$id_group], $cleaned.':'.($index + 1), $filter,
                                    $plural_group ? $match[$plural_group] : false);
                 }
         }
@@ -162,36 +159,48 @@ class Gettext {
         $counter = 0;
         foreach ($info as $key => $value) {
             $counter++;
-            if (!in_array($key, $this->options["keys"], true))
+            if (!in_array($key, $this->options['keys'], true))
                 continue;
 
             if (is_string($value))
-                $this->add('"'.str_replace('"', '\"', $value).'"', $cleaned.":".$counter, false, false);
+                $this->add('"'.str_replace('"', '\"', $value).'"', $cleaned.':'.$counter, false, false);
 
             if (is_array($value))
                 foreach ($value as $item) {
                     if (is_string($item))
-                        $this->add('"'.str_replace('"', '\"', $item).'"', $cleaned.":".$counter, false, false);
+                        $this->add('"'.str_replace('"', '\"', $item).'"', $cleaned.':'.$counter, false, false);
                     $counter++;
                 }
         }
     }
 
     private function add($msgid, $place, $filter, $plural) {
+        $msgid = $this->po_string($msgid);
+        if ($plural !== false)
+            $plural = $this->po_string($plural);
+
         if (!isset($this->translations[$msgid]))
-            $this->translations[$msgid] = array("places" => array($place), "filter" => $filter, "plural" => $plural);
-        elseif (!in_array($place, $this->translations[$msgid]["places"], true))
-            $this->translations[$msgid]["places"][] = $place;
+            $this->translations[$msgid] = array('places' => array($place), 'filter' => $filter, 'plural' => $plural);
+        elseif (!in_array($place, $this->translations[$msgid]['places'], true))
+            $this->translations[$msgid]['places'][] = $place;
+    }
+
+    private function po_string($literal) {
+        if ($literal === '' or $literal[0] !== "'")
+            return $literal;
+
+        $value = strtr(substr($literal, 1, -1), array('\\\\' => '\\', "\\'" => "'"));
+        return '"'.addcslashes($value, '"\\').'"';
     }
 
     private function pofile() {
-        $project = $this->options["project"];
-        $maintainer = $this->options["maintainer"];
-        $msgstr = $this->options["msgstr"];
-        $now = new DateTime("now", new DateTimeZone("UTC"));
+        $project = $this->options['project'];
+        $maintainer = $this->options['maintainer'];
+        $msgstr = $this->options['msgstr'];
+        $now = new DateTime('now', new DateTimeZone('UTC'));
 
         $out  = "# $project Translation File.\n";
-        $out .= "# Copyright (C) ".$now->format("Y")." ".preg_replace("/ <([^>]+)>/", "", $maintainer)."\n";
+        $out .= '# Copyright (C) '.$now->format('Y').' '.preg_replace('/ <([^>]+)>/', '', $maintainer)."\n";
         $out .= "# This file is distributed under the same license as the $project package.\n";
         $out .= "# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.\n";
         $out .= "#\n";
@@ -199,8 +208,8 @@ class Gettext {
         $out .= "msgid \"\"\n";
         $out .= "msgstr \"\"\n";
         $out .= "\"Project-Id-Version: $project\\n\"\n";
-        $out .= "\"Report-Msgid-Bugs-To: ".preg_replace("/[^<]+ <([^>]+)>/", "\\1", $maintainer)."\\n\"\n";
-        $out .= "\"POT-Creation-Date: ".$now->format("Y-m-d H:i")."+0000\\n\"\n";
+        $out .= '"Report-Msgid-Bugs-To: '.preg_replace('/[^<]+ <([^>]+)>/', '\\1', $maintainer)."\\n\"\n";
+        $out .= '"POT-Creation-Date: '.$now->format('Y-m-d H:i')."+0000\\n\"\n";
         $out .= "\"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\\n\"\n";
         $out .= "\"Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\\n\"\n";
         $out .= "\"Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\\n\"\n";
@@ -210,15 +219,15 @@ class Gettext {
         $out .= "\"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\\n\"\n";
         $out .= "\n";
 
-        $body = "";
+        $body = '';
         foreach ($this->translations as $text => $attr) {
-            foreach ($attr["places"] as $place)
+            foreach ($attr['places'] as $place)
                 $body .= "#: $place\n";
-            if ($attr["filter"])
+            if ($attr['filter'])
                 $body .= "#, php-format\n";
             $body .= "msgid $text\n";
-            if ($attr["plural"] !== false) {
-                $body .= "msgid_plural {$attr["plural"]}\n";
+            if ($attr['plural'] !== false) {
+                $body .= "msgid_plural {$attr['plural']}\n";
                 $body .= "msgstr[0] \"$msgstr\"\n";
                 $body .= "msgstr[1] \"$msgstr\"\n";
             } else {
@@ -232,27 +241,27 @@ class Gettext {
     }
 }
 
-define("INCLUDES_DIR", $root."/includes");
-require_once INCLUDES_DIR."/lib/YAML.php";
+define('INCLUDES_DIR', $root.'/includes');
+require_once INCLUDES_DIR.'/lib/YAML.php';
 
 if (!$all) {
-    $gettext = new Gettext($start === null ? "." : $start, $options);
+    $gettext = new Gettext($start === null ? '.' : $start, $options);
     echo $gettext->run();
     exit(0);
 }
 
 # --all: core plus every feather, module and theme that has a locale/ folder.
 chdir($root);
-$targets = array(array(".", null, "includes/locale/en_US.pot"));
-foreach (array("feathers", "modules", "themes") as $type)
+$targets = array(array('.', null, 'includes/locale/en_US.pot'));
+foreach (array('feathers', 'modules', 'themes') as $type)
     foreach (glob("$type/*/locale", GLOB_ONLYDIR) as $locale) {
         $dir = dirname($locale);
-        $targets[] = array("./$dir/", $type === "themes" ? "theme" : basename($dir), "$locale/en_US.pot");
+        $targets[] = array("./$dir/", $type === 'themes' ? 'theme' : basename($dir), "$locale/en_US.pot");
     }
 
 foreach ($targets as $target) {
     list($dir, $domain, $file) = $target;
-    $gettext = new Gettext($dir, array_merge($options, array("domain" => $domain)));
+    $gettext = new Gettext($dir, array_merge($options, array('domain' => $domain)));
     file_put_contents($file, $gettext->run());
     printf("%-46s %4d strings\n", $file, substr_count(file_get_contents($file), "\nmsgid ") - 1);
 }

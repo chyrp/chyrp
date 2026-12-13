@@ -6,37 +6,33 @@ namespace Chyrp\Tests;
  * Base class for HTTP tests against a running Chyrp install (see phpunit.xml).
  * Everything a test creates is named with a unique marker and deleted afterwards.
  */
-abstract class TestCase extends \PHPUnit\Framework\TestCase
-{
+abstract class TestCase extends \PHPUnit\Framework\TestCase {
     private static ?Client $admin = null;
     private static ?string $hash = null;
 
     /** @var array<int, array{string, int}> [type, id] of everything created, for cleanup. */
     private static array $created = [];
 
-    protected static function baseUrl(): string
-    {
-        return rtrim((string) getenv("CHYRP_TEST_URL"), "/");
+    protected static function baseUrl(): string {
+        return rtrim((string) getenv('CHYRP_TEST_URL'), '/');
     }
 
     /** A fresh, logged-out session. */
-    protected function guest(): Client
-    {
+    protected function guest(): Client {
         return new Client(self::baseUrl());
     }
 
     /** A logged-in administrator session (shared per run); skips the test without credentials. */
-    protected function admin(): Client
-    {
-        $login = getenv("CHYRP_TEST_LOGIN");
-        $password = getenv("CHYRP_TEST_PASSWORD");
+    protected function admin(): Client {
+        $login = getenv('CHYRP_TEST_LOGIN');
+        $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
-            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+            $this->markTestSkipped('Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.');
 
         if (self::$admin === null) {
             $client = new Client(self::baseUrl());
-            $client->get("/?action=login");
-            $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            $client->get('/?action=login');
+            $response = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
             if ($response->status !== 302)
                 $this->fail("Logging in as $login failed (HTTP {$response->status}).");
             self::$admin = $client;
@@ -45,201 +41,182 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** The admin security hash that forms must send back. */
-    protected function hash(): string
-    {
-        if (self::$hash === null) {
-            self::$hash = $this->page($this->admin(), "/admin/?action=write_post")->inputValue("hash")
-                ?? $this->fail("No security hash on the write page.");
-        }
+    protected function hash(): string {
+        if (self::$hash === null)
+            self::$hash = $this->page($this->admin(), '/admin/?action=write_post')->inputValue('hash')
+                ?? $this->fail('No security hash on the write page.');
+
         return self::$hash;
     }
 
     /** A unique, recognisable name for things a test creates; it ends in a random token. */
-    protected static function marker(string $label): string
-    {
-        return "Chyrp test ".$label." ".bin2hex(random_bytes(4));
+    protected static function marker(string $label): string {
+        return 'Chyrp test '.$label.' '.bin2hex(random_bytes(4));
     }
 
     /**
      * The random token at the end of a marker. Use it to find a title in HTML: themes may
      * change the spacing of titles (e.g. a non-breaking space before the last word).
      */
-    protected static function token(string $marker): string
-    {
-        return substr($marker, strrpos($marker, " ") + 1);
+    protected static function token(string $marker): string {
+        return substr($marker, strrpos($marker, ' ') + 1);
     }
 
     /** GETs a page and checks it is a clean 200: the expected status and no PHP errors. */
-    protected function page(Client $client, string $path, int $status = 200): Response
-    {
+    protected function page(Client $client, string $path, int $status = 200): Response {
         $response = $client->get($path);
         $this->assertCleanResponse($response, $status);
         return $response;
     }
 
-    protected function assertCleanResponse(Response $response, int $status = 200): void
-    {
+    protected function assertCleanResponse(Response $response, int $status = 200): void {
         $this->assertSame($status, $response->status, "Unexpected HTTP status for {$response->url}");
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
     /** Uploads a file with XML-RPC's metaWeblog.newMediaObject and returns the parsed response (faults included). */
-    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement
-    {
-        $login = getenv("CHYRP_TEST_LOGIN");
-        $password = getenv("CHYRP_TEST_PASSWORD");
+    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement {
+        $login = getenv('CHYRP_TEST_LOGIN');
+        $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
-            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+            $this->markTestSkipped('Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.');
 
         $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>'.
-               "<param><value><string>1</string></value></param>".
-               "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
-               "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
-               "<param><value><struct>".
-               "<member><name>name</name><value><string>".htmlspecialchars($name)."</string></value></member>".
-               "<member><name>bits</name><value><base64>".base64_encode($bits)."</base64></value></member>".
-               "</struct></value></param></params></methodCall>";
+               '<param><value><string>1</string></value></param>'.
+               '<param><value><string>'.htmlspecialchars($login).'</string></value></param>'.
+               '<param><value><string>'.htmlspecialchars($password).'</string></value></param>'.
+               '<param><value><struct>'.
+               '<member><name>name</name><value><string>'.htmlspecialchars($name).'</string></value></member>'.
+               '<member><name>bits</name><value><base64>'.base64_encode($bits).'</base64></value></member>'.
+               '</struct></value></param></params></methodCall>';
 
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
         $this->assertSame(200, $response->status);
         $parsed = @simplexml_load_string($response->body);
-        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        $this->assertNotFalse($parsed, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
         return $parsed;
     }
 
     /** Creates a text post as the admin and returns its id. */
-    protected function createPost(string $title, string $body, string $status = "public"): int
-    {
-        $now = date("Y-m-d H:i:s");
-        $response = $this->admin()->post("/admin/?action=add_post", [
-            "feather" => "text", "hash" => $this->hash(), "title" => $title, "body" => $body,
-            "status" => $status, "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+    protected function createPost(string $title, string $body, string $status = 'public'): int {
+        $now = date('Y-m-d H:i:s');
+        $response = $this->admin()->post('/admin/?action=add_post', [
+            'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body,
+            'status' => $status, 'slug' => '', 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
         ]);
         $this->assertSame(302, $response->status, "Creating post \"$title\" didn't redirect.");
-        return $this->remember("post", $this->findId("post", $title));
+        return $this->remember('post', $this->findId('post', $title));
     }
 
     /** Creates a page as the admin and returns its id. */
-    protected function createPage(string $title, string $body, bool $inList = true, bool $isPublic = true): int
-    {
+    protected function createPage(string $title, string $body, bool $in_list = true, bool $is_public = true): int {
         $fields = [
-            "hash" => $this->hash(), "title" => $title, "body" => $body, "parent_id" => "0",
-            "public" => "on", "show_in_list" => "on", "slug" => "",
+            'hash' => $this->hash(), 'title' => $title, 'body' => $body, 'parent_id' => '0',
+            'public' => 'on', 'show_in_list' => 'on', 'slug' => '',
         ];
-        if (!$inList)
-            unset($fields["show_in_list"]);
-        if (!$isPublic)
-            unset($fields["public"]);
+        if (!$in_list)
+            unset($fields['show_in_list']);
+        if (!$is_public)
+            unset($fields['public']);
 
-        $response = $this->admin()->post("/admin/?action=add_page", $fields);
+        $response = $this->admin()->post('/admin/?action=add_page', $fields);
         $this->assertSame(302, $response->status, "Creating page \"$title\" didn't redirect.");
-        return $this->remember("page", $this->findId("page", $title));
+        return $this->remember('page', $this->findId('page', $title));
     }
 
     /** A logged-in session for another user. */
-    protected function login(string $login, string $password): Client
-    {
+    protected function login(string $login, string $password): Client {
         $client = new Client(self::baseUrl());
-        $client->get("/?action=login");
-        $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+        $client->get('/?action=login');
+        $response = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
         $this->assertSame(302, $response->status, "Logging in as $login failed.");
         return $client;
     }
 
     /** @param string[] $permissions */
-    protected function createGroup(string $name, array $permissions): int
-    {
-        $fields = ["hash" => $this->hash(), "name" => $name];
+    protected function createGroup(string $name, array $permissions): int {
+        $fields = ['hash' => $this->hash(), 'name' => $name];
         foreach ($permissions as $permission)
-            $fields["permissions[$permission]"] = "on";
-        $response = $this->admin()->post("/admin/?action=add_group", $fields);
+            $fields["permissions[$permission]"] = 'on';
+        $response = $this->admin()->post('/admin/?action=add_group', $fields);
         $this->assertSame(302, $response->status, "Adding group \"$name\" didn't redirect.");
 
-        preg_match('~<option value="(\d+)">'.preg_quote($name, "~").'</option>~',
-                   $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
+        preg_match('~<option value="(\d+)">'.preg_quote($name, '~').'</option>~',
+                   $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "Group \"$name\" isn't in New User.");
-        return $this->remember("group", (int) $m[1]);
+        return $this->remember('group', (int) $m[1]);
     }
 
-    protected function deleteGroup(int $id): void
-    {
-        $this->destroy("group", $id);
+    protected function deleteGroup(int $id): void {
+        $this->destroy('group', $id);
     }
 
     /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
-    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int
-    {
-        preg_match('~<option value="(\d+)">'.preg_quote($group, "~").'</option>~',
-                   $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
+    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int {
+        preg_match('~<option value="(\d+)">'.preg_quote($group, '~').'</option>~',
+                   $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$group\" in New User.");
 
         $password ??= bin2hex(random_bytes(8));
         $fields = [
-            "hash" => $this->hash(), "login" => $login, "password1" => $password, "password2" => $password,
-            "email" => "$login@example.test", "full_name" => "", "bio" => "", "website" => "",
-            "group" => $m[1], "approved" => "on",
+            'hash' => $this->hash(), 'login' => $login, 'password1' => $password, 'password2' => $password,
+            'email' => "$login@example.test", 'full_name' => '', 'bio' => '', 'website' => '',
+            'group' => $m[1], 'approved' => 'on',
         ];
         if (!$approved)
-            unset($fields["approved"]);
+            unset($fields['approved']);
 
-        $response = $this->admin()->post("/admin/?action=add_user", $fields);
+        $response = $this->admin()->post('/admin/?action=add_user', $fields);
         $this->assertSame(302, $response->status, "Adding user \"$login\" didn't redirect.");
 
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
-                   $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+                   $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
-        return $this->remember("user", (int) $m[1]);
+        return $this->remember('user', (int) $m[1]);
     }
 
-    protected function deleteUser(int $id): void
-    {
-        $this->destroy("user", $id);
+    protected function deleteUser(int $id): void {
+        $this->destroy('user', $id);
     }
 
-    protected function deletePost(int $id): void
-    {
-        $this->destroy("post", $id);
+    protected function deletePost(int $id): void {
+        $this->destroy('post', $id);
     }
 
-    protected function deletePage(int $id): void
-    {
-        $this->destroy("page", $id);
+    protected function deletePage(int $id): void {
+        $this->destroy('page', $id);
     }
 
     /** Finds the id of a post or page by its title's unique token in the admin's Manage lists. */
-    protected function findId(string $type, string $title): int
-    {
+    protected function findId(string $type, string $title): int {
         $token = self::token($title);
         $list = $this->page($this->admin(), "/admin/?action=manage_{$type}s&query=".urlencode($token));
-        preg_match_all('~<tr id="'.$type.'_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote($token, "~").'~',
+        preg_match_all('~<tr id="'.$type.'_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote($token, '~').'~',
                        $list->body, $matches);
         if (count($matches[1]) !== 1)
-            $this->fail("Expected one $type matching \"$token\" in Manage, found ".count($matches[1]).".");
+            $this->fail("Expected one $type matching \"$token\" in Manage, found ".count($matches[1]).'.');
         return (int) $matches[1][0];
     }
 
-    private function remember(string $type, int $id): int
-    {
+    private function remember(string $type, int $id): int {
         self::$created[] = [$type, $id];
         return $id;
     }
 
-    private function destroy(string $type, int $id): void
-    {
+    private function destroy(string $type, int $id): void {
         $response = $this->admin()->post("/admin/?action=destroy_$type",
-                                         ["id" => (string) $id, "hash" => $this->hash(), "destroy" => "indubitably"]);
+                                         ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
         $this->assertSame(302, $response->status, "Deleting $type $id didn't redirect.");
         self::$created = array_values(array_filter(self::$created, fn($item) => $item !== [$type, $id]));
     }
 
     /** Deletes anything a test created but didn't delete itself (e.g. after a failure). */
-    public static function tearDownAfterClass(): void
-    {
+    public static function tearDownAfterClass(): void {
         if (self::$admin === null or self::$hash === null)
             return;
         foreach (self::$created as [$type, $id])
             self::$admin->post("/admin/?action=destroy_$type",
-                               ["id" => (string) $id, "hash" => self::$hash, "destroy" => "indubitably"]);
+                               ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably']);
         self::$created = [];
     }
 }

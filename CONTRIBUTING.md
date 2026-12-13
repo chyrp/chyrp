@@ -26,7 +26,7 @@ Security problems don't go on the board or in public issues. Report them private
 - Branch from `develop`, and open the pull request against `develop`. `main` only receives releases.
 - Put `Fixes #123` in the description, and meet the issue's acceptance criteria.
 - Keep to one change per pull request. Add a unit test where the code can be tested without a running site, and add an entry under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md) for anything users would notice.
-- CI must pass: PHP lint, whitespace, unit tests and HTTP tests.
+- CI must pass: PHP lint, whitespace, [STYLE](STYLE) on the lines you add, unit tests and HTTP tests. `composer run style -- --diff=develop --fix` fixes most style problems before you push; it lists the ones to fix by hand.
 - Contributors are credited in the changelog and the release notes.
 
 ### Git the Source

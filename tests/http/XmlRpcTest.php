@@ -5,165 +5,155 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** The XML-RPC endpoint (includes/xmlrpc.php). */
-final class XmlRpcTest extends TestCase
-{
-    private function call(string $method, array $params = []): \SimpleXMLElement
-    {
+final class XmlRpcTest extends TestCase {
+    private function call(string $method, array $params = []): \SimpleXMLElement {
         $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
         foreach ($params as $param) {
-            $value = is_int($param) ? "<int>$param</int>" : "<string>".htmlspecialchars($param)."</string>";
+            $value = is_int($param) ? "<int>$param</int>" : '<string>'.htmlspecialchars($param).'</string>';
             $xml .= "<param><value>$value</value></param>";
         }
-        $xml .= "</params></methodCall>";
+        $xml .= '</params></methodCall>';
 
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
         $this->assertSame(200, $response->status);
         $parsed = @simplexml_load_string($response->body);
-        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
-        $this->assertCount(0, $parsed->xpath("//fault"), "XML-RPC fault: ".$response->body);
+        $this->assertNotFalse($parsed, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
+        $this->assertCount(0, $parsed->xpath('//fault'), 'XML-RPC fault: '.$response->body);
         return $parsed;
     }
 
-    public function testMediaUploadRefusesScripts(): void
-    {
-        $token = "chyrp-test-".bin2hex(random_bytes(4));
+    public function testMediaUploadRefusesScripts(): void {
+        $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         foreach (["../$token.php", "$token.php", "$token.phtml", "$token.pHp"] as $name) {
-            $result = $this->uploadMediaOverXmlRpc($name, "not a script");
-            $this->assertCount(1, $result->xpath("//fault"), "\"$name\" was accepted.");
+            $result = $this->uploadMediaOverXmlRpc($name, 'not a script');
+            $this->assertCount(1, $result->xpath('//fault'), "\"$name\" was accepted.");
         }
 
         $this->page($this->guest(), "/$token.php", 404);
         $this->page($this->guest(), "/uploads/$token.php", 404);
     }
 
-    public function testMediaUploadStoresImagesInUploads(): void
-    {
-        $token = "chyrp-test-".bin2hex(random_bytes(4));
-        $png = base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+    public function testMediaUploadStoresImagesInUploads(): void {
+        $token = 'chyrp-test-'.bin2hex(random_bytes(4));
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 
         $result = $this->uploadMediaOverXmlRpc("../$token.png", $png);
-        $this->assertCount(0, $result->xpath("//fault"), "The image was refused: ".$result->asXML());
+        $this->assertCount(0, $result->xpath('//fault'), 'The image was refused: '.$result->asXML());
 
         $url = (string) $result->xpath("//member[name='url']/value/string")[0];
         $this->assertStringEndsWith("/uploads/$token.png", $url);
         $this->assertSame($png, $this->guest()->get($url)->body);
     }
 
-    public function testNewPostIgnoresFormFields(): void
-    {
-        $login = getenv("CHYRP_TEST_LOGIN");
-        $password = getenv("CHYRP_TEST_PASSWORD");
+    public function testNewPostIgnoresFormFields(): void {
+        $login = getenv('CHYRP_TEST_LOGIN');
+        $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
-            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+            $this->markTestSkipped('Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.');
 
-        $title = self::marker("xmlrpc fields");
+        $title = self::marker('xmlrpc fields');
         $xml = '<?xml version="1.0"?><!--&pinned=1&--><methodCall><methodName>metaWeblog.newPost</methodName><params>'.
-               "<param><value><string>1</string></value></param>".
-               "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
-               "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
-               "<param><value><struct>".
-               "<member><name>title</name><value><string>".htmlspecialchars($title)."</string></value></member>".
-               "<member><name>description</name><value><string>Posted over XML-RPC.</string></value></member>".
-               "</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>";
+               '<param><value><string>1</string></value></param>'.
+               '<param><value><string>'.htmlspecialchars($login).'</string></value></param>'.
+               '<param><value><string>'.htmlspecialchars($password).'</string></value></param>'.
+               '<param><value><struct>'.
+               '<member><name>title</name><value><string>'.htmlspecialchars($title).'</string></value></member>'.
+               '<member><name>description</name><value><string>Posted over XML-RPC.</string></value></member>'.
+               '</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>';
 
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "application/x-www-form-urlencoded");
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'application/x-www-form-urlencoded');
         $parsed = @simplexml_load_string($response->body);
-        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
-        $this->assertCount(0, $parsed->xpath("//fault"), "XML-RPC fault: ".$response->body);
-        $id = (int) (string) $parsed->xpath("//param/value/*")[0];
+        $this->assertNotFalse($parsed, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
+        $this->assertCount(0, $parsed->xpath('//fault'), 'XML-RPC fault: '.$response->body);
+        $id = (int) (string) $parsed->xpath('//param/value/*')[0];
         $this->assertGreaterThan(0, $id);
 
-        $post = $this->page($this->guest(), $this->guest()->get("/?action=id&id=$id")->header("location"))->body;
+        $post = $this->page($this->guest(), $this->guest()->get("/?action=id&id=$id")->header('location'))->body;
         $this->deletePost($id);
-        $this->assertStringContainsString("Posted over XML-RPC.", $post);
-        $this->assertDoesNotMatchRegularExpression('~class="post [^"]*pinned~', $post, "A form field in the request pinned the post.");
+        $this->assertStringContainsString('Posted over XML-RPC.', $post);
+        $this->assertDoesNotMatchRegularExpression('~class="post [^"]*pinned~', $post, 'A form field in the request pinned the post.');
     }
 
-    public function testPingbackOnlyFetchesPublicAddresses(): void
-    {
-        $id = $this->createPost(self::marker("pingback"), "Pingback target.");
-        $target = $this->guest()->get("/?action=id&id=$id")->header("location");
+    public function testPingbackOnlyFetchesPublicAddresses(): void {
+        $id = $this->createPost(self::marker('pingback'), 'Pingback target.');
+        $target = $this->guest()->get("/?action=id&id=$id")->header('location');
 
         $xml = '<?xml version="1.0"?><methodCall><methodName>pingback.ping</methodName><params>'.
-               "<param><value><string>http://127.0.0.1/</string></value></param>".
-               "<param><value><string>".htmlspecialchars($target)."</string></value></param></params></methodCall>";
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+               '<param><value><string>http://127.0.0.1/</string></value></param>'.
+               '<param><value><string>'.htmlspecialchars($target).'</string></value></param></params></methodCall>';
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
         $this->deletePost($id);
 
         $parsed = @simplexml_load_string($response->body);
-        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        $this->assertNotFalse($parsed, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
         $code = $parsed->xpath("//member[name='faultCode']/value/int");
         $this->assertNotEmpty($code, "The pingback wasn't refused: ".$response->body);
-        $this->assertSame("16", (string) $code[0], "The pingback fetched http://127.0.0.1/: ".$response->body);
+        $this->assertSame('16', (string) $code[0], 'The pingback fetched http://127.0.0.1/: '.$response->body);
     }
 
-    public function testEditPostOnlyPublishesForUsersWhoMayEditPublishedPosts(): void
-    {
+    public function testEditPostOnlyPublishesForUsersWhoMayEditPublishedPosts(): void {
         $token = bin2hex(random_bytes(4));
-        $group = $this->createGroup("Chyrp test editors $token", ["view_site", "view_draft", "edit_draft", "edit_own_post"]);
+        $group = $this->createGroup("Chyrp test editors $token", ['view_site', 'view_draft', 'edit_draft', 'edit_own_post']);
         $password = bin2hex(random_bytes(8));
         $user = $this->createUser("chyrp-test-$token", "Chyrp test editors $token", true, $password);
-        $title = self::marker("xmlrpc draft");
-        $id = $this->createPost($title, "Someone else's draft.", "draft");
+        $title = self::marker('xmlrpc draft');
+        $id = $this->createPost($title, "Someone else's draft.", 'draft');
 
         $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.editPost</methodName><params>'.
                "<param><value><string>$id</string></value></param>".
                "<param><value><string>chyrp-test-$token</string></value></param>".
                "<param><value><string>$password</string></value></param>".
-               "<param><value><struct>".
-               "<member><name>title</name><value><string>".htmlspecialchars($title)."</string></value></member>".
-               "<member><name>description</name><value><string>Published?</string></value></member>".
-               "</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>";
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+               '<param><value><struct>'.
+               '<member><name>title</name><value><string>'.htmlspecialchars($title).'</string></value></member>'.
+               '<member><name>description</name><value><string>Published?</string></value></member>'.
+               '</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>';
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
 
         $row = '~<tr id="post_'.$id.'"[^>]*>\s*<td class="main"><a [^>]*>[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~';
-        preg_match($row, $this->page($this->admin(), "/admin/?action=manage_posts")->body, $m);
+        preg_match($row, $this->page($this->admin(), '/admin/?action=manage_posts')->body, $m);
 
         $this->deletePost($id);
         $this->deleteUser($user);
         $this->deleteGroup($group);
-        $this->assertStringNotContainsString("<fault>", $response->body, "The edit was refused: ".$response->body);
+        $this->assertStringNotContainsString('<fault>', $response->body, 'The edit was refused: '.$response->body);
         $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
-        $this->assertSame("Draft", trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
+        $this->assertSame('Draft', trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
     }
 
-    public function testUnapprovedUsersAreRefused(): void
-    {
-        $login = "chyrp-test-".bin2hex(random_bytes(4));
+    public function testUnapprovedUsersAreRefused(): void {
+        $login = 'chyrp-test-'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
-        $user = $this->createUser($login, "Admin", false, $password);
+        $user = $this->createUser($login, 'Admin', false, $password);
 
         $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.getRecentPosts</methodName><params>'.
-               "<param><value><string>1</string></value></param>".
+               '<param><value><string>1</string></value></param>'.
                "<param><value><string>$login</string></value></param>".
                "<param><value><string>$password</string></value></param>".
-               "<param><value><int>1</int></value></param></params></methodCall>";
-        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+               '<param><value><int>1</int></value></param></params></methodCall>';
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
 
         $this->deleteUser($user);
-        $this->assertStringContainsString("<fault>", $response->body, "An unapproved user was let in over XML-RPC.");
-        $this->assertStringContainsString("active yet", $response->body);
+        $this->assertStringContainsString('<fault>', $response->body, 'An unapproved user was let in over XML-RPC.');
+        $this->assertStringContainsString('active yet', $response->body);
     }
 
-    public function testListMethods(): void
-    {
-        $methods = array_map("strval", $this->call("system.listMethods")->xpath("//string"));
-        foreach (["metaWeblog.newPost", "metaWeblog.getRecentPosts", "pingback.ping"] as $method)
+    public function testListMethods(): void {
+        $methods = array_map('strval', $this->call('system.listMethods')->xpath('//string'));
+        foreach (['metaWeblog.newPost', 'metaWeblog.getRecentPosts', 'pingback.ping'] as $method)
             $this->assertContains($method, $methods);
     }
 
-    public function testRecentPostsWithCredentials(): void
-    {
-        $login = getenv("CHYRP_TEST_LOGIN");
-        $password = getenv("CHYRP_TEST_PASSWORD");
+    public function testRecentPostsWithCredentials(): void {
+        $login = getenv('CHYRP_TEST_LOGIN');
+        $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
-            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+            $this->markTestSkipped('Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.');
 
-        $title = self::marker("xmlrpc");
-        $id = $this->createPost($title, "Seen over XML-RPC.");
+        $title = self::marker('xmlrpc');
+        $id = $this->createPost($title, 'Seen over XML-RPC.');
 
-        $result = $this->call("metaWeblog.getRecentPosts", ["1", $login, $password, 10]);
-        $titles = array_map("strval", $result->xpath("//member[name='title']/value/string"));
+        $result = $this->call('metaWeblog.getRecentPosts', ['1', $login, $password, 10]);
+        $titles = array_map('strval', $result->xpath("//member[name='title']/value/string"));
         $this->assertContains($title, $titles);
 
         $this->deletePost($id);

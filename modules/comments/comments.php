@@ -75,7 +75,7 @@
             if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
             if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
-            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__("Error"), __("Invalid e-mail address.", "comments"));
+            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'));
 
             fallback($parent, (int) $_POST['parent_id'], 0);
             fallback($notify, (int) !empty($_POST['notify']));
@@ -395,7 +395,7 @@
                         $false_positives[] = $comment;
 
                     $sql->update("comments", array("id" => $comment->id), array("status" => "approved"));
-                    Comment::notify_approved($comment, $comment->status, "approved");
+                    Comment::notify_approved($comment, $comment->status, 'approved');
                 }
 
                 Flash::notice(__("Selected comments approved.", "comments"));
@@ -593,7 +593,7 @@
 
         static function import_textpattern_post($array, $post, $link) {
             $prefix = $link->real_escape_string($_POST['prefix']);
-            $get_comments = $link->query("SELECT * FROM {$prefix}txp_discuss WHERE parentid = ".(int) $array["ID"]." ORDER BY discussid ASC") or error(__("Database Error"), $link->error);
+            $get_comments = $link->query("SELECT * FROM {$prefix}txp_discuss WHERE parentid = ".(int) $array['ID'].' ORDER BY discussid ASC') or error(__('Database Error'), $link->error);
 
             while ($comment = $get_comments->fetch_assoc()) {
                 $translate_status = array(-1 => "spam",
@@ -612,12 +612,12 @@
                              0,
                              0,
                              0,
-                             $comment["posted"]);
+                             $comment['posted']);
             }
         }
 
         static function import_movabletype_post($array, $post, $link) {
-            $get_comments = $link->query("SELECT * FROM mt_comment WHERE comment_entry_id = ".(int) $array["entry_id"]." ORDER BY comment_id ASC") or error(__("Database Error"), $link->error);
+            $get_comments = $link->query('SELECT * FROM mt_comment WHERE comment_entry_id = '.(int) $array['entry_id'].' ORDER BY comment_id ASC') or error(__('Database Error'), $link->error);
 
             while ($comment = $get_comments->fetch_assoc())
                 Comment::add($comment["comment_text"],
@@ -632,7 +632,7 @@
                              0,
                              0,
                              $comment["comment_created_on"],
-                             $comment["comment_modified_on"]);
+                             $comment['comment_modified_on']);
         }
 
         static function view_feed($context) {

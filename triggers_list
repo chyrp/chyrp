@@ -181,7 +181,7 @@ Called from:
 	includes/ajax.php on line 27
 	includes/ajax.php on line 52
 	includes/ajax.php on line 73
-	includes/helpers.php on line 140
+	includes/helpers.php on line 137
 
 
 ajax
@@ -217,7 +217,7 @@ Arguments:
 route_done
 ----------
 Called from:
-	includes/class/Route.php on line 131
+	includes/class/Route.php on line 128
 Arguments:
 	$this
 
@@ -231,7 +231,7 @@ Called from:
 import_chyrp_group
 ------------------
 Called from:
-	includes/controller/Admin.php on line 1139
+	includes/controller/Admin.php on line 1183
 Arguments:
 	Group::add($name, (array) $permissions)
 
@@ -239,7 +239,7 @@ Arguments:
 import_chyrp_user
 -----------------
 Called from:
-	includes/controller/Admin.php on line 1163
+	includes/controller/Admin.php on line 1207
 Arguments:
 	$user
 
@@ -247,7 +247,7 @@ Arguments:
 import_chyrp_post
 -----------------
 Called from:
-	includes/controller/Admin.php on line 1194
+	includes/controller/Admin.php on line 1238
 Arguments:
 	$entry, $post
 
@@ -255,7 +255,7 @@ Arguments:
 import_chyrp_page
 -----------------
 Called from:
-	includes/controller/Admin.php on line 1217
+	includes/controller/Admin.php on line 1261
 Arguments:
 	$entry, $page
 
@@ -263,7 +263,7 @@ Arguments:
 import_wordpress_post
 ---------------------
 Called from:
-	includes/controller/Admin.php on line 1369
+	includes/controller/Admin.php on line 1413
 Arguments:
 	$item, $post
 
@@ -271,7 +271,7 @@ Arguments:
 import_wordpress_page
 ---------------------
 Called from:
-	includes/controller/Admin.php on line 1381
+	includes/controller/Admin.php on line 1425
 Arguments:
 	$item, $page
 
@@ -279,7 +279,7 @@ Arguments:
 import_tumble
 -------------
 Called from:
-	includes/controller/Admin.php on line 1516
+	includes/controller/Admin.php on line 1568
 Arguments:
 	$post, $new_post
 
@@ -287,31 +287,31 @@ Arguments:
 import_textpattern_post
 -----------------------
 Called from:
-	includes/controller/Admin.php on line 1591
+	includes/controller/Admin.php on line 1641
 Arguments:
-	$post, $new_post
+	$post, $new_post, $mysqli
 
 
 import_movabletype_post
 -----------------------
 Called from:
-	includes/controller/Admin.php on line 1695
+	includes/controller/Admin.php on line 1745
 Arguments:
-	$post, $new_post, $link
+	$post, $new_post, $mysqli
 
 
 import_movabletype_page
 -----------------------
 Called from:
-	includes/controller/Admin.php on line 1698
+	includes/controller/Admin.php on line 1748
 Arguments:
-	$post, $new_page, $link
+	$post, $new_page, $mysqli
 
 
 user_registered
 ---------------
 Called from:
-	includes/controller/Main.php on line 569
+	includes/controller/Main.php on line 574
 Arguments:
 	$user
 
@@ -319,7 +319,7 @@ Arguments:
 authenticate
 ------------
 Called from:
-	includes/controller/Main.php on line 625
+	includes/controller/Main.php on line 651
 
 
 feed_item
@@ -377,7 +377,7 @@ Arguments:
 add_post
 --------
 Called from:
-	includes/model/Post.php on line 260
+	includes/model/Post.php on line 265
 Arguments:
 	$post, $options
 
@@ -385,7 +385,7 @@ Arguments:
 update_post
 -----------
 Called from:
-	includes/model/Post.php on line 349
+	includes/model/Post.php on line 356
 Arguments:
 	$this, $old, $options
 
@@ -401,7 +401,7 @@ Arguments:
 update_user
 -----------
 Called from:
-	includes/model/User.php on line 200
+	includes/model/User.php on line 203
 Arguments:
 	$this, $old
 
@@ -417,9 +417,49 @@ Arguments:
 pingback
 --------
 Called from:
-	includes/xmlrpc.php on line 139
+	includes/xmlrpc.php on line 142
 Arguments:
 	$post, $linked_to, $linked_from, $title, $excerpt
+
+
+metaWeblog_newPost_preQuery
+---------------------------
+Called from:
+	includes/xmlrpc.php on line 278
+Arguments:
+	$args[3]
+
+
+metaWeblog_newPost
+------------------
+Called from:
+	includes/xmlrpc.php on line 292
+Arguments:
+	$args[3], $post
+
+
+metaWeblog_editPost_preQuery
+----------------------------
+Called from:
+	includes/xmlrpc.php on line 340
+Arguments:
+	$args[3], $post
+
+
+metaWeblog_editPost
+-------------------
+Called from:
+	includes/xmlrpc.php on line 351
+Arguments:
+	$args[3], $post
+
+
+mt_setPostCategories
+--------------------
+Called from:
+	includes/xmlrpc.php on line 469
+Arguments:
+	$args[3], $post
 
 
 
@@ -462,7 +502,7 @@ parse_urls
 Target:
 	$urls
 Called from:
-	includes/class/Route.php on line 173
+	includes/class/Route.php on line 170
 
 
 stylesheets
@@ -510,7 +550,7 @@ post_export_url
 Target:
 	$url
 Called from:
-	includes/controller/Admin.php on line 941
+	includes/controller/Admin.php on line 985
 Arguments:
 	$post)
 
@@ -520,7 +560,7 @@ posts_export
 Target:
 	$posts_atom
 Called from:
-	includes/controller/Admin.php on line 960
+	includes/controller/Admin.php on line 1004
 Arguments:
 	$post
 
@@ -530,7 +570,7 @@ page_export_url
 Target:
 	$url
 Called from:
-	includes/controller/Admin.php on line 1003
+	includes/controller/Admin.php on line 1047
 Arguments:
 	$page)
 
@@ -540,7 +580,7 @@ pages_export
 Target:
 	$pages_atom
 Called from:
-	includes/controller/Admin.php on line 1018
+	includes/controller/Admin.php on line 1062
 Arguments:
 	$page
 
@@ -550,7 +590,7 @@ export
 Target:
 	$exports
 Called from:
-	includes/controller/Admin.php on line 1063
+	includes/controller/Admin.php on line 1107
 
 
 manage_nav
@@ -558,7 +598,7 @@ manage_nav
 Target:
 	$subnav["manage"]
 Called from:
-	includes/controller/Admin.php on line 2391
+	includes/controller/Admin.php on line 2439
 
 
 settings_nav
@@ -566,7 +606,7 @@ settings_nav
 Target:
 	$subnav["settings"]
 Called from:
-	includes/controller/Admin.php on line 2420
+	includes/controller/Admin.php on line 2468
 
 
 extend_nav
@@ -574,7 +614,7 @@ extend_nav
 Target:
 	$subnav["extend"]
 Called from:
-	includes/controller/Admin.php on line 2430
+	includes/controller/Admin.php on line 2478
 
 
 admin_subnav
@@ -582,7 +622,7 @@ admin_subnav
 Target:
 	$subnav
 Called from:
-	includes/controller/Admin.php on line 2441
+	includes/controller/Admin.php on line 2489
 
 
 nav_selected
@@ -590,7 +630,7 @@ nav_selected
 Target:
 	$this->context["selected"]
 Called from:
-	includes/controller/Admin.php on line 2548
+	includes/controller/Admin.php on line 2596
 
 
 url_code
@@ -617,7 +657,7 @@ link_regexp
 Target:
 	$regexp
 Called from:
-	includes/helpers.php on line 908
+	includes/helpers.php on line 984
 
 
 keyword_search
@@ -625,7 +665,7 @@ keyword_search
 Target:
 	$keywords
 Called from:
-	includes/helpers.php on line 1574
+	includes/helpers.php on line 1796
 Arguments:
 	$query, $plain
 
@@ -635,7 +675,7 @@ send_mail
 Target:
 	$function
 Called from:
-	includes/helpers.php on line 1711
+	includes/helpers.php on line 1933
 
 
 group
@@ -715,7 +755,7 @@ post
 Target:
 	$this
 Called from:
-	includes/model/Post.php on line 93
+	includes/model/Post.php on line 97
 
 
 bookmarklet_submit_values
@@ -723,7 +763,7 @@ bookmarklet_submit_values
 Target:
 	$values
 Called from:
-	includes/model/Post.php on line 209
+	includes/model/Post.php on line 214
 
 
 bookmarklet_submit_options
@@ -731,7 +771,7 @@ bookmarklet_submit_options
 Target:
 	$options
 Called from:
-	includes/model/Post.php on line 210
+	includes/model/Post.php on line 215
 
 
 before_add_post
@@ -739,7 +779,7 @@ before_add_post
 Target:
 	$new_values
 Called from:
-	includes/model/Post.php on line 222
+	includes/model/Post.php on line 227
 
 
 before_update_post
@@ -747,7 +787,7 @@ before_update_post
 Target:
 	$new_values
 Called from:
-	includes/model/Post.php on line 329
+	includes/model/Post.php on line 336
 
 
 url_vals
@@ -755,7 +795,7 @@ url_vals
 Target:
 	$vals
 Called from:
-	includes/model/Post.php on line 512
+	includes/model/Post.php on line 519
 Arguments:
 	$this
 
@@ -765,7 +805,7 @@ title_from_excerpt
 Target:
 	$excerpt
 Called from:
-	includes/model/Post.php on line 532
+	includes/model/Post.php on line 539
 
 
 title
@@ -773,7 +813,7 @@ title
 Target:
 	$title
 Called from:
-	includes/model/Post.php on line 557
+	includes/model/Post.php on line 564
 Arguments:
 	$post
 
@@ -783,7 +823,7 @@ excerpt
 Target:
 	$excerpt
 Called from:
-	includes/model/Post.php on line 574
+	includes/model/Post.php on line 581
 Arguments:
 	$post
 
@@ -793,7 +833,7 @@ feed_content
 Target:
 	$feed_content
 Called from:
-	includes/model/Post.php on line 591
+	includes/model/Post.php on line 598
 Arguments:
 	$post
 
@@ -803,7 +843,7 @@ filter_post
 Target:
 	$this
 Called from:
-	includes/model/Post.php on line 648
+	includes/model/Post.php on line 655
 
 
 post_url_token
@@ -811,7 +851,7 @@ post_url_token
 Target:
 	$tokens
 Called from:
-	includes/model/Post.php on line 705
+	includes/model/Post.php on line 712
 
 
 user
@@ -835,7 +875,7 @@ before_update_user
 Target:
 	$new_values
 Called from:
-	includes/model/User.php on line 194
+	includes/model/User.php on line 197
 
 
 xmlrpc_methods
@@ -843,4 +883,41 @@ xmlrpc_methods
 Target:
 	$methods
 Called from:
-	includes/xmlrpc.php on line 64
+	includes/xmlrpc.php on line 65
+
+
+metaWeblog_getPost
+------------------
+Target:
+	$struct
+Called from:
+	includes/xmlrpc.php on line 170
+	includes/xmlrpc.php on line 242
+Arguments:
+	$post
+
+
+metaWeblog_getCategories
+------------------------
+Target:
+	$categories
+Called from:
+	includes/xmlrpc.php on line 184
+
+
+metaWeblog_newMediaObject
+-------------------------
+Target:
+	$url
+Called from:
+	includes/xmlrpc.php on line 218
+Arguments:
+	$path
+
+
+mt_getCategoryList
+------------------
+Target:
+	$categories
+Called from:
+	includes/xmlrpc.php on line 434

@@ -10,18 +10,18 @@
     $gd_info = gd_info();
     $gd_version = (substr_count(strtolower($gd_info["GD Version"]), "2.")) ? 2 : 1 ;
 
-    $quality = (int) fallback($_GET["quality"], 80);
-    $requested = rtrim((string) fallback($_GET['file'], ""));
+    $quality = (int) fallback($_GET['quality'], 80);
+    $requested = rtrim((string) fallback($_GET['file'], ''));
     $uploads = realpath(MAIN_DIR.$config->uploads_path);
-    $local = (strpos($requested, "://") === false and strpos($requested, "\0") === false and
-              !preg_match("~^[/\\\\]{2}~", $requested));
+    $local = (strpos($requested, '://') === false and strpos($requested, "\0") === false and
+              !preg_match('~^[/\\\\]{2}~', $requested));
     $filename = $local ? realpath($requested) : false ;
 
     if ($uploads === false or $filename === false or !is_file($filename) or
         strpos($filename, $uploads.DIRECTORY_SEPARATOR) !== 0)
         display_error("Image Not Found");
 
-    $relative = str_replace(DIRECTORY_SEPARATOR, "/", substr($filename, strlen($uploads) + 1));
+    $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($filename, strlen($uploads) + 1));
 
     function display_error($string) {
         $thumbnail = imagecreatetruecolor(oneof(@$_GET['max_width'], 100), 18);
@@ -34,13 +34,13 @@
 
     $size = @getimagesize($filename);
     if (!$size)
-        display_error("Unsupported image type.");
+        display_error('Unsupported image type.');
 
     list($original_width, $original_height, $type, $attr) = $size;
 
-    $extensions = array(IMAGETYPE_GIF => "gif", IMAGETYPE_JPEG => "jpg", IMAGETYPE_PNG => "png", IMAGETYPE_BMP => "bmp");
+    $extensions = array(IMAGETYPE_GIF => 'gif', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_BMP => 'bmp');
     if (!isset($extensions[$type]))
-        display_error("Unsupported image type.");
+        display_error('Unsupported image type.');
 
     $extension = $extensions[$type];
 
@@ -104,11 +104,11 @@
 
     # If it's already below the maximum, just redirect to it.
     if ($original_width <= $new_width and $original_height <= $new_height) {
-        header("Location: ".$config->chyrp_url.$config->uploads_path.str_replace("%2F", "/", rawurlencode($relative)));
+        header('Location: '.$config->chyrp_url.$config->uploads_path.str_replace('%2F', '/', rawurlencode($relative)));
         exit;
     }
 
-    $cache_filename = md5($relative.$new_width.$new_height.$quality).".".$extension;
+    $cache_filename = md5($relative.$new_width.$new_height.$quality).'.'.$extension;
     $cache_file = INCLUDES_DIR."/caches/thumb_".$cache_filename;
 
     if (isset($_GET['no_cache']) and $_GET['no_cache'] == "true" and file_exists($cache_file))
@@ -182,7 +182,7 @@
 
     header("Last-Modified: ".gmdate("D, d M Y H:i:s", filemtime($filename))." GMT");
     header("Content-type: ".$mime);
-    header("Content-Disposition: inline; filename=".basename($filename));
+    header('Content-Disposition: inline; filename='.basename($filename));
 
     if ($done == "imagepng")
         imagesavealpha($thumbnail, true);

@@ -27,7 +27,7 @@ $(function(){
 })
 
 var Route = {
-    action: <?php echo json_encode(isset($_GET['action']) ? $_GET['action'] : "", JSON_INVALID_UTF8_SUBSTITUTE); ?>
+    action: <?php echo json_encode(isset($_GET['action']) ? $_GET['action'] : '', JSON_INVALID_UTF8_SUBSTITUTE); ?>
 }
 
 var site_url = "<?php echo $config->chyrp_url; ?>"
