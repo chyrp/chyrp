@@ -9,8 +9,25 @@
   under User Controls (taking over the account), delete posts and comments,
   enable or disable modules, moderate comments, upload images, or log them
   into another account. Requests whose Origin or Referer names another site
-  are now refused, Manage Spam's "Delete All" needs the security key, and
-  the session cookie defaults to `SameSite=Lax`.
+  are now refused, and the session cookie defaults to `SameSite=Lax`. The
+  admin links that enable or disable modules and feathers, switch themes,
+  delete tags or categories, and delete all spam now carry the security key
+  and don't work without it.
+- The Extension Manager module is removed. When enabled, it let anyone,
+  without logging in, make the server download and unpack code from any
+  address into `modules/`. It relied on the chyrp.net extension API, which
+  no longer exists.
+
+### Upgrading
+
+- Run `upgrade.php`: it disables the Extension Manager and deletes
+  `modules/extension_manager`. If you upgrade by copying files over the old
+  ones and don't run it, delete that folder yourself.
+- POSTs whose Origin or Referer doesn't match your site are refused. Make
+  sure the Chyrp URL and website URL under Settings match the address
+  visitors use, including `https://`. Visitors on another hostname of the
+  site, such as `www.`, and proxies that change the Host header are fine as
+  long as one of those settings names it.
 
 ## 2.7.2 — 2026-12-13
 
