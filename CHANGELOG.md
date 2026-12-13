@@ -25,15 +25,16 @@
   another type of post or set other fields, including in XML-RPC requests.
 - "From URL" uploads, trackbacks, pingbacks, the importers, the aggregator
   and the Flickr bookmarklet only fetch from or send to public web
-  addresses, and only connect to the address they checked. They could be used to make the server fetch
-  pages from its own network, such as a cloud provider's metadata service,
-  and pingbacks could do this without logging in.
+  addresses, and only connect to the address they checked. They could be
+  used to make the server fetch pages from its own network, such as a
+  cloud provider's metadata service, and pingbacks could do this without
+  logging in.
 - Only administrators (users who can change settings) can import and export.
   Any user who could write posts was able to export every user's email
   address and password hash, and to import users, groups and posts under
   any author.
-- Users who may only edit their own drafts can no longer publish them by
-  editing.
+- Users who may only edit drafts can no longer publish them by editing,
+  on the site or over XML-RPC.
 - Files the importers and the aggregator copy from other sites are limited
   to images, audio, video and PDF.
 
