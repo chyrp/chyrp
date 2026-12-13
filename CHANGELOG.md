@@ -21,6 +21,11 @@
   scheduled posts on each page visit stays quick. Run `upgrade.php` to add
   it to an existing site.
 
+### Contributors
+
+Thanks to @babyakd for #312, whose avatar and approval handling for imported
+users is part of this release.
+
 ## 2.7.6 — 2026-12-13
 
 ### Security
