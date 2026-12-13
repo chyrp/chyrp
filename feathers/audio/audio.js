@@ -1,4 +1,3 @@
-// Plays one audio post at a time: starting one pauses the others.
 document.addEventListener("play", function(event) {
     var players = document.querySelectorAll("audio.audio_player");
 
