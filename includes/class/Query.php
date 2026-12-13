@@ -32,6 +32,10 @@
 
             $this->db =& $this->sql->db;
 
+            foreach ($params as $name => $value)
+                if (is_bool($value))
+                    $params[$name] = (int) $value;
+
             $this->params = $params;
             $this->throw_exceptions = $throw_exceptions;
             $this->queryString = $query;
