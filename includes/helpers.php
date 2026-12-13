@@ -541,24 +541,36 @@
 
     /**
      * Function: same_origin
-     * Checks that a request comes from a page of this site, going by its Origin
-     * or, without one, its Referer.
+     * Checks that a request comes from a page of this site (the requested host,
+     * or the host of the url or chyrp_url setting), going by its Origin or,
+     * without one, its Referer.
      *
      * Returns:
      *     @false@ if the request names another host or an opaque origin, @true@
      *     otherwise, including when it names none (requests not made by a page).
      */
     function same_origin() {
+        $hosts = array();
+        if (isset($_SERVER['HTTP_HOST']))
+            $hosts[] = strtolower($_SERVER['HTTP_HOST']);
+
+        if (class_exists('Config', false))
+            foreach (array('url', 'chyrp_url') as $setting) {
+                $address = isset(Config::current()->$setting) ? Config::current()->$setting : null;
+                if (is_string($address) and ($host = parse_url($address, PHP_URL_HOST)))
+                    $hosts[] = strtolower($host.(($port = parse_url($address, PHP_URL_PORT)) ? ':'.$port : ''));
+            }
+
         foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $header) {
             if (!isset($_SERVER[$header]) or $_SERVER[$header] === '')
                 continue;
 
             $host = parse_url($_SERVER[$header], PHP_URL_HOST);
             $port = parse_url($_SERVER[$header], PHP_URL_PORT);
-            if (!is_string($host) or $host === '' or !isset($_SERVER['HTTP_HOST']))
+            if (!is_string($host) or $host === '')
                 return false;
 
-            return strtolower($host.($port ? ':'.$port : '')) === strtolower($_SERVER['HTTP_HOST']);
+            return in_array(strtolower($host.($port ? ':'.$port : '')), $hosts, true);
         }
 
         return true;

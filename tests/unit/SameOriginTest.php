@@ -5,8 +5,14 @@ namespace Chyrp\Tests\Unit;
 use Chyrp\Tests\UnitTestCase;
 
 /** same_origin(): which requests count as coming from this site. */
+#[\PHPUnit\Framework\Attributes\IgnoreDeprecations]
 final class SameOriginTest extends UnitTestCase {
     private array $server;
+
+    public static function setUpBeforeClass(): void {
+        parent::setUpBeforeClass();
+        require_once __DIR__.'/../src/read_more_stubs.php';
+    }
 
     protected function setUp(): void {
         $this->server = $_SERVER;
@@ -16,6 +22,8 @@ final class SameOriginTest extends UnitTestCase {
 
     protected function tearDown(): void {
         $_SERVER = $this->server;
+        \Config::current()->url = null;
+        \Config::current()->chyrp_url = null;
     }
 
     public function testThisSiteIsAccepted(): void {
@@ -51,5 +59,19 @@ final class SameOriginTest extends UnitTestCase {
 
     public function testRequestsWithoutEitherHeaderAreAccepted(): void {
         $this->assertTrue(same_origin());
+    }
+
+    public function testConfiguredHostsAreAccepted(): void {
+        \Config::current()->url = 'https://example.test';
+        \Config::current()->chyrp_url = 'https://www.example.test:8443/chyrp';
+        $_SERVER['HTTP_HOST'] = 'internal-backend:8080';
+
+        foreach (['https://example.test', 'https://www.example.test:8443'] as $origin) {
+            $_SERVER['HTTP_ORIGIN'] = $origin;
+            $this->assertTrue(same_origin(), "$origin was refused.");
+        }
+
+        $_SERVER['HTTP_ORIGIN'] = 'https://www.example.test';
+        $this->assertFalse(same_origin(), 'A configured host on another port was accepted.');
     }
 }
