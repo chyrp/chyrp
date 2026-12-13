@@ -693,7 +693,7 @@
                                     $visitor->password ;
 
                     if (empty($_FILES['avatar']['size']))
-                        $avatar = $this->avatar ?: null;
+                        $avatar = null;
                     else
                         $avatar = upload($_FILES['avatar'], array("jpg", "png", "jpeg", "gif"));
 
