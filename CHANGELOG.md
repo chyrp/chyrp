@@ -15,6 +15,18 @@
 
 ### Fixes
 
+- **XML-RPC media uploads** can no longer write outside the uploads directory:
+  the filename the client sends is reduced to a name with no directory
+  component and no executable extension. A name such as `../shell.php` used
+  to land in the site root, where a PHP handler runs it.
+- Uploads are refused when the extension is executable or is not a plain
+  alphanumeric token, so a refused extension cannot hide behind a trailing
+  dot, space, colon or `::$DATA` stream suffix. Common double extensions
+  (`tar.gz`, `tar.bz2`) are still accepted and kept whole.
+- The refusal covers `svgz`, `xht`, `js` and `mjs`, which some server
+  configurations serve as script or markup.
+- `unique_filename()` no longer numbers a name that has no extension into a
+  name ending in a stray dot: `evil` becomes `evil-2`, not `evil-2.`.
 - The Atom feed no longer shows PHP warnings on a site without posts yet.
 - "Access Denied" pages now send a real 403 status on Apache (mod_php) and
   other setups that aren't FastCGI; they used to go out as 200.
