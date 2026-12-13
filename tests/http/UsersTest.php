@@ -51,6 +51,37 @@ final class UsersTest extends TestCase
         }
     }
 
+    public function testLoggingInGetsANewSessionId(): void
+    {
+        $login = "chyrptest".bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, "Friend", true, $password);
+        try {
+            $planted = bin2hex(random_bytes(16));
+            $victim = $this->guest();
+            $victim->plantCookie("ChyrpSession", $planted);
+            $victim->get("/?action=login");
+            $response = $victim->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            $this->assertSame(302, $response->status, "Logging in failed.");
+            $this->assertMatchesRegularExpression("~^ChyrpSession=([^;]+)~", (string) $response->header("set-cookie"),
+                                                  "Logging in didn't give the browser a new session ID.");
+            preg_match("~^ChyrpSession=([^;]+)~", $response->header("set-cookie"), $cookie);
+            $this->assertNotSame($planted, $cookie[1], "Logging in kept the planted session ID.");
+
+            $loggedIn = $this->guest();
+            $loggedIn->plantCookie("ChyrpSession", $cookie[1]);
+            $this->assertStringNotContainsString("You must be logged in", $loggedIn->get("/?action=controls")->body,
+                                                 "The new session ID isn't logged in.");
+
+            $attacker = $this->guest();
+            $attacker->plantCookie("ChyrpSession", $planted);
+            $this->assertStringContainsString("You must be logged in", $attacker->get("/?action=controls")->body,
+                                              "The planted session ID was logged in.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testUnapprovingAUserEndsTheirSession(): void
     {
         $token = bin2hex(random_bytes(4));
@@ -303,6 +334,49 @@ final class UsersTest extends TestCase
         }
     }
 
+    public function testDeletingAGroupDoesntChangeTheDefaultOrGuestGroup(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $login = "chyrptest$token";
+        $password = bin2hex(random_bytes(8));
+        $deleters = $this->createGroup("Chyrp test deleters $token", ["view_site", "delete_group"]);
+        $throwaway = $this->createGroup("Chyrp test throwaway $token", ["view_site"]);
+        $id = $this->createUser($login, "Chyrp test deleters $token", true, $password);
+        $admin = $this->groupId("Admin");
+        $before = [$this->setting("default_group"), $this->setting("guest_group")];
+        try {
+            $deleter = $this->login($login, $password);
+            $response = $deleter->post("/admin/?action=destroy_group", [
+                "id" => (string) $throwaway, "hash" => $this->hash(), "destroy" => "indubitably",
+                "move_group" => $admin, "default_group" => $admin, "guest_group" => $admin,
+            ]);
+            $this->assertSame(302, $response->status, "Deleting an empty group failed.");
+            $this->assertSame($before, [$this->setting("default_group"), $this->setting("guest_group")],
+                              "Deleting a group changed the default or guest group.");
+
+            $response = $deleter->post("/admin/?action=destroy_group", [
+                "id" => (string) $deleters, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $admin,
+            ]);
+            $this->assertSame(403, $response->status, "Someone without Edit Users moved a group's members.");
+            $this->assertSame("Chyrp test deleters $token", $this->field($this->exportedUser($login), "group"),
+                              "Deleting their own group moved the user into another group.");
+        } finally {
+            $this->deleteUser($id);
+            $this->deleteGroup($deleters);
+            if ($this->setting("default_group") !== $before[0] or $this->setting("guest_group") !== $before[1])
+                $this->fail("The default or guest group changed; reset them under Settings → Users.");
+        }
+    }
+
+    private function setting(string $name): string
+    {
+        $body = $this->page($this->admin(), "/admin/?action=user_settings")->body;
+        preg_match('~<select name="'.$name.'"[^>]*>(.*?)</select>~s', $body, $select);
+        $this->assertNotEmpty($select, "There's no $name setting.");
+        preg_match('~<option value="(\d+)" selected="selected">~', $select[1], $m);
+        return $m[1] ?? "";
+    }
+
     public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void
     {
         $token = bin2hex(random_bytes(4));
@@ -328,7 +402,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testLostPasswordChangesOnlyThePassword(): void
+    public function testLostPasswordKeepsThePasswordUntilTheLinkIsFollowed(): void
     {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
@@ -340,21 +414,25 @@ final class UsersTest extends TestCase
 
             $guest = $this->guest();
             $guest->get("/?action=lost_password");
-            $body = $guest->post("/?action=lost_password", ["login" => $login])->body;
-            $sent = str_contains($body, "An e-mail has been sent");
-            $this->assertTrue($sent or str_contains($body, "E-Mail could not be sent"), "The lost password page didn't say what happened.");
+            $response = $guest->post("/?action=lost_password", ["login" => $login]);
+            $this->assertSame(200, $response->status);
+            $this->assertTrue(str_contains($response->body, "with a link that sends you a new password") or
+                              str_contains($response->body, "E-Mail could not be sent"),
+                              "The lost password page didn't say what happened.");
+
+            $forged = time()."-".bin2hex(random_bytes(16));
+            $response = $this->guest()->get("/?action=reset_password&login=".urlencode($login)."&token=$forged");
+            $this->assertStringContainsString("invalid or has expired", $response->body, "A made-up reset link was accepted.");
+            $this->assertSame([], $response->phpErrors());
 
             $after = $this->exportedUser($login);
             foreach (["bio", "website", "avatar", "email", "full_name", "group", "approved"] as $name)
-                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Resetting the password changed the user's $name.");
+                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Asking for a new password changed the user's $name.");
 
             $client = $this->guest();
             $client->get("/?action=login");
             $status = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"])->status;
-            if ($sent)
-                $this->assertNotSame(302, $status, "The old password still works after a new one was sent.");
-            else
-                $this->assertSame(302, $status, "The old password stopped working although no email was sent.");
+            $this->assertSame(302, $status, "Asking for a new password changed the password before the emailed link was followed.");
         } finally {
             $this->deleteUser($id);
         }

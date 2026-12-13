@@ -9,6 +9,9 @@ final class Client
 {
     private \CurlHandle $curl;
 
+    /** @var string[] Headers sent with every request. */
+    private array $headers = [];
+
     public function __construct(private string $base)
     {
         $this->base = rtrim($base, "/");
@@ -46,6 +49,12 @@ final class Client
                                    "CURLOPT_HTTPHEADER" => ["Content-Type: $contentType"]]);
     }
 
+    /** Sends this cookie with every request, as if someone had planted it in the browser. */
+    public function plantCookie(string $name, string $value): void
+    {
+        $this->headers[] = "Cookie: $name=$value";
+    }
+
     /** Follows a redirect response with a GET, as a browser would after a form POST. */
     public function follow(Response $response): Response
     {
@@ -60,7 +69,9 @@ final class Client
     {
         $url = $this->url($path);
         # Reset per-request options left over from a previous request.
-        curl_setopt_array($this->curl, [CURLOPT_URL => $url, CURLOPT_HTTPGET => true, CURLOPT_HTTPHEADER => []]);
+        curl_setopt_array($this->curl, [CURLOPT_URL => $url, CURLOPT_HTTPGET => true,
+                                        CURLOPT_HTTPHEADER => array_merge($this->headers, $options["CURLOPT_HTTPHEADER"] ?? [])]);
+        unset($options["CURLOPT_HTTPHEADER"]);
         foreach ($options as $name => $value)
             curl_setopt($this->curl, constant($name), $value);
 

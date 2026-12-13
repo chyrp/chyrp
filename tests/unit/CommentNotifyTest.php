@@ -4,7 +4,7 @@ namespace Chyrp\Tests\Unit;
 
 use Chyrp\Tests\UnitTestCase;
 
-/** Comment::recipients(): who gets emailed about a new comment. */
+/** Comment::recipients() and Comment::is_shown(): who gets emailed about a new comment, and for which comments. */
 final class CommentNotifyTest extends UnitTestCase
 {
     public static function setUpBeforeClass(): void
@@ -36,5 +36,23 @@ final class CommentNotifyTest extends UnitTestCase
     {
         $this->assertSame(["one@example.test"],
                           \Comment::recipients(["one@example.test", "", " ", "one@example.test", "ONE@example.test"], ""));
+    }
+
+    public function testInvalidAddressesAreDropped(): void
+    {
+        $this->assertSame(["one@example.test"],
+                          \Comment::recipients(["one@example.test",
+                                                "two@example.test, three@example.test",
+                                                "four@example.test\r\nBcc: five@example.test",
+                                                "not an address"], ""));
+    }
+
+    public function testOnlyCommentsShownOnTheSiteAreEmailed(): void
+    {
+        foreach (["approved", "pingback", "trackback"] as $status)
+            $this->assertTrue(\Comment::is_shown($status), "A $status comment isn't emailed.");
+
+        foreach (["spam", "denied"] as $status)
+            $this->assertFalse(\Comment::is_shown($status), "A $status comment is emailed.");
     }
 }
