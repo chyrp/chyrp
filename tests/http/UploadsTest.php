@@ -5,10 +5,8 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** File names of uploads posted to the Audio, File and Photo feathers (needs admin credentials). */
-final class UploadsTest extends TestCase
-{
-    public function testFilePostsRefuseScripts(): void
-    {
+final class UploadsTest extends TestCase {
+    public function testFilePostsRefuseScripts(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
             $this->markTestSkipped('Needs the File feather enabled.');
 
@@ -30,8 +28,7 @@ final class UploadsTest extends TestCase
         $this->page($this->guest(), "/uploads/$token.php", 404);
     }
 
-    public function testEditingAFilePostWithAndWithoutAReplacement(): void
-    {
+    public function testEditingAFilePostWithAndWithoutAReplacement(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
             $this->markTestSkipped('Needs the File feather enabled.');
 
@@ -77,8 +74,7 @@ final class UploadsTest extends TestCase
         }
     }
 
-    public function testFromUrlRefusesInternalAddresses(): void
-    {
+    public function testFromUrlRefusesInternalAddresses(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
             $this->markTestSkipped('Needs the File feather enabled.');
 
@@ -94,8 +90,7 @@ final class UploadsTest extends TestCase
         }
     }
 
-    public function testRefusedCopyKeepsThePhoto(): void
-    {
+    public function testRefusedCopyKeepsThePhoto(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=photo'))
             $this->markTestSkipped('Needs the Photo feather enabled.');
 
@@ -128,8 +123,7 @@ final class UploadsTest extends TestCase
         $this->page($this->guest(), "/uploads/$token.png", 404);
     }
 
-    public function testPostsOnlyGetFilesTheyUpload(): void
-    {
+    public function testPostsOnlyGetFilesTheyUpload(): void {
         $write = $this->page($this->admin(), '/admin/?action=write_post')->body;
         $feathers = array_values(array_filter(['audio', 'file', 'photo'], fn($name) => str_contains($write, "feather=$name")));
         if (!$feathers)

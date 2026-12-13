@@ -10,10 +10,8 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
  * the feather's own (Chat's dialogue formatting) and the markup filters. The
  * post is built without the database and filtered with the real feathers.
  */
-final class PostFilterTest extends UnitTestCase
-{
-    public static function setUpBeforeClass(): void
-    {
+final class PostFilterTest extends UnitTestCase {
+    public static function setUpBeforeClass(): void {
         parent::setUpBeforeClass();
         require_once __DIR__.'/../src/twig_stubs.php';
         require_once INCLUDES_DIR.'/class/Model.php';
@@ -31,8 +29,7 @@ final class PostFilterTest extends UnitTestCase
         }
     }
 
-    private static function filtered(string $feather, array $fields): \Post
-    {
+    private static function filtered(string $feather, array $fields): \Post {
         $post = (new \ReflectionClass(\Post::class))->newInstanceWithoutConstructor();
         $post->feather = $feather;
         foreach ($fields as $name => $value)
@@ -43,8 +40,7 @@ final class PostFilterTest extends UnitTestCase
     }
 
     #[IgnoreDeprecations]
-    public function testChatDialogueIsFormatted(): void
-    {
+    public function testChatDialogueIsFormatted(): void {
         $dialogue = "[19:02] Teo (me): Right, from the top.\n[19:02] Annie: I did start.";
         $post = self::filtered('chat', ['title' => 'Band practice', 'dialogue' => $dialogue]);
 
@@ -55,8 +51,7 @@ final class PostFilterTest extends UnitTestCase
     }
 
     #[IgnoreDeprecations]
-    public function testUnfilteredCopiesKeepTheOriginalText(): void
-    {
+    public function testUnfilteredCopiesKeepTheOriginalText(): void {
         $dialogue = "Customer: Do you have that blue book?\nJune (me): Which one?";
         $chat = self::filtered('chat', ['title' => 'Overheard', 'dialogue' => $dialogue]);
         $quote = self::filtered('quote', ['quote' => 'True places never are.', 'source' => 'Melville']);

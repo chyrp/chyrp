@@ -7,12 +7,10 @@
  */
 
 if (!class_exists('Config', false)) {
-    class Config
-    {
+    class Config {
         public $enabled_modules = array();
 
-        public static function & current()
-        {
+        public static function & current() {
             static $instance = null;
             $instance = $instance ?: new self;
             return $instance;
@@ -21,13 +19,11 @@ if (!class_exists('Config', false)) {
 }
 
 if (!class_exists('Route', false)) {
-    class Route
-    {
+    class Route {
         public $action = 'index';
         public $controller = null;
 
-        public static function & current()
-        {
+        public static function & current() {
             static $instance = null;
             $instance = $instance ?: new self;
             return $instance;

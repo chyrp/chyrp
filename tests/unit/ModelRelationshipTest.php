@@ -4,17 +4,14 @@ namespace Chyrp\Tests\Unit;
 
 use Chyrp\Tests\UnitTestCase;
 
-final class ModelRelationshipTest extends UnitTestCase
-{
-    public static function setUpBeforeClass(): void
-    {
+final class ModelRelationshipTest extends UnitTestCase {
+    public static function setUpBeforeClass(): void {
         parent::setUpBeforeClass();
         require_once __DIR__.'/../src/twig_stubs.php';
         self::load('class/Model.php');
     }
 
-    public function testModelAndConditionReadFieldsFromTheOwner(): void
-    {
+    public function testModelAndConditionReadFieldsFromTheOwner(): void {
         $owner = new #[\AllowDynamicProperties] class extends \Model {
             public $id = 7;
             public $parent_id = 42;
@@ -35,17 +32,14 @@ final class ModelRelationshipTest extends UnitTestCase
     }
 }
 
-final class RelatedRecord
-{
+final class RelatedRecord {
     public array $where;
 
-    public function __construct($id, array $options)
-    {
+    public function __construct($id, array $options) {
         $this->where = $options['where'];
     }
 
-    public static function find(array $options): array
-    {
+    public static function find(array $options): array {
         return [new self(null, $options)];
     }
 }

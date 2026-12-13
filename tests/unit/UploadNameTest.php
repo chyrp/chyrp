@@ -6,10 +6,8 @@ use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** is_upload_name(): only plain file names directly inside the uploads directory. */
-final class UploadNameTest extends UnitTestCase
-{
-    public static function names(): array
-    {
+final class UploadNameTest extends UnitTestCase {
+    public static function names(): array {
         return [
             'plain name' =>              ['photo.jpg', true],
             'dots inside a name' =>      ['my..notes.txt', true],
@@ -29,8 +27,7 @@ final class UploadNameTest extends UnitTestCase
     }
 
     #[DataProvider('names')]
-    public function testOnlyPlainFileNamesAreAccepted(mixed $name, bool $accepted): void
-    {
+    public function testOnlyPlainFileNamesAreAccepted(mixed $name, bool $accepted): void {
         $this->assertSame($accepted, is_upload_name($name));
     }
 }

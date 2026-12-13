@@ -5,41 +5,34 @@ namespace Chyrp\Tests\Unit;
 use Chyrp\Tests\UnitTestCase;
 
 /** Comment::recipients() and Comment::is_shown(): who gets emailed about a new comment, and for which comments. */
-final class CommentNotifyTest extends UnitTestCase
-{
-    public static function setUpBeforeClass(): void
-    {
+final class CommentNotifyTest extends UnitTestCase {
+    public static function setUpBeforeClass(): void {
         parent::setUpBeforeClass();
         require_once INCLUDES_DIR.'/class/Model.php';
         require_once realpath(self::ROOT.'/modules/comments/model.Comment.php');
     }
 
-    public function testNobodySubscribedMeansNobodyToEmail(): void
-    {
+    public function testNobodySubscribedMeansNobodyToEmail(): void {
         $this->assertSame([], \Comment::recipients([], 'author@example.test'));
     }
 
-    public function testSubscribersAreEmailed(): void
-    {
+    public function testSubscribersAreEmailed(): void {
         $this->assertSame(['one@example.test', 'two@example.test'],
                           \Comment::recipients(['one@example.test', 'two@example.test'], 'author@example.test'));
     }
 
-    public function testTheAuthorIsNotEmailedAboutTheirOwnComment(): void
-    {
+    public function testTheAuthorIsNotEmailedAboutTheirOwnComment(): void {
         $this->assertSame(['one@example.test'],
                           \Comment::recipients(['one@example.test', 'Author@Example.test'], 'author@example.test'));
         $this->assertSame([], \Comment::recipients(['author@example.test'], 'author@example.test'));
     }
 
-    public function testBlankAndRepeatedAddressesAreDropped(): void
-    {
+    public function testBlankAndRepeatedAddressesAreDropped(): void {
         $this->assertSame(['one@example.test'],
                           \Comment::recipients(['one@example.test', '', ' ', 'one@example.test', 'ONE@example.test'], ''));
     }
 
-    public function testInvalidAddressesAreDropped(): void
-    {
+    public function testInvalidAddressesAreDropped(): void {
         $this->assertSame(['one@example.test'],
                           \Comment::recipients(['one@example.test',
                                                 'two@example.test, three@example.test',
@@ -47,8 +40,7 @@ final class CommentNotifyTest extends UnitTestCase
                                                 'not an address'], ''));
     }
 
-    public function testOnlyCommentsShownOnTheSiteAreEmailed(): void
-    {
+    public function testOnlyCommentsShownOnTheSiteAreEmailed(): void {
         foreach (['approved', 'pingback', 'trackback'] as $status)
             $this->assertTrue(\Comment::is_shown($status), "A $status comment isn't emailed.");
 

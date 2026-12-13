@@ -6,28 +6,24 @@ namespace Chyrp\Tests;
  * Base class for HTTP tests against a running Chyrp install (see phpunit.xml).
  * Everything a test creates is named with a unique marker and deleted afterwards.
  */
-abstract class TestCase extends \PHPUnit\Framework\TestCase
-{
+abstract class TestCase extends \PHPUnit\Framework\TestCase {
     private static ?Client $admin = null;
     private static ?string $hash = null;
 
     /** @var array<int, array{string, int}> [type, id] of everything created, for cleanup. */
     private static array $created = [];
 
-    protected static function baseUrl(): string
-    {
+    protected static function baseUrl(): string {
         return rtrim((string) getenv('CHYRP_TEST_URL'), '/');
     }
 
     /** A fresh, logged-out session. */
-    protected function guest(): Client
-    {
+    protected function guest(): Client {
         return new Client(self::baseUrl());
     }
 
     /** A logged-in administrator session (shared per run); skips the test without credentials. */
-    protected function admin(): Client
-    {
+    protected function admin(): Client {
         $login = getenv('CHYRP_TEST_LOGIN');
         $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
@@ -45,18 +41,16 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** The admin security hash that forms must send back. */
-    protected function hash(): string
-    {
-        if (self::$hash === null) {
+    protected function hash(): string {
+        if (self::$hash === null)
             self::$hash = $this->page($this->admin(), '/admin/?action=write_post')->inputValue('hash')
                 ?? $this->fail('No security hash on the write page.');
-        }
+
         return self::$hash;
     }
 
     /** A unique, recognisable name for things a test creates; it ends in a random token. */
-    protected static function marker(string $label): string
-    {
+    protected static function marker(string $label): string {
         return 'Chyrp test '.$label.' '.bin2hex(random_bytes(4));
     }
 
@@ -64,28 +58,24 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      * The random token at the end of a marker. Use it to find a title in HTML: themes may
      * change the spacing of titles (e.g. a non-breaking space before the last word).
      */
-    protected static function token(string $marker): string
-    {
+    protected static function token(string $marker): string {
         return substr($marker, strrpos($marker, ' ') + 1);
     }
 
     /** GETs a page and checks it is a clean 200: the expected status and no PHP errors. */
-    protected function page(Client $client, string $path, int $status = 200): Response
-    {
+    protected function page(Client $client, string $path, int $status = 200): Response {
         $response = $client->get($path);
         $this->assertCleanResponse($response, $status);
         return $response;
     }
 
-    protected function assertCleanResponse(Response $response, int $status = 200): void
-    {
+    protected function assertCleanResponse(Response $response, int $status = 200): void {
         $this->assertSame($status, $response->status, "Unexpected HTTP status for {$response->url}");
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
     /** Uploads a file with XML-RPC's metaWeblog.newMediaObject and returns the parsed response (faults included). */
-    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement
-    {
+    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement {
         $login = getenv('CHYRP_TEST_LOGIN');
         $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
@@ -108,8 +98,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Creates a text post as the admin and returns its id. */
-    protected function createPost(string $title, string $body, string $status = 'public'): int
-    {
+    protected function createPost(string $title, string $body, string $status = 'public'): int {
         $now = date('Y-m-d H:i:s');
         $response = $this->admin()->post('/admin/?action=add_post', [
             'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body,
@@ -120,15 +109,14 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Creates a page as the admin and returns its id. */
-    protected function createPage(string $title, string $body, bool $inList = true, bool $isPublic = true): int
-    {
+    protected function createPage(string $title, string $body, bool $in_list = true, bool $is_public = true): int {
         $fields = [
             'hash' => $this->hash(), 'title' => $title, 'body' => $body, 'parent_id' => '0',
             'public' => 'on', 'show_in_list' => 'on', 'slug' => '',
         ];
-        if (!$inList)
+        if (!$in_list)
             unset($fields['show_in_list']);
-        if (!$isPublic)
+        if (!$is_public)
             unset($fields['public']);
 
         $response = $this->admin()->post('/admin/?action=add_page', $fields);
@@ -137,8 +125,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** A logged-in session for another user. */
-    protected function login(string $login, string $password): Client
-    {
+    protected function login(string $login, string $password): Client {
         $client = new Client(self::baseUrl());
         $client->get('/?action=login');
         $response = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
@@ -147,8 +134,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** @param string[] $permissions */
-    protected function createGroup(string $name, array $permissions): int
-    {
+    protected function createGroup(string $name, array $permissions): int {
         $fields = ['hash' => $this->hash(), 'name' => $name];
         foreach ($permissions as $permission)
             $fields["permissions[$permission]"] = 'on';
@@ -161,14 +147,12 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $this->remember('group', (int) $m[1]);
     }
 
-    protected function deleteGroup(int $id): void
-    {
+    protected function deleteGroup(int $id): void {
         $this->destroy('group', $id);
     }
 
     /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
-    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int
-    {
+    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int {
         preg_match('~<option value="(\d+)">'.preg_quote($group, '~').'</option>~',
                    $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$group\" in New User.");
@@ -191,24 +175,20 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return $this->remember('user', (int) $m[1]);
     }
 
-    protected function deleteUser(int $id): void
-    {
+    protected function deleteUser(int $id): void {
         $this->destroy('user', $id);
     }
 
-    protected function deletePost(int $id): void
-    {
+    protected function deletePost(int $id): void {
         $this->destroy('post', $id);
     }
 
-    protected function deletePage(int $id): void
-    {
+    protected function deletePage(int $id): void {
         $this->destroy('page', $id);
     }
 
     /** Finds the id of a post or page by its title's unique token in the admin's Manage lists. */
-    protected function findId(string $type, string $title): int
-    {
+    protected function findId(string $type, string $title): int {
         $token = self::token($title);
         $list = $this->page($this->admin(), "/admin/?action=manage_{$type}s&query=".urlencode($token));
         preg_match_all('~<tr id="'.$type.'_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote($token, '~').'~',
@@ -218,14 +198,12 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return (int) $matches[1][0];
     }
 
-    private function remember(string $type, int $id): int
-    {
+    private function remember(string $type, int $id): int {
         self::$created[] = [$type, $id];
         return $id;
     }
 
-    private function destroy(string $type, int $id): void
-    {
+    private function destroy(string $type, int $id): void {
         $response = $this->admin()->post("/admin/?action=destroy_$type",
                                          ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
         $this->assertSame(302, $response->status, "Deleting $type $id didn't redirect.");
@@ -233,8 +211,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Deletes anything a test created but didn't delete itself (e.g. after a failure). */
-    public static function tearDownAfterClass(): void
-    {
+    public static function tearDownAfterClass(): void {
         if (self::$admin === null or self::$hash === null)
             return;
         foreach (self::$created as [$type, $id])

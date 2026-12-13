@@ -6,10 +6,8 @@ use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** truncate() in includes/helpers.php, also the templates' truncate filter. */
-final class TruncateTest extends UnitTestCase
-{
-    public static function cases(): array
-    {
+final class TruncateTest extends UnitTestCase {
+    public static function cases(): array {
         return [
             'short enough' =>      ['Hello world', 20, false, 'Hello world'],
             'breaks at a space' => ['Hello wonderful world', 15, false, 'Hello...'],
@@ -22,8 +20,7 @@ final class TruncateTest extends UnitTestCase
     }
 
     #[DataProvider('cases')]
-    public function testTruncate(string $text, int $length, bool $exact, string $expected): void
-    {
+    public function testTruncate(string $text, int $length, bool $exact, string $expected): void {
         $html = str_contains($text, '<');
         $this->assertSame($expected, truncate($text, $length, '...', $exact, $html));
     }

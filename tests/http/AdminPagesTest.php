@@ -6,10 +6,8 @@ use Chyrp\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Admin screens load cleanly (needs admin credentials). Nothing is changed. */
-final class AdminPagesTest extends TestCase
-{
-    public static function adminPages(): array
-    {
+final class AdminPagesTest extends TestCase {
+    public static function adminPages(): array {
         $pages = ['write_post', 'write_page', 'manage_posts', 'manage_pages', 'manage_users', 'manage_groups',
                   'general_settings', 'content_settings', 'user_settings', 'route_settings',
                   'modules', 'feathers', 'themes', 'export', 'import'];
@@ -17,14 +15,12 @@ final class AdminPagesTest extends TestCase
     }
 
     #[DataProvider('adminPages')]
-    public function testAdminPageLoads(string $action): void
-    {
+    public function testAdminPageLoads(string $action): void {
         $response = $this->page($this->admin(), "/admin/?action=$action");
         $this->assertStringContainsString('id="header"', $response->body);
     }
 
-    public function testWritePageLoadsTheEditorWhenEnabled(): void
-    {
+    public function testWritePageLoadsTheEditorWhenEnabled(): void {
         $settings = $this->page($this->admin(), '/admin/?action=content_settings');
         if (!preg_match('~name="enable_wysiwyg"[^>]*checked~', $settings->body))
             $this->markTestSkipped('The WYSIWYG editor is turned off in Content settings.');

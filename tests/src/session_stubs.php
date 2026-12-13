@@ -6,18 +6,15 @@
  */
 
 if (!class_exists('SQL', false)) {
-    class SQL
-    {
+    class SQL {
         public static $stored = false;
         public static $calls = array();
 
-        public static function current()
-        {
+        public static function current() {
             return new self();
         }
 
-        public function select($table, $fields, $conds, $order)
-        {
+        public function select($table, $fields, $conds, $order) {
             self::$calls[] = array('select', $conds);
             return new class(self::$stored) {
                 public function __construct(private $value) {}
@@ -25,26 +22,22 @@ if (!class_exists('SQL', false)) {
             };
         }
 
-        public function count($table, $conds)
-        {
+        public function count($table, $conds) {
             self::$calls[] = array('count', $conds);
             return self::$stored === false ? 0 : 1;
         }
 
-        public function insert($table, $data)
-        {
+        public function insert($table, $data) {
             self::$calls[] = array('insert', $data['id']);
             return true;
         }
 
-        public function update($table, $conds, $data)
-        {
+        public function update($table, $conds, $data) {
             self::$calls[] = array('update', $conds['id']);
             return true;
         }
 
-        public function delete($table, $conds)
-        {
+        public function delete($table, $conds) {
             self::$calls[] = array('delete', $conds['id']);
             return true;
         }
@@ -52,12 +45,10 @@ if (!class_exists('SQL', false)) {
 }
 
 if (!class_exists('Visitor', false)) {
-    class Visitor
-    {
+    class Visitor {
         public $id = 0;
 
-        public static function current()
-        {
+        public static function current() {
             return new self();
         }
     }

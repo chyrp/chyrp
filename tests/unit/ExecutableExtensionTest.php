@@ -6,10 +6,8 @@ use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** is_executable_extension(): extensions upload() refuses, whatever the caller allows. */
-final class ExecutableExtensionTest extends UnitTestCase
-{
-    public static function extensions(): array
-    {
+final class ExecutableExtensionTest extends UnitTestCase {
+    public static function extensions(): array {
         return [
             'php' => ['php', true],
             'upper case' => ['PHP', true],
@@ -33,8 +31,7 @@ final class ExecutableExtensionTest extends UnitTestCase
     }
 
     #[DataProvider('extensions')]
-    public function testExecutableExtensionsAreRecognised(mixed $extension, bool $executable): void
-    {
+    public function testExecutableExtensionsAreRecognised(mixed $extension, bool $executable): void {
         $this->assertSame($executable, is_executable_extension($extension));
     }
 }

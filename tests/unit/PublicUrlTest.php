@@ -6,10 +6,8 @@ use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** public_address() and is_public_ip(): files are only copied from http(s) addresses on public IPs. */
-final class PublicUrlTest extends UnitTestCase
-{
-    public static function urls(): array
-    {
+final class PublicUrlTest extends UnitTestCase {
+    public static function urls(): array {
         return [
             'public IPv4' => ['http://8.8.8.8/x.png', '8.8.8.8'],
             'public IPv4 over https' => ['https://1.1.1.1/', '1.1.1.1'],
@@ -45,13 +43,11 @@ final class PublicUrlTest extends UnitTestCase
     }
 
     #[DataProvider('urls')]
-    public function testOnlyPublicHttpAddressesAreAccepted(mixed $url, string|false $address): void
-    {
+    public function testOnlyPublicHttpAddressesAreAccepted(mixed $url, string|false $address): void {
         $this->assertSame($address, public_address($url));
     }
 
-    public function testRangesEndWhereTheyShould(): void
-    {
+    public function testRangesEndWhereTheyShould(): void {
         $this->assertFalse(is_public_ip('100.127.255.255'));
         $this->assertTrue(is_public_ip('100.128.0.0'));
         $this->assertFalse(is_public_ip('172.31.255.255'));
@@ -60,8 +56,7 @@ final class PublicUrlTest extends UnitTestCase
         $this->assertFalse(is_public_ip('not an address'));
     }
 
-    public function testCopiesWithoutAListOnlyTakeMedia(): void
-    {
+    public function testCopiesWithoutAListOnlyTakeMedia(): void {
         foreach (['page.html', 'image.svg', 'feed.xml', 'script.php', 'archive.zip', 'noextension'] as $name)
             $this->assertFalse(upload_from_url("http://8.8.8.8/$name"), "$name was fetched.");
     }

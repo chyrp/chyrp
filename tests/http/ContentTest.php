@@ -5,10 +5,8 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** Writing, viewing, finding and deleting posts and pages (needs admin credentials). */
-final class ContentTest extends TestCase
-{
-    public function testPostCanBeWrittenViewedAndDeleted(): void
-    {
+final class ContentTest extends TestCase {
+    public function testPostCanBeWrittenViewedAndDeleted(): void {
         $title = self::marker('post');
         $id = $this->createPost($title, 'Body of the **test** post.');
 
@@ -26,8 +24,7 @@ final class ContentTest extends TestCase
         $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), '/')->body);
     }
 
-    public function testDraftIsOnlyVisibleToItsAuthor(): void
-    {
+    public function testDraftIsOnlyVisibleToItsAuthor(): void {
         $title = self::marker('draft');
         $id = $this->createPost($title, 'Draft body.', 'draft');
 
@@ -37,8 +34,7 @@ final class ContentTest extends TestCase
         $this->deletePost($id);
     }
 
-    public function testPageCanBeWrittenAndViewed(): void
-    {
+    public function testPageCanBeWrittenAndViewed(): void {
         $title = self::marker('page');
         $id = $this->createPage($title, 'Body of the test page.');
 
@@ -52,8 +48,7 @@ final class ContentTest extends TestCase
         $this->deletePage($id);
     }
 
-    public function testDraftOnlyEditorsCantPublish(): void
-    {
+    public function testDraftOnlyEditorsCantPublish(): void {
         $token = bin2hex(random_bytes(4));
         $group = $this->createGroup("Chyrp test drafts $token", ['view_site', 'add_draft', 'edit_own_draft', 'view_own_draft']);
         $password = bin2hex(random_bytes(8));
@@ -89,8 +84,7 @@ final class ContentTest extends TestCase
         $this->assertSame('Draft', trim($m[2]), 'A user who can only edit their own drafts published one.');
     }
 
-    public function testPostedOptionsCantChangeAPostsFields(): void
-    {
+    public function testPostedOptionsCantChangeAPostsFields(): void {
         $title = self::marker('options');
         $now = date('Y-m-d H:i:s');
         $response = $this->admin()->post('/admin/?action=add_post', [
@@ -112,26 +106,24 @@ final class ContentTest extends TestCase
         $this->assertNotSame('', trim($m[2]), "user_id gave the post an author that doesn't exist.");
     }
 
-    public function testPageCanBeLeftOutOfThePageList(): void
-    {
+    public function testPageCanBeLeftOutOfThePageList(): void {
         $listed = self::marker('listed page');
         $hidden = self::marker('hidden page');
-        $listedId = $this->createPage($listed, 'Body of the listed page.');
-        $hiddenId = $this->createPage($hidden, 'Body of the hidden page.', inList: false);
+        $listed_id = $this->createPage($listed, 'Body of the listed page.');
+        $hidden_id = $this->createPage($hidden, 'Body of the hidden page.', in_list: false);
 
         $front = $this->page($this->guest(), '/')->body;
         $this->assertStringContainsString(self::token($listed), $front, "A listed page isn't in the front page's page list.");
         $this->assertStringNotContainsString(self::token($hidden), $front, 'A page left out of the page list is in it.');
-        $this->assertStringContainsString('Body of the hidden page.', $this->page($this->guest(), $this->pageUrl($hiddenId))->body);
+        $this->assertStringContainsString('Body of the hidden page.', $this->page($this->guest(), $this->pageUrl($hidden_id))->body);
 
-        $this->deletePage($listedId);
-        $this->deletePage($hiddenId);
+        $this->deletePage($listed_id);
+        $this->deletePage($hidden_id);
     }
 
-    public function testPrivatePageIsOnlyVisibleWhenLoggedIn(): void
-    {
+    public function testPrivatePageIsOnlyVisibleWhenLoggedIn(): void {
         $title = self::marker('private page');
-        $id = $this->createPage($title, 'Body of the private page.', isPublic: false);
+        $id = $this->createPage($title, 'Body of the private page.', is_public: false);
         $url = $this->pageUrl($id);
 
         $this->assertStringContainsString('Body of the private page.', $this->page($this->admin(), $url)->body);
@@ -140,16 +132,14 @@ final class ContentTest extends TestCase
         $this->deletePage($id);
     }
 
-    private function pageUrl(int $id): string
-    {
+    private function pageUrl(int $id): string {
         $list = $this->page($this->admin(), '/admin/?action=manage_pages');
         preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
         $this->assertNotEmpty($m, "Page $id isn't in Manage Pages.");
         return html_entity_decode($m[1]);
     }
 
-    public function testSearchFindsPost(): void
-    {
+    public function testSearchFindsPost(): void {
         $title = self::marker('searchable');
         $id = $this->createPost($title, 'Searchable body.');
 
@@ -159,13 +149,12 @@ final class ContentTest extends TestCase
         $this->deletePost($id);
     }
 
-    public function testFrontPageIsPaginated(): void
-    {
-        $perPage = (int) $this->page($this->admin(), '/admin/?action=content_settings')->inputValue('posts_per_page');
-        $this->assertGreaterThan(0, $perPage, "Couldn't read posts_per_page from Content settings.");
+    public function testFrontPageIsPaginated(): void {
+        $per_page = (int) $this->page($this->admin(), '/admin/?action=content_settings')->inputValue('posts_per_page');
+        $this->assertGreaterThan(0, $per_page, "Couldn't read posts_per_page from Content settings.");
 
         $ids = [];
-        for ($i = 0; $i <= $perPage; $i++)
+        for ($i = 0; $i <= $per_page; $i++)
             $ids[] = $this->createPost(self::marker("page $i"), 'Pagination test.');
 
         $index = $this->page($this->guest(), '/');

@@ -10,13 +10,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * ${ expression } output. Templates are written to a temporary folder and
  * rendered through the normal loader, without a cache.
  */
-final class TwigTest extends UnitTestCase
-{
+final class TwigTest extends UnitTestCase {
     private static string $dir;
     private static int $count = 0;
 
-    public static function setUpBeforeClass(): void
-    {
+    public static function setUpBeforeClass(): void {
         parent::setUpBeforeClass();
         self::loadTwig();
 
@@ -24,8 +22,7 @@ final class TwigTest extends UnitTestCase
         mkdir(self::$dir);
     }
 
-    public static function tearDownAfterClass(): void
-    {
+    public static function tearDownAfterClass(): void {
         array_map('unlink', glob(self::$dir.'/*'));
         rmdir(self::$dir);
     }
@@ -35,8 +32,7 @@ final class TwigTest extends UnitTestCase
      * engine keeps compiled templates as classes named after the template.
      * $others are extra templates (name => source) it can extend or include.
      */
-    private static function render(string $source, array $context = [], array $others = []): string
-    {
+    private static function render(string $source, array $context = [], array $others = []): string {
         foreach ($others as $name => $other)
             file_put_contents(self::$dir.'/'.$name, $other);
 
@@ -47,8 +43,7 @@ final class TwigTest extends UnitTestCase
         return $loader->getTemplate($name)->render($context);
     }
 
-    public function testPrintsVariablesAndAttributes(): void
-    {
+    public function testPrintsVariablesAndAttributes(): void {
         $user = new class {
             public $name = 'Ann';
             public function greeting() { return 'Hello'; }
@@ -59,41 +54,35 @@ final class TwigTest extends UnitTestCase
         $this->assertSame('Hello, Ann', self::render('$user.greeting, $user.name', ['user' => $user]));
     }
 
-    public function testDollarSignsThatDontStartAVariable(): void
-    {
+    public function testDollarSignsThatDontStartAVariable(): void {
         $this->assertSame('costs $ 5, $', self::render('costs $ 5, $'));
         $this->assertSame('$("#id")', self::render('$("#id")'));
     }
 
-    public function testDoubleDollarPrintsADollarSign(): void
-    {
+    public function testDoubleDollarPrintsADollarSign(): void {
         $this->assertSame('costs $5', self::render('costs $$5'));
         $this->assertSame('$("#id").hide()', self::render('$$("#id").hide()'));
         $this->assertSame('$9.99', self::render('$$price', ['price' => '9.99']));
     }
 
-    public function testDoesNotEscapeUnlessAsked(): void
-    {
+    public function testDoesNotEscapeUnlessAsked(): void {
         $context = ['html' => '<em>&</em>'];
 
         $this->assertSame('<em>&</em>', self::render('$html', $context));
         $this->assertSame('&lt;em&gt;&amp;&lt;/em&gt;', self::render('${ html | escape }', $context));
     }
 
-    public function testCommentsAreDropped(): void
-    {
+    public function testCommentsAreDropped(): void {
         $this->assertSame('before after', self::render("before {# a\ncomment #}after"));
     }
 
-    public function testExpressions(): void
-    {
+    public function testExpressions(): void {
         $this->assertSame('7', self::render('${ 1 + 2 * 3 }'));
         $this->assertSame('yes', self::render('{% if a == "x" and not b and 2 > 1 %}yes{% endif %}', ['a' => 'x', 'b' => false]));
         $this->assertSame('ab', self::render('${ "a" ~ "b" }'));
     }
 
-    public function testTagsAndExpressionsCanSpanLines(): void
-    {
+    public function testTagsAndExpressionsCanSpanLines(): void {
         $context = ['a' => true, 'b' => true, 'name' => 'ann', 'xs' => [1, 2]];
 
         $this->assertSame('yes', self::render("{% if a\n   and b %}yes{% endif %}", $context));
@@ -101,8 +90,7 @@ final class TwigTest extends UnitTestCase
         $this->assertSame('1, 2', self::render("{% for x in\n    xs %}\$x{% if not loop.last %}, {% endif %}{% endfor %}", $context));
     }
 
-    public function testIfElseifElse(): void
-    {
+    public function testIfElseifElse(): void {
         $template = '{% if a %}A{% elseif b %}B{% else %}C{% endif %}';
 
         $this->assertSame('A', self::render($template, ['a' => true, 'b' => true]));
@@ -110,8 +98,7 @@ final class TwigTest extends UnitTestCase
         $this->assertSame('C', self::render($template, ['a' => false, 'b' => false]));
     }
 
-    public function testForLoops(): void
-    {
+    public function testForLoops(): void {
         $template = '{% for x in xs %}${ loop.index }:$x{% if not loop.last %}, {% endif %}{% else %}none{% endfor %}';
 
         $this->assertSame('1:a, 2:b, 3:c', self::render($template, ['xs' => ['a', 'b', 'c']]));
@@ -119,8 +106,7 @@ final class TwigTest extends UnitTestCase
         $this->assertSame('a=1;b=2;', self::render('{% for k, v in map | items %}$k=$v;{% endfor %}', ['map' => ['a' => 1, 'b' => 2]]));
     }
 
-    public function testExtendsBlocksAndSuper(): void
-    {
+    public function testExtendsBlocksAndSuper(): void {
         $base = 'base'.self::$count.'.twig';
         $html = self::render(
             '{% extends "'.$base.'" %}{% block body %}child, {% super %}{% endblock %}',
@@ -131,15 +117,13 @@ final class TwigTest extends UnitTestCase
         $this->assertSame('<Title|child, base>', $html);
     }
 
-    public function testInclude(): void
-    {
+    public function testInclude(): void {
         $part = 'part'.self::$count.'.twig';
 
         $this->assertSame('[part 1]', self::render('[{% include "'.$part.'" %}]', ['n' => 1], [$part => 'part $n']));
     }
 
-    public static function filters(): array
-    {
+    public static function filters(): array {
         return [
             'format' =>          ['${ "Hello, %s!" | format(name) }', 'Hello, Ann!'],
             'fallback' =>        ['${ missing | fallback("Guest") }', 'Guest'],
@@ -164,26 +148,22 @@ final class TwigTest extends UnitTestCase
     }
 
     #[DataProvider('filters')]
-    public function testFilters(string $template, string $expected): void
-    {
+    public function testFilters(string $template, string $expected): void {
         $this->assertSame($expected, self::render($template, ['name' => 'Ann', 'list' => ['x', 'y', 'z']]));
     }
 
-    public function testUnknownFiltersGoToModules(): void
-    {
+    public function testUnknownFiltersGoToModules(): void {
         # "shout" is a module filter in tests/src/twig_stubs.php.
         $this->assertSame('HEY!', self::render('${ "hey" | shout }'));
     }
 
-    public function testUnknownFiltersWithoutAModuleReturnTheTextUnchanged(): void
-    {
+    public function testUnknownFiltersWithoutAModuleReturnTheTextUnchanged(): void {
         # So a typo like "translare" goes unnoticed at run time;
         # TemplatesTest checks Chyrp's own templates for unknown filters.
         $this->assertSame('hey', self::render('${ "hey" | no_such_filter }'));
     }
 
-    public static function syntaxErrors(): array
-    {
+    public static function syntaxErrors(): array {
         return [
             'empty if' =>           ['{% if %}x{% endif %}', 'unexpected token', 1],
             'unclosed output' =>    ['${ name', 'unexpected token', 1],
@@ -195,8 +175,7 @@ final class TwigTest extends UnitTestCase
     }
 
     #[DataProvider('syntaxErrors')]
-    public function testSyntaxErrorsNameTheTemplateAndLine(string $source, string $error, int $line): void
-    {
+    public function testSyntaxErrorsNameTheTemplateAndLine(string $source, string $error, int $line): void {
         $name = 'test'.(self::$count + 1).'.twig';
 
         try {
@@ -208,8 +187,7 @@ final class TwigTest extends UnitTestCase
         }
     }
 
-    public function testMissingTemplate(): void
-    {
+    public function testMissingTemplate(): void {
         $this->expectException(\Twig_TemplateNotFound::class);
         (new \Twig_Loader(self::$dir, self::$dir))->getTemplate('no-such-template.twig');
     }

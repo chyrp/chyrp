@@ -6,10 +6,8 @@ use Chyrp\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /** Thumbnails (includes/thumb.php): only images in the uploads folder, cached as images. */
-final class ThumbTest extends TestCase
-{
-    public static function outsideUploads(): array
-    {
+final class ThumbTest extends TestCase {
+    public static function outsideUploads(): array {
         return [
             'configuration' => ['../includes/config.yaml.php'],
             'a script' => ['../index.php'],
@@ -23,8 +21,7 @@ final class ThumbTest extends TestCase
     }
 
     #[DataProvider('outsideUploads')]
-    public function testOnlyImagesInUploadsAreServed(string $file): void
-    {
+    public function testOnlyImagesInUploadsAreServed(string $file): void {
         $response = $this->guest()->get('/includes/thumb.php?file='.urlencode($file).'&max_width=20');
 
         $this->assertSame(200, $response->status);
@@ -32,8 +29,7 @@ final class ThumbTest extends TestCase
         $this->assertStringStartsWith("\x89PNG", $response->body, "$file wasn't answered with the error image.");
     }
 
-    public function testThumbnailsOfUploadsAreServed(): void
-    {
+    public function testThumbnailsOfUploadsAreServed(): void {
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         $image = imagecreatetruecolor(2, 2);
         ob_start();

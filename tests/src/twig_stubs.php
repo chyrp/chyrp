@@ -10,29 +10,24 @@
  */
 
 if (!class_exists('Modules', false)) {
-    class Modules
-    {
+    class Modules {
         public static $instances = array();
     }
 }
 
 if (!class_exists('Trigger', false)) {
-    class Trigger
-    {
-        public static function & current()
-        {
+    class Trigger {
+        public static function & current() {
             static $instance = null;
             $instance = $instance ?: new self;
             return $instance;
         }
 
-        public function exists($name)
-        {
+        public function exists($name) {
             return $name === 'shout';
         }
 
-        public function filter(&$target, $name)
-        {
+        public function filter(&$target, $name) {
             return $name === 'shout' ? strtoupper($target).'!' : $target;
         }
     }

@@ -35,15 +35,13 @@ function chyrp_version($root) {
     return $m[1];
 }
 
-$options = array(
-    'project'    => 'Chyrp v'.implode('.', array_slice(explode('.', chyrp_version($root)), 0, 2)),
-    'maintainer' => 'Chyrp Team <email@chyrp.net>',
-    'domain'     => null,
-    'msgstr'     => '',
-    'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',
-                          'node_modules', 'vendor', '.ddev', 'tools', 'dist'),
-    'keys'       => array('name', 'description', 'plural', 'notifications', 'confirm'),
-);
+$options = array('project'    => 'Chyrp v'.implode('.', array_slice(explode('.', chyrp_version($root)), 0, 2)),
+                 'maintainer' => 'Chyrp Team <email@chyrp.net>',
+                 'domain'     => null,
+                 'msgstr'     => '',
+                 'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',
+                                       'node_modules', 'vendor', '.ddev', 'tools', 'dist'),
+                 'keys'       => array('name', 'description', 'plural', 'notifications', 'confirm'));
 
 $start = null;
 $all = false;
@@ -121,16 +119,14 @@ class Gettext {
 
     private function scan() {
         $s = STRING_RE;
-        $patterns = array(
-            # pattern, group of msgid, group of plural (or 0), php-format?
-            array("/__\(($s){$this->domain}\)/", 1, 0, false),
-            array("/Group::add_permission\(([^,]+), ($s)\)/", 2, 0, false),
-            array("/_f\(($s), .*?{$this->domain}\)/", 1, 0, true),
-            array("/_p\(($s), ($s), .*?{$this->domain}\)/", 1, 4, true),
-            array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}(?!\s*\|\s*format)/", 1, 0, false),
-            array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}\s*\|\s*format\(.*?\).*?/", 1, 0, true),
-            array("/[\s\{\(]($s)\s*\|\s*translate_plural\(($s),.*?{$this->twig_arg_domain}\)\s*\|\s*format\(.*?\)/", 1, 4, true),
-        );
+        # pattern, group of msgid, group of plural (or 0), php-format?
+        $patterns = array(array("/__\(($s){$this->domain}\)/", 1, 0, false),
+                          array("/Group::add_permission\(([^,]+), ($s)\)/", 2, 0, false),
+                          array("/_f\(($s), .*?{$this->domain}\)/", 1, 0, true),
+                          array("/_p\(($s), ($s), .*?{$this->domain}\)/", 1, 4, true),
+                          array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}(?!\s*\|\s*format)/", 1, 0, false),
+                          array("/[\s\{\(]($s)\s*\|\s*translate(?!_plural){$this->twig_domain}\s*\|\s*format\(.*?\).*?/", 1, 0, true),
+                          array("/[\s\{\(]($s)\s*\|\s*translate_plural\(($s),.*?{$this->twig_arg_domain}\)\s*\|\s*format\(.*?\)/", 1, 4, true));
 
         foreach ($this->files as $file) {
             list($cleaned, $path) = $file;

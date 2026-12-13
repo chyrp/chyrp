@@ -5,11 +5,9 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** The admin's Update page on a running site (it asks GitHub for the latest release). */
-final class UpdatePageTest extends TestCase
-{
+final class UpdatePageTest extends TestCase {
     /** Exactly one of the page's three states: up to date, update available, or GitHub unreachable. */
-    private function assertUpdatePageState(string $body): void
-    {
+    private function assertUpdatePageState(string $body): void {
         $states = array_filter([
             'up to date' => str_contains($body, 'Chyrp is up to date!'),
             'update available' => (bool) preg_match('~<h2>Chyrp v[\d.]+[^<]* is available</h2>~', $body),
@@ -18,8 +16,7 @@ final class UpdatePageTest extends TestCase
         $this->assertCount(1, $states, 'The Update page should be in exactly one state.');
     }
 
-    public function testUpdatePageLoads(): void
-    {
+    public function testUpdatePageLoads(): void {
         $response = $this->page($this->admin(), '/admin/?action=update');
         $this->assertUpdatePageState($response->body);
         $this->assertStringNotContainsString('Update Automatically', $response->body);
@@ -27,21 +24,18 @@ final class UpdatePageTest extends TestCase
     }
 
     /** The removed "Update Automatically" URL just shows the page; nothing is downloaded. */
-    public function testOldAutomaticUpdateUrlDoesNothing(): void
-    {
+    public function testOldAutomaticUpdateUrlDoesNothing(): void {
         $response = $this->page($this->admin(), '/admin/?action=update&get_update');
         $this->assertUpdatePageState($response->body);
         $this->assertStringNotContainsString('File downloaded', $response->body);
     }
 
-    public function testVisitorsCantSeeIt(): void
-    {
+    public function testVisitorsCantSeeIt(): void {
         $this->assertSame(403, $this->guest()->get('/admin/?action=update')->status);
     }
 
     /** Admin pages show the update notice only when a newer version is available. */
-    public function testNoticeOnlyForNewerVersion(): void
-    {
+    public function testNoticeOnlyForNewerVersion(): void {
         $page = $this->page($this->admin(), '/admin/?action=update');
         $notice = $this->page($this->admin(), '/admin/?action=manage_posts')->body;
         $available = (bool) preg_match('~<h2>Chyrp v[\d.]+[^<]* is available</h2>~', $page->body);

@@ -5,36 +5,32 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** Adding users in the admin (needs admin credentials). */
-final class UsersTest extends TestCase
-{
-    public function testNewUserGetsTheChosenGroupAndApproval(): void
-    {
+final class UsersTest extends TestCase {
+    public function testNewUserGetsTheChosenGroupAndApproval(): void {
         $approved = 'chyrptest'.bin2hex(random_bytes(4));
         $pending = 'chyrptest'.bin2hex(random_bytes(4));
-        $approvedId = $this->createUser($approved, 'Friend', approved: true);
-        $pendingId = $this->createUser($pending, 'Friend', approved: false);
+        $approved_id = $this->createUser($approved, 'Friend', approved: true);
+        $pending_id = $this->createUser($pending, 'Friend', approved: false);
 
-        foreach ([$approvedId => true, $pendingId => false] as $id => $isApproved) {
+        foreach ([$approved_id => true, $pending_id => false] as $id => $is_approved) {
             $form = $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body;
             $this->assertMatchesRegularExpression('~<option value="\d+" selected="selected">Friend</option>~', $form,
                                                   "User $id isn't in the Friend group.");
             $checkbox = preg_match('~<input[^>]*name="approved"[^>]*checked="checked"~', $form);
-            $this->assertSame($isApproved ? 1 : 0, $checkbox, "User $id's approved flag is wrong.");
+            $this->assertSame($is_approved ? 1 : 0, $checkbox, "User $id's approved flag is wrong.");
         }
 
-        $this->deleteUser($approvedId);
-        $this->deleteUser($pendingId);
+        $this->deleteUser($approved_id);
+        $this->deleteUser($pending_id);
     }
 
-    public function testNewUserIsApprovedByDefault(): void
-    {
+    public function testNewUserIsApprovedByDefault(): void {
         $form = $this->page($this->admin(), '/admin/?action=new_user')->body;
         $this->assertMatchesRegularExpression('~<input[^>]*name="approved"[^>]*checked="checked"~', $form,
                                               "New User doesn't tick \"Approved?\" by default.");
     }
 
-    public function testUnapprovedUsersCantLogIn(): void
-    {
+    public function testUnapprovedUsersCantLogIn(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
         $id = $this->createUser($login, 'Friend', false, $password);
@@ -51,8 +47,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testLoggingInGetsANewSessionId(): void
-    {
+    public function testLoggingInGetsANewSessionId(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
         $id = $this->createUser($login, 'Friend', true, $password);
@@ -68,9 +63,9 @@ final class UsersTest extends TestCase
             preg_match('~^ChyrpSession=([^;]+)~', $response->header('set-cookie'), $cookie);
             $this->assertNotSame($planted, $cookie[1], 'Logging in kept the planted session ID.');
 
-            $loggedIn = $this->guest();
-            $loggedIn->plantCookie('ChyrpSession', $cookie[1]);
-            $this->assertStringNotContainsString('You must be logged in', $loggedIn->get('/?action=controls')->body,
+            $logged_in = $this->guest();
+            $logged_in->plantCookie('ChyrpSession', $cookie[1]);
+            $this->assertStringNotContainsString('You must be logged in', $logged_in->get('/?action=controls')->body,
                                                  "The new session ID isn't logged in.");
 
             $attacker = $this->guest();
@@ -82,8 +77,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testUnapprovingAUserEndsTheirSession(): void
-    {
+    public function testUnapprovingAUserEndsTheirSession(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
@@ -106,8 +100,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testAdministratorsCantDeactivateThemselves(): void
-    {
+    public function testAdministratorsCantDeactivateThemselves(): void {
         $login = (string) getenv('CHYRP_TEST_LOGIN');
         $before = $this->exportedUser($login);
         preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
@@ -124,8 +117,7 @@ final class UsersTest extends TestCase
         $this->assertSame($before, $this->exportedUser($login), 'Unticking Approved on your own account changed it.');
     }
 
-    public function testOnlyAdministratorsCanImportOrExport(): void
-    {
+    public function testOnlyAdministratorsCanImportOrExport(): void {
         $token = bin2hex(random_bytes(4));
         $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post', 'edit_own_post']);
         $password = bin2hex(random_bytes(8));
@@ -141,8 +133,7 @@ final class UsersTest extends TestCase
         $this->assertSame(403, $import->status, 'A writer could open Import.');
     }
 
-    public function testConfirmationLinkActivatesOnce(): void
-    {
+    public function testConfirmationLinkActivatesOnce(): void {
         $settings = $this->page($this->admin(), '/admin/?action=user_settings')->body;
         $original = ['hash' => $this->hash()];
         $names = [];
@@ -221,11 +212,11 @@ final class UsersTest extends TestCase
             $this->assertSame($active, $exported($login), "Following the link again changed $login.");
 
             $other = 'chyrptest'.bin2hex(random_bytes(4));
-            $ids[] = $otherId = $register($other);
+            $ids[] = $other_id = $register($other);
             preg_match('~token: "?([0-9a-f]{40})~', $exported($other), $t);
             $this->assertNotEmpty($t, "No token stored for $other.");
             $this->assertSame(302, $this->admin()->post('/admin/?action=update_user', [
-                'id' => (string) $otherId, 'hash' => $this->hash(), 'login' => $other, 'email' => md5($other).'@example.test',
+                'id' => (string) $other_id, 'hash' => $this->hash(), 'login' => $other, 'email' => md5($other).'@example.test',
                 'full_name' => '', 'bio' => '', 'website' => '', 'group' => $original['default_group'], 'approved' => 'on',
             ])->status);
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $exported($other),
@@ -237,8 +228,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    private function exportedUser(string $login): string
-    {
+    private function exportedUser(string $login): string {
         $zip = tempnam(sys_get_temp_dir(), 'chyrp');
         file_put_contents($zip, $this->admin()->post('/admin/?action=export', ['users' => 'on', 'filter_users' => $login])->body);
         $archive = new \ZipArchive();
@@ -250,22 +240,19 @@ final class UsersTest extends TestCase
         return $yaml;
     }
 
-    private function groupId(string $name): string
-    {
+    private function groupId(string $name): string {
         preg_match('~<option value="(\d+)">'.preg_quote($name, '~').'</option>~',
                    $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$name\".");
         return $m[1];
     }
 
-    private function field(string $yaml, string $name): string
-    {
+    private function field(string $yaml, string $name): string {
         preg_match('~^  '.$name.':[ ]?(.*)$~m', $yaml, $m);
         return trim($m[1] ?? '');
     }
 
-    private function fillProfile(string $login, string $password, string $token): void
-    {
+    private function fillProfile(string $login, string $password, string $token): void {
         $png = tempnam(sys_get_temp_dir(), 'chyrp');
         file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
         $this->login($login, $password)->post('/?action=controls', [
@@ -279,8 +266,7 @@ final class UsersTest extends TestCase
         $this->assertStringStartsWith("chyrp-test-$token", $this->field($yaml, 'avatar'), "Uploading an avatar on the profile page didn't store it.");
     }
 
-    public function testEditUserSavesGroupAndApprovalAndKeepsTheAvatar(): void
-    {
+    public function testEditUserSavesGroupAndApprovalAndKeepsTheAvatar(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
@@ -305,8 +291,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testDeletingAGroupMovesItsUsersAndKeepsTheirProfile(): void
-    {
+    public function testDeletingAGroupMovesItsUsersAndKeepsTheirProfile(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
@@ -334,8 +319,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testDeletingAGroupDoesntChangeTheDefaultOrGuestGroup(): void
-    {
+    public function testDeletingAGroupDoesntChangeTheDefaultOrGuestGroup(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
@@ -368,8 +352,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    private function setting(string $name): string
-    {
+    private function setting(string $name): string {
         $body = $this->page($this->admin(), '/admin/?action=user_settings')->body;
         preg_match('~<select name="'.$name.'"[^>]*>(.*?)</select>~s', $body, $select);
         $this->assertNotEmpty($select, "There's no $name setting.");
@@ -377,8 +360,7 @@ final class UsersTest extends TestCase
         return $m[1] ?? '';
     }
 
-    public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void
-    {
+    public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
@@ -402,8 +384,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testLostPasswordKeepsThePasswordUntilTheLinkIsFollowed(): void
-    {
+    public function testLostPasswordKeepsThePasswordUntilTheLinkIsFollowed(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));

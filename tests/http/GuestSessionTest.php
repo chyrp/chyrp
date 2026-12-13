@@ -5,10 +5,8 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** Visitors who aren't logged in don't leave a stored session behind (#236). */
-final class GuestSessionTest extends TestCase
-{
-    private function loginAfter(callable $before): string
-    {
+final class GuestSessionTest extends TestCase {
+    private function loginAfter(callable $before): string {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
         $id = $this->createUser($login, 'Friend', true, $password);
@@ -23,8 +21,7 @@ final class GuestSessionTest extends TestCase
         }
     }
 
-    public function testVisitingAPageStoresNothingForLaterRequests(): void
-    {
+    public function testVisitingAPageStoresNothingForLaterRequests(): void {
         $location = $this->loginAfter(function ($client) {
             $this->page($client, '/?action=archive');
         });
@@ -32,8 +29,7 @@ final class GuestSessionTest extends TestCase
                                              'A page visit without logging in was stored in a session.');
     }
 
-    public function testLoggingInReturnsToThePageYouCameFrom(): void
-    {
+    public function testLoggingInReturnsToThePageYouCameFrom(): void {
         $location = $this->loginAfter(function ($client) {
             $client->sendHeader('Referer: '.self::baseUrl().'/?action=archive');
             $this->page($client, '/?action=login');
@@ -41,8 +37,7 @@ final class GuestSessionTest extends TestCase
         $this->assertStringContainsString('action=archive', $location, "Logging in didn't return to the page the login link was on.");
     }
 
-    public function testOpeningTheLoginPageFromElsewhereForgetsAnEarlierPage(): void
-    {
+    public function testOpeningTheLoginPageFromElsewhereForgetsAnEarlierPage(): void {
         $location = $this->loginAfter(function ($client) {
             $client->sendHeader('Referer: '.self::baseUrl().'/?action=archive');
             $this->page($client, '/?action=login');
@@ -53,8 +48,7 @@ final class GuestSessionTest extends TestCase
                                              'Logging in went back to a page from an earlier visit to the login page.');
     }
 
-    public function testLoggingInFromAnotherSiteReturnsHome(): void
-    {
+    public function testLoggingInFromAnotherSiteReturnsHome(): void {
         $location = $this->loginAfter(function ($client) {
             $client->sendHeader('Referer: https://elsewhere.example/?action=archive');
             $this->page($client, '/?action=login');
@@ -63,8 +57,7 @@ final class GuestSessionTest extends TestCase
         $this->assertStringNotContainsString('action=archive', $location);
     }
 
-    public function testCookieNoticeShowsOnce(): void
-    {
+    public function testCookieNoticeShowsOnce(): void {
         $client = $this->guest();
         $first = $this->page($client, '/')->body;
         if (!str_contains($first, 'agreeing to our use of cookies'))

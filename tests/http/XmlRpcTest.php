@@ -5,10 +5,8 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /** The XML-RPC endpoint (includes/xmlrpc.php). */
-final class XmlRpcTest extends TestCase
-{
-    private function call(string $method, array $params = []): \SimpleXMLElement
-    {
+final class XmlRpcTest extends TestCase {
+    private function call(string $method, array $params = []): \SimpleXMLElement {
         $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
         foreach ($params as $param) {
             $value = is_int($param) ? "<int>$param</int>" : '<string>'.htmlspecialchars($param).'</string>';
@@ -24,8 +22,7 @@ final class XmlRpcTest extends TestCase
         return $parsed;
     }
 
-    public function testMediaUploadRefusesScripts(): void
-    {
+    public function testMediaUploadRefusesScripts(): void {
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         foreach (["../$token.php", "$token.php", "$token.phtml", "$token.pHp"] as $name) {
             $result = $this->uploadMediaOverXmlRpc($name, 'not a script');
@@ -36,8 +33,7 @@ final class XmlRpcTest extends TestCase
         $this->page($this->guest(), "/uploads/$token.php", 404);
     }
 
-    public function testMediaUploadStoresImagesInUploads(): void
-    {
+    public function testMediaUploadStoresImagesInUploads(): void {
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 
@@ -49,8 +45,7 @@ final class XmlRpcTest extends TestCase
         $this->assertSame($png, $this->guest()->get($url)->body);
     }
 
-    public function testNewPostIgnoresFormFields(): void
-    {
+    public function testNewPostIgnoresFormFields(): void {
         $login = getenv('CHYRP_TEST_LOGIN');
         $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
@@ -79,8 +74,7 @@ final class XmlRpcTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~class="post [^"]*pinned~', $post, 'A form field in the request pinned the post.');
     }
 
-    public function testPingbackOnlyFetchesPublicAddresses(): void
-    {
+    public function testPingbackOnlyFetchesPublicAddresses(): void {
         $id = $this->createPost(self::marker('pingback'), 'Pingback target.');
         $target = $this->guest()->get("/?action=id&id=$id")->header('location');
 
@@ -97,8 +91,7 @@ final class XmlRpcTest extends TestCase
         $this->assertSame('16', (string) $code[0], 'The pingback fetched http://127.0.0.1/: '.$response->body);
     }
 
-    public function testEditPostOnlyPublishesForUsersWhoMayEditPublishedPosts(): void
-    {
+    public function testEditPostOnlyPublishesForUsersWhoMayEditPublishedPosts(): void {
         $token = bin2hex(random_bytes(4));
         $group = $this->createGroup("Chyrp test editors $token", ['view_site', 'view_draft', 'edit_draft', 'edit_own_post']);
         $password = bin2hex(random_bytes(8));
@@ -127,8 +120,7 @@ final class XmlRpcTest extends TestCase
         $this->assertSame('Draft', trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
     }
 
-    public function testUnapprovedUsersAreRefused(): void
-    {
+    public function testUnapprovedUsersAreRefused(): void {
         $login = 'chyrp-test-'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
         $user = $this->createUser($login, 'Admin', false, $password);
@@ -145,15 +137,13 @@ final class XmlRpcTest extends TestCase
         $this->assertStringContainsString('active yet', $response->body);
     }
 
-    public function testListMethods(): void
-    {
+    public function testListMethods(): void {
         $methods = array_map('strval', $this->call('system.listMethods')->xpath('//string'));
         foreach (['metaWeblog.newPost', 'metaWeblog.getRecentPosts', 'pingback.ping'] as $method)
             $this->assertContains($method, $methods);
     }
 
-    public function testRecentPostsWithCredentials(): void
-    {
+    public function testRecentPostsWithCredentials(): void {
         $login = getenv('CHYRP_TEST_LOGIN');
         $password = getenv('CHYRP_TEST_PASSWORD');
         if (!$login or $password === false)
