@@ -30,6 +30,23 @@ final class UploadsTest extends TestCase
         $this->page($this->guest(), "/uploads/$token.php", 404);
     }
 
+    public function testFromUrlRefusesInternalAddresses(): void
+    {
+        if (!str_contains($this->page($this->admin(), "/admin/?action=write_post")->body, "feather=file"))
+            $this->markTestSkipped("Needs the File feather enabled.");
+
+        foreach (["http://127.0.0.1/robots.txt", "http://169.254.169.254/latest/meta-data/x.json", "file:///etc/passwd.txt"] as $url) {
+            $title = self::marker("from url");
+            $now = date("Y-m-d H:i:s");
+            $response = $this->admin()->post("/admin/?action=add_post", [
+                "feather" => "file", "hash" => $this->hash(), "title" => $title, "from_url" => $url, "caption" => "",
+                "status" => "draft", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+            ]);
+            $this->assertNotSame(302, $response->status, "A File post was copied from $url.");
+            $this->assertStringContainsString("Files can only be copied from public web addresses.", $response->body);
+        }
+    }
+
     public function testPostsOnlyGetFilesTheyUpload(): void
     {
         $write = $this->page($this->admin(), "/admin/?action=write_post")->body;

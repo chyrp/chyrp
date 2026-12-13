@@ -845,15 +845,17 @@
      *
      * Parameters:
      *     $url - The URL of the location to grab.
+     *     $redirects - Follow redirects? (defaults to true)
      *
      * Returns:
      *     The response from the remote URL.
      */
-    function get_remote($url) {
+    function get_remote($url, $redirects = true) {
         extract(parse_url($url), EXTR_SKIP);
 
         if (ini_get("allow_url_fopen")) {
-            $content = @file_get_contents($url);
+            $context = stream_context_create(array("http" => array("follow_location" => $redirects ? 1 : 0)));
+            $content = @file_get_contents($url, false, $context);
             if (!$content or !strpos($http_response_header[0], " 200 OK"))
                 $content = "Server returned a message: $http_response_header[0]";
         } elseif (function_exists("curl_init")) {
@@ -1348,13 +1350,42 @@
      *     <upload>
      */
     function upload_from_url($url, $extension = null, $path = "") {
+        if (!is_public_url($url))
+            error(__("Error"), __("Files can only be copied from public web addresses."));
+
         $file = tempnam(getcwd()."/tmp", "chyrp");
-        file_put_contents($file, get_remote($url));
+        file_put_contents($file, get_remote($url, false));
 
         $fake_file = array("name" => basename(parse_url($url, PHP_URL_PATH)),
                            "tmp_name" => $file);
 
         return upload($fake_file, $extension, $path, true);
+    }
+
+    /**
+     * Function: is_public_url
+     * Checks that a URL is an http or https address whose host resolves to public IP addresses only.
+     *
+     * Parameters:
+     *     $url - The URL.
+     */
+    function is_public_url($url) {
+        $parts = is_string($url) ? parse_url($url) : false;
+        if (!is_array($parts) or !isset($parts["scheme"], $parts["host"]) or
+            !in_array(strtolower($parts["scheme"]), array("http", "https")))
+            return false;
+
+        $host = trim($parts["host"], "[]");
+        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? array($host) : gethostbynamel($host);
+        if (empty($addresses))
+            return false;
+
+        foreach ($addresses as $address)
+            if (!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) or
+                (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) and (ip2long($address) & 0xFFC00000) == 0x64400000))
+                return false;
+
+        return true;
     }
 
     /**
