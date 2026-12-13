@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Security
+
+- A commenter's website can no longer add markup or script to their name's
+  link. Only http and https addresses are kept and linked, and the link is
+  escaped, which also makes comments already stored safe. Before, any
+  visitor who could comment was able to run script in the browser of
+  everyone who viewed the post once the comment was shown. Websites with
+  other schemes, such as `mailto:` or `ftp:`, are no longer stored or
+  linked, and editing a comment clears one. The name in reply links is
+  escaped too.
+- Comments by visitors who can't use HTML can no longer run script through
+  Markdown. Before, a comment such as `[click](javascript:…)` became a
+  script link, and Markdown Extra's `{…}` attribute blocks could add event
+  handlers such as `onerror`, which ran as soon as the comment was shown,
+  including to an administrator moderating it. After Markdown or Textile,
+  such comments keep only the attributes these need (links, images, titles,
+  footnotes and table layout), and links and images only keep http,
+  https, mailto and relative addresses; `tel:`, `ftp:` and similar links are
+  removed. Textile's inline styles are removed from them too.
+- The session cookie is always HttpOnly, so scripts can't read it, whatever
+  the server's PHP configuration says. Its Secure and SameSite settings
+  still come from PHP's configuration.
+
 ### Fixes
 
 - Model relationships can use `(field)` placeholders for the related model

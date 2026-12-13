@@ -540,6 +540,56 @@
     }
 
     /**
+     * Function: safe_html
+     * Rebuilds the tags in HTML with only the attributes that text markup and
+     * comment HTML need, and only web, mail and relative addresses.
+     *
+     * Parameters:
+     *     $html - The HTML to clean, such as a comment after Markdown or Textile.
+     *
+     * Returns:
+     *     The HTML without event handlers, styles or other attributes, without
+     *     links or sources that use schemes such as javascript:, and with ids
+     *     and classes only for footnotes.
+     */
+    function safe_html($html) {
+        $allowed = array('href', 'src', 'cite', 'alt', 'title', 'id', 'class', 'role', 'lang', 'dir',
+                         'colspan', 'rowspan', 'align', 'start', 'width', 'height');
+        $addresses = array('href', 'src', 'cite');
+
+        return preg_replace_callback('/<([a-z][a-z0-9]*)((?:"[^"]*"|\'[^\']*\'|[^"\'>])*)>|<(?=[a-z])/i', function ($tag) use ($allowed, $addresses) {
+            if (!isset($tag[1]))
+                return '&lt;';
+
+            preg_match_all('/\G[\s\/]*([^\s=\/>"\']+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>"\']*))?/', $tag[2], $attributes, PREG_SET_ORDER);
+
+            $rebuilt = '<'.$tag[1];
+            $seen = array();
+            foreach ($attributes as $attribute) {
+                $name = strtolower($attribute[1]);
+                if (!in_array($name, $allowed, true) or isset($seen[$name]))
+                    continue;
+
+                $seen[$name] = true;
+                $value = html_entity_decode(trim(isset($attribute[2]) ? $attribute[2] : '', '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                if (in_array($name, $addresses, true) and
+                    preg_match('/^([a-z][a-z0-9+.-]*):/i', preg_replace('/[\x00-\x20\x7f]+/', '', $value), $scheme) and
+                    !in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
+                    continue;
+
+                if (($name === 'id' and !preg_match('/^fn[\w:.-]*$/i', $value)) or
+                    ($name === 'class' and !preg_match('/^footnote[\w-]*$/i', $value)))
+                    continue;
+
+                $rebuilt.= ' '.$name.'="'.fix($value, true, true).'"';
+            }
+
+            return $rebuilt.(preg_match('/\/\s*$/', $tag[2]) ? ' />' : '>');
+        }, $html);
+    }
+
+    /**
      * Function: sanitize_input
      * Makes sure no inherently broken ideas such as magic_quotes break our application
      *

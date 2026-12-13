@@ -3,7 +3,7 @@
 namespace Chyrp\Tests;
 
 final class Response {
-    /** @var array<string, string> Lower-cased header names; the last value wins. */
+    /** @var array<string, string[]> Every value of each header, by lower-cased name. */
     private array $headers = [];
 
     public function __construct(
@@ -15,12 +15,19 @@ final class Response {
         foreach (preg_split("/\r?\n/", $raw_headers) as $line)
             if (str_contains($line, ':')) {
                 [$name, $value] = explode(':', $line, 2);
-                $this->headers[strtolower(trim($name))] = trim($value);
+                $this->headers[strtolower(trim($name))][] = trim($value);
             }
     }
 
+    /** The last value of a header. */
     public function header(string $name): ?string {
-        return $this->headers[strtolower($name)] ?? null;
+        $values = $this->headers(strtolower($name));
+        return $values ? end($values) : null;
+    }
+
+    /** @return string[] Every value of a header, such as each Set-Cookie. */
+    public function headers(string $name): array {
+        return $this->headers[strtolower($name)] ?? [];
     }
 
     /** PHP errors, warnings and notices printed into the page. */

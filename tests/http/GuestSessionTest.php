@@ -57,6 +57,13 @@ final class GuestSessionTest extends TestCase {
         $this->assertStringNotContainsString('action=archive', $location);
     }
 
+    public function testSessionCookieIsHttpOnly(): void {
+        $cookies = preg_grep('/^ChyrpSession=/', $this->page($this->guest(), '/')->headers('set-cookie'));
+        $this->assertCount(1, $cookies, 'No session cookie was set.');
+        $cookie = reset($cookies);
+        $this->assertMatchesRegularExpression('/;\s*HttpOnly/i', $cookie, 'The session cookie can be read by scripts.');
+    }
+
     public function testCookieNoticeShowsOnce(): void {
         $client = $this->guest();
         $first = $this->page($client, '/')->body;
