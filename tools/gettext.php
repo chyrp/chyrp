@@ -28,7 +28,7 @@ define("STRING_RE", '(?s:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[
 $root = dirname(__DIR__);
 
 function chyrp_version($root) {
-    if (!preg_match('/define\(\'CHYRP_VERSION\', *"([^"]+)"\)/', file_get_contents($root."/includes/common.php"), $m)) {
+    if (!preg_match('/define\(\'CHYRP_VERSION\', *["\']([^"\']+)["\']\)/', file_get_contents($root."/includes/common.php"), $m)) {
         fwrite(STDERR, "Couldn't read CHYRP_VERSION from includes/common.php.\n");
         exit(1);
     }
