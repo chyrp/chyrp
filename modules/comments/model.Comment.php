@@ -203,7 +203,7 @@
             $new = new self($comment_id);
 
             Trigger::current()->call("add_comment", $new);
-            self::notify(strip_tags($author), $body, $post);
+            self::notify(strip_tags($author), $body, $post, strip_tags($email));
             return $new;
         }
 
@@ -331,16 +331,18 @@
          *     $author - The new comment author
          *     $body - The new comment message
          *     $post - The new comment post ID
+         *     $email - The new comment author's email address
          */
-        static function notify($author, $body, $post) {
+        static function notify($author, $body, $post, $email = "") {
             $post = new Post($post);
             $emails = SQL::current()->select("comments",
                                              "author_email",
                                              array("notify" => 1, "post_id" => $post->id))->fetchAll();
 
-            $list = array();
-            foreach ($emails as $email)
-                $list[] = $email["author_email"];
+            $list = self::recipients(array_column($emails, "author_email"), $email);
+
+            if (empty($list))
+                return;
 
             $config = Config::current();
 
@@ -351,6 +353,31 @@
                                    "Reply-To:".$config->email."\r\n".
                                    "X-Mailer: PHP/".phpversion();
             $sent = email($to, $subject, $message, $headers);
+        }
+
+        /**
+         * Function: recipients
+         * Returns the addresses to notify of a new comment, without blanks, repeats or the comment's own author.
+         *
+         * Parameters:
+         *     $emails - The addresses of commenters who asked to be notified
+         *     $author_email - The new comment author's email address
+         */
+        static function recipients($emails, $author_email) {
+            $skip = array(strtolower(trim($author_email)) => true, "" => true);
+            $list = array();
+
+            foreach ($emails as $email) {
+                $key = strtolower(trim($email));
+
+                if (isset($skip[$key]))
+                    continue;
+
+                $skip[$key] = true;
+                $list[] = trim($email);
+            }
+
+            return $list;
         }
 
         # !! DEPRECATED AFTER 2.0 !!
