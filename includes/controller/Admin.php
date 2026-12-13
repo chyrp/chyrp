@@ -2037,6 +2037,8 @@
             if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
+            if (!preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
+                error(__('Error'), __('No such extension.'));
 
             if ($type == "module" and module_enabled($_GET[$type]))
                 Flash::warning(__("Module already enabled."), "/admin/?action=modules");
@@ -2112,6 +2114,8 @@
             if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
+            if (!preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
+                error(__('Error'), __('No such extension.'));
 
             if ($type == "module" and !module_enabled($_GET[$type]))
                 Flash::warning(__("Module already disabled."), "/admin/?action=modules");
@@ -2154,6 +2158,8 @@
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
 
+            if (!preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(THEMES_DIR.'/'.$_GET['theme']))
+                error(__('Error'), __('No such theme.'));
 
             $config = Config::current();
             $config->set("theme", $_GET['theme']);
@@ -2191,6 +2197,8 @@
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
 
+            if (!preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(ADMIN_THEMES_DIR.'/'.$_GET['theme']))
+                error(__('Error'), __('No such theme.'));
 
             $config = Config::current();
             $config->set("admin_theme", $_GET['theme']);
