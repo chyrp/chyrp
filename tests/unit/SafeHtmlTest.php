@@ -44,9 +44,19 @@ final class SafeHtmlTest extends UnitTestCase {
     }
 
     public function testMarkdownStillWorks(): void {
-        $this->assertSame('<p><a href="https://ok.test/a?b=c&amp;d=e" title="T" id="i" class="c">ok</a></p>',
-                          self::markdown('[ok](https://ok.test/a?b=c&d=e "T"){#i .c}'));
+        $this->assertSame('<p><a href="https://ok.test/a?b=c&amp;d=e" title="T">ok</a></p>',
+                          self::markdown('[ok](https://ok.test/a?b=c&d=e "T")'));
         $this->assertStringContainsString('<a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a>', self::markdown("Foot[^1]\n\n[^1]: note"));
+    }
+
+    public function testIdsAndClassesAreOnlyKeptForFootnotes(): void {
+        $this->assertSame('<p><a href="#c">del</a></p>', self::markdown('[del](#c){.comment_delete_link #comment_delete_123}'));
+        $this->assertSame('<li id="fn:1" class="footnote">x</li>', safe_html('<li id="fn:1" class="footnote">x</li>'));
+    }
+
+    public function testUnclosedTagsBecomeText(): void {
+        $this->assertSame('<p>a</p>&lt;img src=x onerror="alert(1)//', safe_html('<p>a</p><img src=x onerror="alert(1)//'));
+        $this->assertSame('a < b and <br />', safe_html('a < b and <br />'));
     }
 
     public function testTextIsLeftAlone(): void {
