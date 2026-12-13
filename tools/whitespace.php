@@ -78,8 +78,10 @@ if ($diff !== null) {
     $file = null;
     $line = 0;
     $problems = 0;
-    foreach (explode("\n", (string) shell_exec('git diff -U0 --no-color --no-ext-diff '.escapeshellarg($diff).' --')) as $row) {
-        if (preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {
+    foreach (explode("\n", (string) shell_exec('git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($diff).' --')) as $row) {
+        if (strpos($row, 'diff --git ') === 0) {
+            $file = null;
+        } elseif (preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {
             $file = isset($m[1]) ? $m[1] : null;
         } elseif (preg_match('/^@@ -\S+ \+(\d+)/', $row, $m)) {
             $line = (int) $m[1];
