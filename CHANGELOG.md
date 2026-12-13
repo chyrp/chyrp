@@ -8,6 +8,7 @@
   warned that session data couldn't be read, and logging in didn't stick.
 - The Likes module can be enabled on SQLite (#368). Before, it failed with a
   database error.
+- Installing on PostgreSQL no longer stops at the users table (#367).
 
 ## 2.7.7 — 2026-12-13
 
