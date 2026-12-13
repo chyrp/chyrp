@@ -44,7 +44,7 @@
                       "post_attributes.name = 'category_id'",
                       'post_attributes.value = '.Category::sqlconcat(array('categorize.id', "''"))),
                 "`__categorize.name` ASC", array(":url" => url("category/")),
-                NULL, NULL, '__categorize.id')->fetchAll();
+                NULL, NULL, array('__categorize.id', '__categorize.name', '__categorize.clean', '__categorize.show_on_home'))->fetchAll();
         }
 
         static function addCategory($post = array()) {
