@@ -1190,7 +1190,7 @@
     function remove_unsafe_thumbnails() {
         foreach ((array) glob(INCLUDES_DIR."/caches/thumb_*") as $file)
             if (!preg_match("/\.(gif|jpg|png|bmp)$/", $file))
-                echo _f("Removing <code>%s</code>...", array("includes/caches/".basename($file))).
+                echo _f("Removing <code>%s</code>...", array(htmlspecialchars("includes/caches/".basename($file)))).
                      test(@unlink($file));
     }
 
