@@ -9,6 +9,7 @@ use Chyrp\Tests\UnitTestCase;
 final class CommentAuthorLinkTest extends UnitTestCase {
     public static function setUpBeforeClass(): void {
         parent::setUpBeforeClass();
+        require_once __DIR__.'/../src/read_more_stubs.php';
         require_once INCLUDES_DIR.'/class/Model.php';
         require_once realpath(self::ROOT.'/modules/comments/model.Comment.php');
     }
@@ -45,5 +46,19 @@ final class CommentAuthorLinkTest extends UnitTestCase {
         $this->assertSame('Mallory', self::comment('Mallory', 'javascript:alert(1)')->author_link());
         $this->assertSame('Ann &amp; Bob', self::comment('Ann & Bob', '')->author_link());
         $this->assertSame('<a href="https://example.test/">Ann</a>', self::comment('Ann', 'https://example.test/')->author_link());
+    }
+
+    public function testReplyLinkEscapesTheName(): void {
+        \Config::current()->allow_nested_comments = true;
+        $comment = self::comment('x" onmouseover="alert(1)', '');
+        $comment->id = 5;
+        $comment->parent_id = 0;
+
+        ob_start();
+        $comment->reply_link('Reply');
+        $link = ob_get_clean();
+
+        $this->assertStringContainsString('title="Reply to x&quot; onmouseover=&quot;alert(1)"', $link);
+        $this->assertStringNotContainsString('" onmouseover', $link);
     }
 }
