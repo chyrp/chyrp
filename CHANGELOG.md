@@ -31,6 +31,8 @@
   after the upgrade, your server doesn't allow these settings in `.htaccess`
   files: delete `uploads/.htaccess` and `includes/caches/.htaccess` and add
   the rules to your server's configuration instead.
+- The upgrader removes cached thumbnails in `includes/caches/` that aren't
+  images.
 - Check your site for files you didn't put there, and delete them: `.php` and
   other scripts in `uploads/` and `includes/caches/`, and new files anywhere
   Chyrp can write, including the main folder, `includes/` and `themes/`, and
