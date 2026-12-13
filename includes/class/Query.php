@@ -87,12 +87,16 @@
                     }
                     break;
                 case "mysqli":
-                    foreach ($params as $name => $val)
-                        $query = preg_replace("/{$name}([^a-zA-Z0-9_]|$)/",
-                                              str_replace(array("\\", "\$"),
-                                                          array("\\\\", "\\\$"),
-                                                          $this->sql->escape($val))."\\1",
-                                              $query);
+                    if (!empty($params)) {
+                        $names = array_keys($params);
+                        usort($names, function ($a, $b) { return strlen($b) - strlen($a); });
+
+                        $sql = $this->sql;
+                        $query = preg_replace_callback('/(?:'.implode('|', array_map(function ($name) { return preg_quote($name, '/'); }, $names)).
+                                                       ')(?![a-zA-Z0-9_])/',
+                                                       function ($match) use ($params, $sql) { return $sql->escape($params[$match[0]]); },
+                                                       $query);
+                    }
 
                     $this->queryString = $query;
 
