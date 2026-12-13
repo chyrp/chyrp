@@ -18,6 +18,9 @@
   see it, so they could send an administrator a link that acted for them.
 - `upgrade.php` asks for the site's security key before it upgrades. Anyone
   could run it before.
+- The Cacher module no longer caches pages for logged-in visitors, or serves
+  them cached pages. A page cached while someone was logged in, showing
+  their name, edit links and security key, could be served to anyone.
 - The Extension Manager module is removed. When enabled, it let anyone,
   without logging in, make the server download and unpack code from any
   address into `modules/`. It relied on the chyrp.net extension API, which
