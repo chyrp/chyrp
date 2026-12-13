@@ -27,6 +27,9 @@
   is empty with Gravatar off. `user.avatar` now follows the setting too: it
   gives the user's own avatar, else their Gravatar if Gravatar is on, else
   nothing, and uses https.
+- The `gravatar` filter (`email | gravatar(size)`) uses https too, gives
+  nothing with Gravatar turned off, and uses the default image from
+  Settings → Users (#329).
 
 ## 2.7.3 — 2026-12-13
 
