@@ -46,4 +46,15 @@ final class CrossSiteTest extends TestCase {
                   '/admin/?action=change_theme&theme=stardust&hash=wrong'] as $path)
             $this->assertSame(403, $this->admin()->get($path)->status, "$path worked without the security key.");
     }
+
+    public function testAdminLinksWorkWithTheSecurityKey(): void {
+        $admin = $this->admin();
+        $this->assertSame(1, preg_match('/action=change_theme&amp;theme=([a-z0-9_-]+)&amp;hash=([0-9a-f]+)/', $admin->get('/admin/?action=themes')->body, $link),
+                          'The Themes page has no link with the security key.');
+        [, $theme, $hash] = $link;
+
+        $this->assertSame(302, $admin->get("/admin/?action=change_theme&theme=$theme&hash=$hash")->status, 'A link with the security key was refused.');
+        foreach (['%2e%2e', 'no-such-theme', 'x/../'.$theme] as $name)
+            $this->assertNotSame(302, $admin->get("/admin/?action=change_theme&theme=$name&hash=$hash")->status, "Switched to the theme $name.");
+    }
 }
