@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+
+## Description: Switch the local site between MariaDB, PostgreSQL and SQLite
+## Usage: chyrp-db [mysql|pgsql|sqlite] [--fresh]
+## Example: "ddev chyrp-db" shows the current database\n"ddev chyrp-db pgsql" switches to PostgreSQL, installing Chyrp there on first use\n"ddev chyrp-db sqlite --fresh" reinstalls on an empty SQLite database
+
+set -euo pipefail
+
+cd /var/www/html/includes
+
+config=config.yaml.php
+sqlite_dir=/var/www/sqlite
+sqlite_file=$sqlite_dir/chyrp.db
+
+current() {
+    if [ -f "$config" ]; then
+        sed -n 's/^  adapter: *//p' "$config"
+    fi
+}
+
+saved() {
+    for file in config.*.yaml.php; do
+        [ -e "$file" ] || continue
+        file=${file#config.}
+        printf '%s ' "${file%.yaml.php}"
+    done
+}
+
+target=${1:-}
+fresh=${2:-}
+active=$(current)
+
+if [ -z "$target" ]; then
+    echo "Active: ${active:-none}"
+    echo "Saved: $(saved)"
+    exit 0
+fi
+
+case "$target" in
+    mysql|pgsql|sqlite) ;;
+    *) echo "Usage: ddev chyrp-db [mysql|pgsql|sqlite] [--fresh]" >&2; exit 1 ;;
+esac
+
+case "$fresh" in
+    "") ;;
+    --fresh)
+        if [ "$target" = mysql ]; then
+            echo "--fresh works only for pgsql and sqlite; the MariaDB site is the main development site." >&2
+            exit 1
+        fi
+        ;;
+    *) echo "Unknown option: $fresh" >&2; exit 1 ;;
+esac
+
+if [ "$target" = "$active" ] && [ -z "$fresh" ]; then
+    echo "Already on $target."
+    exit 0
+fi
+
+if [ -n "$active" ]; then
+    mv "$config" "config.$active.yaml.php"
+fi
+
+if [ -n "$fresh" ]; then
+    rm -f "config.$target.yaml.php"
+fi
+
+if [ -f "config.$target.yaml.php" ]; then
+    mv "config.$target.yaml.php" "$config"
+    echo "Switched to $target."
+    exit 0
+fi
+
+case "$target" in
+    mysql)
+        db=(host=db username=db password=db database=db)
+        label=MariaDB
+        ;;
+    pgsql)
+        PGPASSWORD=db psql -q -h postgres -U db -d postgres \
+            -c 'DROP DATABASE IF EXISTS db WITH (FORCE)' -c 'CREATE DATABASE db'
+        db=(host=postgres username=db password=db database=db)
+        label=PostgreSQL
+        ;;
+    sqlite)
+        sudo mkdir -p "$sqlite_dir"
+        sudo chown "$(id -u):$(id -g)" "$sqlite_dir"
+        rm -f "$sqlite_file"
+        db=(host= username= password= "database=$sqlite_file")
+        label=SQLite
+        ;;
+esac
+
+args=()
+for field in adapter="$target" "${db[@]}" prefix= "name=Chyrp Relaunch ($label)" description=Local \
+             timezone=Europe/Berlin login=admin password_1=admin password_2=admin email=admin@example.test; do
+    args+=(--data-urlencode "$field")
+done
+
+page=$(curl -sk "${DDEV_PRIMARY_URL}/install.php" "${args[@]}")
+
+if ! grep -q "successfully installed" <<< "$page"; then
+    sed -e 's/<[^>]*>//g' <<< "$page" | grep -v '^\s*$' | tail -20 >&2
+    rm -f "$config"
+    if [ -n "$active" ] && [ -f "config.$active.yaml.php" ]; then
+        mv "config.$active.yaml.php" "$config"
+        echo "The installer didn't finish; still on $active." >&2
+    else
+        echo "The installer didn't finish." >&2
+    fi
+    exit 1
+fi
+
+echo "Installed Chyrp on $label and switched to it (admin / admin)."
+echo "Add sample content with: ddev exec php tools/seed.php --fresh"
