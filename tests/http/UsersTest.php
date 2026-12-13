@@ -91,7 +91,7 @@ final class UsersTest extends TestCase {
                 'full_name' => '', 'bio' => '', 'website' => '', 'group' => $this->groupId('Friend'),
             ]);
             $this->assertSame(302, $response->status);
-            $this->assertSame('0', $this->field($this->exportedUser($login), 'approved'));
+            $this->assertFalse($this->approved($this->exportedUser($login)));
 
             $this->assertStringContainsString('You must be logged in', $client->get('/?action=controls')->body,
                                               'An unapproved user stayed logged in.');
@@ -180,7 +180,7 @@ final class UsersTest extends TestCase {
             $ids[] = $id = $register($login);
 
             $pending = $exported($login);
-            $this->assertStringContainsString('approved: 0', $pending);
+            $this->assertFalse($this->approved($pending));
             $this->assertStringContainsString('group: '.$names['guest_group'], $pending);
             $this->assertMatchesRegularExpression('~token: "?([0-9a-f]{40})~', $pending, "No token stored for $login.");
             preg_match('~token: "?([0-9a-f]{40})~', $pending, $t);
@@ -196,7 +196,7 @@ final class UsersTest extends TestCase {
             $this->assertStringContainsString('action=login', (string) $first->header('location'));
 
             $active = $exported($login);
-            $this->assertStringContainsString('approved: 1', $active, "Activating didn't approve $login.");
+            $this->assertTrue($this->approved($active), "Activating didn't approve $login.");
             $this->assertStringContainsString('group: '.$names['default_group'], $active, "Activating didn't move $login to the default group.");
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, 'The token can be used again.');
 
@@ -281,6 +281,12 @@ final class UsersTest extends TestCase {
         return trim($m[1] ?? '');
     }
 
+    private function approved(string $yaml): bool {
+        $value = $this->field($yaml, 'approved');
+        $this->assertContains($value, ['0', '1', 'false', 'true'], "The exported approval isn't a boolean.");
+        return in_array($value, ['1', 'true'], true);
+    }
+
     private function fillProfile(string $login, string $password, string $token): void {
         $png = tempnam(sys_get_temp_dir(), 'chyrp');
         file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
@@ -313,7 +319,7 @@ final class UsersTest extends TestCase {
 
             $after = $this->exportedUser($login);
             $this->assertSame('Member', $this->field($after, 'group'), "Edit User didn't change the group.");
-            $this->assertSame('0', $this->field($after, 'approved'), "Edit User didn't take the approval away.");
+            $this->assertFalse($this->approved($after), "Edit User didn't take the approval away.");
             $this->assertSame($this->field($before, 'avatar'), $this->field($after, 'avatar'), 'Edit User changed the avatar.');
         } finally {
             $this->deleteUser($id);
