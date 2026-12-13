@@ -528,17 +528,19 @@ final class UsersTest extends TestCase {
         $group = $this->createGroup($group_name, ['view_site', 'edit_user', 'delete_user']);
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, $group_name, true, $password);
+        try {
+            $id = $this->createUser($login, $group_name, true, $password);
 
-        $client = $this->login($login, $password);
-        $response = $client->post('/admin/?action=destroy_user', [
-            'id' => (string) $id, 'hash' => $this->hash($client, "/admin/?action=delete_user&id=$id"),
-            'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete',
-        ]);
-        $this->assertSame(302, $response->status);
-        $this->assertStringNotContainsString(">$login</a>", $this->page($this->admin(), '/admin/?action=manage_users')->body,
-                                             "$login couldn't delete their own account.");
-
-        $this->deleteGroup($group);
+            $client = $this->login($login, $password);
+            $response = $client->post('/admin/?action=destroy_user', [
+                'id' => (string) $id, 'hash' => $this->hash($client, "/admin/?action=delete_user&id=$id"),
+                'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertStringNotContainsString(">$login</a>", $this->page($this->admin(), '/admin/?action=manage_users')->body,
+                                                 "$login couldn't delete their own account.");
+        } finally {
+            $this->deleteGroup($group);
+        }
     }
 }
