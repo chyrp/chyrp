@@ -17,6 +17,8 @@
 - With the Categorize module enabled, pages load on PostgreSQL (#383).
 - The Likes module can be enabled again on PostgreSQL after being disabled
   (#372).
+- The archive's year and month list works on PostgreSQL and on MySQL with
+  `ONLY_FULL_GROUP_BY`, MySQL's default (#201).
 
 ## 2.7.7 — 2026-12-13
 
