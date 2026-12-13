@@ -540,6 +540,31 @@
     }
 
     /**
+     * Function: same_origin
+     * Checks that a request comes from a page of this site, going by its Origin
+     * or, without one, its Referer.
+     *
+     * Returns:
+     *     @false@ if the request names another host or an opaque origin, @true@
+     *     otherwise, including when it names none (requests not made by a page).
+     */
+    function same_origin() {
+        foreach (array('HTTP_ORIGIN', 'HTTP_REFERER') as $header) {
+            if (!isset($_SERVER[$header]) or $_SERVER[$header] === '')
+                continue;
+
+            $host = parse_url($_SERVER[$header], PHP_URL_HOST);
+            $port = parse_url($_SERVER[$header], PHP_URL_PORT);
+            if (!is_string($host) or $host === '' or !isset($_SERVER['HTTP_HOST']))
+                return false;
+
+            return strtolower($host.($port ? ':'.$port : '')) === strtolower($_SERVER['HTTP_HOST']);
+        }
+
+        return true;
+    }
+
+    /**
      * Function: safe_html
      * Rebuilds the tags in HTML with only the attributes that text markup and
      * comment HTML need, and only web, mail and relative addresses.

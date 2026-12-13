@@ -1,6 +1,9 @@
 <?php
     require "common.php";
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' and !same_origin())
+        show_403(__('Access Denied'), __('This request came from another site.'));
+
     if (!$visitor->group->can("add_post"))
         show_403(__("Access Denied"), __("You do not have sufficient privileges to create posts."));
 
