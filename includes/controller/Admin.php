@@ -638,6 +638,10 @@
 
             $approved = (isset($_POST['approved'])) ? 1 : 0;
 
+            if (!$approved and $user->id == $visitor->id)
+                Flash::warning(__("You can't deactivate your own account."),
+                               "/admin/?action=edit_user&id=".$user->id);
+
             $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
 
             if ($_POST['id'] == $visitor->id)

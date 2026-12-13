@@ -636,9 +636,14 @@
 
                 if (!User::authenticate($_POST['login'], $_POST['password']))
                     Flash::warning(__("Incorrect username and/or password, please try again."));
+                else {
+                    $user = new User(array("login" => $_POST['login']));
+
+                    if (!$user->approved)
+                        Flash::warning(__("Your account isn't active yet."));
+                }
 
                 if (!Flash::exists("warning")) {
-                    $user = new User(array("login" => $_POST['login']));
                     $_SESSION['user_id'] = $user->id;
 
                     if (!isset($redirect)) {
