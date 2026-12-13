@@ -19,6 +19,8 @@
   (#372).
 - The archive's year and month list works on PostgreSQL and on MySQL with
   `ONLY_FULL_GROUP_BY`, MySQL's default (#201).
+- The Dropbox module no longer stops PHP when it's enabled on Linux (#380).
+  Dropbox has shut down the API it uses, so it still can't fetch posts.
 
 ## 2.7.7 — 2026-12-13
 
