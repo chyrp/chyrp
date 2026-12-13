@@ -7,7 +7,7 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Importing posts with their comments from a Chyrp export and a WordPress WXR
- * file. The Comments module is enabled for each test and disabled again
+ * file, and users from a Chyrp users.yaml export. The Comments module is enabled for each test and disabled again
  * afterwards if it wasn't enabled before; its table stays.
  */
 final class ImportTest extends TestCase {
@@ -171,6 +171,52 @@ final class ImportTest extends TestCase {
             $this->assertStringNotContainsString("Held comment $token", $post->body, 'The unapproved comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
+        }
+    }
+
+    public function testChyrpUsersImportKeepsTheirFieldsAndPassword(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $hash = password_hash($password, PASSWORD_BCRYPT);
+        $yaml = <<<YAML
+            ---
+            $login:
+              password: '$hash'
+              email: $login@example.test
+              full_name: Imported $login
+              bio: Bio of $login
+              website: http://$login.example.test/
+              avatar: ""
+              approved: 1
+              joined_at: 2015-03-04 05:06:07
+              group: Friend
+            YAML;
+
+        $response = $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
+        ]);
+        $this->assertImported($response, 'Chyrp');
+
+        $list = $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body;
+        preg_match('~<tr id="user_(\d+)"[^>]*>((?:(?!</tr>).)*\('.$login.'\)(?:(?!</tr>).)*)</tr>~s', $list, $row);
+        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
+        $id = (int) $row[1];
+
+        try {
+            $this->assertStringContainsString('2015-03-04', $row[2], "The imported user's join date wasn't kept.");
+
+            $form = $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body;
+            $this->assertMatchesRegularExpression('~<option value="\d+" selected="selected">Friend</option>~', $form,
+                                                  "The imported user isn't in the Friend group.");
+            $this->assertMatchesRegularExpression("~<textarea[^>]*name=\"bio\"[^>]*>Bio of $login</textarea>~", $form,
+                                                  "The imported user's bio wasn't kept.");
+            $this->assertMatchesRegularExpression("~<input[^>]*name=\"website\" value=\"http://$login\\.example\\.test/\"~", $form,
+                                                  "The imported user's website wasn't kept.");
+
+            $this->login($login, $password);
+        } finally {
+            $this->deleteUser($id);
         }
     }
 
