@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Pingbacks from pages served over `https://` are accepted (#361). Before,
+  they always failed because the source address was mangled.
+
 ## 2.7.6 — 2026-12-13
 
 ### Security
