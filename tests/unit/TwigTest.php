@@ -92,6 +92,15 @@ final class TwigTest extends UnitTestCase
         $this->assertSame("ab", self::render('${ "a" ~ "b" }'));
     }
 
+    public function testTagsAndExpressionsCanSpanLines(): void
+    {
+        $context = ["a" => true, "b" => true, "name" => "ann", "xs" => [1, 2]];
+
+        $this->assertSame("yes", self::render("{% if a\n   and b %}yes{% endif %}", $context));
+        $this->assertSame("ANN", self::render("\${ name\n  | upper\n}", $context));
+        $this->assertSame("1, 2", self::render("{% for x in\n    xs %}\$x{% if not loop.last %}, {% endif %}{% endfor %}", $context));
+    }
+
     public function testIfElseifElse(): void
     {
         $template = '{% if a %}A{% elseif b %}B{% else %}C{% endif %}';
@@ -181,6 +190,7 @@ final class TwigTest extends UnitTestCase
             "unknown directive" =>  ["a\nb\n{% endif %}", "unknown directive", 3],
             "after a comment" =>    ["{# one\ntwo #}\n{% for x in %}", "unexpected token", 3],
             "unclosed comment" =>   ["a\n{# never closed", "unclosed comment", 2],
+            "after a long tag" =>   ["{% if a\nand b\n%}\n{% endif %}{% endif %}", "unknown directive", 4],
         ];
     }
 
