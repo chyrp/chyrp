@@ -225,6 +225,50 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testChyrpUsersImportKeepsAvatarAndApproval(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $yaml = <<<YAML
+            ---
+            $login:
+              password: '\$2y\$10\$abcdefghijklmnopqrstuuJn9b5pEtgcM1dFVrVu4cy8lDsIjQ3pG'
+              email: $login@example.test
+              full_name: Imported $login
+              bio: ""
+              website: ""
+              avatar: portrait-$login.png
+              approved: 0
+              joined_at: 2015-03-04 05:06:07
+              group: Friend
+            YAML;
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
+        ]), 'Chyrp');
+
+        preg_match('~<tr id="user_(\d+)"[^>]*>(?:(?!</tr>).)*\('.$login.'\)~s',
+                   $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
+        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
+        $id = (int) $row[1];
+
+        try {
+            $this->assertMatchesRegularExpression('~<input[^>]*id="approved"(?![^>]*checked)[^>]*/>~',
+                                                  $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body,
+                                                  'The unapproved imported user was approved.');
+
+            $zip = tempnam(sys_get_temp_dir(), 'chyrp');
+            file_put_contents($zip, $this->admin()->post('/admin/?action=export', ['users' => 'on', 'filter_users' => $login])->body);
+            $archive = new \ZipArchive();
+            $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
+            $users = (string) $archive->getFromName('users.yaml');
+            $archive->close();
+            unlink($zip);
+            $this->assertStringContainsString("portrait-$login.png", $users, "The imported user's avatar wasn't kept.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testWordPressImportKeepsCommentsOnTheirPost(): void {
         $title = self::marker('WordPress import');
         $token = self::token($title);

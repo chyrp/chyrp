@@ -994,7 +994,8 @@
                     $posts_atom.= '        <content>'."\r";
 
                     foreach ($post->attributes as $key => $val)
-                        $posts_atom.= '            <'.$key.'>'.fix($val).'</'.$key.'>'."\r";
+                        if ($key != 'pending_trackbacks')
+                            $posts_atom.= '            <'.$key.'>'.fix($val).'</'.$key.'>'."\r";
 
                     $posts_atom.= '        </content>'."\r";
 
@@ -1203,8 +1204,8 @@
                                           $user['full_name'],
                                           $user['bio'],
                                           $user['website'],
-                                          null,
-                                          true,
+                                          isset($user['avatar']) ? $user['avatar'] : null,
+                                          isset($user['approved']) ? (bool) $user['approved'] : true,
                                           $group,
                                           $user['joined_at'],
                                           false);

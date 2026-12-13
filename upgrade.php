@@ -1225,6 +1225,19 @@
     }
 
     /**
+     * Function: add_posts_index
+     * Adds the index that finds due scheduled posts, which are now looked for on every front-end request.
+     */
+    function add_posts_index() {
+        if (!SQL::current()->query('SELECT status, created_at FROM __posts LIMIT 1'))
+            return;
+
+        $added = add_posts_status_index();
+        if ($added !== null)
+            echo __('Adding an index on the status and date of posts...').test($added);
+    }
+
+    /**
      * Function: fix_session_owners
      * Stores the owner of logged-in sessions that were saved without one.
      */
@@ -1511,6 +1524,8 @@
         fix_session_owners();
 
         clean_user_websites();
+
+        add_posts_index();
 
         Config::fallback('locale', 'en_US');
         Config::fallback('theme', 'stardust');

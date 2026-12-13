@@ -205,7 +205,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
+            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
             if (isset($clean) and !isset($url))
                 $url = self::check_url($clean);
@@ -245,20 +245,10 @@
 
             $post = new self($id, array("drafts" => true));
 
-            if ($trackbacks !== "") {
-                $trackbacks = explode(",", $trackbacks);
-                $trackbacks = array_map("trim", $trackbacks);
-                $trackbacks = array_map("strip_tags", $trackbacks);
-                $trackbacks = array_unique($trackbacks);
-                $trackbacks = array_diff($trackbacks, array(""));
-
-                foreach ($trackbacks as $url)
-                    trackback_send($post, $url);
-            }
-
-            if (Config::current()->send_pingbacks and $pingbacks)
-                foreach ($values as $key => $value)
-                    send_pingbacks($value, $post);
+            if ($post->status == 'public')
+                $post->send_pings($trackbacks, $pingbacks);
+            elseif (trim($trackbacks) !== '')
+                $sql->insert('post_attributes', array('post_id' => $id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
 
             $post->redirect = isset($_POST['bookmarklet']) ? url("/admin/?action=bookmarklet&done") : $post->url() ;
 
@@ -315,7 +305,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
+            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
             if ($url != $this->url) # If they edited the slug, the clean URL should change too.
                 $clean = $url;
@@ -353,7 +343,78 @@
                                        "name" => $name,
                                        "value" => $this->$name = $value));
 
+            $trackbacks = (isset($_POST['trackbacks']) and is_string($_POST['trackbacks'])) ? trim($_POST['trackbacks']) : null ;
+            if (isset($trackbacks)) {
+                $sql->delete('post_attributes', array('post_id' => $this->id, 'name' => 'pending_trackbacks'));
+                if ($trackbacks !== '')
+                    $sql->insert('post_attributes', array('post_id' => $this->id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
+            }
+
+            if ($old->status != 'public' and $status == 'public')
+                self::send_pending_pings($this->id);
+            elseif ($status == 'public' and !empty($trackbacks))
+                self::send_pending_pings($this->id, false);
+
             $trigger->call("update_post", $this, $old, $options);
+        }
+
+        /**
+         * Function: publish_scheduled
+         * Makes scheduled posts whose time has come public, and sends their pings.
+         */
+        static function publish_scheduled() {
+            $sql = SQL::current();
+            $due = $sql->select('posts', 'id', array('created_at <=' => datetime(), 'status' => 'scheduled'));
+            if (!$due)
+                return;
+
+            foreach ($due->fetchAll() as $post) {
+                $published = $sql->update('posts', array('id' => $post['id'], "status = 'scheduled'"), array('status' => 'public'));
+                if ($published and $published->affected())
+                    self::send_pending_pings($post['id']);
+            }
+        }
+
+        /**
+         * Function: send_pending_pings
+         * Sends the trackbacks a public post is waiting to send and, unless told not to, its pingbacks.
+         *
+         * Parameters:
+         *     $post_id - The post's ID.
+         *     $pingbacks - Send pingbacks too?
+         */
+        static function send_pending_pings($post_id, $pingbacks = true) {
+            unset(Model::$caches['post'][$post_id]);
+            $post = new self($post_id, array('drafts' => true));
+            if ($post->no_results or $post->status != 'public')
+                return;
+
+            $trackbacks = isset($post->attributes['pending_trackbacks']) ? $post->attributes['pending_trackbacks'] : '' ;
+            SQL::current()->delete('post_attributes', array('post_id' => $post->id, 'name' => 'pending_trackbacks'));
+            $post->send_pings($trackbacks, $pingbacks);
+        }
+
+        /**
+         * Function: send_pings
+         * Sends trackbacks to the given addresses and, if pingbacks are turned on, pingbacks to the addresses in the
+         * post's fields. Does nothing unless the post is public.
+         *
+         * Parameters:
+         *     $trackbacks - Comma-separated trackback addresses.
+         *     $pingbacks - Send pingbacks?
+         */
+        public function send_pings($trackbacks = '', $pingbacks = true) {
+            if ($this->no_results or $this->status != 'public')
+                return;
+
+            $urls = array_diff(array_unique(array_map('strip_tags', array_map('trim', explode(',', (string) $trackbacks)))), array(''));
+            foreach ($urls as $url)
+                trackback_send($this, $url);
+
+            if (Config::current()->send_pingbacks and $pingbacks)
+                foreach ($this->attributes as $name => $value)
+                    if ($name != 'pending_trackbacks' and is_string($value))
+                        send_pingbacks($value, $this);
         }
 
         /**

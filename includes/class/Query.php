@@ -171,6 +171,17 @@
         }
 
         /**
+         * Function: affected
+         * Returns the number of rows the query changed.
+         */
+        public function affected() {
+            if ($this->sql->method == 'mysqli')
+                return $this->db->affected_rows;
+
+            return ($this->query instanceof PDOStatement) ? $this->query->rowCount() : 0 ;
+        }
+
+        /**
          * Function: fetchAll
          * Returns an array of every result.
          */

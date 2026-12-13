@@ -105,7 +105,7 @@
                                 <a href="{% admin "help&id=trackbacks" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
                             </label>
 
-                            <input class="text" type="text" name="trackbacks" value="" id="trackbacks" />
+                            <input class="text" type="text" name="trackbacks" value="${ post.pending_trackbacks | escape }" id="trackbacks" />
                         </p>
                         {% for field in options %}
                         <p>

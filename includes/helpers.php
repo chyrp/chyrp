@@ -580,6 +580,48 @@
     }
 
     /**
+     * Function: add_posts_status_index
+     * Adds the index that finds scheduled posts that are due, unless it's there already.
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
+     */
+    function add_posts_status_index() {
+        $sql = SQL::current();
+        $name = $sql->prefix.'posts_status_created_at';
+
+        if ($sql->adapter == 'mysql') {
+            $found = $sql->query('SHOW INDEX FROM __posts WHERE Key_name = :name', array(':name' => $name));
+            if ($found and $found->fetch())
+                return null;
+
+            return (bool) $sql->query('CREATE INDEX '.$name.' ON __posts (status, created_at)');
+        }
+
+        return (bool) $sql->query('CREATE INDEX IF NOT EXISTS '.$name.' ON __posts (status, created_at)');
+    }
+
+    /**
+     * Function: pingback_source
+     * Returns a pingback's source address with http:// added when it has no scheme, or @false@ unless it is an
+     * http or https address with a host.
+     *
+     * Parameters:
+     *     $url - The source address.
+     */
+    function pingback_source($url) {
+        $url = trim((string) $url);
+        if (!preg_match('~^[a-z][a-z0-9+.-]*://~i', $url))
+            $url = 'http://'.ltrim($url, '/');
+
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        if (!in_array($scheme, array('http', 'https')) or !parse_url($url, PHP_URL_HOST))
+            return false;
+
+        return $scheme.substr($url, strpos($url, ':'));
+    }
+
+    /**
      * Function: web_address
      * Returns a web address as an http or https URL, adding http:// when it has no scheme, or an empty string if it
      * isn't a plain http or https address.
@@ -848,8 +890,10 @@
         if (!empty($target["query"])) $target["query"] = "?".$target["query"];
         if (empty($target["port"])) $target["port"] = 80;
 
-        $connect = fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $target['port']);
+        $connect = @fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $target['port'], $errno, $errstr, 3);
         if (!$connect) return false;
+
+        stream_set_timeout($connect, 3);
 
         $config = Config::current();
         $query = "url=".rawurlencode($post->url())."&".
@@ -912,6 +956,8 @@
         # Connect
         $connect = @fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $port, $errno, $errstr, 2);
         if (!$connect) return false;
+
+        stream_set_timeout($connect, 3);
 
         # Send the GET headers
         fwrite($connect, "GET $path HTTP/1.1\r\n");
