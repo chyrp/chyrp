@@ -9,6 +9,8 @@
 - The last account that can manage users can no longer be deleted (#298).
   Before, an admin could delete their own account and leave the site with
   nobody able to manage users.
+- Loading posts, pages, users, groups and attachments no longer raises
+  "dynamic property" deprecation notices on PHP 8.2 and later (#336).
 
 ## 2.7.8 — 2026-12-14
 
