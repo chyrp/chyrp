@@ -328,7 +328,8 @@
                 return new IXR_Error(500, __("You don't have permission to edit this post."));
 
             # Enforce post status when necessary
-            if (!$user->group->can('edit_own_post', 'edit_post'))
+            if (!$user->group->can('edit_post') and
+                !($user->group->can('edit_own_post') and $post->user_id == $user->id))
                 $status = 'draft';
             else if ($post->status !== 'public' and $post->status !== 'draft')
                 $status = $post->status;

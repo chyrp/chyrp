@@ -97,6 +97,36 @@ final class XmlRpcTest extends TestCase
         $this->assertSame("16", (string) $code[0], "The pingback fetched http://127.0.0.1/: ".$response->body);
     }
 
+    public function testEditPostOnlyPublishesForUsersWhoMayEditPublishedPosts(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test editors $token", ["view_site", "view_draft", "edit_draft", "edit_own_post"]);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test editors $token", true, $password);
+        $title = self::marker("xmlrpc draft");
+        $id = $this->createPost($title, "Someone else's draft.", "draft");
+
+        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.editPost</methodName><params>".
+               "<param><value><string>$id</string></value></param>".
+               "<param><value><string>chyrp-test-$token</string></value></param>".
+               "<param><value><string>$password</string></value></param>".
+               "<param><value><struct>".
+               "<member><name>title</name><value><string>".htmlspecialchars($title)."</string></value></member>".
+               "<member><name>description</name><value><string>Published?</string></value></member>".
+               "</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>";
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+
+        $row = '~<tr id="post_'.$id.'"[^>]*>\s*<td class="main"><a [^>]*>[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~';
+        preg_match($row, $this->page($this->admin(), "/admin/?action=manage_posts")->body, $m);
+
+        $this->deletePost($id);
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->assertStringNotContainsString("<fault>", $response->body, "The edit was refused: ".$response->body);
+        $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
+        $this->assertSame("Draft", trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
+    }
+
     public function testListMethods(): void
     {
         $methods = array_map("strval", $this->call("system.listMethods")->xpath("//string"));
