@@ -11,6 +11,7 @@
 - Installing on PostgreSQL no longer stops at the users table (#367).
 - On PostgreSQL, modules with their own tables (Attachments, Comments,
   Categorize, Likes) can be enabled again after being disabled (#375).
+- The Categorize module can be enabled on PostgreSQL (#376).
 
 ## 2.7.7 — 2026-12-13
 
