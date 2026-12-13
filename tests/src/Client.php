@@ -9,6 +9,9 @@ final class Client
 {
     private \CurlHandle $curl;
 
+    /** @var string[] Headers sent with every request. */
+    private array $headers = [];
+
     public function __construct(private string $base)
     {
         $this->base = rtrim($base, "/");
@@ -46,23 +49,10 @@ final class Client
                                    "CURLOPT_HTTPHEADER" => ["Content-Type: $contentType"]]);
     }
 
-    /** Puts a cookie in this client's jar, as if someone had planted it in the browser. */
+    /** Sends this cookie with every request, as if someone had planted it in the browser. */
     public function plantCookie(string $name, string $value): void
     {
-        $host = parse_url($this->base, PHP_URL_HOST);
-        curl_setopt($this->curl, CURLOPT_COOKIELIST, "Set-Cookie: $name=$value; domain=$host; path=/");
-    }
-
-    /** @return string[] The values of every cookie with this name in the jar. */
-    public function cookies(string $name): array
-    {
-        $values = [];
-        foreach (curl_getinfo($this->curl, CURLINFO_COOKIELIST) as $line) {
-            $fields = explode("\t", $line);
-            if (($fields[5] ?? null) === $name)
-                $values[] = $fields[6] ?? "";
-        }
-        return $values;
+        $this->headers[] = "Cookie: $name=$value";
     }
 
     /** Follows a redirect response with a GET, as a browser would after a form POST. */
@@ -79,7 +69,9 @@ final class Client
     {
         $url = $this->url($path);
         # Reset per-request options left over from a previous request.
-        curl_setopt_array($this->curl, [CURLOPT_URL => $url, CURLOPT_HTTPGET => true, CURLOPT_HTTPHEADER => []]);
+        curl_setopt_array($this->curl, [CURLOPT_URL => $url, CURLOPT_HTTPGET => true,
+                                        CURLOPT_HTTPHEADER => array_merge($this->headers, $options["CURLOPT_HTTPHEADER"] ?? [])]);
+        unset($options["CURLOPT_HTTPHEADER"]);
         foreach ($options as $name => $value)
             curl_setopt($this->curl, constant($name), $value);
 

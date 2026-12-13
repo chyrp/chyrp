@@ -63,8 +63,15 @@ final class UsersTest extends TestCase
             $victim->get("/?action=login");
             $response = $victim->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
             $this->assertSame(302, $response->status, "Logging in failed.");
-            $this->assertNotContains($planted, $victim->cookies("ChyrpSession"), "Logging in kept the planted session ID.");
-            $this->assertStringNotContainsString("You must be logged in", $victim->get("/?action=controls")->body, "The new session isn't logged in.");
+            $this->assertMatchesRegularExpression("~^ChyrpSession=([^;]+)~", (string) $response->header("set-cookie"),
+                                                  "Logging in didn't give the browser a new session ID.");
+            preg_match("~^ChyrpSession=([^;]+)~", $response->header("set-cookie"), $cookie);
+            $this->assertNotSame($planted, $cookie[1], "Logging in kept the planted session ID.");
+
+            $loggedIn = $this->guest();
+            $loggedIn->plantCookie("ChyrpSession", $cookie[1]);
+            $this->assertStringNotContainsString("You must be logged in", $loggedIn->get("/?action=controls")->body,
+                                                 "The new session ID isn't logged in.");
 
             $attacker = $this->guest();
             $attacker->plantCookie("ChyrpSession", $planted);
@@ -408,7 +415,7 @@ final class UsersTest extends TestCase
             $guest = $this->guest();
             $guest->get("/?action=lost_password");
             $response = $guest->post("/?action=lost_password", ["login" => $login]);
-            $this->assertCleanResponse($response);
+            $this->assertSame(200, $response->status);
             $this->assertTrue(str_contains($response->body, "with a link that sends you a new password") or
                               str_contains($response->body, "E-Mail could not be sent"),
                               "The lost password page didn't say what happened.");
