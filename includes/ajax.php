@@ -124,6 +124,10 @@
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
 
+            if (!isset($_POST['extension']) or !is_string($_POST['extension']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['extension']) or
+                !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_POST['extension']))
+                exit('{ "notifications": ["'.__('No such extension.').'"] }');
+
             if (($type == "module" and module_enabled($_POST['extension'])) or
                 ($type == "feather" and feather_enabled($_POST['extension'])))
                 exit("{ \"notifications\": [] }");
