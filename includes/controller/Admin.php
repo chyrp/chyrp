@@ -1605,8 +1605,6 @@
             while ($post = $result->fetch_assoc())
                 $posts[$post["ID"]] = $post;
 
-            $mysqli->close();
-
             foreach ($posts as $post) {
                 $regexp_url = preg_quote($_POST['media_url'], "/");
                 if (!empty($_POST['media_url']) and
@@ -1640,8 +1638,10 @@
                                       "",
                                       false);
 
-                $trigger->call("import_textpattern_post", $post, $new_post);
+                $trigger->call("import_textpattern_post", $post, $new_post, $mysqli);
             }
+
+            $mysqli->close();
 
             Flash::notice(__("TextPattern content successfully imported!"), "/admin/?action=import");
         }
@@ -1705,8 +1705,6 @@
             while ($post = $result->fetch_assoc())
                 $posts[$post["entry_id"]] = $post;
 
-            $mysqli->close();
-
             foreach ($posts as $post) {
                 $body = $post["entry_text"];
 
@@ -1744,12 +1742,14 @@
                                           $post["entry_modified_on"],
                                           "",
                                           false);
-                    $trigger->call("import_movabletype_post", $post, $new_post, $link);
+                    $trigger->call("import_movabletype_post", $post, $new_post, $mysqli);
                 } elseif (@$post["entry_class"] == "page") {
                     $new_page = Page::add($post["entry_title"], $body, null, 0, true, 0, $clean, Page::check_url($clean));
-                    $trigger->call("import_movabletype_page", $post, $new_page, $link);
+                    $trigger->call("import_movabletype_page", $post, $new_page, $mysqli);
                 }
             }
+
+            $mysqli->close();
 
             Flash::notice(__("MovableType content successfully imported!"), "/admin/?action=import");
         }
