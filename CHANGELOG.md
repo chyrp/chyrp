@@ -11,6 +11,8 @@
   nobody able to manage users.
 - Loading posts, pages, users, groups and attachments no longer raises
   "dynamic property" deprecation notices on PHP 8.2 and later (#336).
+- Posts, pages and comments no longer raise "implicitly nullable"
+  deprecation notices on PHP 8.4 and later (#409).
 
 ## 2.7.8 — 2026-12-14
 
