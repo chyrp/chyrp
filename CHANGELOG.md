@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Changing a password ends the account's other sessions, so anyone else
+  logged in as that user is logged out. This covers User Controls, Edit
+  User and Lost Password links; the session that made the change stays
+  logged in.
+
 ## 2.7.3 — 2026-12-13
 
 ### Security
