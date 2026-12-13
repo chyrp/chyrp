@@ -22,7 +22,7 @@
             parent::grab($this, $comment_id, $options);
 
             if ($this->no_results)
-                return false;
+                return;
 
             $this->body_unfiltered = $this->body;
             $group = ($this->user_id and !$this->user->no_results) ?

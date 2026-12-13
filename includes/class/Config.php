@@ -16,7 +16,7 @@
          */
         private function __construct() {
             if (!file_exists(INCLUDES_DIR."/config.yaml.php"))
-                return false;
+                return;
 
             $contents = str_replace("<?php header(\"Status: 403\"); exit(\"Access denied.\"); ?>\n",
                                     "",
