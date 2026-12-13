@@ -39,4 +39,11 @@ final class CrossSiteTest extends TestCase {
         $client->sendHeader('Origin: null');
         $this->assertSame(403, $client->post('/?action=login', ['login' => 'x', 'password' => 'y', 'submit' => '1'])->status);
     }
+
+    public function testAdminLinksNeedTheSecurityKey(): void {
+        foreach (['/admin/?action=change_theme&theme=stardust', '/admin/?action=change_admin_theme&theme=default',
+                  '/admin/?action=enable&feather=text', '/admin/?action=disable&feather=text',
+                  '/admin/?action=change_theme&theme=stardust&hash=wrong'] as $path)
+            $this->assertSame(403, $this->admin()->get($path)->status, "$path worked without the security key.");
+    }
 }
