@@ -5,7 +5,7 @@
      * Chyrp - A Lightweight Blogging Engine
      *
      * Version:
-     *     v2.6.2
+     *     v2.6.3
      *
      * License:
      *     Modified MIT (See COPYING)
@@ -16,7 +16,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', "2.6.2");
+    define('CHYRP_VERSION', "2.6.3");
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?

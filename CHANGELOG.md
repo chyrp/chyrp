@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.6.3 — 2026-12-13
 
 ### Audio posts
 
