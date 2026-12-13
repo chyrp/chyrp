@@ -540,6 +540,32 @@
     }
 
     /**
+     * Function: safe_links
+     * Removes link and source attributes whose address isn't a web or mail
+     * address, such as javascript: links that markup like Markdown can create.
+     *
+     * Parameters:
+     *     $html - The HTML to clean.
+     *
+     * Returns:
+     *     The HTML with only relative, http, https and mailto addresses left.
+     */
+    function safe_links($html) {
+        return preg_replace_callback('/<[a-z][^>]*>/i', function ($tag) {
+            return preg_replace_callback('/\s(?:href|src|action|formaction|xlink:href|background|poster|data)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]*)/i', function ($attribute) {
+                $address = html_entity_decode(trim($attribute[1], '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $address = preg_replace('/[\x00-\x20\x7f]+/', '', $address);
+
+                if (!preg_match('/^([a-z][a-z0-9+.-]*):/i', $address, $scheme) or
+                    in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
+                    return $attribute[0];
+
+                return '';
+            }, $tag[0]);
+        }, $html);
+    }
+
+    /**
      * Function: sanitize_input
      * Makes sure no inherently broken ideas such as magic_quotes break our application
      *
