@@ -107,6 +107,12 @@ The repository includes a [DDEV](https://ddev.com) configuration (PHP 8.6, nginx
 
 Then open the site DDEV shows (for example `https://chyrp-relaunch.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
 
+To fill the site with sample content for development, run:
+
+    ddev exec php tools/seed.php --fresh
+
+This enables every feather and the modules that work without outside services, and adds a small group blog: posts of every type, pages and sub-pages, drafts, private, members-only and scheduled posts, several authors, categories, tags, threaded comments and likes. `--fresh` deletes all posts, pages, comments and likes first; without it the seed refuses to run on a site that already has posts. The sample users' password is in `tools/seed.php`.
+
 ## Commands
 
 | Command | What it does |
@@ -117,6 +123,7 @@ Then open the site DDEV shows (for example `https://chyrp-relaunch.ddev.site`) a
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
 | `composer run gettext` | Regenerate the translation templates (`locale/en_US.pot`). |
 | `composer run triggers` | Regenerate `triggers_list`, the list of triggers and filters. |
+| `composer run seed` | Fill the site with sample content (see above; run it where the database is reachable, e.g. `ddev composer run seed -- --fresh`). |
 | `composer release` | Build and verify the release archives in `dist/`. |
 | `composer publish` | Release a new version on GitHub (see below). |
 

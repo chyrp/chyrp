@@ -1355,6 +1355,22 @@
     }
 
     /**
+     * Function: is_upload_name
+     * Checks that a file name names a file directly inside the uploads directory.
+     *
+     * Parameters:
+     *     $name - The file name.
+     *
+     * Returns:
+     *     @true@ for a plain file name, @false@ for anything with a directory part,
+     *     an empty name, "." or "..", or a value that isn't a string.
+     */
+    function is_upload_name($name) {
+        return is_string($name) and $name !== "" and $name !== "." and $name !== ".." and
+               strpbrk($name, "/\\\0") === false;
+    }
+
+    /**
      * Function: uploaded
      * Returns a URL to an uploaded file.
      *

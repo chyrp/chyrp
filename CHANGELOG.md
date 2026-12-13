@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.6.4 — 2026-12-13
+
+### Security
+
+- Audio, Photo and File posts can no longer be used to delete files outside
+  the uploads folder. A user who could write posts was able to make Chyrp
+  delete other files on the server, such as its configuration.
+
+### Fixes
+
+- Stardust shows File posts: the title, a download link with the file's name
+  and size, and the caption. Pages listing a File post used to show an error
+  page instead.
+- Chat posts show their dialogue as a conversation again, one line per speaker,
+  instead of a single paragraph; pages that list posts no longer show PHP
+  warnings because of them.
+- Quote posts in Stardust show their source again.
+- With the Read More module, a post with `<!--more-->` no longer stops the
+  front page, archives and other post lists with an error; it's cut at the
+  marker with a "Read More" link again.
+- Pages with "Public" or "Show in pages list" unticked can be created again;
+  on current MySQL and MariaDB they failed with a database error.
+- Users added under Users → New User get the group and "Approved" setting
+  chosen in the form; they used to be approved and put in the default group.
+- With email confirmation on, new registrations start as unapproved guests
+  until they follow the confirmation link; they used to be approved and given
+  member rights straight away.
+
 ## 2.6.3 — 2026-12-13
 
 ### Audio posts

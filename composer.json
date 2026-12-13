@@ -22,6 +22,7 @@
         "whitespace": "@php tools/whitespace.php",
         "gettext": "@php tools/gettext.php --all",
         "triggers": "@php tools/triggers.php --write",
+        "seed": "@php tools/seed.php",
         "test": "@php tests/run.php",
         "release": "tools/release.sh",
         "publish": "tools/publish.sh"
@@ -31,6 +32,7 @@
         "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them).",
         "gettext": "Regenerate the locale/en_US.pot translation templates (core, feathers, modules, themes).",
         "triggers": "Regenerate triggers_list, the list of trigger calls and filters in core.",
+        "seed": "Fill a development site with sample content (add -- --fresh to delete all content first).",
         "test": "Run the HTTP tests against a running install (see tests/phpunit.xml for settings).",
         "release": "Build and verify the release archives in dist/ (see tools/release.sh).",
         "publish": "Tag the release and publish it on GitHub (see tools/publish.sh; try -- --dry-run first)."

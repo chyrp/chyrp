@@ -232,7 +232,7 @@
                                    "url"   => $feather.".".$id));
 
             # Insert the post attributes.
-            foreach (array_merge($values, $options) as $name => $value)
+            foreach (array_merge($options, $values) as $name => $value)
                 $sql->insert("post_attributes",
                              array("post_id" => $id,
                                    "name"    => $name,
@@ -297,6 +297,7 @@
             $trigger = Trigger::current();
 
             $user_id = ($user instanceof User) ? $user->id : $user ;
+            $given = (array) $values;
 
             fallback($values,     array_combine($this->attribute_names, $this->attribute_values));
             fallback($user_id,    oneof(@$_POST['user_id'], $this->user_id));
@@ -334,7 +335,7 @@
                          $new_values);
 
             # Insert the post attributes.
-            foreach (array_merge($values, $options) as $name => $value)
+            foreach (array_merge($values, $options, $given) as $name => $value)
                 if ($sql->count("post_attributes", array("post_id" => $this->id, "name" => $name)))
                     $sql->update("post_attributes",
                                  array("post_id" => $this->id,
@@ -651,17 +652,17 @@
                 foreach (Feathers::$custom_filters[$class] as $custom_filter) {
                     $varname = $custom_filter["field"]."_unfiltered";
                     if (!isset($this->$varname))
-                        $this->$varname = @$this->$custom_filter["field"];
+                        $this->$varname = @$this->{$custom_filter["field"]};
 
-                    $this->$custom_filter["field"] = call_user_func_array(array(Feathers::$instances[$this->feather], $custom_filter["name"]),
-                                                                          array($this->$custom_filter["field"], $this));
+                    $this->{$custom_filter["field"]} = call_user_func_array(array(Feathers::$instances[$this->feather], $custom_filter["name"]),
+                                                                            array($this->{$custom_filter["field"]}, $this));
                 }
 
             if (isset(Feathers::$filters[$class])) # Now actually filter it.
                 foreach (Feathers::$filters[$class] as $filter) {
                     $varname = $filter["field"]."_unfiltered";
                     if (!isset($this->$varname))
-                        $this->$varname = @$this->$filter["field"];
+                        $this->$varname = @$this->{$filter["field"]};
 
                     if (isset($this->{$filter["field"]}) and !empty($this->{$filter["field"]})) {
                         $trigger->filter($this->{$filter["field"]}, $filter["name"], $this);

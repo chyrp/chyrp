@@ -40,10 +40,8 @@
                                $more, PREG_OFFSET_CAPTURE);
                 $body = truncate($text, $more[1][0][1], "", true, true);
             }
-            $body.= @$more[3][0];
-
-            if (!empty($more[2][0]))
-                $string = $more[2][0];
+            if (isset($more[3][0][0]) and $more[3][0][0] !== "")
+                $string = $more[3][0][0];
             elseif (!isset($string) or $string instanceof Post) # If it's called from anywhere but Twig the post will be passed as a second argument.
                 $string = __("Read More &raquo;", "theme");
 

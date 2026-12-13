@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 03:10+0000\n"
+"POT-Creation-Date: 2026-12-13 05:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -26,7 +26,7 @@ msgid "Audio File"
 msgstr ""
 
 #: feathers/audio/audio.php:16
-#: feathers/audio/audio.php:159
+#: feathers/audio/audio.php:164
 msgid "From URL?"
 msgstr ""
 
@@ -34,7 +34,7 @@ msgstr ""
 msgid "Couldn't upload audio file."
 msgstr ""
 
-#: feathers/audio/audio.php:146
+#: feathers/audio/audio.php:151
 msgid "Download the audio file"
 msgstr ""
 

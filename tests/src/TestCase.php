@@ -96,14 +96,50 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Creates a page as the admin and returns its id. */
-    protected function createPage(string $title, string $body): int
+    protected function createPage(string $title, string $body, bool $inList = true, bool $isPublic = true): int
     {
-        $response = $this->admin()->post("/admin/?action=add_page", [
+        $fields = [
             "hash" => $this->hash(), "title" => $title, "body" => $body, "parent_id" => "0",
             "public" => "on", "show_in_list" => "on", "slug" => "",
-        ]);
+        ];
+        if (!$inList)
+            unset($fields["show_in_list"]);
+        if (!$isPublic)
+            unset($fields["public"]);
+
+        $response = $this->admin()->post("/admin/?action=add_page", $fields);
         $this->assertSame(302, $response->status, "Creating page \"$title\" didn't redirect.");
         return $this->remember("page", $this->findId("page", $title));
+    }
+
+    /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
+    protected function createUser(string $login, string $group, bool $approved): int
+    {
+        preg_match('~<option value="(\d+)">'.preg_quote($group, "~").'</option>~',
+                   $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
+        $this->assertNotEmpty($m, "There's no group \"$group\" in New User.");
+
+        $password = bin2hex(random_bytes(8));
+        $fields = [
+            "hash" => $this->hash(), "login" => $login, "password1" => $password, "password2" => $password,
+            "email" => "$login@example.test", "full_name" => "", "bio" => "", "website" => "",
+            "group" => $m[1], "approved" => "on",
+        ];
+        if (!$approved)
+            unset($fields["approved"]);
+
+        $response = $this->admin()->post("/admin/?action=add_user", $fields);
+        $this->assertSame(302, $response->status, "Adding user \"$login\" didn't redirect.");
+
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
+                   $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+        $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
+        return $this->remember("user", (int) $m[1]);
+    }
+
+    protected function deleteUser(int $id): void
+    {
+        $this->destroy("user", $id);
     }
 
     protected function deletePost(int $id): void
