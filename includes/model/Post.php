@@ -9,6 +9,10 @@
     class Post extends Model {
         public $belongs_to = "user";
 
+        # Array: $columns
+        # The columns of the "posts" table. Post attributes can't use these names.
+        static $columns = array("id", "feather", "clean", "url", "pinned", "status", "user_id", "created_at", "updated_at");
+
         # Array: $url_attrs
         # The translation array of the post URL setting to regular expressions.
         # Passed through the route_code filter.
@@ -87,7 +91,7 @@
             fallback($this->clean, $this->url);
 
             foreach($this->attributes as $key => $val)
-                if (!empty($key))
+                if (!empty($key) and !in_array($key, self::$columns))
                     $this->$key =  $val;
 
             Trigger::current()->filter($this, "post");
@@ -201,6 +205,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
+            $options = array_diff_key((array) $options, array_flip(self::$columns));
 
             if (isset($clean) and !isset($url))
                 $url = self::check_url($clean);
@@ -310,6 +315,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
+            $options = array_diff_key((array) $options, array_flip(self::$columns));
 
             if ($url != $this->url) # If they edited the slug, the clean URL should change too.
                 $clean = $url;

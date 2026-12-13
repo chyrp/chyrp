@@ -52,6 +52,27 @@ final class ContentTest extends TestCase
         $this->deletePage($id);
     }
 
+    public function testPostedOptionsCantChangeAPostsFields(): void
+    {
+        $title = self::marker("options");
+        $now = date("Y-m-d H:i:s");
+        $response = $this->admin()->post("/admin/?action=add_post", [
+            "feather" => "text", "hash" => $this->hash(), "title" => $title, "body" => "Body of the options test.",
+            "option[feather]" => "audio", "option[filename]" => "chyrp-test.mp3",
+            "status" => "public", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ]);
+        $this->assertSame(302, $response->status, "Creating the post didn't redirect.");
+
+        $post = $this->page($this->guest(), $response->header("location"))->body;
+        $this->assertStringContainsString("Body of the options test.", $post);
+        $this->assertStringNotContainsString("audio_player", $post, "option[feather] turned the post into an audio post.");
+
+        $list = $this->page($this->admin(), "/admin/?action=manage_posts")->body;
+        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").'~', $list, $m);
+        $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
+        $this->deletePost((int) $m[1]);
+    }
+
     public function testPageCanBeLeftOutOfThePageList(): void
     {
         $listed = self::marker("listed page");

@@ -112,7 +112,7 @@
         }
 
         public function enclose_audio($post) {
-            if ($post->feather != "audio" or !file_exists(uploaded($post->filename, false)))
+            if ($post->feather != "audio" or !is_upload_name($post->filename) or !file_exists(uploaded($post->filename, false)))
                 return;
 
             $length = filesize(uploaded($post->filename, false));
