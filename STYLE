@@ -2,16 +2,17 @@ The coding style in Chyrp's code is very, very specific in almost every
 case. If you are going to contribute, please try to follow the guidelines 
 below. Thank you!
 
-* Use single quotes only for strings containing numerous double-quotes, 
-  like HTML. Use double quotes everywhere else, except for array accessors
-  in $_POST, $_GET, and all the other $_* and "core" variables.
+* Use single quotes for strings, array keys and HTML. Use double quotes
+  only when the string interpolates a variable or needs an escape sequence
+  such as \n or \t.
 
   A complex example:
 
-      $foo = '<a href="'.$foo["bar"].'">'.$_GET['link_name'].'</a>';
+      $foo = '<a href="'.$foo['bar'].'">'.$_GET['link_name'].'</a>';
+      $line = "{$user->login} wrote:\n";
 
-  Edge case: If writing HTML and the part containing the opening tag is in
-             single quotes, put the closing tag in single quotes too.
+  Older code still uses double quotes in many places; leave it as it is
+  unless you're changing those lines anyway.
 
 * Use four spaces for indenting. No tabs.
 
@@ -31,8 +32,8 @@ below. Thank you!
 * Use the no-braces shortcuts wherever possible, but don't make it cryptic.
   When used intermixed with other code, keep them spaced by a blank line:
 
-      $foo = "bar";
-      $fizz = "buzz";
+      $foo = 'bar';
+      $fizz = 'buzz';
 
       if ($something)
           do_something();
@@ -42,7 +43,7 @@ below. Thank you!
 * Multi-line arrays should be formatted like this:
   
       array($foo,
-            "bar",
+            'bar',
             $bazz);
 
 * Keep function names simple, preferably one word. Use snake_case for most
