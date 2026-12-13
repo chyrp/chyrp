@@ -201,7 +201,7 @@
             }
 
             fallback($_GET['query'], "");
-            list($where, $params) = keywords($_GET['query'], "post_attributes.value LIKE :query OR url LIKE :query");
+            list($where, $params) = keywords($_GET['query'], 'post_attributes.value LIKE :query OR url LIKE :query', 'posts');
 
             $visitor = Visitor::current();
             if (!$visitor->group->can("view_draft", "edit_draft", "edit_post", "delete_draft", "delete_post"))
