@@ -43,12 +43,15 @@ final class SqlRewriteTest extends UnitTestCase {
         $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=utf8'));
         $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=UTF8'));
         $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=utf8mb4'));
+        $this->assertSame(') DEFAULT CHARSET=utf8mb3', self::rewritten('mysql', ') DEFAULT CHARSET=utf8mb3'));
+        $this->assertSame(') DEFAULT CHARSET=utf8mb4 ENGINE=InnoDB', self::rewritten('mysql', ') DEFAULT CHARSET=utf8 ENGINE=InnoDB'));
     }
 
     public function testOtherAdaptersDropTheCharset(): void {
         foreach (['pgsql', 'sqlite'] as $adapter) {
             $this->assertSame(')', self::rewritten($adapter, ') DEFAULT CHARSET=utf8'), $adapter);
             $this->assertSame(')', self::rewritten($adapter, ') DEFAULT CHARSET=utf8mb4'), $adapter);
+            $this->assertSame(')', self::rewritten($adapter, ') DEFAULT CHARSET=utf8mb3'), $adapter);
         }
     }
 

@@ -221,9 +221,9 @@
             $query = str_replace("__", $this->prefix ?? '', $query);
 
             if ($this->adapter == 'mysql')
-                $query = preg_replace('/DEFAULT CHARSET=utf8(?!mb4)/i', 'DEFAULT CHARSET=utf8mb4', $query);
+                $query = preg_replace('/DEFAULT CHARSET=utf8(?!mb)/i', 'DEFAULT CHARSET=utf8mb4', $query);
             else
-                $query = preg_replace('/\s*DEFAULT CHARSET=utf8(?:mb4)?/i', '', $query);
+                $query = preg_replace('/\s*DEFAULT CHARSET=utf8(?:mb[34])?/i', '', $query);
 
             if ($this->adapter == "sqlite")
                 $query = str_ireplace('AUTO_INCREMENT', 'AUTOINCREMENT', $query);
