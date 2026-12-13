@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- With nested comments on, a reply to a reply is listed under the comment
+  it answers, not after later comments (#310), and exporting posts with
+  comments no longer fails (#346).
 - Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
 - Visitors whose IPv4 address is 128.0.0.0 or higher, such as 192.168.x.x,
   can comment on MySQL and MariaDB again instead of getting a Database
