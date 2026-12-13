@@ -27,6 +27,23 @@
             foreach (self::$defaults as $setting => $value)
                 if (!isset($config->$setting))
                     $config->set($setting, $value);
+
+            self::add_permission();
+        }
+
+        /**
+         * Function: add_permission
+         * Creates the Manage Attachments permission, if it's missing, and grants it to the groups that can change settings.
+         */
+        static function add_permission() {
+            $sql = SQL::current();
+            if ($sql->count('permissions', array('id' => 'manage_attachments', 'group_id' => 0)))
+                return;
+
+            Group::add_permission('manage_attachments', 'Manage Attachments');
+
+            foreach ($sql->select('permissions', 'group_id', array('id' => 'change_settings', 'group_id not' => 0))->fetchAll() as $row)
+                $sql->insert('permissions', array('id' => 'manage_attachments', 'name' => 'Manage Attachments', 'group_id' => $row['group_id']));
         }
 
         static function __uninstall($confirm) {
@@ -40,6 +57,8 @@
 
             foreach (array_keys(self::$defaults) as $setting)
                 Config::current()->remove($setting);
+
+            Group::remove_permission('manage_attachments');
         }
 
         public function parse_urls($urls) {

@@ -350,7 +350,13 @@
          * Checks if the <User> can delete the attachment: they can if they can edit its entity.
          */
         public function deletable($user = null) {
-            if ($this->no_results or !is_string($this->entity_type) or
+            if ($this->no_results)
+                return false;
+
+            if ((isset($user) ? $user : Visitor::current())->group->can('manage_attachments'))
+                return true;
+
+            if (!is_string($this->entity_type) or
                 !preg_match('/^[a-z_][a-z0-9_]*$/i', $this->entity_type) or
                 !class_exists($this->entity_type) or !is_subclass_of($this->entity_type, 'Model'))
                 return false;
