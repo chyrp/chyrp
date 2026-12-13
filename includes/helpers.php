@@ -578,7 +578,8 @@
                     !in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
                     continue;
 
-                if (($name === 'id' and !preg_match('/^fn/i', $value)) or ($name === 'class' and !preg_match('/^footnote/i', $value)))
+                if (($name === 'id' and !preg_match('/^fn[\w:.-]*$/i', $value)) or
+                    ($name === 'class' and !preg_match('/^footnote[\w-]*$/i', $value)))
                     continue;
 
                 $rebuilt.= ' '.$name.'="'.fix($value, true, true).'"';
