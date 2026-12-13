@@ -237,17 +237,16 @@
             if (!empty($post->comment_status) and $post->comment_status != 'open')
                 return new IXR_Error(49, __('You cannot comment on this post.', 'comments'));
 
-            $sql = SQL::current();
-            $count = $sql->count("comments",
-                                 array("post_id" => $post->id,
-                                       "author_url" => $from));
+            $count = SQL::current()->count('comments',
+                                           array('post_id' => $post->id,
+                                                 'author_url' => Comment::website($from)));
             if ($count)
-                return new IXR_Error(48, __("A ping from that URL is already registered.", "comments"));
+                return new IXR_Error(48, __('A ping from that URL is already registered.', 'comments'));
 
             Comment::create($excerpt,
-                            "",
-                            $from,
                             $title,
+                            $from,
+                            '',
                             $post,
                             0,
                             0,
