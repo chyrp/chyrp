@@ -66,6 +66,8 @@
                 if (!empty(self::$data))
                     SQL::current()->delete("sessions", array("id" => $id));
 
+                self::$data = false;
+
                 return true;
             }
 
