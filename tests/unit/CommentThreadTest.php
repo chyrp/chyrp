@@ -35,7 +35,13 @@ final class CommentThreadTest extends UnitTestCase {
     }
 
     public function testRepliesToMissingCommentsAreKept(): void {
-        $this->assertSame([1, 7, 8], self::order([7 => 99, 1 => 0, 8 => 7]));
+        $this->assertSame([7, 8, 1], self::order([7 => 99, 1 => 0, 8 => 7]));
+        $this->assertSame([5, 1, 2], self::order([5 => 0, 1 => 99, 2 => 1]), 'A reply to a missing comment moved away from its place.');
+    }
+
+    public function testCyclesAndEmptyListsDontBreakTheList(): void {
+        $this->assertSame([1, 2, 3], self::order([1 => 2, 2 => 1, 3 => 3]));
+        $this->assertSame([], self::order([]));
     }
 
     public function testOrderIsUnchangedWithNestingOff(): void {
