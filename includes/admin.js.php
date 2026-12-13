@@ -7,7 +7,7 @@
 ?>
 <!-- --><script>
 var Route = {
-    action: "<?php echo fix($_GET['action']); ?>"
+    action: <?php echo json_encode(isset($_GET['action']) ? $_GET['action'] : ""); ?>
 }
 
 var site_url = "<?php echo $config->chyrp_url; ?>"

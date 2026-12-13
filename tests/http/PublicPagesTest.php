@@ -60,6 +60,15 @@ final class PublicPagesTest extends TestCase
         }
     }
 
+    public function testScriptActionStaysAString(): void
+    {
+        $body = $this->page($this->guest(), "/includes/javascript.php?action=".rawurlencode('"+x+"</script>'))->body;
+        $this->assertStringContainsString('action: "\\"+x+\\"<\\/script>"', $body);
+
+        $body = $this->page($this->guest(), "/includes/admin.js.php?action=write_post")->body;
+        $this->assertStringContainsString('action: "write_post"', $body);
+    }
+
     public function testAdminRequiresLogin(): void
     {
         $this->assertSame(403, $this->guest()->get("/admin/")->status);
