@@ -22,7 +22,11 @@
 - Users imported from a Chyrp `users.yaml` export or a MovableType
   database get their bio, website, group and join date in the right
   fields, and can log in with their old password (#272). MovableType users
-  are no longer left unapproved.
+  are no longer left unapproved. MovableType users without a password of
+  their own, such as commenters who signed in through another service,
+  need Lost Password to set one. MovableType authors who could create
+  blogs join the importing administrator's group, so check their
+  permissions in MovableType before importing.
 
 ## 2.7.5 — 2026-12-13
 
