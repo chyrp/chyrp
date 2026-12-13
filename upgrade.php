@@ -1396,6 +1396,10 @@
         # Added in 2.6
         Config::fallback('default_post_status', 'public');
 
+        # Added in 2.7
+        Config::fallback('enable_gravatar', true);
+        Config::fallback('gravatar_default', 'mp');
+
         Config::remove("rss_posts");
         Config::remove("time_offset");
 
