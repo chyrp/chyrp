@@ -51,6 +51,30 @@ final class UsersTest extends TestCase
         }
     }
 
+    public function testLoggingInGetsANewSessionId(): void
+    {
+        $login = "chyrptest".bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, "Friend", true, $password);
+        try {
+            $planted = bin2hex(random_bytes(16));
+            $victim = $this->guest();
+            $victim->plantCookie("ChyrpSession", $planted);
+            $victim->get("/?action=login");
+            $response = $victim->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            $this->assertSame(302, $response->status, "Logging in failed.");
+            $this->assertNotContains($planted, $victim->cookies("ChyrpSession"), "Logging in kept the planted session ID.");
+            $this->assertStringNotContainsString("You must be logged in", $victim->get("/?action=controls")->body, "The new session isn't logged in.");
+
+            $attacker = $this->guest();
+            $attacker->plantCookie("ChyrpSession", $planted);
+            $this->assertStringContainsString("You must be logged in", $attacker->get("/?action=controls")->body,
+                                              "The planted session ID was logged in.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testUnapprovingAUserEndsTheirSession(): void
     {
         $token = bin2hex(random_bytes(4));
