@@ -7,8 +7,9 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Importing posts with their comments from a Chyrp export and a WordPress WXR
- * file, and users from a Chyrp users.yaml export. The Comments module is enabled for each test and disabled again
- * afterwards if it wasn't enabled before; its table stays.
+ * file, and users from a Chyrp users.yaml export. The Comments module is
+ * enabled for each test and disabled again afterwards if it wasn't enabled
+ * before; its table stays.
  */
 final class ImportTest extends TestCase {
     private bool $enabled_here = false;
@@ -220,7 +221,6 @@ final class ImportTest extends TestCase {
         }
     }
 
-    /** Checks the approved comment on a post page, whichever theme and text filters (Markdown, SmartyPants) the site uses. */
     private function assertComment(Response $post, string $text, string $token, string $date): void {
         $this->assertMatchesRegularExpression("~$text~", $post->body, "The approved comment isn't on the imported post.");
         $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://approved-$token\\.example\\.test/\"[^>]*>\\s*Approved $token\\s*</a>~", $post->body,
