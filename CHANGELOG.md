@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Sessions work on SQLite and PostgreSQL (#369). Before, every request
+  warned that session data couldn't be read, and logging in didn't stick.
+
 ## 2.7.7 — 2026-12-13
 
 ### Fixes
