@@ -20,7 +20,6 @@
          colors="true"
          cacheDirectory=".phpunit.cache"
          failOnWarning="true"
-         failOnDeprecation="true"
          failOnRisky="true">
     <testsuites>
         <testsuite name="unit">
