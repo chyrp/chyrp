@@ -66,7 +66,7 @@ Extensions add functionality to Chyrp. There are four kinds: *feathers* (post ty
 Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
-* **Modules:** Aggregator, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor, WordPress Post Types Importer and Dropbox. (The Dropbox module no longer works: Dropbox shut down the API it uses.)
+* **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor, WordPress Post Types Importer and Dropbox. (The Dropbox module no longer works: Dropbox shut down the API it uses.)
 * **Theme:** Stardust.
 
 ## Feathers
