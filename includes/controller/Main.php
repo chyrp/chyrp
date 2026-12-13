@@ -750,7 +750,7 @@
                 } else {
                     $sql->update("users", array("id" => $user->id), array("token" => null));
 
-                    Flash::warning(__("E-Mail could not be sent. Password change cancelled."));
+                    Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."));
                 }
             }
 
@@ -778,7 +778,7 @@
                              array($user->login, Config::current()->name, $new_password)));
 
             if (!$sent)
-                Flash::warning(__("E-Mail could not be sent. Password change cancelled."), "/?action=lost_password");
+                Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."), "/?action=lost_password");
 
             $user->update(null, User::hashPassword($new_password));
             SQL::current()->update("users", array("id" => $user->id), array("token" => null));
