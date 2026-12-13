@@ -1422,12 +1422,12 @@
 
             set_time_limit(3600);
             $url = rtrim($_POST['tumblr_url'], "/")."/api/read?num=50";
-            $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_remote($url));
+            $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url));
             $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
             $xml = simplexml_load_string($api);
 
             if (!isset($xml->tumblelog))
-                Flash::warning(_f("Content could not be retrieved from the given URL. ". get_remote($url)),
+                Flash::warning(__("Content could not be retrieved from the given URL."),
                                   "/admin/?action=import");
 
             $already_in = $posts = array();
@@ -1438,7 +1438,7 @@
 
             while ($xml->posts->attributes()->total > count($posts)) {
                 set_time_limit(3600);
-                $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_remote($url."&start=".count($posts)));
+                $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url."&start=".count($posts)));
                 $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
                 $xml = simplexml_load_string($api, "SimpleXMLElement", LIBXML_NOCDATA);
                 foreach ($xml->posts->post as $post)

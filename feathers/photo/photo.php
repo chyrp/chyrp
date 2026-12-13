@@ -31,10 +31,10 @@
             $this->respondTo("post_options", "add_option");
 
             if (isset($_GET['url']) and
-                preg_match("/http:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/", $_GET['url'])) {
+                preg_match("/^https?:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/", $_GET['url'])) {
                 $this->bookmarkletSelected();
 
-                $page = get_remote($_GET['url']);
+                $page = get_public_remote($_GET['url']);
                 preg_match("/class=\"photoImgDiv\">\n<img src=\"([^\?\"]+)/", $page, $image);
 
                 $this->setField(array("title" => $_POST['title'],

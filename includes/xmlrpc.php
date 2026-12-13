@@ -107,7 +107,9 @@
                 $linked_from = "http://".$linked_from;
 
             # Grab the page that linked here.
-            $content = get_remote($linked_from);
+            $content = get_public_remote($linked_from);
+            if ($content === false)
+                return new IXR_Error(16, __("The source URL does not exist."));
 
             # Get the title of the page.
             preg_match("/<title>([^<]+)<\/title>/i", $content, $title);

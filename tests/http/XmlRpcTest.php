@@ -79,6 +79,24 @@ final class XmlRpcTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('~class="post [^"]*pinned~', $post, "A form field in the request pinned the post.");
     }
 
+    public function testPingbackOnlyFetchesPublicAddresses(): void
+    {
+        $id = $this->createPost(self::marker("pingback"), "Pingback target.");
+        $target = $this->guest()->get("/?action=id&id=$id")->header("location");
+
+        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>pingback.ping</methodName><params>".
+               "<param><value><string>http://127.0.0.1/</string></value></param>".
+               "<param><value><string>".htmlspecialchars($target)."</string></value></param></params></methodCall>";
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+        $this->deletePost($id);
+
+        $parsed = @simplexml_load_string($response->body);
+        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        $code = $parsed->xpath("//member[name='faultCode']/value/int");
+        $this->assertNotEmpty($code, "The pingback wasn't refused: ".$response->body);
+        $this->assertSame("16", (string) $code[0], "The pingback fetched http://127.0.0.1/: ".$response->body);
+    }
+
     public function testListMethods(): void
     {
         $methods = array_map("strval", $this->call("system.listMethods")->xpath("//string"));
