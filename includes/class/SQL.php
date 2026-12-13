@@ -223,16 +223,14 @@
                 $query = str_ireplace(" DEFAULT CHARSET=utf8", "", str_ireplace("AUTO_INCREMENT", "AUTOINCREMENT", $query));
 
             if ($this->adapter == "pgsql")
-                $query = str_ireplace(array("CREATE TABLE IF NOT EXISTS",
-                                            "INTEGER PRIMARY KEY AUTO_INCREMENT",
+                $query = str_ireplace(array('INTEGER PRIMARY KEY AUTO_INCREMENT',
                                             ") DEFAULT CHARSET=utf8",
                                             "TINYINT",
                                             "DATETIME",
                                             "DEFAULT '0000-00-00 00:00:00'",
                                             "LONGTEXT",
                                             "REPLACE INTO"),
-                                      array("CREATE TABLE",
-                                            "SERIAL PRIMARY KEY",
+                                      array('SERIAL PRIMARY KEY',
                                             ")",
                                             "SMALLINT",
                                             "TIMESTAMP",
