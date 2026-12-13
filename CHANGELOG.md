@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- The installer escapes quotes in the values it puts back into its form, and
+  the script files write the page's action as a proper JavaScript string. A
+  crafted request could otherwise end the string or the form field (#245,
+  #246, #248).
+
 ## 2.6.4 — 2026-12-13
 
 ### Security
