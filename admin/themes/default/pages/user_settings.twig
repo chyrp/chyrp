@@ -21,6 +21,25 @@
                         ${ "Use recaptcha to prevent bots from registering." | translate }
                     </p>
                     <p>
+                        <label for="enable_gravatar">${ "Gravatar" | translate }</label>
+                        <input class="checkbox" type="checkbox" name="enable_gravatar" id="enable_gravatar"${ site.enable_gravatar | checked } />
+                        ${ "Show a user's Gravatar where they have no avatar of their own." | translate }
+                    </p>
+                    <p>
+                        <label for="gravatar_default">${ "Default Gravatar" | translate }</label>
+                        <select name="gravatar_default" id="gravatar_default">
+                            <option value=""${ site.gravatar_default | option_selected("") }>${ "Gravatar logo" | translate }</option>
+                            <option value="mp"${ site.gravatar_default | option_selected("mp") }>${ "Mystery person" | translate }</option>
+                            <option value="identicon"${ site.gravatar_default | option_selected("identicon") }>${ "Identicon" | translate }</option>
+                            <option value="monsterid"${ site.gravatar_default | option_selected("monsterid") }>${ "Monster" | translate }</option>
+                            <option value="wavatar"${ site.gravatar_default | option_selected("wavatar") }>${ "Wavatar" | translate }</option>
+                            <option value="retro"${ site.gravatar_default | option_selected("retro") }>${ "Retro" | translate }</option>
+                            <option value="robohash"${ site.gravatar_default | option_selected("robohash") }>${ "Robot" | translate }</option>
+                            <option value="blank"${ site.gravatar_default | option_selected("blank") }>${ "Blank" | translate }</option>
+                        </select>
+                        <small>${ "Shown for e-mail addresses that have no Gravatar. Themes can use <code>user.gravatar</code>, the address of a user's Gravatar, and <code>user.avatar</code>, which is their own avatar if they have one and their Gravatar if not." | translate }</small>
+                    </p>
+                    <p>
                         <label for="default_group">${ "Default User Group" | translate }</label>
                         <select name="default_group" id="default_group">
                             {% for group in groups %}
