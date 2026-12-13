@@ -10,6 +10,9 @@
 
     header("Content-type: text/html; charset=UTF-8");
 
+    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+        exit('Chyrp requires PHP 8.3 or newer. The upgrade cannot continue.');
+
     define('DEBUG',        true);
     define('CHYRP_VERSION', "2.1.2");
     define('CACHE_TWIG',   false);
@@ -1238,6 +1241,31 @@
     }
 
     /**
+     * Function: convert_tables_to_utf8mb4
+     * Converts Chyrp's MySQL tables to utf8mb4, so that they can store every character.
+     */
+    function convert_tables_to_utf8mb4() {
+        $sql = SQL::current();
+
+        if ($sql->adapter != 'mysql')
+            return;
+
+        foreach (array('attachments', 'categorize', 'comments', 'groups', 'likes', 'pages', 'permissions',
+                       'post_attributes', 'posts', 'sessions', 'tags', 'users') as $table) {
+            $found = $sql->query('SELECT TABLE_COLLATION FROM information_schema.TABLES
+                                  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table',
+                                 array(':table' => ($sql->prefix ?? '').$table));
+            $collation = $found ? $found->fetchColumn() : false;
+
+            if (!is_string($collation) or strpos($collation, 'utf8mb4') === 0)
+                continue;
+
+            echo _f('Converting the %s table to utf8mb4...', array($table)).
+                 test($sql->query('ALTER TABLE __'.$table.' CONVERT TO CHARACTER SET utf8mb4'));
+        }
+    }
+
+    /**
      * Function: fix_session_owners
      * Stores the owner of logged-in sessions that were saved without one.
      */
@@ -1526,6 +1554,8 @@
         clean_user_websites();
 
         add_posts_index();
+
+        convert_tables_to_utf8mb4();
 
         Config::fallback('locale', 'en_US');
         Config::fallback('theme', 'stardust');

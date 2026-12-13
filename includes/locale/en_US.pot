@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 21:42+0000\n"
+"POT-Creation-Date: 2026-12-13 23:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -224,7 +224,7 @@ msgstr ""
 
 #: admin/themes/default/pages/bookmarklet.twig:274
 #: install.php:655
-#: upgrade.php:1570
+#: upgrade.php:1600
 msgid "Done!"
 msgstr ""
 
@@ -1435,8 +1435,8 @@ msgid "&larr; Previous"
 msgstr ""
 
 #: includes/class/Query.php:238
-#: includes/class/SQL.php:181
-#: includes/class/SQL.php:189
+#: includes/class/SQL.php:182
+#: includes/class/SQL.php:190
 #: includes/controller/Admin.php:1608
 #: includes/controller/Admin.php:1683
 #: includes/controller/Admin.php:1716
@@ -2618,411 +2618,416 @@ msgstr ""
 msgid "Take me to my site! &rarr;"
 msgstr ""
 
-#: upgrade.php:152
+#: upgrade.php:155
 #, php-format
 msgid "Setting %s to %s..."
 msgstr ""
 
-#: upgrade.php:185
+#: upgrade.php:188
 #, php-format
 msgid "Adding %s setting..."
 msgstr ""
 
-#: upgrade.php:207
+#: upgrade.php:210
 #, php-format
 msgid "Removing %s setting..."
 msgstr ""
 
-#: upgrade.php:250
+#: upgrade.php:253
 msgid "success!"
 msgstr ""
 
-#: upgrade.php:252
+#: upgrade.php:255
 msgid "failed!"
 msgstr ""
 
-#: upgrade.php:275
+#: upgrade.php:278
 msgid "Generating .htaccess file..."
 msgstr ""
 
-#: upgrade.php:276
 #: upgrade.php:279
+#: upgrade.php:282
 msgid "Try creating the file and/or CHMODding it to 777 temporarily."
 msgstr ""
 
-#: upgrade.php:278
+#: upgrade.php:281
 msgid "Appending to .htaccess file..."
 msgstr ""
 
-#: upgrade.php:290
+#: upgrade.php:293
 msgid "Renaming tweets table to posts..."
 msgstr ""
 
-#: upgrade.php:294
+#: upgrade.php:297
 msgid "Renaming add_tweet permission to add_post..."
 msgstr ""
 
-#: upgrade.php:298
+#: upgrade.php:301
 msgid "Renaming edit_tweet permission to edit_post..."
 msgstr ""
 
-#: upgrade.php:302
+#: upgrade.php:305
 msgid "Renaming delete_tweet permission to delete_post..."
 msgstr ""
 
-#: upgrade.php:331
+#: upgrade.php:334
 msgid "Adding parent_id column to pages table..."
 msgstr ""
 
-#: upgrade.php:345
+#: upgrade.php:348
 msgid "Adding list_order column to pages table..."
 msgstr ""
 
-#: upgrade.php:366
+#: upgrade.php:369
 msgid "Moving /includes/config.yml.php to /includes/config.yaml.php..."
 msgstr ""
 
-#: upgrade.php:367
-#: upgrade.php:386
+#: upgrade.php:370
+#: upgrade.php:389
 msgid "Try CHMODding the file to 777."
 msgstr ""
 
-#: upgrade.php:385
+#: upgrade.php:388
 msgid "Updating protection code in config.yaml.php..."
 msgstr ""
 
-#: upgrade.php:418
+#: upgrade.php:421
 msgid "Renaming /upload directory to /uploads..."
 msgstr ""
 
-#: upgrade.php:418
+#: upgrade.php:421
 msgid "Try CHMODding the directory to 777."
 msgstr ""
 
-#: upgrade.php:453
+#: upgrade.php:456
 #, php-format
 msgid "Sanitizing XML data of post #%d..."
 msgstr ""
 
-#: upgrade.php:484
+#: upgrade.php:487
 msgid "Backing up current groups table..."
 msgstr ""
 
-#: upgrade.php:503
+#: upgrade.php:506
 msgid "Dropping old groups table..."
 msgstr ""
 
-#: upgrade.php:512
+#: upgrade.php:515
 msgid "Creating new groups table..."
 msgstr ""
 
-#: upgrade.php:516
+#: upgrade.php:519
 #, php-format
 msgid "Restoring group \"%s\"..."
 msgstr ""
 
-#: upgrade.php:536
-#: upgrade.php:617
+#: upgrade.php:539
+#: upgrade.php:620
 msgid "Creating new permissions table..."
 msgstr ""
 
-#: upgrade.php:566
-#: upgrade.php:1151
+#: upgrade.php:569
+#: upgrade.php:1154
 #, php-format
 msgid "Inserting permission \"%s\"..."
 msgstr ""
 
-#: upgrade.php:581
+#: upgrade.php:584
 msgid "Creating `sessions` table..."
 msgstr ""
 
-#: upgrade.php:607
+#: upgrade.php:610
 msgid "Backing up current permissions table..."
 msgstr ""
 
-#: upgrade.php:614
+#: upgrade.php:617
 msgid "Dropping old permissions table..."
 msgstr ""
 
-#: upgrade.php:651
+#: upgrade.php:654
 #, php-format
 msgid "Restoring permission \"%s\"..."
 msgstr ""
 
-#: upgrade.php:679
+#: upgrade.php:682
 #, php-format
 msgid "Updating custom route %s to new format..."
 msgstr ""
 
-#: upgrade.php:694
+#: upgrade.php:697
 msgid "Removing database.yaml.php file..."
 msgstr ""
 
-#: upgrade.php:695
+#: upgrade.php:698
 msgid "Try deleting it manually."
 msgstr ""
 
-#: upgrade.php:722
+#: upgrade.php:725
 msgid "Updating `status` column on `posts` table..."
 msgstr ""
 
-#: upgrade.php:724
-#: upgrade.php:838
+#: upgrade.php:727
+#: upgrade.php:841
 msgid "Backing up `posts` table..."
 msgstr ""
 
-#: upgrade.php:732
-#: upgrade.php:846
+#: upgrade.php:735
+#: upgrade.php:849
 msgid "Dropping `posts` table..."
 msgstr ""
 
-#: upgrade.php:738
-#: upgrade.php:852
+#: upgrade.php:741
+#: upgrade.php:855
 msgid "Creating `posts` table..."
 msgstr ""
 
-#: upgrade.php:753
-#: upgrade.php:759
-#: upgrade.php:1038
-#: upgrade.php:1044
-#: upgrade.php:1112
-#: upgrade.php:1118
+#: upgrade.php:756
+#: upgrade.php:762
+#: upgrade.php:1041
+#: upgrade.php:1047
+#: upgrade.php:1115
+#: upgrade.php:1121
 #, php-format
 msgid "Backup written to %s."
 msgstr ""
 
-#: upgrade.php:758
-#: upgrade.php:870
+#: upgrade.php:761
+#: upgrade.php:873
 #, php-format
 msgid "Restoring post #%d..."
 msgstr ""
 
-#: upgrade.php:779
+#: upgrade.php:782
 msgid "Creating `post_attributes` table..."
 msgstr ""
 
-#: upgrade.php:831
+#: upgrade.php:834
 #, php-format
 msgid "Migrating attributes of post #%d..."
 msgstr ""
 
-#: upgrade.php:836
+#: upgrade.php:839
 msgid "Removing `xml` column from `posts` table..."
 msgstr ""
 
-#: upgrade.php:892
+#: upgrade.php:895
 msgid "Backing up permissions..."
 msgstr ""
 
-#: upgrade.php:900
+#: upgrade.php:903
 msgid "Dropping `permissions` table..."
 msgstr ""
 
-#: upgrade.php:903
+#: upgrade.php:906
 msgid "Creating `permissions` table..."
 msgstr ""
 
-#: upgrade.php:912
+#: upgrade.php:915
 #, php-format
 msgid "Restoring permission `%s`..."
 msgstr ""
 
-#: upgrade.php:930
+#: upgrade.php:933
 msgid "Backing up groups..."
 msgstr ""
 
-#: upgrade.php:944
+#: upgrade.php:947
 msgid "Dropping `groups` table..."
 msgstr ""
 
-#: upgrade.php:947
+#: upgrade.php:950
 msgid "Creating `groups` table..."
 msgstr ""
 
-#: upgrade.php:955
+#: upgrade.php:958
 #, php-format
 msgid "Restoring group `%s`..."
 msgstr ""
 
-#: upgrade.php:962
+#: upgrade.php:965
 #, php-format
 msgid "Restoring permission `%s` on group `%s`..."
 msgstr ""
 
-#: upgrade.php:975
+#: upgrade.php:978
 msgid "Removing `includes/config.php` file..."
 msgstr ""
 
-#: upgrade.php:979
+#: upgrade.php:982
 msgid "Removing `includes/database.php` file..."
 msgstr ""
 
-#: upgrade.php:983
+#: upgrade.php:986
 msgid "Removing `includes/rss.php` file..."
 msgstr ""
 
-#: upgrade.php:987
+#: upgrade.php:990
 msgid "Removing `includes/bookmarklet.php` file..."
 msgstr ""
 
-#: upgrade.php:1005
+#: upgrade.php:1008
 msgid "Updating `password` column on `users` table..."
 msgstr ""
 
-#: upgrade.php:1007
-#: upgrade.php:1083
+#: upgrade.php:1010
+#: upgrade.php:1086
 msgid "Backing up `users` table..."
 msgstr ""
 
-#: upgrade.php:1015
-#: upgrade.php:1090
+#: upgrade.php:1018
+#: upgrade.php:1093
 msgid "Dropping `users` table..."
 msgstr ""
 
-#: upgrade.php:1021
-#: upgrade.php:1095
+#: upgrade.php:1024
+#: upgrade.php:1098
 msgid "Creating `users` table..."
 msgstr ""
 
-#: upgrade.php:1043
-#: upgrade.php:1117
+#: upgrade.php:1046
+#: upgrade.php:1120
 #, php-format
 msgid "Restoring user #%d..."
 msgstr ""
 
-#: upgrade.php:1063
+#: upgrade.php:1066
 msgid "Adding approved column to users table..."
 msgstr ""
 
-#: upgrade.php:1081
+#: upgrade.php:1084
 msgid "Updating `approved` column on `users` table..."
 msgstr ""
 
-#: upgrade.php:1137
+#: upgrade.php:1140
 msgid "Adding public column to pages table..."
 msgstr ""
 
-#: upgrade.php:1167
+#: upgrade.php:1170
 msgid "Adding bio column to users table..."
 msgstr ""
 
-#: upgrade.php:1181
+#: upgrade.php:1184
 msgid "Adding avatar column to users table..."
 msgstr ""
 
-#: upgrade.php:1193
+#: upgrade.php:1196
 msgid "Adding token column to users table..."
 msgstr ""
 
-#: upgrade.php:1206
+#: upgrade.php:1209
 msgid "Disabling the Extension Manager module..."
 msgstr ""
 
-#: upgrade.php:1209
+#: upgrade.php:1212
 msgid "Deleting the <code>modules/extension_manager</code> folder..."
 msgstr ""
 
-#: upgrade.php:1223
+#: upgrade.php:1226
 #, php-format
 msgid "Cleaning the website of user %d..."
 msgstr ""
 
-#: upgrade.php:1237
+#: upgrade.php:1240
 msgid "Adding an index on the status and date of posts..."
-msgstr ""
-
-#: upgrade.php:1250
-msgid "Storing the owner of a session..."
 msgstr ""
 
 #: upgrade.php:1263
 #, php-format
+msgid "Converting the %s table to utf8mb4..."
+msgstr ""
+
+#: upgrade.php:1278
+msgid "Storing the owner of a session..."
+msgstr ""
+
+#: upgrade.php:1291
+#, php-format
 msgid "Removing <code>%s</code>..."
 msgstr ""
 
-#: upgrade.php:1274
+#: upgrade.php:1302
 msgid "Chyrp Upgrader"
 msgstr ""
 
-#: upgrade.php:1548
+#: upgrade.php:1578
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Module's upgrader..."
 msgstr ""
 
-#: upgrade.php:1560
+#: upgrade.php:1590
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Feather's upgrader..."
 msgstr ""
 
-#: upgrade.php:1573
+#: upgrade.php:1603
 msgid "What now?"
 msgstr ""
 
-#: upgrade.php:1575
+#: upgrade.php:1605
 msgid "Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1576
+#: upgrade.php:1606
 msgid "If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."
 msgstr ""
 
-#: upgrade.php:1577
+#: upgrade.php:1607
 msgid "When you are done, you can delete this file. It doesn't pose any real threat on its own, but you should delete it anyway, just to be sure."
 msgstr ""
 
-#: upgrade.php:1579
+#: upgrade.php:1609
 msgid "Tips"
 msgstr ""
 
-#: upgrade.php:1581
+#: upgrade.php:1611
 msgid "If the admin area looks weird, try clearing your cache."
 msgstr ""
 
-#: upgrade.php:1582
+#: upgrade.php:1612
 msgid "As of v2.0, Chyrp uses time zones to determine timestamps. Please set your installation to the correct timezone at <a href=\"admin/index.php?action=general_settings\">General Settings</a>."
 msgstr ""
 
-#: upgrade.php:1583
+#: upgrade.php:1613
 msgid "Check the group permissions &ndash; they might have changed, and certain Admin functionality would be disabled until you enabled the permissions for the particular groups. <a href=\"admin/index.php?action=manage_groups\">Manage Groups &rarr;</a>"
 msgstr ""
 
-#: upgrade.php:1585
+#: upgrade.php:1615
 msgid "All done!"
 msgstr ""
 
-#: upgrade.php:1587
+#: upgrade.php:1617
 msgid "Halt!"
 msgstr ""
 
-#: upgrade.php:1588
+#: upgrade.php:1618
 msgid "That button may look ready for a-clickin&rsquo;, but please take these preemptive measures before indulging:"
 msgstr ""
 
-#: upgrade.php:1590
+#: upgrade.php:1620
 msgid "<strong>Make a backup of your installation.</strong> You never know."
 msgstr ""
 
-#: upgrade.php:1591
+#: upgrade.php:1621
 msgid "Disable any third-party Modules and Feathers."
 msgstr ""
 
-#: upgrade.php:1592
+#: upgrade.php:1622
 msgid "Ensure that the Chyrp installation directory is writable by the server."
 msgstr ""
 
-#: upgrade.php:1594
+#: upgrade.php:1624
 msgid "If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1597
+#: upgrade.php:1627
 msgid "To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:"
 msgstr ""
 
-#: upgrade.php:1599
+#: upgrade.php:1629
 msgid "That is not this site&rsquo;s security key."
 msgstr ""
 
-#: upgrade.php:1603
+#: upgrade.php:1633
 msgid "Upgrade me!"
 msgstr ""
 

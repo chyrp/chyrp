@@ -1,5 +1,47 @@
 # Changelog
 
+## 2.7.8 — 2026-12-14
+
+### Requirements
+
+- Chyrp now needs PHP 8.3 or newer (#394). PHP 7.4 to 8.2 are no longer
+  supported; on older PHP, the site, the installer and the upgrader say so.
+
+### Fixes
+
+- Chyrp works on PostgreSQL and SQLite again, with every bundled module and
+  feather, and both are now tested on every change alongside MariaDB (#316).
+  The fixes are listed below.
+- Sessions work on SQLite and PostgreSQL (#369). Before, every request
+  warned that session data couldn't be read, and logging in didn't stick.
+- The Likes module can be enabled on SQLite (#368). Before, it failed with a
+  database error.
+- Installing on PostgreSQL no longer stops at the users table (#367).
+- On PostgreSQL, modules with their own tables (Attachments, Comments,
+  Categorize, Likes) can be enabled again after being disabled (#375).
+- The Categorize module can be enabled on PostgreSQL (#376).
+- Comments can be added on PostgreSQL, and on MySQL servers whose SQL mode
+  rejects zero dates (#378).
+- With the Categorize module enabled, pages load on PostgreSQL (#383).
+- The Likes module can be enabled again on PostgreSQL after being disabled
+  (#372).
+- The archive's year and month list works on PostgreSQL and on MySQL with
+  `ONLY_FULL_GROUP_BY`, MySQL's default (#201).
+- The Dropbox module no longer stops PHP when it's enabled on Linux (#380).
+  Dropbox has shut down the API it uses, so it still can't fetch posts.
+- SQLite and PostgreSQL connections no longer raise deprecation notices on
+  PHP 8.5 and later (#335).
+- With the Categorize module enabled, pages load on MariaDB with
+  `ONLY_FULL_GROUP_BY` in its SQL mode (#391).
+- Liking a post you already like no longer shows a database error (#118).
+- On MySQL and MariaDB, posts, pages and comments can contain emoji and
+  other 4-byte characters (#381). Chyrp now connects and creates its tables
+  as utf8mb4. Run `upgrade.php` to convert an existing site's tables. It
+  converts the tables of Chyrp and its bundled modules only: convert the
+  existing tables of other modules by hand
+  (`ALTER TABLE … CONVERT TO CHARACTER SET utf8mb4`). Other software's tables
+  in the same database aren't touched.
+
 ## 2.7.7 — 2026-12-13
 
 ### Fixes

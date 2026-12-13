@@ -162,13 +162,14 @@
                             throw new PDOException("No database specified.");
 
                         if ($this->adapter == "sqlite") {
-                            $this->db = new PDO("sqlite:".$this->database, null, null, array(PDO::ATTR_PERSISTENT => true));
-                            $this->db->sqliteCreateFunction("YEAR", array($this, "year_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("MONTH", array($this, "month_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("DAY", array($this, "day_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("HOUR", array($this, "hour_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("MINUTE", array($this, "minute_from_datetime"), 1);
-                            $this->db->sqliteCreateFunction("SECOND", array($this, "second_from_datetime"), 1);
+                            $options = array(PDO::ATTR_PERSISTENT => true);
+                            $this->db = method_exists('PDO', 'connect') ?
+                                PDO::connect('sqlite:'.$this->database, null, null, $options) :
+                                new PDO('sqlite:'.$this->database, null, null, $options);
+
+                            $create = method_exists($this->db, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
+                            foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)
+                                $this->db->$create(strtoupper($part), array($this, $part.'_from_datetime'), 1);
                         } else
                             $this->db = new PDO($this->adapter.":host=".$this->host.";".((isset($this->port)) ? "port=".$this->port.";" : "")."dbname=".$this->database,
                                                 $this->username,
@@ -192,7 +193,7 @@
             }
 
             if ($this->adapter == "mysql")
-                new Query($this, "SET NAMES 'utf8'"); # Note: This doesn't increase the query debug/count.
+                new Query($this, "SET NAMES 'utf8mb4'"); # Note: This doesn't increase the query debug/count.
 
             return $this->connected = true;
         }
@@ -219,21 +220,22 @@
 
             $query = str_replace("__", $this->prefix ?? '', $query);
 
+            if ($this->adapter == 'mysql')
+                $query = preg_replace('/DEFAULT CHARSET=utf8(?!mb)/i', 'DEFAULT CHARSET=utf8mb4', $query);
+            else
+                $query = preg_replace('/\s*DEFAULT CHARSET=utf8(?:mb[34])?/i', '', $query);
+
             if ($this->adapter == "sqlite")
-                $query = str_ireplace(" DEFAULT CHARSET=utf8", "", str_ireplace("AUTO_INCREMENT", "AUTOINCREMENT", $query));
+                $query = str_ireplace('AUTO_INCREMENT', 'AUTOINCREMENT', $query);
 
             if ($this->adapter == "pgsql")
-                $query = str_ireplace(array("CREATE TABLE IF NOT EXISTS",
-                                            "INTEGER PRIMARY KEY AUTO_INCREMENT",
-                                            ") DEFAULT CHARSET=utf8",
+                $query = str_ireplace(array('INTEGER PRIMARY KEY AUTO_INCREMENT',
                                             "TINYINT",
                                             "DATETIME",
                                             "DEFAULT '0000-00-00 00:00:00'",
                                             "LONGTEXT",
                                             "REPLACE INTO"),
-                                      array("CREATE TABLE",
-                                            "SERIAL PRIMARY KEY",
-                                            ")",
+                                      array('SERIAL PRIMARY KEY',
                                             "SMALLINT",
                                             "TIMESTAMP",
                                             "",

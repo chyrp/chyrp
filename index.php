@@ -1,6 +1,6 @@
 <?php
-    if (version_compare(PHP_VERSION, "5.4.0", "<"))
-        exit("Chyrp requires PHP 5.4.0 or greater.");
+    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+        exit('Chyrp requires PHP 8.3 or newer.');
 
     require_once "includes/common.php";
 

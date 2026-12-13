@@ -41,11 +41,26 @@
          */
         public function like() {
             if ($this->action == "like" and $this->post_id > 0) {
-                SQL::current()->insert("likes",
-                                 array("post_id" => $this->post_id,
-                                       "user_id" => $this->user_id,
-                                       "timestamp" => datetime(),
-                                       "session_hash" => $this->session_hash));
+                $sql = SQL::current();
+                $pair = array('post_id' => $this->post_id, 'session_hash' => $this->session_hash);
+
+                if ($sql->count('likes', $pair))
+                    return;
+
+                try {
+                    $sql->insert('likes',
+                                 array('post_id'      => $this->post_id,
+                                       'user_id'      => $this->user_id,
+                                       'timestamp'    => datetime(),
+                                       'session_hash' => $this->session_hash),
+                                 array(),
+                                 true);
+                } catch (Exception $error) {
+                    if (!$sql->count('likes', $pair))
+                        throw $error;
+
+                    $sql->error = '';
+                }
             }
             else throw new Exception("invalid params- action = $this->action and post_id = $this->post_id");
         }
@@ -136,10 +151,20 @@
                           session_hash VARCHAR(32) NOT NULL
                         ) DEFAULT CHARSET=UTF8");
 
-            $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
-                                        WHERE (TABLE_NAME = '__likes'
-                                          AND CONSTRAINT_NAME = 'key_post_id_sh_pair'
-                                          AND CONSTRAINT_TYPE = 'UNIQUE')")->fetchObject();
+            if ($sql->adapter == 'sqlite')
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM sqlite_master
+                                            WHERE (type = 'index'
+                                              AND tbl_name = '__likes'
+                                              AND name = 'key_post_id_sh_pair')")->fetchObject();
+            elseif ($sql->adapter == 'pgsql')
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM pg_indexes
+                                            WHERE (tablename = '__likes'
+                                              AND indexname = 'key_post_id_sh_pair')")->fetchObject();
+            else
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
+                                            WHERE (TABLE_NAME = '__likes'
+                                              AND CONSTRAINT_NAME = 'key_post_id_sh_pair'
+                                              AND CONSTRAINT_TYPE = 'UNIQUE')")->fetchObject();
 
             if ($constraints->unique_keys == 0) {
               $sql->query("CREATE INDEX key_post_id ON __likes (post_id)");

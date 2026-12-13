@@ -41,10 +41,10 @@
             return SQL::current()->select(array('categorize', 'post_attributes', 'posts'),
                 "__categorize.name,__categorize.clean,__categorize.show_on_home,count(__categorize.id) AS total, ".Category::sqlconcat(array(':url','__categorize.clean'))." AS url",
                 array("post_attributes.post_id = posts.id",
-                    "post_attributes.name = 'category_id'",
-                    "post_attributes.value = categorize.id"),
+                      "post_attributes.name = 'category_id'",
+                      'post_attributes.value = '.Category::sqlconcat(array('categorize.id', "''"))),
                 "`__categorize.name` ASC", array(":url" => url("category/")),
-                NULL, NULL, "__categorize.name")->fetchAll();
+                NULL, NULL, array('__categorize.id', '__categorize.name', '__categorize.clean', '__categorize.show_on_home'))->fetchAll();
         }
 
         static function addCategory($post = array()) {
@@ -78,7 +78,7 @@
                                       id INTEGER PRIMARY KEY AUTO_INCREMENT,
                                       name  VARCHAR(128) NOT NULL,
                                       clean VARCHAR(128) NOT NULL UNIQUE,
-                                      show_on_home INT(1) DEFAULT 1
+                                      show_on_home INTEGER DEFAULT 1
                                    ) DEFAULT CHARSET=UTF8");
         }
 

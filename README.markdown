@@ -1,7 +1,7 @@
 Chyrp
 =====
 
-Chyrp is a blogging engine designed to be lightweight while retaining functionality. It runs on PHP with MySQL or MariaDB, has a clean standard theme and a robust module engine, and you can personalize and modify it any way you want.
+Chyrp is a blogging engine designed to be lightweight while retaining functionality. It runs on PHP with MySQL, MariaDB, PostgreSQL or SQLite, has a clean standard theme and a robust module engine, and you can personalize and modify it any way you want.
 
 All of your content is powered by a unique Feathers system that lets Chyrp be whatever you want it to be. You can post anything and everything, or just stick to the default Text feather and run a regular blog. Chyrp blurs the line between a blog and a tumblelog.
 
@@ -10,10 +10,10 @@ What's new in each release is in the [changelog](CHANGELOG.md).
 Requirements
 ============
 
-* **PHP 7.4 or newer.** Chyrp 2.6 is tested on PHP 8.6.
-  * The MySQLi extension for MySQL/MariaDB (or PDO for SQLite or PostgreSQL).
+* **PHP 8.3 or newer.** Chyrp is tested on PHP 8.6.
+  * The extension for your database: MySQLi for MySQL/MariaDB, PDO with `pdo_pgsql` for PostgreSQL, or PDO with `pdo_sqlite` for SQLite.
   * The GD extension, for photo thumbnails.
-* **A database:** MySQL or MariaDB. Chyrp 2.6 is tested on MariaDB 11.8. The installer also offers SQLite 3 and PostgreSQL, but those haven't been tested with this release.
+* **A database:** MySQL or MariaDB, PostgreSQL, or SQLite 3. Every change is tested on MariaDB 11.8 (in its default SQL mode and in a strict one like MySQL 8's), PostgreSQL 19 and SQLite. On MySQL and MariaDB, Chyrp stores text as utf8mb4, so emoji and other 4-byte characters work.
 * **A web server** such as Apache or nginx. For clean URLs (`/2026/12/12/my-post/` instead of `/?action=view&url=my-post`):
   * **Apache:** enable `mod_rewrite`; the installer writes the `.htaccess` file for you.
   * **nginx:** send unknown paths to `index.php`:
@@ -37,7 +37,7 @@ Installation
 ============
 
 1. Download the latest `chyrp-X.Y.Z.zip` (or `.tar.gz`) from the [releases page](https://github.com/chyrp/chyrp/releases). Each archive has a `.sha256` file you can use to check the download.
-2. Create a database and a user that can access it.
+2. Create a database and a user that can access it. For SQLite, pick a folder outside the web root that the web server can write to; the installer creates the database file there.
 3. Unzip Chyrp and upload its contents to your web server.
 4. Make sure the web server can write to `includes/` (for the configuration file) and `uploads/` (for uploaded files).
 5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.
@@ -121,6 +121,13 @@ To fill the site with sample content for development, run:
     ddev exec php tools/seed.php --fresh
 
 This enables every feather and the modules that work without outside services, and adds a small group blog: posts of every type, pages and sub-pages, drafts, private, members-only and scheduled posts, several authors, categories, tags, threaded comments and likes. `--fresh` deletes all posts, pages, comments and likes first; without it the seed refuses to run on a site that already has posts. The sample users' password is in `tools/seed.php`.
+
+DDEV also runs PostgreSQL 19 (host `postgres`, user, password and database `db`) and keeps a SQLite database outside the web root. To switch the site to another database:
+
+    ddev chyrp-db pgsql      # or sqlite, or mysql to go back
+    ddev chyrp-db            # show the active database
+
+The first switch to PostgreSQL or SQLite installs Chyrp there with the login `admin` / `admin`. Each database keeps its own configuration (`includes/config.<adapter>.yaml.php` while it isn't active), so switching back and forth keeps each site as it was. `--fresh` reinstalls on an empty PostgreSQL or SQLite database.
 
 ## Commands
 

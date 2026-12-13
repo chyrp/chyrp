@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0639d6bca9a5bdc2796b7159e95b213d",
+    "content-hash": "c5cb18dee79b3dc954f8c91994ca4516",
     "packages": [
         {
             "name": "michelf/php-markdown",
@@ -186,11 +186,11 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=7.4"
+        "php": ">=8.3"
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "7.4.0"
+        "php": "8.3.0"
     },
     "plugin-api-version": "2.11.0"
 }

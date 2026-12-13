@@ -24,6 +24,17 @@ final class ContentTest extends TestCase {
         $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), '/')->body);
     }
 
+    public function testFourByteCharactersAreKept(): void {
+        $title = self::marker('emoji');
+        $id = $this->createPost($title, "Party \u{1F389} and a clef \u{1D11E}.");
+
+        $view = $this->guest()->follow($this->guest()->get("/?action=id&id=$id"));
+        $this->assertCleanResponse($view);
+        $this->assertStringContainsString("Party \u{1F389} and a clef \u{1D11E}.", $view->body);
+
+        $this->deletePost($id);
+    }
+
     public function testDraftIsOnlyVisibleToItsAuthor(): void {
         $title = self::marker('draft');
         $id = $this->createPost($title, 'Draft body.', 'draft');

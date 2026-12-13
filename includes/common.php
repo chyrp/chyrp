@@ -5,7 +5,7 @@
      * Chyrp - A Lightweight Blogging Engine
      *
      * Version:
-     *     v2.7.7
+     *     v2.7.8
      *
      * License:
      *     Modified MIT (See COPYING)
@@ -16,7 +16,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.7.7');
+    define('CHYRP_VERSION', '2.7.8');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -89,8 +89,7 @@
 
     # Constant: USE_ZLIB
     # Use zlib to provide GZIP compression
-    if (version_compare(PHP_VERSION, "5.4.4", "<")) define('USE_ZLIB', true);
-    else define('USE_ZLIB', false);
+    define('USE_ZLIB', false);
 
     # Set error reporting levels, and headers for Chyrp's JS files.
     if (JAVASCRIPT) {

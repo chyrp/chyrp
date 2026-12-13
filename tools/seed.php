@@ -54,8 +54,17 @@ function fail($message) {
 }
 
 function table_exists($table) {
-    $prefix = SQL::current()->prefix ?? '';
-    return (bool) SQL::current()->query('SHOW TABLES LIKE :table', array(':table' => $prefix.$table))->fetchColumn();
+    $sql = SQL::current();
+    $params = array(':table' => ($sql->prefix ?? '').$table);
+
+    if ($sql->adapter == 'sqlite')
+        return (bool) $sql->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = :table", $params)->fetchColumn();
+
+    if ($sql->adapter == 'pgsql')
+        return (bool) $sql->query('SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename = :table',
+                                  $params)->fetchColumn();
+
+    return (bool) $sql->query('SHOW TABLES LIKE :table', $params)->fetchColumn();
 }
 
 function enable_extension($type, $name) {

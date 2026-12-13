@@ -20,8 +20,8 @@
 
     ob_start();
 
-    if (version_compare(PHP_VERSION, "5.4.0", "<"))
-        exit("Chyrp requires PHP 5.4.0 or greater. Installation cannot continue.");
+    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+        exit('Chyrp requires PHP 8.3 or newer. Installation cannot continue.');
 
     require_once INCLUDES_DIR."/helpers.php";
 
@@ -227,7 +227,7 @@
                              bio VARCHAR(250) DEFAULT '',
                              website VARCHAR(128) DEFAULT '',
                              avatar VARCHAR(250) DEFAULT '',
-                             approved BOOLEAN DEFAULT 1,
+                             approved BOOLEAN DEFAULT '1',
                              token VARCHAR(40) DEFAULT NULL,
                              group_id INTEGER DEFAULT 0,
                              joined_at DATETIME DEFAULT NULL,
