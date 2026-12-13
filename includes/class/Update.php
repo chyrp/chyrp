@@ -141,9 +141,9 @@
             $return = "<h2>"._f("Chyrp v%s is available", array(fix($version)))."</h2>";
             $return.= "<p>"._f("You have v%s.", array(fix($current)))."</p>";
             $return.= $parser->transform($notes);
-            $return.= "<p class=\"buttons\">";
-            $return.= "<a href=\"".fix($download, true)."\" class=\"button yay\">"._f("Download v%s", array(fix($version)))."</a> ";
-            $return.= "<a href=\"".fix($release["html_url"], true)."\" class=\"button\">".__("Release page")."</a>";
+            $return.= '<p class="buttons">';
+            $return.= '<a href="'.fix($download, true).'" class="button yay">'._f("Download v%s", array(fix($version))).'</a> ';
+            $return.= '<a href="'.fix($release["html_url"], true).'" class="button">'.__("Release page").'</a>';
             $return.= "</p>";
             $return.= "<p>"._f("To upgrade, back up your site, replace Chyrp's files with the new ones (keep <code>includes/config.yaml.php</code> and <code>uploads/</code>), then open <code>upgrade.php</code>. <a href=\"%s\">Full instructions</a>.", array(self::UPGRADING))."</p>";
 

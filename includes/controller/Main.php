@@ -560,7 +560,7 @@
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, $config->guest_group);
+                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], "", "", "", null, false, $config->guest_group);
                         SQL::current()->update("users", array("id" => $user->id), array("token" => $token));
                         $sent = email($to, $subject, $message, $headers);
 
