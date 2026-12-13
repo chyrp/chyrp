@@ -39,17 +39,13 @@
         }
 
         public function submit() {
-            if (!isset($_POST['filename'])) {
-                if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0)
-                    $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
-                elseif (!empty($_POST['from_url']))
-                    $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
-                else
-                    error(__("Error"), __("Couldn't upload audio file.", "audio"));
-            } elseif (is_upload_name($_POST['filename']))
-                $filename = $_POST['filename'];
+            if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0)
+                $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
+            elseif (!empty($_POST['from_url']))
+                $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Invalid file name."));
+                error(__("Error"), __("Couldn't upload audio file.", "audio"));
 
             return Post::add(array("title" => $_POST['title'],
                                    "filename" => $filename,
@@ -59,22 +55,15 @@
         }
 
         public function update($post) {
-            if (!isset($_POST['filename']))
-                if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0) {
-                    $this->delete_file($post);
-                    $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
-                } elseif (!empty($_POST['from_url'])) {
-                    $this->delete_file($post);
-                    $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
-                } else
-                    $filename = $post->filename;
-            else {
-                if (!is_upload_name($_POST['filename']))
-                    error(__("Error"), __("Invalid file name."));
-
+            if (isset($_FILES['audio']) and $_FILES['audio']['error'] == 0) {
+                $filename = upload($_FILES['audio'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
                 $this->delete_file($post);
-                $filename = $_POST['filename'];
-            }
+            } elseif (!empty($_POST['from_url'])) {
+                $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $this->delete_file($post);
+            } else
+                $filename = $post->filename;
 
             $post->update(array("title" => $_POST['title'],
                                 "filename" => $filename,
@@ -125,7 +114,7 @@
         }
 
         public function enclose_audio($post) {
-            if ($post->feather != "audio" or !file_exists(uploaded($post->filename, false)))
+            if ($post->feather != "audio" or !is_upload_name($post->filename) or !file_exists(uploaded($post->filename, false)))
                 return;
 
             $length = filesize(uploaded($post->filename, false));

@@ -238,6 +238,11 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
+            $visitor = Visitor::current();
+            if (!$visitor->group->can("edit_post") and
+                !($visitor->group->can("edit_own_post") and $post->user_id == $visitor->id))
+                $_POST['status'] = "draft";
+
             Feathers::$instances[$post->feather]->update($post);
 
             if (!isset($_POST['ajax']))
@@ -871,7 +876,7 @@
          * Export posts, pages, etc.
          */
         public function export() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to export content."));
 
             if (empty($_POST))
@@ -1088,7 +1093,7 @@
          * Importing content from other systems.
          */
         public function import() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             $this->display("import");
@@ -1103,7 +1108,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1131,8 +1136,8 @@
                 $regexp_url = preg_quote($_POST['media_url'], "/");
                 if (preg_match_all("/{$regexp_url}([^\.\!,\?;\"\'<>\(\)\[\]\{\}\s\t ]+)\.([a-zA-Z0-9]+)/", $value, $media))
                     foreach ($media[0] as $matched_url) {
-                        $filename = upload_from_url($matched_url);
-                        $value = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $value);
+                        if ($filename = upload_from_url($matched_url))
+                            $value = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $value);
                     }
             }
 
@@ -1230,7 +1235,7 @@
          * WordPress importing.
          */
         public function import_wordpress() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1309,8 +1314,8 @@
                 ) {
                     $media_uris = array_unique($media[0]);
                     foreach ($media_uris as $matched_url) {
-                        $filename = upload_from_url($matched_url);
-                        $contentencoded = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $contentencoded);
+                        if ($filename = upload_from_url($matched_url))
+                            $contentencoded = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $contentencoded);
                     }
                 }
 
@@ -1395,7 +1400,7 @@
          * Tumblr importing.
          */
         public function import_tumblr() {
-            if (!Visitor::current()->group->can("add_post"))
+            if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1422,12 +1427,12 @@
 
             set_time_limit(3600);
             $url = rtrim($_POST['tumblr_url'], "/")."/api/read?num=50";
-            $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_remote($url));
+            $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url));
             $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
             $xml = simplexml_load_string($api);
 
             if (!isset($xml->tumblelog))
-                Flash::warning(_f("Content could not be retrieved from the given URL. ". get_remote($url)),
+                Flash::warning(__("Content could not be retrieved from the given URL."),
                                   "/admin/?action=import");
 
             $already_in = $posts = array();
@@ -1438,7 +1443,7 @@
 
             while ($xml->posts->attributes()->total > count($posts)) {
                 set_time_limit(3600);
-                $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_remote($url."&start=".count($posts)));
+                $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url."&start=".count($posts)));
                 $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
                 $xml = simplexml_load_string($api, "SimpleXMLElement", LIBXML_NOCDATA);
                 foreach ($xml->posts->post as $post)
@@ -1487,8 +1492,16 @@
                         $clean = sanitize($title);
                         break;
                     case "photo":
-                        $values = array("filename" => upload_from_url($post->photo_url[0]),
-                                        "caption" => fallback($post->photo_caption));
+                        if ($filename = upload_from_url((string) $post->photo_url[0]))
+                            $values = array("filename" => $filename,
+                                            "caption" => fallback($post->photo_caption));
+                        else {
+                            $translate_types["photo"] = "text";
+                            $link = fix((string) $post->photo_url[0], true);
+                            $values = array("title" => "",
+                                            "body" => (preg_match("~^https?://~i", $link) ? '<p><a href="'.$link.'">'.$link.'</a></p>' : "").
+                                                      fallback($post->photo_caption));
+                        }
                         break;
                     case "quote":
                         $values = array("quote" => $post->quote_text,
@@ -1533,7 +1546,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1567,8 +1580,8 @@
                                    $post["Body"],
                                    $media))
                     foreach ($media[0] as $matched_url) {
-                        $filename = upload_from_url($matched_url);
-                        $post["Body"] = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $post["Body"]);
+                        if ($filename = upload_from_url($matched_url))
+                            $post["Body"] = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $post["Body"]);
                     }
 
                 $status_translate = array(1 => "draft",
@@ -1608,7 +1621,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("add_post"))
+            if (!$visitor->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1672,8 +1685,8 @@
                                    $body,
                                    $media))
                     foreach ($media[0] as $matched_url) {
-                        $filename = upload_from_url($matched_url);
-                        $body = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $body);
+                        if ($filename = upload_from_url($matched_url))
+                            $body = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $body);
                     }
 
                 $status_translate = array(1 => "draft",
@@ -2392,9 +2405,9 @@
             $trigger->filter($subnav["manage"], "manage_nav");
 
             $subnav["manage"]["import"] = array("title" => __("Import"),
-                                                "show" => ($visitor->group->can("add_post")));
+                                                "show" => ($visitor->group->can("change_settings")));
             $subnav["manage"]["export"] = array("title" => __("Export"),
-                                                "show" => ($visitor->group->can("add_post")));
+                                                "show" => ($visitor->group->can("change_settings")));
 
             $pages["manage"][] = "new_user";
             $pages["manage"][] = "new_group";

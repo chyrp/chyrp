@@ -43,7 +43,7 @@ Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [ch
 2. Download the latest release from the [releases page](https://github.com/chyrp/chyrp/releases).
 3. Copy your config files<sup>1</sup> and the `uploads/` folder somewhere safe.
 4. Disable any modules and feathers that didn't come with Chyrp.
-5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your `uploads/` folder back in place.
+5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your uploaded files back into `uploads/`, keeping the `uploads/.htaccess` that comes with the release.
 6. Open `upgrade.php` in your browser and run the upgrader.
 7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
 

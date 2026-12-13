@@ -4,6 +4,12 @@
     TODO: support upload to subfolder
  */
     class File extends Feathers implements Feather {
+        public $extensions = array("pdf", "txt", "csv", "tsv", "rtf", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+                                   "odt", "ods", "odp", "epub", "zip", "gz", "tar.gz", "tgz", "bz2", "tar.bz2", "7z", "rar",
+                                   "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff",
+                                   "mp3", "m4a", "ogg", "oga", "opus", "wav", "flac", "mp4", "m4v", "webm", "mov",
+                                   "ics", "vcf", "json");
+
         public function __init() {
             $this->chyrp_config = Config::current();
             $this->setField(array("attr" => "filename",
@@ -76,17 +82,13 @@
         }
 
         public function submit() {
-            if (!isset($_POST['filename'])) {
-                if (isset($_FILES['filename']) and $_FILES['filename']['error'] == 0)
-                    $filename = upload($_FILES['filename']);
-                elseif (!empty($_POST['from_url']))
-                    $filename = upload_from_url($_POST['from_url']);
-                else
-                    error(__("Error"), __("Couldn't upload file."));
-            } elseif (is_upload_name($_POST['filename']))
-                $filename = $_POST['filename'];
+            if (isset($_FILES['filename']) and $_FILES['filename']['error'] == 0)
+                $filename = upload($_FILES['filename'], $this->extensions);
+            elseif (!empty($_POST['from_url']))
+                $filename = upload_from_url($_POST['from_url'], $this->extensions) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Invalid file name."));
+                error(__("Error"), __("Couldn't upload file."));
 
             # Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -100,22 +102,15 @@
         }
 
         public function update($post) {
-            if (!isset($_POST['filename']))
-                if (isset($_FILES['file']) and $_FILES['file']['error'] == 0) {
-                    $this->delete_file($post);
-                    $filename = upload($_FILES['file']);
-                } elseif (!empty($_POST['from_url'])) {
-                    $this->delete_file($post);
-                    $filename = upload_from_url($_POST['from_url']);
-                } else
-                    $filename = $post->filename;
-            else {
-                if (!is_upload_name($_POST['filename']))
-                    error(__("Error"), __("Invalid file name."));
-
+            if (isset($_FILES['file']) and $_FILES['file']['error'] == 0) {
+                $filename = upload($_FILES['file'], $this->extensions);
                 $this->delete_file($post);
-                $filename = $_POST['filename'];
-            }
+            } elseif (!empty($_POST['from_url'])) {
+                $filename = upload_from_url($_POST['from_url'], $this->extensions) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $this->delete_file($post);
+            } else
+                $filename = $post->filename;
 
             # Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))

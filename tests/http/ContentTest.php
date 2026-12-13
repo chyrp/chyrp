@@ -52,6 +52,66 @@ final class ContentTest extends TestCase
         $this->deletePage($id);
     }
 
+    public function testDraftOnlyEditorsCantPublish(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test drafts $token", ["view_site", "add_draft", "edit_own_draft", "view_own_draft"]);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test drafts $token", true, $password);
+        $writer = $this->login("chyrp-test-$token", $password);
+
+        $title = self::marker("draft only");
+        $now = date("Y-m-d H:i:s");
+        $page = $writer->get("/admin/?action=write_post")->body;
+        preg_match('~name="hash" value="([^"]+)"~', $page, $hash);
+        $this->assertNotEmpty($hash, "The writer can't open Write.");
+        $response = $writer->post("/admin/?action=add_post", [
+            "feather" => "text", "hash" => $hash[1], "title" => $title, "body" => "A draft.",
+            "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ]);
+        $this->assertSame(302, $response->status, "The writer couldn't save a draft.");
+
+        $row = '~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").
+               '[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~';
+        preg_match($row, $this->page($this->admin(), "/admin/?action=manage_posts")->body, $m);
+        $this->assertNotEmpty($m, "The draft isn't in Manage Posts.");
+        $id = (int) $m[1];
+
+        $writer->post("/admin/?action=update_post", [
+            "id" => (string) $id, "hash" => $hash[1], "title" => $title, "body" => "Published?",
+            "status" => "public", "publish" => "1", "slug" => "", "trackbacks" => "",
+        ]);
+        preg_match($row, $this->page($this->admin(), "/admin/?action=manage_posts")->body, $m);
+
+        $this->deletePost($id);
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->assertSame("Draft", trim($m[2]), "A user who can only edit their own drafts published one.");
+    }
+
+    public function testPostedOptionsCantChangeAPostsFields(): void
+    {
+        $title = self::marker("options");
+        $now = date("Y-m-d H:i:s");
+        $response = $this->admin()->post("/admin/?action=add_post", [
+            "feather" => "text", "hash" => $this->hash(), "title" => $title, "body" => "Body of the options test.",
+            "option[feather]" => "audio", "option[filename]" => "chyrp-test.mp3", "user_id" => "999999",
+            "status" => "public", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ]);
+        $this->assertSame(302, $response->status, "Creating the post didn't redirect.");
+
+        $post = $this->page($this->guest(), $response->header("location"))->body;
+        $this->assertStringContainsString("Body of the options test.", $post);
+        $this->assertStringNotContainsString("audio_player", $post, "option[feather] turned the post into an audio post.");
+
+        $list = $this->page($this->admin(), "/admin/?action=manage_posts")->body;
+        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").
+                   '[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~', $list, $m);
+        $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
+        $this->deletePost((int) $m[1]);
+        $this->assertNotSame("", trim($m[2]), "user_id gave the post an author that doesn't exist.");
+    }
+
     public function testPageCanBeLeftOutOfThePageList(): void
     {
         $listed = self::marker("listed page");

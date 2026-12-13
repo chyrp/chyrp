@@ -199,13 +199,15 @@
 
             # No page is set, add it to the end.
             if (!isset($_GET[$this->name]))
-                return ($config->clean_urls and !ADMIN) ?
+                $url = ($config->clean_urls and !ADMIN) ?
                        rtrim($request, "/")."/".$this->name."/".$page :
                        $request.$mark.$this->name."=".$page ;
+            else
+                $url = ($config->clean_urls and !ADMIN) ?
+                       preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", "/".$this->name."/".$page, $request, 1) :
+                       preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", "\\2".$this->name."=".$page, $request, 1) ;
 
-            return ($config->clean_urls and !ADMIN) ?
-                   preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", "/".$this->name."/".$page, $request, 1) :
-                   preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", "\\2".$this->name."=".$page, $request, 1) ;
+            return fix($url, true);
         }
 
         /**
@@ -228,12 +230,14 @@
 
             # No page is set, add it to the end.
             if (!isset($_GET[$this->name]))
-                return ($config->clean_urls and !ADMIN) ?
+                $url = ($config->clean_urls and !ADMIN) ?
                        rtrim($request, "/")."/".$this->name."/".$page :
                        $request.$mark.$this->name."=".$page ;
+            else
+                $url = ($config->clean_urls and !ADMIN) ?
+                       preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", "/".$this->name."/".$page, $request, 1) :
+                       preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", "\\2".$this->name."=".$page, $request, 1) ;
 
-            return ($config->clean_urls and !ADMIN) ?
-                   preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", "/".$this->name."/".$page, $request, 1) :
-                   preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", "\\2".$this->name."=".$page, $request, 1) ;
+            return fix($url, true);
         }
     }

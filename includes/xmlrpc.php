@@ -6,6 +6,7 @@
 
     define('XML_RPC', true);
     require_once 'common.php';
+    $_POST = array();
     require_once INCLUDES_DIR.'/lib/ixr.php';
     if (!defined('XML_RPC_FEATHER')) define('XML_RPC_FEATHER', 'text');
 
@@ -106,7 +107,9 @@
                 $linked_from = "http://".$linked_from;
 
             # Grab the page that linked here.
-            $content = get_remote($linked_from);
+            $content = get_public_remote($linked_from);
+            if ($content === false)
+                return new IXR_Error(16, __("The source URL does not exist."));
 
             # Get the title of the page.
             preg_match("/<title>([^<]+)<\/title>/i", $content, $title);
@@ -189,11 +192,27 @@
             $this->auth($args[1], $args[2]);
 
             $config = Config::current();
-            $file = unique_filename(trim($args[3]['name'], ' /'));
-            $path = MAIN_DIR.$config->uploads_path.$file;
+            $name = basename(str_replace("\\", "/", (string) @$args[3]['name']));
+            $extensions = array("jpg", "jpeg", "png", "gif", "webp", "bmp",
+                                "mp3", "m4a", "ogg", "oga", "mp4", "m4v", "webm", "mov", "pdf");
 
-            if (file_put_contents($path, $args[3]['bits']) === false)
+            if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), $extensions))
+                return new IXR_Error(403, __("Files of this type can't be uploaded."));
+
+            $temp = tempnam(sys_get_temp_dir(), "chyrp");
+            if ($temp === false)
                 return new IXR_Error(500, __("Failed to write file."));
+
+            register_shutdown_function(function () use ($temp) {
+                if (is_file($temp))
+                    unlink($temp);
+            });
+
+            if (file_put_contents($temp, $args[3]['bits']) === false)
+                return new IXR_Error(500, __("Failed to write file."));
+
+            $file = upload(array("name" => $name, "tmp_name" => $temp), $extensions, "", true);
+            $path = MAIN_DIR.$config->uploads_path.$file;
 
             $url = $config->chyrp_url.$config->uploads_path.str_replace('+', '%20', urlencode($file));
             Trigger::current()->filter($url, 'metaWeblog_newMediaObject', $path);
@@ -247,7 +266,6 @@
             $clean = sanitize(oneof(@$args[3]['mt_basename'], $args[3]['title']));
             $url = Post::check_url($clean);
 
-            $_POST['user_id'] = $user->id;
             $_POST['feather'] = XML_RPC_FEATHER;
             $_POST['created_at'] = oneof($this->convertFromDateCreated($args[3]), datetime());
 
@@ -264,7 +282,9 @@
                                     'title' => $args[3]['title'],
                                     'body'  => $body),
                               $clean,
-                              $url);
+                              $url,
+                              null,
+                              $user);
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));
@@ -308,7 +328,8 @@
                 return new IXR_Error(500, __("You don't have permission to edit this post."));
 
             # Enforce post status when necessary
-            if (!$user->group->can('edit_own_post', 'edit_post'))
+            if (!$user->group->can('edit_post') and
+                !($user->group->can('edit_own_post') and $post->user_id == $user->id))
                 $status = 'draft';
             else if ($post->status !== 'public' and $post->status !== 'draft')
                 $status = $post->status;

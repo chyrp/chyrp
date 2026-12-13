@@ -21,6 +21,7 @@ final class UploadNameTest extends UnitTestCase
             "null byte" =>               ["photo.jpg\0.php", false],
             "dot" =>                     [".", false],
             "dot dot" =>                 ["..", false],
+            "dotfile" =>                 [".htaccess", false],
             "empty" =>                   ["", false],
             "array" =>                   [["photo.jpg"], false],
             "null" =>                    [null, false],
