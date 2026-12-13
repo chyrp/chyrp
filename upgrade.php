@@ -1195,6 +1195,22 @@
     }
 
     /**
+     * Function: remove_extension_manager
+     * Disables and deletes the Extension Manager module, which Chyrp no longer
+     * ships: it could install code from any address.
+     */
+    function remove_extension_manager() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('extension_manager', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('extension_manager'))),
+                        __('Disabling the Extension Manager module...'));
+
+        if (is_dir(MAIN_DIR.'/modules/extension_manager'))
+            echo __('Deleting the <code>modules/extension_manager</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/extension_manager'));
+    }
+
+    /**
      * Function: remove_unsafe_thumbnails
      * Removes cached thumbnails that aren't images.
      */
@@ -1439,6 +1455,8 @@
         add_user_token_column();
 
         remove_unsafe_thumbnails();
+
+        remove_extension_manager();
 
         # Perform Module/Feather upgrades.
 
