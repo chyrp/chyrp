@@ -31,6 +31,8 @@
   group is one of them, which needs the "Change Settings" permission, and
   moving its members needs "Edit Users". Someone allowed only to delete
   groups could make guests, new registrations or themselves administrators.
+  Users who may delete groups but not edit users can now only delete groups
+  that have no members.
 
 ### Fixes
 
