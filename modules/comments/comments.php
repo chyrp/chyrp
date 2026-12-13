@@ -210,21 +210,23 @@
         }
 
         static function trackback_receive($url, $title, $excerpt, $blog_name) {
-            $sql = SQL::current();
-            $count = $sql->count("comments",
-                                 array("post_id" => $_GET['id'],
-                                       "author_url" => $_POST['url']));
-            if ($count)
-                trackback_respond(true, __("A ping from that URL is already registered.", "comments"));
-
-            $post = new Post($_GET["id"]);
+            $post = new Post($_GET['id']);
             if ($post->no_results)
                 return false;
 
+            if (!empty($post->comment_status) and $post->comment_status != 'open')
+                trackback_respond(true, __('You cannot comment on this post.', 'comments'));
+
+            $count = SQL::current()->count('comments',
+                                           array('post_id' => $post->id,
+                                                 'author_url' => Comment::website($url)));
+            if ($count)
+                trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
+
             Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
-                            "",
-                            $_POST["url"],
                             $blog_name,
+                            $url,
+                            '',
                             $post,
                             0,
                             0,
@@ -551,15 +553,15 @@
                 $chyrp = $comment->children("http://chyrp.net/export/1.0/");
                 $comment = $comment->children("http://www.w3.org/2005/Atom");
 
-                $login = $comment->author->children("http://chyrp.net/export/1.0/")->login;
-                $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                $author = $comment->author->children('http://chyrp.net/export/1.0/');
+                $user_id = $sql->select('users', 'id', array('login' => $author->login), 'id DESC')->fetchColumn();
 
                 Comment::add(unfix($comment->content),
                              unfix($comment->author->name),
                              unfix($comment->author->uri),
                              unfix($comment->author->email),
-                             $chyrp->author->ip,
-                             unfix($chyrp->author->agent),
+                             $author->ip,
+                             unfix($author->agent),
                              $chyrp->status,
                              $post->id,
                              ($user_id ? $user_id : 0),

@@ -100,13 +100,17 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         return $parsed;
     }
 
-    /** Creates a text post as the admin and returns its id. */
-    protected function createPost(string $title, string $body, string $status = 'public'): int {
+    /**
+     * Creates a text post as the admin and returns its id.
+     *
+     * @param array<string, string> $fields More fields for the form, e.g. 'option[comment_status]'.
+     */
+    protected function createPost(string $title, string $body, string $status = 'public', array $fields = []): int {
         $now = date('Y-m-d H:i:s');
         $response = $this->admin()->post('/admin/?action=add_post', [
             'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body,
             'status' => $status, 'slug' => '', 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
-        ]);
+        ] + $fields);
         $this->assertSame(302, $response->status, "Creating post \"$title\" didn't redirect.");
         return $this->remember('post', $this->findId('post', $title));
     }
