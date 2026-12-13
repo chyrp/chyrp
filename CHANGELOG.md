@@ -37,6 +37,10 @@
   on the site or over XML-RPC.
 - Files the importers and the aggregator copy from other sites are limited
   to images, audio, video and PDF.
+- The installer escapes quotes in the values it puts back into its form, and
+  the script files write the page's action as a proper JavaScript string. A
+  crafted request could otherwise end the string or the form field (#245,
+  #246, #248).
 
 ### Fixes
 
