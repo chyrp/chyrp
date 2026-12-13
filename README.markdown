@@ -154,7 +154,9 @@ It asks you to type the version before publishing; `--yes` skips that. `--no-mer
 Contributing
 ============
 
-Contributions are welcome: fork the repository, make your changes on a branch, and open a pull request. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions are welcome: fork the repository, make your changes on a branch from `develop`, and open a pull request against `develop`. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Open work is tracked on the public [Chyrp 2.x project board](https://github.com/orgs/chyrp/projects/1). Issues in **Ready** have acceptance criteria and are good to pick up. Report security problems privately; see [SECURITY.md](SECURITY.md).
 
 License
 =======
