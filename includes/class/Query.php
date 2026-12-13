@@ -98,9 +98,9 @@
                             throw new PDOException;
                     } catch (PDOException $error) {
                         if (!empty($error->errorInfo[1]) and $error->errorInfo[1] == 17)
-                            return new self($sql, $query, $params, $throw_exceptions);
-
-                        return $this->handle($error);
+                            new self($sql, $query, $params, $throw_exceptions);
+                        else
+                            $this->handle($error);
                     }
                     break;
                 case "mysqli":
@@ -117,7 +117,7 @@
                         if (!$this->query = $this->db->query($query))
                             throw new Exception($this->db->error);
                     } catch (Exception $error) {
-                        return $this->handle($error);
+                        $this->handle($error);
                     }
                     break;
             }
