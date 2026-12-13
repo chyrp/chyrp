@@ -18,7 +18,7 @@
   handlers such as `onerror`, which ran as soon as the comment was shown,
   including to an administrator moderating it. After Markdown or Textile,
   such comments keep only the attributes these need (links, images, titles,
-  ids, classes and table layout), and links and images only keep http,
+  footnotes and table layout), and links and images only keep http,
   https, mailto and relative addresses; `tel:`, `ftp:` and similar links are
   removed. Textile's inline styles are removed from them too.
 - The session cookie is always HttpOnly, so scripts can't read it, whatever
