@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Chat posts show their dialogue as a conversation again, one line per speaker,
+  instead of a single paragraph; pages that list posts no longer show PHP
+  warnings because of them.
+- Quote posts in Stardust show their source again.
 - With the Read More module, a post with `<!--more-->` no longer stops the
   front page, archives and other post lists with an error; it's cut at the
   marker with a "Read More" link again.

@@ -651,17 +651,17 @@
                 foreach (Feathers::$custom_filters[$class] as $custom_filter) {
                     $varname = $custom_filter["field"]."_unfiltered";
                     if (!isset($this->$varname))
-                        $this->$varname = @$this->$custom_filter["field"];
+                        $this->$varname = @$this->{$custom_filter["field"]};
 
-                    $this->$custom_filter["field"] = call_user_func_array(array(Feathers::$instances[$this->feather], $custom_filter["name"]),
-                                                                          array($this->$custom_filter["field"], $this));
+                    $this->{$custom_filter["field"]} = call_user_func_array(array(Feathers::$instances[$this->feather], $custom_filter["name"]),
+                                                                            array($this->{$custom_filter["field"]}, $this));
                 }
 
             if (isset(Feathers::$filters[$class])) # Now actually filter it.
                 foreach (Feathers::$filters[$class] as $filter) {
                     $varname = $filter["field"]."_unfiltered";
                     if (!isset($this->$varname))
-                        $this->$varname = @$this->$filter["field"];
+                        $this->$varname = @$this->{$filter["field"]};
 
                     if (isset($this->{$filter["field"]}) and !empty($this->{$filter["field"]})) {
                         $trigger->filter($this->{$filter["field"]}, $filter["name"], $this);
