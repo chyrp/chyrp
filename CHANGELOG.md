@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- With the Read More module, a post with `<!--more-->` no longer stops the
+  front page, archives and other post lists with an error; it's cut at the
+  marker with a "Read More" link again.
 - Pages with "Public" or "Show in pages list" unticked can be created again;
   on current MySQL and MariaDB they failed with a database error.
 - Users added under Users → New User get the group and "Approved" setting
