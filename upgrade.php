@@ -1211,6 +1211,22 @@
     }
 
     /**
+     * Function: fix_session_owners
+     * Stores the owner of logged-in sessions that were saved without one.
+     */
+    function fix_session_owners() {
+        if (!$sessions = SQL::current()->query("SELECT id, data FROM __sessions WHERE user_id = 0 AND data LIKE '%user_id|%'"))
+            return;
+
+        while ($session = $sessions->fetchObject())
+            if (preg_match('/(?:^|[;}])user_id\|(?:i:(\d+);|s:\d+:"(\d+)";)/', $session->data, $match))
+                echo __('Storing the owner of a session...').
+                     test(SQL::current()->update('sessions',
+                                                 array('id'      => $session->id),
+                                                 array('user_id' => (int) ($match[1] !== '' ? $match[1] : $match[2]))));
+    }
+
+    /**
      * Function: remove_unsafe_thumbnails
      * Removes cached thumbnails that aren't images.
      */
@@ -1471,6 +1487,8 @@
         remove_unsafe_thumbnails();
 
         remove_extension_manager();
+
+        fix_session_owners();
 
         # Perform Module/Feather upgrades.
 
