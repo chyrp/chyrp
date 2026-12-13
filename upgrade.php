@@ -1183,6 +1183,18 @@
     }
 
     /**
+     * Function: add_user_token_column
+     * Adds the token column to the users table, for email confirmation links.
+     */
+    function add_user_token_column() {
+        if (SQL::current()->query("SELECT token FROM __users"))
+            return;
+
+        echo __("Adding token column to users table...").
+             test(SQL::current()->query("ALTER TABLE __users ADD token VARCHAR(40) DEFAULT NULL"));
+    }
+
+    /**
      * Function: remove_unsafe_thumbnails
      * Removes cached thumbnails that aren't images.
      */
@@ -1423,6 +1435,8 @@
         add_user_bio_column();
 
         add_user_avatar_column();
+
+        add_user_token_column();
 
         remove_unsafe_thumbnails();
 
