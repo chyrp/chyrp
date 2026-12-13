@@ -10,7 +10,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * Model::grab() on an in-memory SQLite database: loading a model sets its
  * columns and $queryString without "Creation of dynamic property"
  * deprecations, for any model class. Each test runs in its own process with
- * the Attachments stand-ins (attachment_stubs.php).
+ * the Attachments stand-ins (attachment_stubs.php) and a Widget model
+ * (widget_stub.php).
  */
 #[RunTestsInSeparateProcesses]
 #[RequiresPhpExtension('pdo_sqlite')]
@@ -20,10 +21,8 @@ final class ModelPropertiesTest extends UnitTestCase {
         self::load('class/Model.php');
         require_once __DIR__.'/../src/attachment_stubs.php';
         self::load('class/SQL.php');
+        require_once __DIR__.'/../src/widget_stub.php';
         error_reporting($level);
-
-        if (!class_exists('Widget', false))
-            eval('class Widget extends Model { public function __construct($id) { parent::grab($this, $id); } }');
 
         \SQL::current()->connect();
         \SQL::current()->query('CREATE TABLE widgets (id INTEGER PRIMARY KEY, name VARCHAR(32), colour VARCHAR(32))');
