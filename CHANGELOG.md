@@ -13,6 +13,12 @@
   on no longer stops with a fatal error at the first post. The modules'
   import hooks used database functions that PHP 7 removed, and imported
   comments were saved with their fields in the wrong places (#284).
+- Visitors who aren't logged in no longer get a session stored in the
+  database. Every page view used to store one, so crawlers that keep no
+  cookies could fill the sessions table with millions of rows (#236). The
+  login form now returns you to the page whose "Log In" link you followed,
+  and the cookie notice remembers that it was shown in its own cookie,
+  `ChyrpCookiesNotified`.
 
 ## 2.7.1 — 2026-12-13
 
