@@ -76,6 +76,23 @@ final class AttachmentsTest extends TestCase {
         $this->assertSame($max_size, $page->inputValue('max_size'));
     }
 
+    public function testCleanUpSettingIsSaved(): void {
+        $admin = $this->admin();
+        $page = $this->page($admin, '/admin/?action=attachment_settings');
+        $was_on = (bool) preg_match('/id="delete_with_entity"\s+checked/', $page->body);
+        $fields = ['extensions' => $page->inputValue('extensions'), 'max_size' => $page->inputValue('max_size'), 'hash' => $this->hash()];
+
+        try {
+            foreach ([true, false] as $on) {
+                $this->assertSame(302, $admin->post('/admin/?action=attachment_settings', $fields + ($on ? ['delete_with_entity' => 'on'] : []))->status);
+                $this->assertSame($on, (bool) preg_match('/id="delete_with_entity"\s+checked/', $this->page($admin, '/admin/?action=attachment_settings')->body),
+                                  $on ? "Clean Up didn't stay on." : "Clean Up didn't turn off.");
+            }
+        } finally {
+            $admin->post('/admin/?action=attachment_settings', $fields + ($was_on ? ['delete_with_entity' => 'on'] : []));
+        }
+    }
+
     public function testManagePageIsForGroupsThatManageAttachments(): void {
         $admin = $this->admin();
         $this->assertStringContainsString('action=manage_attachments', $this->page($admin, '/admin/?action=manage_posts')->body,
