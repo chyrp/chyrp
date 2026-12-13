@@ -228,22 +228,6 @@
          * Grabs the posts for the main page.
          */
         public function index() {
-            $sql = SQL::current();
-            $posts = $sql->select("posts",
-                                  "posts.id",
-                                  array("posts.created_at <=" => datetime(),
-                                        "posts.status" => "scheduled"))->fetchAll();
-
-            if (!empty($posts))
-                foreach ($posts as $post) {
-                    $published = $sql->update('posts',
-                                              array('id' => $post['id'], 'status' => 'scheduled'),
-                                              array('status' => 'public'));
-
-                    if ($published and $published->affected())
-                        Post::send_pending_pings($post['id']);
-                }
-
             $this->display("pages/index",
                            array("posts" => new Paginator(Post::find(array("placeholders" => true)),
                                                           $this->post_limit)));

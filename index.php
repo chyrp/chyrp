@@ -21,6 +21,9 @@
         else
             show_403(__("Access Denied"), __("You are not allowed to view this site."));
 
+    # Publish scheduled posts whose time has come.
+    Post::publish_scheduled();
+
     # Execute the appropriate Controller responder.
     $route->init();
 

@@ -359,6 +359,23 @@
         }
 
         /**
+         * Function: publish_scheduled
+         * Makes scheduled posts whose time has come public, and sends their pings.
+         */
+        static function publish_scheduled() {
+            $sql = SQL::current();
+            $due = $sql->select('posts', 'id', array('created_at <=' => datetime(), 'status' => 'scheduled'));
+            if (!$due)
+                return;
+
+            foreach ($due->fetchAll() as $post) {
+                $published = $sql->update('posts', array('id' => $post['id'], "status = 'scheduled'"), array('status' => 'public'));
+                if ($published and $published->affected())
+                    self::send_pending_pings($post['id']);
+            }
+        }
+
+        /**
          * Function: send_pending_pings
          * Sends the trackbacks a public post is waiting to send and, unless told not to, its pingbacks.
          *
