@@ -7,10 +7,11 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * SQL::query() rewrites MySQL table definitions for PostgreSQL. The rewritten
- * SQL runs on an in-memory SQLite database, which accepts PostgreSQL's type
- * names and keeps the statement in sqlite_master. Each test runs in its own
- * process with the Attachments stand-ins (attachment_stubs.php).
+ * SQL::query() rewrites table definitions for each adapter: utf8mb4 on MySQL,
+ * PostgreSQL's types. The rewritten SQL runs on an in-memory SQLite database,
+ * which accepts PostgreSQL's type names and keeps the statement in
+ * sqlite_master. Each test runs in its own process with the Attachments
+ * stand-ins (attachment_stubs.php).
  */
 #[RunTestsInSeparateProcesses]
 #[RequiresPhpExtension('pdo_sqlite')]
@@ -30,6 +31,25 @@ final class SqlRewriteTest extends UnitTestCase {
 
         \SQL::current()->connect();
         \SQL::current()->adapter = 'pgsql';
+    }
+
+    private static function rewritten(string $adapter, string $text): string {
+        $sql = \SQL::current();
+        $sql->adapter = $adapter;
+        return $sql->query("SELECT '$text' AS text")->fetchColumn();
+    }
+
+    public function testMysqlTablesAreCreatedAsUtf8mb4(): void {
+        $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=utf8'));
+        $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=UTF8'));
+        $this->assertSame(') DEFAULT CHARSET=utf8mb4', self::rewritten('mysql', ') DEFAULT CHARSET=utf8mb4'));
+    }
+
+    public function testOtherAdaptersDropTheCharset(): void {
+        foreach (['pgsql', 'sqlite'] as $adapter) {
+            $this->assertSame(')', self::rewritten($adapter, ') DEFAULT CHARSET=utf8'), $adapter);
+            $this->assertSame(')', self::rewritten($adapter, ') DEFAULT CHARSET=utf8mb4'), $adapter);
+        }
     }
 
     public function testPostgresqlTablesCanBeCreatedTwice(): void {
