@@ -16,6 +16,8 @@
 - Listing or deleting posts, pages, users, groups, comments and attachments
   no longer raises a `get_class()` deprecation notice on PHP 8.3 and later
   (#411).
+- Pages no longer raise hundreds of "dynamic property" deprecation notices
+  from settings, modules, feathers and the theme on PHP 8.2 and later (#407).
 
 ## 2.7.8 — 2026-12-14
 
