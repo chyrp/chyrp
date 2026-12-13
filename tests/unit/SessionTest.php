@@ -12,6 +12,20 @@ final class SessionTest extends UnitTestCase {
         require_once INCLUDES_DIR.'/class/Session.php';
     }
 
+    public static function storedRows(): array {
+        return array('PDO without a row'    => array(false, ''),
+                     'MySQLi without a row' => array(array(), ''),
+                     'empty row'            => array('', ''),
+                     'stored data'          => array('user_id|i:1;', 'user_id|i:1;'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('storedRows')]
+    public function testReadReturnsAString(string|array|false $stored, string $expected): void {
+        \SQL::$stored = $stored;
+        $session = (new \ReflectionClass(\Session::class))->newInstanceWithoutConstructor();
+        $this->assertSame($expected, $session->read('abc'));
+    }
+
     private function session(string|false $stored): \Session {
         \SQL::$stored = $stored;
         \SQL::$calls = array();

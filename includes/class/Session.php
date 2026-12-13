@@ -50,7 +50,7 @@
                                                  array("id" => $id),
                                                  "id")->fetchColumn();
 
-            return fallback(self::$data, "");
+            return is_string(self::$data) ? self::$data : '';
         }
 
         /**
