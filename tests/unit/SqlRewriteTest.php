@@ -15,11 +15,11 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 #[RequiresPhpExtension('pdo_sqlite')]
 final class SqlRewriteTest extends UnitTestCase {
-    private const TABLE = "CREATE TABLE IF NOT EXISTS __things (
+    private const TABLE = 'CREATE TABLE IF NOT EXISTS __things (
                                id INTEGER PRIMARY KEY AUTO_INCREMENT,
                                body LONGTEXT,
                                created_at DATETIME DEFAULT NULL
-                           ) DEFAULT CHARSET=utf8";
+                           ) DEFAULT CHARSET=utf8';
 
     protected function setUp(): void {
         $level = error_reporting(E_ALL & ~E_DEPRECATED);
