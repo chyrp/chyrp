@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Pingbacks from pages served over `https://` are accepted (#361). Before,
+  they always failed because the source address was mangled.
 - Saving a draft, private, scheduled or registered-only post no longer
   sends trackbacks and pingbacks (#362), which gave its title and an
   excerpt to the sites it linked to. They're sent when the post becomes
