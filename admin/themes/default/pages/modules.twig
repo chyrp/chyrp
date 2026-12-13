@@ -27,9 +27,9 @@
                                 </ul>
                             </div>
                             {% if not module.dependencies_needed %}
-                            <a class="enable_button mobile" href="{% admin "disable&module="~safename %}">${ "Disable" | translate }</a>
+                            <a class="enable_button mobile" href="{% admin "disable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
                             <noscript>
-                                <a class="enable_button desktop" href="{% admin "disable&module="~safename %}">${ "Disable" | translate }</a>
+                                <a class="enable_button desktop" href="{% admin "disable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
                             </noscript>
                             {% endif %}
                         </div>
@@ -61,9 +61,9 @@
                                 </ul>
                             </div>
                             {% if not module.dependencies_needed %}
-                            <a class="disable_button mobile" href="{% admin "enable&module="~safename %}">${ "Enable" | translate }</a>
+                            <a class="disable_button mobile" href="{% admin "enable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
                             <noscript>
-                                <a class="disable_button desktop" href="{% admin "enable&module="~safename %}">${ "Enable" | translate }</a>
+                                <a class="disable_button desktop" href="{% admin "enable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
                             </noscript>
                             {% endif %}
                         </div>

@@ -2034,6 +2034,10 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+
             if ($type == "module" and module_enabled($_GET[$type]))
                 Flash::warning(__("Module already enabled."), "/admin/?action=modules");
 
@@ -2105,6 +2109,10 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+
             if ($type == "module" and !module_enabled($_GET[$type]))
                 Flash::warning(__("Module already disabled."), "/admin/?action=modules");
 
@@ -2140,8 +2148,12 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+
 
             $config = Config::current();
             $config->set("theme", $_GET['theme']);
@@ -2173,8 +2185,12 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+
 
             $config = Config::current();
             $config->set("admin_theme", $_GET['theme']);
