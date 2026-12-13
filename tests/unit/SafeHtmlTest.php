@@ -21,7 +21,7 @@ final class SafeHtmlTest extends UnitTestCase {
     }
 
     public function testOnlyAllowedAttributesAreKept(): void {
-        $this->assertSame('<p class="c">p</p>', safe_html('<p style="position:fixed" class="c" onclick="alert(1)">p</p>'));
+        $this->assertSame('<p lang="en">p</p>', safe_html('<p style="position:fixed" lang="en" onclick="alert(1)">p</p>'));
         $this->assertSame('<a title="x&gt;">x</a>', safe_html('<a title="x>" href="javascript:1" onmouseover="alert(1)">x</a>'));
         $this->assertSame('<a title=" href=x:y">t</a>', safe_html('<a title=" href=x:y" >t</a>'));
         $this->assertSame('<td colspan="2" align="right">c</td>', safe_html('<td colspan=2 align=right>c</td>'));
