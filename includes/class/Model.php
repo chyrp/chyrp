@@ -49,7 +49,7 @@
                     $model = oneof(@$opts["model"], $name);
 
                     if (preg_match("/^\(([a-z0-9_]+)\)$/", $model, $match))
-                        $model = $this->$match[1];
+                        $model = $this->{$match[1]};
 
                     $match = oneof(@$opts["by"], strtolower($name));
 
@@ -58,7 +58,7 @@
                     $opts["where"] = (array) $opts["where"];
                     foreach ($opts["where"] as &$val)
                         if (preg_match("/^\(([a-z0-9_]+)\)$/", $val, $match))
-                            $val = $this->$match[1];
+                            $val = $this->{$match[1]};
 
                     fallback($opts["placeholders"], $placeholders);
                 } else {
@@ -73,7 +73,7 @@
                     $model = oneof(@$opts["model"], depluralize($name));
 
                     if (preg_match("/^\(([a-z0-9_]+)\)$/", $model, $match))
-                        $model = $this->$match[1];
+                        $model = $this->{$match[1]};
 
                     $match = oneof(@$opts["by"], strtolower($name));
 
@@ -82,7 +82,7 @@
                     $opts["where"] = (array) $opts["where"];
                     foreach ($opts["where"] as &$val)
                         if (preg_match("/^\(([a-z0-9_]+)\)$/", $val, $match))
-                            $val = $this->$match[1];
+                            $val = $this->{$match[1]};
 
                     fallback($opts["placeholders"], $placeholders);
                 } else {
@@ -99,7 +99,7 @@
                     $model = oneof(@$opts["model"], depluralize($name));
 
                     if (preg_match("/^\(([a-z0-9_]+)\)$/", $model, $match))
-                        $model = $this->$match[1];
+                        $model = $this->{$match[1]};
 
                     $match = oneof(@$opts["by"], strtolower($name));
 
@@ -108,7 +108,7 @@
                     $opts["where"] = (array) $opts["where"];
                     foreach ($opts["where"] as &$val)
                         if (preg_match("/^\(([a-z0-9_]+)\)$/", $val, $match))
-                            $val = $this->$match[1];
+                            $val = $this->{$match[1]};
                 } else {
                     $model = depluralize($name);
                     $match = $model_name;
