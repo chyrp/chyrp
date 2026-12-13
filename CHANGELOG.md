@@ -6,6 +6,11 @@
 
 - Pages with "Public" or "Show in pages list" unticked can be created again;
   on current MySQL and MariaDB they failed with a database error.
+- Users added under Users → New User get the group and "Approved" setting
+  chosen in the form; they used to be approved and put in the default group.
+- With email confirmation on, new registrations start as unapproved guests
+  until they follow the confirmation link; they used to be approved and given
+  member rights straight away.
 
 ## 2.6.3 — 2026-12-13
 

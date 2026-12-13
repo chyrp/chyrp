@@ -86,8 +86,8 @@
          *     $bio - The user's short bio.
          *     $website - The user's website.
          *     $avatar - The user's avatar image.
-         *     $avatar - The user's approved status.
-         *     $group - The user's group (defaults to the configured default group).
+         *     $approved - The user's approved status.
+         *     $group_ - The user's <Group> or group ID (defaults to the configured default group).
          *     $joined_at - Join date (defaults to now).
          *     $hash_password - Hash the password automatically? (defaults to true)
          *
@@ -112,10 +112,10 @@
             $sql = SQL::current();
             $trigger = Trigger::current();
 
-            if (empty($group))
+            if (empty($group_))
                 $group_id = $config->default_group;
             else
-                $group_id = ($group instanceof Group) ? $group->id : $group ;
+                $group_id = ($group_ instanceof Group) ? $group_->id : $group_ ;
 
             $new_values = array("login"     => strip_tags($login),
                                 "password"  => ($hash_password ? self::hashPassword($password) : $password),
