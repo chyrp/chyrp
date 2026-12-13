@@ -561,10 +561,12 @@
                              $chyrp->author->ip,
                              unfix($chyrp->author->agent),
                              $chyrp->status,
+                             $post->id,
+                             ($user_id ? $user_id : 0),
+                             0,
+                             0,
                              datetime($comment->published),
-                             ($comment->published == $comment->updated) ? null : datetime($comment->updated),
-                             $post,
-                             ($user_id ? $user_id : 0));
+                             ($comment->published == $comment->updated) ? null : datetime($comment->updated));
             }
         }
 
@@ -587,10 +589,11 @@
                              $comment->comment_author_IP,
                              "",
                              ((isset($comment->comment_approved) and $comment->comment_approved == "1") ? "approved" : "denied"),
-                             $comment->comment_date,
-                             null,
-                             $post,
-                             0);
+                             $post->id,
+                             0,
+                             0,
+                             0,
+                             $comment->comment_date);
             }
         }
 
