@@ -1487,8 +1487,15 @@
                         $clean = sanitize($title);
                         break;
                     case "photo":
-                        $values = array("filename" => upload_from_url($post->photo_url[0]),
-                                        "caption" => fallback($post->photo_caption));
+                        if ($filename = upload_from_url((string) $post->photo_url[0]))
+                            $values = array("filename" => $filename,
+                                            "caption" => fallback($post->photo_caption));
+                        else {
+                            $translate_types["photo"] = "text";
+                            $link = fix((string) $post->photo_url[0], true);
+                            $values = array("title" => "",
+                                            "body" => '<p><a href="'.$link.'">'.$link.'</a></p>'.fallback($post->photo_caption));
+                        }
                         break;
                     case "quote":
                         $values = array("quote" => $post->quote_text,
