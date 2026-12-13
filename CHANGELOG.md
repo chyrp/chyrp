@@ -9,6 +9,10 @@
   @babyakd in #307).
 - Stardust indents replies when nested comments are enabled (#268, fixed
   by @babyakd in #305).
+- Importing from Textpattern or MovableType with the Comments or Tags module
+  on no longer stops with a fatal error at the first post. The modules'
+  import hooks used database functions that PHP 7 removed, and imported
+  comments were saved with their fields in the wrong places (#284).
 
 ## 2.7.1 — 2026-12-13
 
