@@ -25,9 +25,10 @@
   ones and don't run it, delete that folder yourself.
 - POSTs whose Origin or Referer doesn't match your site are refused. Make
   sure the Chyrp URL and website URL under Settings match the address
-  visitors use, including `https://`. Visitors on another hostname of the
-  site, such as `www.`, and proxies that change the Host header are fine as
-  long as one of those settings names it.
+  visitors use, including `https://`. The `www.` and bare forms of a
+  hostname count as the same site. Other hostnames of the site, and proxies
+  that change the Host header, work as long as one of those settings names
+  the address visitors use.
 
 ## 2.7.2 — 2026-12-13
 
