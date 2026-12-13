@@ -232,7 +232,7 @@
 
                 # Internet Explorer is not supported; skip IE-only stylesheets
                 # (ie.css, ie8.css, ltie9.css, gteie8.css, ...).
-                if (preg_match("/^((lt|gt)e?)?ie([0-9\.]+)?\.css$/", $file))
+                if (preg_match('/^((lt|gt)e?)?ie([0-9\.]+)?\.css$/', $file))
                     continue;
 
                 $stylesheets.= '<link rel="stylesheet" href="'.$config->chyrp_url.$path.'" type="text/css" media="'.($file == "print.css" ? "print" : "screen").'" charset="utf-8" />';
@@ -251,14 +251,14 @@
             $config = Config::current();
             $route = Route::current();
 
-            $query = array("action" => $route->action);
+            $query = array('action' => $route->action);
             foreach ($_GET as $key => $val)
                 if (!empty($val) and $val != $route->action)
                     $query[$key] = $val;
 
             $javascripts = array($config->chyrp_url."/includes/lib/gz.php?file=jquery.js",
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
-                                 $config->chyrp_url."/includes/javascript.php?".fix(http_build_query($query), true));
+                                 $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
             Trigger::current()->filter($javascripts, "scripts");
 
             $javascripts = '<script src="'.
@@ -290,7 +290,7 @@
         public function feeds() {
             # Compute the URL of the per-page feed (if any):
             $config = Config::current();
-            $request = fix(($config->clean_urls) ? rtrim(Route::current()->request, "/") : Route::current()->request, true);
+            $request = fix(($config->clean_urls) ? rtrim(Route::current()->request, '/') : Route::current()->request, true);
             $append = $config->clean_urls ?
                           "/feed" :
                           ((count($_GET) == 1 and Route::current()->action == "index") ?
@@ -316,10 +316,10 @@
             # Generate <link> tags:
             $tags = array();
             foreach ($links as $link) {
-                $rel = fix(oneof(@$link["rel"], "alternate"), true);
-                $href = fix((string) @$link["href"], true);
-                $type = fix((string) @$link["type"], true);
-                $title = fix((string) @$link["title"], true);
+                $rel = fix(oneof(@$link['rel'], 'alternate'), true);
+                $href = fix((string) @$link['href'], true);
+                $type = fix((string) @$link['type'], true);
+                $title = fix((string) @$link['title'], true);
                 $tag = '<link rel="'.$rel.'" href="'.$href.'"';
 
                 if ($type)

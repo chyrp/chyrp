@@ -160,14 +160,14 @@
             fallback($_GET['feather'], reset($config->enabled_feathers));
 
             $post = new stdClass();
-            $post->status = isset($config->default_post_status) ? $config->default_post_status : "public";
+            $post->status = isset($config->default_post_status) ? $config->default_post_status : 'public';
 
             $this->display("write_post",
                            array("groups" => Group::find(array("order" => "id ASC")),
                                  "options" => $options,
                                  "feathers" => Feathers::$instances,
-                                 "feather" => Feathers::$instances[$_GET['feather']],
-                                 "post" => $post));
+                                 'feather' => Feathers::$instances[$_GET['feather']],
+                                 'post' => $post));
         }
 
         /**
@@ -239,9 +239,9 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $visitor = Visitor::current();
-            if (!$visitor->group->can("edit_post") and
-                !($visitor->group->can("edit_own_post") and $post->user_id == $visitor->id))
-                $_POST['status'] = "draft";
+            if (!$visitor->group->can('edit_post') and
+                !($visitor->group->can('edit_own_post') and $post->user_id == $visitor->id))
+                $_POST['status'] = 'draft';
 
             Feathers::$instances[$post->feather]->update($post);
 
@@ -640,7 +640,7 @@
 
             if (!$approved and $user->id == $visitor->id)
                 Flash::warning(__("You can't deactivate your own account."),
-                               "/admin/?action=edit_user&id=".$user->id);
+                               '/admin/?action=edit_user&id='.$user->id);
 
             $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
 
@@ -840,15 +840,15 @@
 
             $group = new Group((int) $_POST['id']);
             if ($group->no_results)
-                error(__("Error"), __("Invalid group specified."));
+                error(__('Error'), __('Invalid group specified.'));
 
             $replacement = function($name) use ($group) {
                 if (empty($_POST[$name]) or !is_numeric($_POST[$name]))
-                    error(__("Error"), __("Invalid group specified."));
+                    error(__('Error'), __('Invalid group specified.'));
 
                 $target = new Group((int) $_POST[$name]);
                 if ($target->no_results or $target->id == $group->id)
-                    error(__("Error"), __("Invalid group specified."));
+                    error(__('Error'), __('Invalid group specified.'));
 
                 return $target;
             };
@@ -857,20 +857,20 @@
             $config = Config::current();
             $settings = array();
 
-            foreach (array("default_group", "guest_group") as $setting)
+            foreach (array('default_group', 'guest_group') as $setting)
                 if ($config->$setting == $group->id) {
-                    if (!$visitor->group->can("change_settings"))
-                        show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
+                    if (!$visitor->group->can('change_settings'))
+                        show_403(__('Access Denied'), __('You do not have sufficient privileges to change settings.'));
 
                     $settings[$setting] = $replacement($setting)->id;
                 }
 
             $users = $group->users;
             if (!empty($users)) {
-                if (!$visitor->group->can("edit_user"))
-                    show_403(__("Access Denied"), __("You do not have sufficient privileges to edit users."));
+                if (!$visitor->group->can('edit_user'))
+                    show_403(__('Access Denied'), __('You do not have sufficient privileges to edit users.'));
 
-                $move = $replacement("move_group");
+                $move = $replacement('move_group');
                 foreach ($users as $user)
                     $user->update(null, null, null, null, null, null, null, null, $move->id);
             }
@@ -910,7 +910,7 @@
          * Export posts, pages, etc.
          */
         public function export() {
-            if (!Visitor::current()->group->can("change_settings"))
+            if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to export content."));
 
             if (empty($_POST))
@@ -1127,7 +1127,7 @@
          * Importing content from other systems.
          */
         public function import() {
-            if (!Visitor::current()->group->can("change_settings"))
+            if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             $this->display("import");
@@ -1142,7 +1142,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1269,7 +1269,7 @@
          * WordPress importing.
          */
         public function import_wordpress() {
-            if (!Visitor::current()->group->can("change_settings"))
+            if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1434,7 +1434,7 @@
          * Tumblr importing.
          */
         public function import_tumblr() {
-            if (!Visitor::current()->group->can("change_settings"))
+            if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1461,12 +1461,12 @@
 
             set_time_limit(3600);
             $url = rtrim($_POST['tumblr_url'], "/")."/api/read?num=50";
-            $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url));
+            $api = preg_replace('/<(\/?)([a-z]+)\-([a-z]+)/', '<\\1\\2_\\3', get_public_remote($url));
             $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
             $xml = simplexml_load_string($api);
 
             if (!isset($xml->tumblelog))
-                Flash::warning(__("Content could not be retrieved from the given URL."),
+                Flash::warning(__('Content could not be retrieved from the given URL.'),
                                   "/admin/?action=import");
 
             $already_in = $posts = array();
@@ -1477,7 +1477,7 @@
 
             while ($xml->posts->attributes()->total > count($posts)) {
                 set_time_limit(3600);
-                $api = preg_replace("/<(\/?)([a-z]+)\-([a-z]+)/", "<\\1\\2_\\3", get_public_remote($url."&start=".count($posts)));
+                $api = preg_replace('/<(\/?)([a-z]+)\-([a-z]+)/', '<\\1\\2_\\3', get_public_remote($url.'&start='.count($posts)));
                 $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
                 $xml = simplexml_load_string($api, "SimpleXMLElement", LIBXML_NOCDATA);
                 foreach ($xml->posts->post as $post)
@@ -1527,13 +1527,13 @@
                         break;
                     case "photo":
                         if ($filename = upload_from_url((string) $post->photo_url[0]))
-                            $values = array("filename" => $filename,
-                                            "caption" => fallback($post->photo_caption));
+                            $values = array('filename' => $filename,
+                                            'caption' => fallback($post->photo_caption));
                         else {
-                            $translate_types["photo"] = "text";
+                            $translate_types['photo'] = 'text';
                             $link = fix((string) $post->photo_url[0], true);
-                            $values = array("title" => "",
-                                            "body" => (preg_match("~^https?://~i", $link) ? '<p><a href="'.$link.'">'.$link.'</a></p>' : "").
+                            $values = array('title' => '',
+                                            'body' => (preg_match('~^https?://~i', $link) ? '<p><a href="'.$link.'">'.$link.'</a></p>' : '').
                                                       fallback($post->photo_caption));
                         }
                         break;
@@ -1580,7 +1580,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1613,7 +1613,7 @@
                                    $media))
                     foreach ($media[0] as $matched_url) {
                         if ($filename = upload_from_url($matched_url))
-                            $post["Body"] = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $post["Body"]);
+                            $post['Body'] = str_replace($matched_url, $config->url.$config->uploads_path.$filename, $post['Body']);
                     }
 
                 $status_translate = array(1 => "draft",
@@ -1638,7 +1638,7 @@
                                       "",
                                       false);
 
-                $trigger->call("import_textpattern_post", $post, $new_post, $mysqli);
+                $trigger->call('import_textpattern_post', $post, $new_post, $mysqli);
             }
 
             $mysqli->close();
@@ -1655,7 +1655,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             if (empty($_POST))
@@ -1742,10 +1742,10 @@
                                           $post["entry_modified_on"],
                                           "",
                                           false);
-                    $trigger->call("import_movabletype_post", $post, $new_post, $mysqli);
+                    $trigger->call('import_movabletype_post', $post, $new_post, $mysqli);
                 } elseif (@$post["entry_class"] == "page") {
                     $new_page = Page::add($post["entry_title"], $body, null, 0, true, 0, $clean, Page::check_url($clean));
-                    $trigger->call("import_movabletype_page", $post, $new_page, $mysqli);
+                    $trigger->call('import_movabletype_page', $post, $new_page, $mysqli);
                 }
             }
 
@@ -2274,7 +2274,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
             if (empty($_POST))
-                return $this->display("content_settings", array("groups" => Group::find(array("order" => "id ASC"))));
+                return $this->display('content_settings', array('groups' => Group::find(array('order' => 'id ASC'))));
 
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
@@ -2289,8 +2289,8 @@
                          $config->set("enable_xmlrpc", !empty($_POST['enable_xmlrpc'])),
                          $config->set("enable_ajax", !empty($_POST['enable_ajax'])),
                          $config->set("enable_wysiwyg", !empty($_POST['enable_wysiwyg'])),
-                         $config->set("enable_emoji", !empty($_POST['enable_emoji'])),
-                         $config->set("default_post_status", $_POST['default_post_status']));
+                         $config->set('enable_emoji', !empty($_POST['enable_emoji'])),
+                         $config->set('default_post_status', $_POST['default_post_status']));
 
             if (!in_array(false, $set))
                 Flash::notice(__("Settings updated."), "/admin/?action=content_settings");
@@ -2351,7 +2351,7 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to perform the update."));
 
-            return $this->display("update", array("changelog" => Update::get_changelog()));
+            return $this->display('update', array('changelog' => Update::get_changelog()));
         }
 
         /**
@@ -2359,7 +2359,7 @@
          * Sets the $title and $body for various help IDs.
          */
         public function help() {
-            $help = Trigger::current()->call("help_".$_GET['id']);
+            $help = Trigger::current()->call('help_'.$_GET['id']);
             list($title, $body) = is_array($help) ? $help : array(null, null);
 
             switch($_GET['id']) {
@@ -2439,9 +2439,9 @@
             $trigger->filter($subnav["manage"], "manage_nav");
 
             $subnav["manage"]["import"] = array("title" => __("Import"),
-                                                "show" => ($visitor->group->can("change_settings")));
+                                                'show' => ($visitor->group->can('change_settings')));
             $subnav["manage"]["export"] = array("title" => __("Export"),
-                                                "show" => ($visitor->group->can("change_settings")));
+                                                'show' => ($visitor->group->can('change_settings')));
 
             $pages["manage"][] = "new_user";
             $pages["manage"][] = "new_group";

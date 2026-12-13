@@ -739,7 +739,7 @@
         if (!empty($target["query"])) $target["query"] = "?".$target["query"];
         if (empty($target["port"])) $target["port"] = 80;
 
-        $connect = fsockopen((strpos($address, ":") !== false) ? "[".$address."]" : $address, $target["port"]);
+        $connect = fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $target['port']);
         if (!$connect) return false;
 
         $config = Config::current();
@@ -801,7 +801,7 @@
         $port = (isset($port)) ? $port : 80 ;
 
         # Connect
-        $connect = @fsockopen((strpos($address, ":") !== false) ? "[".$address."]" : $address, $port, $errno, $errstr, 2);
+        $connect = @fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $port, $errno, $errstr, 2);
         if (!$connect) return false;
 
         # Send the GET headers
@@ -914,32 +914,32 @@
                 return false;
 
             $parts = parse_url($url);
-            $scheme = strtolower($parts["scheme"]);
-            $host = trim($parts["host"], "[]");
-            $port = isset($parts["port"]) ? (int) $parts["port"] : ($scheme == "https" ? 443 : 80);
-            $authority = $parts["host"].(isset($parts["port"]) ? ":".$port : "");
-            $path = isset($parts["path"]) ? $parts["path"] : "/";
-            $ip = (strpos($address, ":") !== false) ? "[".$address."]" : $address;
-            $location = "";
+            $scheme = strtolower($parts['scheme']);
+            $host = trim($parts['host'], '[]');
+            $port = isset($parts['port']) ? (int) $parts['port'] : ($scheme == 'https' ? 443 : 80);
+            $authority = $parts['host'].(isset($parts['port']) ? ':'.$port : '');
+            $path = isset($parts['path']) ? $parts['path'] : '/';
+            $ip = (strpos($address, ':') !== false) ? '['.$address.']' : $address;
+            $location = '';
 
-            if (ini_get("allow_url_fopen")) {
-                $context = stream_context_create(array("http" => array("follow_location" => 0,
-                                                                       "ignore_errors" => true,
-                                                                       "timeout" => 60,
-                                                                       "header" => "Host: ".$authority),
-                                                       "ssl" => array("peer_name" => $host)));
+            if (ini_get('allow_url_fopen')) {
+                $context = stream_context_create(array('http' => array('follow_location' => 0,
+                                                                       'ignore_errors' => true,
+                                                                       'timeout' => 60,
+                                                                       'header' => 'Host: '.$authority),
+                                                       'ssl' => array('peer_name' => $host)));
                 $http_response_header = array();
-                $content = @file_get_contents($scheme."://".$ip.":".$port.$path.
-                                              (isset($parts["query"]) ? "?".$parts["query"] : ""), false, $context);
-                $status = preg_match("~^HTTP/\S+\s+(\d+)~", (string) reset($http_response_header), $match) ? (int) $match[1] : 0;
+                $content = @file_get_contents($scheme.'://'.$ip.':'.$port.$path.
+                                              (isset($parts['query']) ? '?'.$parts['query'] : ''), false, $context);
+                $status = preg_match('~^HTTP/\S+\s+(\d+)~', (string) reset($http_response_header), $match) ? (int) $match[1] : 0;
                 foreach ($http_response_header as $header)
-                    if (preg_match("/^Location:\s*(\S+)/i", $header, $match))
+                    if (preg_match('/^Location:\s*(\S+)/i', $header, $match))
                         $location = $match[1];
-            } elseif (function_exists("curl_init")) {
+            } elseif (function_exists('curl_init')) {
                 $handle = curl_init($url);
                 if (!filter_var($host, FILTER_VALIDATE_IP))
-                    curl_setopt($handle, CURLOPT_RESOLVE, array($host.":".$port.":".$ip));
-                curl_setopt($handle, CURLOPT_PROXY, "");
+                    curl_setopt($handle, CURLOPT_RESOLVE, array($host.':'.$port.':'.$ip));
+                curl_setopt($handle, CURLOPT_PROXY, '');
                 curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 10);
                 curl_setopt($handle, CURLOPT_TIMEOUT, 60);
@@ -953,17 +953,17 @@
             if ($status == 200)
                 return $content;
 
-            if ($status < 300 or $status > 399 or $location === "")
+            if ($status < 300 or $status > 399 or $location === '')
                 return false;
 
-            if (substr($location, 0, 2) == "//")
-                $url = $scheme.":".$location;
-            elseif (preg_match("~^[a-z][a-z0-9+.-]*:~i", $location))
+            if (substr($location, 0, 2) == '//')
+                $url = $scheme.':'.$location;
+            elseif (preg_match('~^[a-z][a-z0-9+.-]*:~i', $location))
                 $url = $location;
-            elseif ($location[0] == "/")
-                $url = $scheme."://".$authority.$location;
+            elseif ($location[0] == '/')
+                $url = $scheme.'://'.$authority.$location;
             else
-                $url = $scheme."://".$authority.preg_replace("~[^/]*$~", "", $path).$location;
+                $url = $scheme.'://'.$authority.preg_replace('~[^/]*$~', '', $path).$location;
         }
 
         return false;
@@ -1036,12 +1036,12 @@
      *     @true@ if $url equals $base or continues it with "/", "?" or "#".
      */
     function url_is_under($url, $base) {
-        $base = rtrim((string) $base, "/");
-        if (!is_string($url) or $base === "" or strncmp($url, $base, strlen($base)) !== 0)
+        $base = rtrim((string) $base, '/');
+        if (!is_string($url) or $base === '' or strncmp($url, $base, strlen($base)) !== 0)
             return false;
 
         $next = substr($url, strlen($base), 1);
-        return $next === false or in_array($next, array("", "/", "?", "#"), true);
+        return $next === false or in_array($next, array('', '/', '?', '#'), true);
     }
 
     /**
@@ -1396,7 +1396,7 @@
         $file_ext = end($file_split);
 
         if (is_executable_extension($file_ext) or is_executable_extension($original_ext))
-            error(__("Invalid Extension"), __("Files of this type can't be uploaded."));
+            error(__('Invalid Extension'), __("Files of this type can't be uploaded."));
 
         if (is_array($extension)) {
             if (!in_array(strtolower($file_ext), $extension) and !in_array(strtolower($original_ext), $extension)) {
@@ -1415,8 +1415,8 @@
             error(__("Invalid Extension"), _f("Only %s files are supported.", array("*.".$extension)));
 
         array_pop($file_split);
-        $file_clean = sanitize(implode(".", $file_split), false);
-        $file_clean = oneof($file_clean, "file").".".$file_ext;
+        $file_clean = sanitize(implode('.', $file_split), false);
+        $file_clean = oneof($file_clean, 'file').'.'.$file_ext;
         $filename = unique_filename($file_clean, $path);
 
         $message = __("Couldn't upload file. CHMOD <code>".$dir."</code> to 777 and try again. If this problem persists, it's probably timing out; in which case, you must contact your system administrator to increase the maximum POST and upload sizes.");
@@ -1447,8 +1447,8 @@
      */
     function upload_from_url($url, $extension = null, $path = "") {
         if (!isset($extension)) {
-            $extension = array("jpg", "jpeg", "png", "gif", "webp", "bmp",
-                               "mp3", "m4a", "ogg", "oga", "mp4", "m4v", "webm", "mov", "pdf");
+            $extension = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp',
+                               'mp3', 'm4a', 'ogg', 'oga', 'mp4', 'm4v', 'webm', 'mov', 'pdf');
             if (!in_array(strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION)), $extension))
                 return false;
         }
@@ -1478,18 +1478,18 @@
      */
     function public_address($url) {
         $parts = is_string($url) ? parse_url($url) : false;
-        if (!is_array($parts) or !isset($parts["scheme"], $parts["host"]) or isset($parts["user"]) or
-            !in_array(strtolower($parts["scheme"]), array("http", "https")) or strpos($url, "\\") !== false)
+        if (!is_array($parts) or !isset($parts['scheme'], $parts['host']) or isset($parts['user']) or
+            !in_array(strtolower($parts['scheme']), array('http', 'https')) or strpos($url, '\\') !== false)
             return false;
 
-        $host = trim($parts["host"], "[]");
+        $host = trim($parts['host'], '[]');
         if (filter_var($host, FILTER_VALIDATE_IP))
             $addresses = array($host);
         else {
             $addresses = gethostbynamel($host) ?: array();
             foreach (@dns_get_record($host, DNS_AAAA) ?: array() as $record)
-                if (isset($record["ipv6"]))
-                    $addresses[] = $record["ipv6"];
+                if (isset($record['ipv6']))
+                    $addresses[] = $record['ipv6'];
         }
 
         if (empty($addresses))
@@ -1515,12 +1515,12 @@
             return false;
 
         if (strlen($packed) == 16)
-            return ip_in_range($packed, "2000::/3") and !ip_in_range($packed, "2001::/32") and
-                   !ip_in_range($packed, "2001:db8::/32") and !ip_in_range($packed, "2002::/16");
+            return ip_in_range($packed, '2000::/3') and !ip_in_range($packed, '2001::/32') and
+                   !ip_in_range($packed, '2001:db8::/32') and !ip_in_range($packed, '2002::/16');
 
-        foreach (array("0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
-                       "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15",
-                       "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/3") as $range)
+        foreach (array('0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16',
+                       '172.16.0.0/12', '192.0.0.0/24', '192.0.2.0/24', '192.168.0.0/16', '198.18.0.0/15',
+                       '198.51.100.0/24', '203.0.113.0/24', '224.0.0.0/3') as $range)
             if (ip_in_range($packed, $range))
                 return false;
 
@@ -1536,7 +1536,7 @@
      *     $range - A range such as "10.0.0.0/8".
      */
     function ip_in_range($packed, $range) {
-        list($network, $bits) = explode("/", $range);
+        list($network, $bits) = explode('/', $range);
         $network = inet_pton($network);
         if (strlen($network) != strlen($packed))
             return false;
@@ -1556,7 +1556,7 @@
      */
     function is_executable_extension($extension) {
         return is_string($extension) and
-               (bool) preg_match("/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|asa|cer|ashx|asmx|jsp|config|htaccess|htpasswd|ini)$/i", trim($extension));
+               (bool) preg_match('/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|asa|cer|ashx|asmx|jsp|config|htaccess|htpasswd|ini)$/i', trim($extension));
     }
 
     /**
@@ -1571,7 +1571,7 @@
      *     an empty name, a name starting with a dot, or a value that isn't a string.
      */
     function is_upload_name($name) {
-        return is_string($name) and $name !== "" and $name[0] !== "." and
+        return is_string($name) and $name !== '' and $name[0] !== '.' and
                strpbrk($name, "/\\\0") === false;
     }
 

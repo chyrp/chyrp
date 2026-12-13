@@ -31,7 +31,7 @@
             $this->respondTo("post_options", "add_option");
 
             if (isset($_GET['url']) and
-                preg_match("/^https?:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/", $_GET['url'])) {
+                preg_match('/^https?:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/', $_GET['url'])) {
                 $this->bookmarkletSelected();
 
                 $page = get_public_remote($_GET['url']);
@@ -59,12 +59,12 @@
 
         public function submit() {
             if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0)
-                $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "bmp"));
+                $filename = upload($_FILES['photo'], array('jpg', 'jpeg', 'png', 'gif', 'bmp'));
             elseif (!empty($_POST['from_url']))
-                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "bmp")) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $filename = upload_from_url($_POST['from_url'], array('jpg', 'jpeg', 'png', 'gif', 'bmp')) or
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Couldn't upload photo."));
+                error(__('Error'), __("Couldn't upload photo."));
                 
             // Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -81,11 +81,11 @@
 
         public function update($post) {
             if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0) {
-                $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
+                $filename = upload($_FILES['photo'], array('jpg', 'jpeg', 'png', 'gif', 'tiff', 'bmp'));
                 $this->delete_file($post);
             } elseif (!empty($_POST['from_url'])) {
-                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp")) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $filename = upload_from_url($_POST['from_url'], array('jpg', 'jpeg', 'png', 'gif', 'tiff', 'bmp')) or
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
                 $this->delete_file($post);
             } else
                 $filename = $post->filename;
@@ -111,7 +111,7 @@
         }
 
         public function delete_file($post) {
-            if ($post->feather != "photo" or !is_upload_name($post->filename)) return;
+            if ($post->feather != 'photo' or !is_upload_name($post->filename)) return;
             unlink(MAIN_DIR.Config::current()->uploads_path.$post->filename);
         }
 

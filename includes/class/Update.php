@@ -6,9 +6,9 @@
      * Chyrp never downloads or replaces its own code.
      */
     class Update {
-        const API = "https://api.github.com/repos/chyrp/chyrp/releases/latest";
-        const RELEASES = "https://github.com/chyrp/chyrp/releases";
-        const UPGRADING = "https://github.com/chyrp/chyrp#upgrading";
+        const API = 'https://api.github.com/repos/chyrp/chyrp/releases/latest';
+        const RELEASES = 'https://github.com/chyrp/chyrp/releases';
+        const UPGRADING = 'https://github.com/chyrp/chyrp#upgrading';
 
         /**
          * Function: latest
@@ -18,10 +18,10 @@
          *     The decoded release (tag_name, html_url, body, assets, …), or null.
          */
         public static function latest() {
-            $headers = array("Accept: application/vnd.github+json",
-                             "User-Agent: Chyrp/".CHYRP_VERSION." (+".Config::current()->chyrp_url.")");
+            $headers = array('Accept: application/vnd.github+json',
+                             'User-Agent: Chyrp/'.CHYRP_VERSION.' (+'.Config::current()->chyrp_url.')');
 
-            if (function_exists("curl_init")) {
+            if (function_exists('curl_init')) {
                 $curl = curl_init(self::API);
                 curl_setopt_array($curl, array(CURLOPT_RETURNTRANSFER => true,
                                                CURLOPT_HTTPHEADER => $headers,
@@ -31,9 +31,9 @@
                 $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
                 curl_close($curl);
             } else {
-                $context = stream_context_create(array("http" => array("header" => implode("\r\n", $headers),
-                                                                       "timeout" => 5,
-                                                                       "ignore_errors" => true)));
+                $context = stream_context_create(array('http' => array('header' => implode("\r\n", $headers),
+                                                                       'timeout' => 5,
+                                                                       'ignore_errors' => true)));
                 $body = @file_get_contents(self::API, false, $context);
                 $status = ($body === false) ? 0 : 200;
             }
@@ -42,7 +42,7 @@
                 return null;
 
             $release = json_decode($body, true);
-            return (is_array($release) and !empty($release["tag_name"])) ? $release : null;
+            return (is_array($release) and !empty($release['tag_name'])) ? $release : null;
         }
 
         /**
@@ -50,7 +50,7 @@
          * The version number of a release ("v2.6.1" → "2.6.1").
          */
         public static function version($release) {
-            return ltrim($release["tag_name"], "vV");
+            return ltrim($release['tag_name'], 'vV');
         }
 
         /**
@@ -61,14 +61,14 @@
         public static function check_update() {
             $config = Config::current();
 
-            if (!$config->check_updates or !Visitor::current()->group->can("change_settings"))
+            if (!$config->check_updates or !Visitor::current()->group->can('change_settings'))
                 return false;
 
             if (time() - (int) $config->check_updates_last >= 86400) {
                 $release = self::latest();
-                $config->set("check_updates_last", time());
+                $config->set('check_updates_last', time());
                 if ($release)
-                    $config->set("check_updates_version", self::version($release));
+                    $config->set('check_updates_version', self::version($release));
             }
 
             return self::notice(isset($config->check_updates_version) ? $config->check_updates_version : null);
@@ -85,7 +85,7 @@
         public static function notice($available, $current = null) {
             $current = isset($current) ? $current : CHYRP_VERSION;
 
-            if (empty($available) or version_compare($current, $available, ">="))
+            if (empty($available) or version_compare($current, $available, '>='))
                 return false;
 
             return _f("<p class='message'>Chyrp v%s is available, you have v%s. <a href='?action=update'>Learn More</a></p>",
@@ -100,12 +100,12 @@
             $release = self::latest();
 
             if (!$release)
-                return "<h2>".__("Couldn't reach GitHub")."</h2>".
-                       "<p>"._f("You can check for new versions on the <a href=\"%s\">releases page</a>.", array(self::RELEASES))."</p>";
+                return '<h2>'.__("Couldn't reach GitHub").'</h2>'.
+                       '<p>'._f('You can check for new versions on the <a href="%s">releases page</a>.', array(self::RELEASES)).'</p>';
 
             $config = Config::current();
-            $config->set("check_updates_last", time());
-            $config->set("check_updates_version", self::version($release));
+            $config->set('check_updates_last', time());
+            $config->set('check_updates_version', self::version($release));
 
             return self::release_html($release);
         }
@@ -122,30 +122,30 @@
             $current = isset($current) ? $current : CHYRP_VERSION;
             $version = self::version($release);
 
-            if (version_compare($current, $version, ">="))
-                return "<h2>".__("Chyrp is up to date!")."</h2>".
-                       "<p>"._f("You have v%s, the latest release.", array(fix($current)))."</p>";
+            if (version_compare($current, $version, '>='))
+                return '<h2>'.__('Chyrp is up to date!').'</h2>'.
+                       '<p>'._f('You have v%s, the latest release.', array(fix($current))).'</p>';
 
-            $download = $release["html_url"];
-            foreach ((array) @$release["assets"] as $asset)
-                if (preg_match("/^chyrp-.*\.zip$/", $asset["name"]))
-                    $download = $asset["browser_download_url"];
+            $download = $release['html_url'];
+            foreach ((array) @$release['assets'] as $asset)
+                if (preg_match('/^chyrp-.*\.zip$/', $asset['name']))
+                    $download = $asset['browser_download_url'];
 
             # Release notes are Markdown; show them without any HTML, and leave
             # out the folded list of commits.
-            $notes = preg_replace("/<details>.*?<\/details>/s", "", (string) $release["body"]);
+            $notes = preg_replace('/<details>.*?<\/details>/s', '', (string) $release['body']);
             $parser = new \Michelf\MarkdownExtra();
             $parser->no_markup = true;
             $parser->no_entities = true;
 
-            $return = "<h2>"._f("Chyrp v%s is available", array(fix($version)))."</h2>";
-            $return.= "<p>"._f("You have v%s.", array(fix($current)))."</p>";
+            $return = '<h2>'._f('Chyrp v%s is available', array(fix($version))).'</h2>';
+            $return.= '<p>'._f('You have v%s.', array(fix($current))).'</p>';
             $return.= $parser->transform($notes);
             $return.= '<p class="buttons">';
-            $return.= '<a href="'.fix($download, true).'" class="button yay">'._f("Download v%s", array(fix($version))).'</a> ';
-            $return.= '<a href="'.fix($release["html_url"], true).'" class="button">'.__("Release page").'</a>';
-            $return.= "</p>";
-            $return.= "<p>"._f("To upgrade, back up your site, replace Chyrp's files with the new ones (keep <code>includes/config.yaml.php</code> and <code>uploads/</code>), then open <code>upgrade.php</code>. <a href=\"%s\">Full instructions</a>.", array(self::UPGRADING))."</p>";
+            $return.= '<a href="'.fix($download, true).'" class="button yay">'._f('Download v%s', array(fix($version))).'</a> ';
+            $return.= '<a href="'.fix($release['html_url'], true).'" class="button">'.__('Release page').'</a>';
+            $return.= '</p>';
+            $return.= '<p>'._f("To upgrade, back up your site, replace Chyrp's files with the new ones (keep <code>includes/config.yaml.php</code> and <code>uploads/</code>), then open <code>upgrade.php</code>. <a href=\"%s\">Full instructions</a>.", array(self::UPGRADING)).'</p>';
 
             return $return;
         }

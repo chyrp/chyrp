@@ -4,11 +4,11 @@
     TODO: support upload to subfolder
  */
     class File extends Feathers implements Feather {
-        public $extensions = array("pdf", "txt", "csv", "tsv", "rtf", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-                                   "odt", "ods", "odp", "epub", "zip", "gz", "tar.gz", "tgz", "bz2", "tar.bz2", "7z", "rar",
-                                   "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff",
-                                   "mp3", "m4a", "ogg", "oga", "opus", "wav", "flac", "mp4", "m4v", "webm", "mov",
-                                   "ics", "vcf", "json");
+        public $extensions = array('pdf', 'txt', 'csv', 'tsv', 'rtf', 'md', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+                                   'odt', 'ods', 'odp', 'epub', 'zip', 'gz', 'tar.gz', 'tgz', 'bz2', 'tar.bz2', '7z', 'rar',
+                                   'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'tif', 'tiff',
+                                   'mp3', 'm4a', 'ogg', 'oga', 'opus', 'wav', 'flac', 'mp4', 'm4v', 'webm', 'mov',
+                                   'ics', 'vcf', 'json');
 
         public function __init() {
             $this->chyrp_config = Config::current();
@@ -86,9 +86,9 @@
                 $filename = upload($_FILES['filename'], $this->extensions);
             elseif (!empty($_POST['from_url']))
                 $filename = upload_from_url($_POST['from_url'], $this->extensions) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
-                error(__("Error"), __("Couldn't upload file."));
+                error(__('Error'), __("Couldn't upload file."));
 
             # Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -107,7 +107,7 @@
                 $this->delete_file($post);
             } elseif (!empty($_POST['from_url'])) {
                 $filename = upload_from_url($_POST['from_url'], $this->extensions) or
-                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
                 $this->delete_file($post);
             } else
                 $filename = $post->filename;
@@ -134,7 +134,7 @@
             return $post->caption.'<br /><br />'.self::file_link($post);
         }
         public function delete_file($post) {
-            if ($post->feather != "file" or !is_upload_name($post->filename)) return;
+            if ($post->feather != 'file' or !is_upload_name($post->filename)) return;
             unlink(MAIN_DIR.Config::current()->uploads_path.$post->filename);
         }
 

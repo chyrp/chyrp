@@ -64,7 +64,7 @@
         public function write($id, $data) {
             if (empty($data)) {
                 if (!empty(self::$data))
-                    SQL::current()->delete("sessions", array("id" => $id));
+                    SQL::current()->delete('sessions', array('id' => $id));
 
                 self::$data = false;
 
@@ -135,6 +135,6 @@
          *     $id - Session ID.
          */
         public function validateId($id) {
-            return (bool) SQL::current()->count("sessions", array("id" => $id));
+            return (bool) SQL::current()->count('sessions', array('id' => $id));
         }
     }
