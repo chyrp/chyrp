@@ -1,13 +1,6 @@
-/*
- * Chyrp admin, on top of Pico CSS (includes/lib/pico.css, which loads first).
- * Pico styles the type, forms, buttons and tables; this file lays out the
- * admin's frame and styles what's Chyrp's own. Colours come from Pico's
- * variables where possible, so the light and dark schemes both work.
- */
-
 /* @group Variables */
 :root {
-    --pico-font-size: 100%; /* Pico grows text with the screen; an admin wants density */
+    --pico-font-size: 100%;
     --pico-form-element-spacing-vertical: .5rem;
     --pico-form-element-spacing-horizontal: .75rem;
     --chyrp-page: #eef0f3;
@@ -28,7 +21,7 @@
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
         --chyrp-page: #11141a;
-        --chyrp-card: #181c25; /* Pico's dark card colour */
+        --chyrp-card: #181c25;
         --chyrp-header: #0b0d11;
         --chyrp-header-tab: #1d2129;
         --chyrp-boo-text: #ff8a80;
@@ -132,7 +125,7 @@ body {
     min-width: 4rem;
     border: var(--pico-border-width) dashed var(--pico-muted-border-color);
 }
-div.menu-button { /* div: flexnav.css loads later */
+div.menu-button {
     margin-top: 1rem;
     padding: .75rem 1rem;
     border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
@@ -143,7 +136,6 @@ div.menu-button { /* div: flexnav.css loads later */
 }
 div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-color); }
 
-/* Tabs above the content on wide screens; a menu that opens on narrow ones (flexnav). */
 @media (min-width: 800px) {
     #sub-nav.flexnav {
         display: flex;
@@ -167,7 +159,7 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
 }
 
 #content {
-    --pico-background-color: var(--chyrp-card); /* what Pico paints table cells with */
+    --pico-background-color: var(--chyrp-card);
     position: relative;
     padding: 1.5rem;
     background: var(--pico-background-color);
@@ -214,7 +206,6 @@ textarea { resize: vertical; }
 input.file { border: 0; }
 .wide { width: 100%; }
 
-/* Split forms (settings): labels in a column on the left on wide screens. */
 @media (min-width: 769px) {
     form.split fieldset > p {
         display: grid;
@@ -488,7 +479,6 @@ div.controls h4 { display: inline; }
 br#after_options { display: none; }
 .js_enabled { display: none; }
 .update_chyrp { margin-left: 35%; }
-/* Shown only without JavaScript (desktop) or only on small screens (mobile). */
 .mobile { display: none !important; }
 /* @end */
 
