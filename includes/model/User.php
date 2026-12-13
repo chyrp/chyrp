@@ -200,6 +200,14 @@
                          array("id" => $this->id),
                          $new_values);
 
+            if ($new_values['password'] !== $old->password) {
+                $sessions = array('user_id' => $this->id);
+                if (class_exists('Visitor', false) and Visitor::current()->id == $this->id and session_id() !== '')
+                    $sessions['id not'] = session_id();
+
+                $sql->delete('sessions', $sessions);
+            }
+
             $trigger->call("update_user", $this, $old);
         }
 
