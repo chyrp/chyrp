@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Stardust shows File posts: the title, a download link with the file's name
+  and size, and the caption. Pages listing a File post used to show an error
+  page instead.
 - Chat posts show their dialogue as a conversation again, one line per speaker,
   instead of a single paragraph; pages that list posts no longer show PHP
   warnings because of them.
