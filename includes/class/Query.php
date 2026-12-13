@@ -3,10 +3,27 @@
      * Class: Query
      * Handles a query based on the <SQL.method>.
      */
+    #[\AllowDynamicProperties]
     class Query {
         # Variable: $query
         # Holds the current query.
         public $query;
+
+        # Variable: $sql
+        # The <SQL> instance that runs the query.
+        public $sql;
+
+        # Variable: $db
+        # The database connection of <SQL>.
+        public $db;
+
+        # Array: $params
+        # The parameters of the query.
+        public $params = array();
+
+        # Boolean: $throw_exceptions
+        # Throw exceptions on error?
+        public $throw_exceptions = false;
 
         /**
          * Function: __construct
