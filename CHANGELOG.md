@@ -16,6 +16,10 @@
   Error (#300). Commenters' addresses are now stored as text, so IPv6
   addresses are kept too. Run `upgrade.php` to convert the addresses of
   existing comments.
+- Users imported from a Chyrp `users.yaml` export or a MovableType
+  database get their bio, website, group and join date in the right
+  fields, and can log in with their old password (#272). MovableType users
+  are no longer left unapproved.
 
 ## 2.7.5 — 2026-12-13
 
