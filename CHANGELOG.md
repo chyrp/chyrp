@@ -13,6 +13,11 @@
   admin links that enable or disable modules and feathers, switch themes,
   delete tags or categories, and delete all spam now carry the security key
   and don't work without it.
+- The security key in forms and admin links is now different for each
+  logged-in session. It used to be the same for everyone, and authors could
+  see it, so they could send an administrator a link that acted for them.
+- `upgrade.php` asks for the site's security key before it upgrades. Anyone
+  could run it before.
 - The Extension Manager module is removed. When enabled, it let anyone,
   without logging in, make the server download and unpack code from any
   address into `modules/`. It relied on the chyrp.net extension API, which
@@ -20,8 +25,9 @@
 
 ### Upgrading
 
-- Run `upgrade.php`: it disables the Extension Manager and deletes
-  `modules/extension_manager`. If you upgrade by copying files over the old
+- Run `upgrade.php`, entering the `secure_hashkey` value from
+  `includes/config.yaml.php` when it asks: it disables the Extension Manager
+  and deletes `modules/extension_manager`. If you upgrade by copying files over the old
   ones and don't run it, delete that folder yourself.
 - POSTs whose Origin or Referer doesn't match your site are refused. Make
   sure the Chyrp URL and website URL under Settings match the address
