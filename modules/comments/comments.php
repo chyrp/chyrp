@@ -16,7 +16,7 @@
                              author VARCHAR(250) DEFAULT '',
                              author_url VARCHAR(128) DEFAULT '',
                              author_email VARCHAR(128) DEFAULT '',
-                             author_ip INTEGER DEFAULT '0',
+                             author_ip VARCHAR(45) DEFAULT '',
                              author_agent VARCHAR(255) DEFAULT '',
                              status VARCHAR(32) default 'denied',
                              post_id INTEGER DEFAULT 0,
@@ -781,7 +781,7 @@
                 $atom.= "                <uri>".fix($comment->author_url)."</uri>\r";
                 $atom.= "                <email>".fix($comment->author_email)."</email>\r";
                 $atom.= "                <chyrp:login>".fix(@$comment->user->login)."</chyrp:login>\r";
-                $atom.= "                <chyrp:ip>".long2ip($comment->author_ip)."</chyrp:ip>\r";
+                $atom.= '                <chyrp:ip>'.fix($comment->author_ip)."</chyrp:ip>\r";
                 $atom.= "                <chyrp:agent>".fix($comment->author_agent)."</chyrp:agent>\r";
                 $atom.= "            </author>\r";
                 $atom.= "            <content>".fix($comment->body)."</content>\r";

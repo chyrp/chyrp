@@ -11,6 +11,11 @@
   comment on its post with its author, status and dates (#313). Before,
   the import stopped at the first comment on MySQL/MariaDB, WordPress
   comments were left out, and Chyrp comments lost their edit dates.
+- Visitors whose IPv4 address is 128.0.0.0 or higher, such as 192.168.x.x,
+  can comment on MySQL and MariaDB again instead of getting a Database
+  Error (#300). Commenters' addresses are now stored as text, so IPv6
+  addresses are kept too. Run `upgrade.php` to convert the addresses of
+  existing comments.
 
 ## 2.7.5 — 2026-12-13
 
