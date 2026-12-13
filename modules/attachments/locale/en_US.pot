@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 19:01+0000\n"
+"POT-Creation-Date: 2026-12-13 19:06+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,50 +17,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: modules/attachments/attachments.php:43
-#: modules/attachments/attachments.php:170
+#: modules/attachments/attachments.php:79
+#: modules/attachments/attachments.php:207
 #: modules/attachments/pages/admin/manage_attachments.twig:3
 msgid "Manage Attachments"
 msgstr ""
 
-#: modules/attachments/attachments.php:89
-#: modules/attachments/attachments.php:107
+#: modules/attachments/attachments.php:125
+#: modules/attachments/attachments.php:143
 msgid "An ID is required to delete an attachment."
 msgstr ""
 
-#: modules/attachments/attachments.php:93
-#: modules/attachments/attachments.php:122
+#: modules/attachments/attachments.php:129
+#: modules/attachments/attachments.php:158
 msgid "Invalid attachment ID specified."
 msgstr ""
 
-#: modules/attachments/attachments.php:96
-#: modules/attachments/attachments.php:125
+#: modules/attachments/attachments.php:132
+#: modules/attachments/attachments.php:161
 msgid "You do not have sufficient privileges to delete this attachment."
 msgstr ""
 
-#: modules/attachments/attachments.php:101
+#: modules/attachments/attachments.php:137
 msgid "Delete Attachment"
 msgstr ""
 
-#: modules/attachments/attachments.php:129
+#: modules/attachments/attachments.php:165
 msgid "Attachment deleted."
 msgstr ""
 
-#: modules/attachments/attachments.php:140
+#: modules/attachments/attachments.php:176
 #: modules/attachments/pages/admin/attachment_settings.twig:3
 msgid "Attachment Settings"
 msgstr ""
 
-#: modules/attachments/attachments.php:147
+#: modules/attachments/attachments.php:183
 msgid "The largest file size must be a number of megabytes above zero."
 msgstr ""
 
-#: modules/attachments/attachments.php:160
+#: modules/attachments/attachments.php:197
 msgid "You do not have sufficient privileges to manage attachments."
 msgstr ""
 
-#: modules/attachments/attachments.php:175
-#: modules/attachments/attachments.php:188
+#: modules/attachments/attachments.php:212
+#: modules/attachments/attachments.php:225
 #: modules/attachments/info.yaml:1
 msgid "Attachments"
 msgstr ""
@@ -118,6 +118,14 @@ msgstr ""
 #: modules/attachments/pages/admin/attachment_settings.twig:16
 #, php-format
 msgid "This server accepts uploads of at most %s."
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:19
+msgid "Clean Up"
+msgstr ""
+
+#: modules/attachments/pages/admin/attachment_settings.twig:21
+msgid "Delete attachments, and their files, when the post, page or other item they're attached to is deleted."
 msgstr ""
 
 #: modules/attachments/pages/admin/manage_attachments.twig:17

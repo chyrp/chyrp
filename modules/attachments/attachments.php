@@ -4,14 +4,50 @@
     class Attachments extends Modules {
         # Array: $defaults
         # The settings and their values when the module is enabled.
-        static $defaults = array('attachment_extensions' => array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip'),
-                                 'attachment_max_size'   => 10);
+        static $defaults = array('attachment_extensions'         => array('jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'txt', 'zip'),
+                                 'attachment_max_size'           => 10,
+                                 'attachment_delete_with_entity' => false);
 
         public function __init() {
             $config = Config::current();
             foreach (self::$defaults as $setting => $value)
                 if (!isset($config->$setting))
                     $config->$setting = $value;
+
+            if (!empty($config->attachment_delete_with_entity))
+                self::follow_deletions();
+        }
+
+        /**
+         * Function: follow_deletions
+         * Listens for the deletion of each kind of entity that has attachments, to delete its attachments with it.
+         */
+        static function follow_deletions() {
+            $types = SQL::current()->query('SELECT DISTINCT entity_type FROM __attachments');
+            if (!$types)
+                return;
+
+            $trigger = Trigger::current();
+            foreach ($types->fetchAll() as $row)
+                if (is_string($row['entity_type']) and preg_match('/^[a-z_][a-z0-9_]*$/i', $row['entity_type']))
+                    $trigger->priorities['delete_'.strtolower($row['entity_type'])][] = array('priority' => 10, 'function' => 'Attachments::entity_deleted');
+        }
+
+        /**
+         * Function: entity_deleted
+         * Deletes the attachments of an entity that is being deleted, and their files.
+         *
+         * Parameters:
+         *     $entity - The <Model> being deleted.
+         */
+        static function entity_deleted($entity) {
+            if (!is_object($entity) or !empty($entity->no_results) or empty($entity->id))
+                return;
+
+            $class = get_class($entity);
+            foreach (Attachment::find(array('where' => array('entity_type' => array_values(array_unique(array(strtolower($class), $class))),
+                                                             'entity_id'   => (int) $entity->id))) as $attachment)
+                Attachment::delete($attachment->id);
         }
 
         static function __install() {
@@ -149,7 +185,8 @@
 
             $config = Config::current();
             $set = array($config->set('attachment_extensions', Attachment::parse_extensions(@$_POST['extensions'])),
-                         $config->set('attachment_max_size', $max_size + 0));
+                         $config->set('attachment_max_size', $max_size + 0),
+                         $config->set('attachment_delete_with_entity', !empty($_POST['delete_with_entity'])));
 
             if (!in_array(false, $set))
                 Flash::notice(__('Settings updated.'), '/admin/?action=attachment_settings');

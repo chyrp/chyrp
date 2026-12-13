@@ -15,6 +15,11 @@
                         <input class="text" type="text" name="max_size" value="${ site.attachment_max_size | escape }" size="4" id="max_size" /> MB
                         <small>${ "This server accepts uploads of at most %s." | translate("attachments") | format(server_max_size | escape) }</small>
                     </p>
+                    <p>
+                        <label for="delete_with_entity">${ "Clean Up" | translate("attachments") }</label>
+                        <input class="checkbox" type="checkbox" name="delete_with_entity" id="delete_with_entity"${ site.attachment_delete_with_entity | checked } />
+                        ${ "Delete attachments, and their files, when the post, page or other item they're attached to is deleted." | translate("attachments") }
+                    </p>
                     <p class="buttons">
                         <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
                     </p>
