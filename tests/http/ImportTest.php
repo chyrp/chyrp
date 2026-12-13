@@ -1,0 +1,188 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\Response;
+use Chyrp\Tests\TestCase;
+
+/**
+ * Importing posts with their comments from a Chyrp export and a WordPress WXR
+ * file. The Comments module is enabled for each test and disabled again
+ * afterwards if it wasn't enabled before; its table stays.
+ */
+final class ImportTest extends TestCase {
+    private bool $enabled_here = false;
+
+    protected function setUp(): void {
+        $modules = $this->page($this->admin(), '/admin/?action=modules')->body;
+        if (str_contains($modules, 'action=disable&amp;module=comments&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=comments&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Comments module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=comments&hash='.$this->hash())->status,
+                              "The Comments module couldn't be disabled again.");
+    }
+
+    public function testChyrpImportKeepsCommentsOnTheirPost(): void {
+        $title = self::marker('Chyrp import');
+        $token = self::token($title);
+        $atom = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">
+                <title>Chyrp test export</title>
+                <id>tag:example.test,2020:Chyrp</id>
+                <updated>2020-01-02T10:00:00+00:00</updated>
+                <generator uri="http://chyrp.net/" version="2.7">Chyrp</generator>
+                <entry xml:base="http://example.test/chyrp-test-$token/">
+                    <title type="html">$title</title>
+                    <id>tag:example.test,2020:Chyrp/$token</id>
+                    <updated>2020-01-02T10:00:00+00:00</updated>
+                    <published>2020-01-02T10:00:00+00:00</published>
+                    <author chyrp:user_id="1">
+                        <name>Someone</name>
+                        <chyrp:login>chyrp-test-nobody-$token</chyrp:login>
+                    </author>
+                    <content>
+                        <title>$title</title>
+                        <body>Imported body $token</body>
+                    </content>
+                    <chyrp:feather>text</chyrp:feather>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+                    <chyrp:pinned>0</chyrp:pinned>
+                    <chyrp:status>public</chyrp:status>
+                    <chyrp:comment>
+                        <updated>2020-01-03T11:12:13+00:00</updated>
+                        <published>2020-01-03T11:12:13+00:00</published>
+                        <author chyrp:user_id="0">
+                            <name>Approved $token</name>
+                            <uri>http://approved-$token.example.test/</uri>
+                            <email>approved@example.test</email>
+                            <chyrp:login></chyrp:login>
+                            <chyrp:ip>10.0.2.1</chyrp:ip>
+                            <chyrp:agent>Agent</chyrp:agent>
+                        </author>
+                        <content>Tom &amp;amp; Jerry $token</content>
+                        <chyrp:status>approved</chyrp:status>
+                    </chyrp:comment>
+                    <chyrp:comment>
+                        <updated>2020-01-04T08:00:00+00:00</updated>
+                        <published>2020-01-04T08:00:00+00:00</published>
+                        <author chyrp:user_id="0">
+                            <name>Denied $token</name>
+                            <email>denied@example.test</email>
+                            <chyrp:login></chyrp:login>
+                            <chyrp:ip>10.0.2.2</chyrp:ip>
+                            <chyrp:agent>Agent</chyrp:agent>
+                        </author>
+                        <content>Denied comment $token</content>
+                        <chyrp:status>denied</chyrp:status>
+                    </chyrp:comment>
+                </entry>
+            </feed>
+            XML;
+
+        $response = $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'posts_file' => new \CURLStringFile($atom, 'posts.atom', 'application/atom+xml'),
+        ]);
+        $this->assertImported($response, 'Chyrp');
+
+        $id = $this->findId('post', $title);
+        try {
+            $guest = $this->guest();
+            $post = $guest->follow($guest->get("/?action=id&id=$id"));
+            $this->assertCleanResponse($post);
+            $this->assertStringContainsString("Tom & Jerry $token", $post->body, "The approved comment isn't on the imported post.");
+            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
+                                              "The approved comment's author isn't on the imported post.");
+            $this->assertStringContainsString('January 03, 2020', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertStringNotContainsString("Denied comment $token", $post->body, 'The denied comment is shown to visitors.');
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
+    public function testWordPressImportKeepsCommentsOnTheirPost(): void {
+        $title = self::marker('WordPress import');
+        $token = self::token($title);
+        $wxr = <<<XML
+            <?xml version="1.0" encoding="UTF-8" ?>
+            <rss version="2.0"
+                xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+                xmlns:content="http://purl.org/rss/1.0/modules/content/"
+                xmlns:dc="http://purl.org/dc/elements/1.1/"
+                xmlns:wp="http://wordpress.org/export/1.2/">
+            <channel>
+                <title>WordPress test export</title>
+                <link>http://wp.example.test</link>
+                <generator>https://wordpress.org/?v=6.7</generator>
+                <wp:wxr_version>1.2</wp:wxr_version>
+                <item>
+                    <title>$title</title>
+                    <dc:creator><![CDATA[someone]]></dc:creator>
+                    <content:encoded><![CDATA[Imported body $token]]></content:encoded>
+                    <excerpt:encoded><![CDATA[]]></excerpt:encoded>
+                    <wp:post_id>5</wp:post_id>
+                    <wp:post_date><![CDATA[2019-05-06 07:08:09]]></wp:post_date>
+                    <wp:post_name><![CDATA[chyrp-test-$token]]></wp:post_name>
+                    <wp:status><![CDATA[publish]]></wp:status>
+                    <wp:post_type><![CDATA[post]]></wp:post_type>
+                    <wp:comment>
+                        <wp:comment_id>3</wp:comment_id>
+                        <wp:comment_author><![CDATA[Approved $token]]></wp:comment_author>
+                        <wp:comment_author_email><![CDATA[approved@example.test]]></wp:comment_author_email>
+                        <wp:comment_author_url>http://approved-$token.example.test/</wp:comment_author_url>
+                        <wp:comment_author_IP><![CDATA[10.0.2.3]]></wp:comment_author_IP>
+                        <wp:comment_date><![CDATA[2019-05-07 01:02:03]]></wp:comment_date>
+                        <wp:comment_content><![CDATA[Approved comment $token]]></wp:comment_content>
+                        <wp:comment_approved><![CDATA[1]]></wp:comment_approved>
+                    </wp:comment>
+                    <wp:comment>
+                        <wp:comment_id>4</wp:comment_id>
+                        <wp:comment_author><![CDATA[Held $token]]></wp:comment_author>
+                        <wp:comment_author_email><![CDATA[held@example.test]]></wp:comment_author_email>
+                        <wp:comment_author_url></wp:comment_author_url>
+                        <wp:comment_author_IP><![CDATA[10.0.2.4]]></wp:comment_author_IP>
+                        <wp:comment_date><![CDATA[2019-05-08 01:02:03]]></wp:comment_date>
+                        <wp:comment_content><![CDATA[Held comment $token]]></wp:comment_content>
+                        <wp:comment_approved><![CDATA[0]]></wp:comment_approved>
+                    </wp:comment>
+                </item>
+            </channel>
+            </rss>
+            XML;
+
+        $response = $this->admin()->post('/admin/?action=import_wordpress', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'xml_file' => new \CURLStringFile($wxr, 'wordpress.xml', 'text/xml'),
+        ]);
+        $this->assertImported($response, 'WordPress');
+
+        $id = $this->findId('post', $title);
+        try {
+            $guest = $this->guest();
+            $post = $guest->follow($guest->get("/?action=id&id=$id"));
+            $this->assertCleanResponse($post);
+            $this->assertStringContainsString("Approved comment $token", $post->body, "The approved comment isn't on the imported post.");
+            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
+                                              "The approved comment's author isn't on the imported post.");
+            $this->assertStringContainsString('May 07, 2019', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertStringNotContainsString("Held comment $token", $post->body, 'The unapproved comment is shown to visitors.');
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
+    private function assertImported(Response $response, string $source): void {
+        $this->assertSame([], $response->phpErrors(), "PHP errors importing from $source.");
+        $this->assertSame(302, $response->status, "Importing from $source didn't finish: ".substr(strip_tags($response->body), 0, 500));
+        $this->assertStringContainsString('action=import', (string) $response->header('location'));
+    }
+}

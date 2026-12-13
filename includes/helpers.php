@@ -1903,7 +1903,7 @@
         $parse = (array) $parse;
 
         foreach ($parse as &$val)
-            if (get_class($val) == "SimpleXMLElement")
+            if ($val instanceof SimpleXMLElement)
                 $val = xml2arr($val);
 
         return $parse;
