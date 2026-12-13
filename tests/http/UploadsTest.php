@@ -47,6 +47,40 @@ final class UploadsTest extends TestCase
         }
     }
 
+    public function testRefusedCopyKeepsThePhoto(): void
+    {
+        if (!str_contains($this->page($this->admin(), "/admin/?action=write_post")->body, "feather=photo"))
+            $this->markTestSkipped("Needs the Photo feather enabled.");
+
+        $png = tempnam(sys_get_temp_dir(), "chyrp");
+        file_put_contents($png, base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+        $token = "chyrp-test-".bin2hex(random_bytes(4));
+        $title = self::marker("photo copy");
+        $now = date("Y-m-d H:i:s");
+        $response = $this->admin()->post("/admin/?action=add_post", [
+            "feather" => "photo", "hash" => $this->hash(), "title" => $title,
+            "photo" => new \CURLFile($png, "image/png", "$token.png"), "caption" => "",
+            "status" => "public", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ]);
+        unlink($png);
+        $this->assertSame(302, $response->status, "The photo wasn't saved.");
+
+        $list = $this->page($this->admin(), "/admin/?action=manage_posts")->body;
+        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), "~").'~', $list, $m);
+        $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
+        $id = (int) $m[1];
+
+        $response = $this->admin()->post("/admin/?action=update_post", [
+            "id" => (string) $id, "hash" => $this->hash(), "title" => $title, "caption" => "",
+            "from_url" => "http://127.0.0.1/$token.png", "status" => "public", "slug" => "", "trackbacks" => "",
+        ]);
+        $this->assertNotSame(302, $response->status, "The photo was replaced from http://127.0.0.1/.");
+        $this->page($this->guest(), "/uploads/$token.png");
+
+        $this->deletePost($id);
+        $this->page($this->guest(), "/uploads/$token.png", 404);
+    }
+
     public function testPostsOnlyGetFilesTheyUpload(): void
     {
         $write = $this->page($this->admin(), "/admin/?action=write_post")->body;

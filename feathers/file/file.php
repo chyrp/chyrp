@@ -103,12 +103,12 @@
 
         public function update($post) {
             if (isset($_FILES['file']) and $_FILES['file']['error'] == 0) {
-                $this->delete_file($post);
                 $filename = upload($_FILES['file'], $this->extensions);
-            } elseif (!empty($_POST['from_url'])) {
                 $this->delete_file($post);
+            } elseif (!empty($_POST['from_url'])) {
                 $filename = upload_from_url($_POST['from_url'], $this->extensions) or
                     error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                $this->delete_file($post);
             } else
                 $filename = $post->filename;
 
