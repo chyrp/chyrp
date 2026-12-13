@@ -11,11 +11,9 @@
 
 - Template syntax errors name the template and line, e.g. "unexpected token
   in pages/index.twig on line 3", instead of just "unexpected token".
-- The template engine no longer triggers PHP deprecation notices, one step
-  towards PHP 9.
+- The template engine no longer triggers PHP 8 deprecation notices.
 - Unit tests for the template engine, and a check that every template that
-  comes with Chyrp compiles and uses only filters that exist. The tests now
-  fail on PHP deprecation notices.
+  comes with Chyrp compiles and uses only filters that exist.
 - `composer publish` also brings the release into `main`: it opens or reuses
   the pull request, waits for CI, merges it and fast-forwards `develop`.
 
