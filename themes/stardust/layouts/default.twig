@@ -1,8 +1,7 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-    <head profile="http://gmpg.org/xfn/11">
-        <meta http-equiv="Content-type" content="$theme.type; charset=utf-8" />
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{% block title %}$site.name{% if title %} &raquo; ${ title | escape }{% endif %}{% endblock %}</title>
         <meta name="description" content="$site.description" />
@@ -18,7 +17,7 @@ ${ trigger.call("head") }
     </head>
     <body>
         {% if visitor.group.can("add_post", "add_draft", "add_page", "view_own_draft", "view_draft", "change_settings", "toggle_extensions") %}
-        <div id="controls"{% if hide_admin %} style="display: none"{% endif %}>
+        <nav id="controls"{% if hide_admin %} style="display: none"{% endif %}>
             <ul>
                 {% if visitor.group.can("add_post") %}
                 <li><a id="add_post" href="{% admin "write_post" %}">${ "Write" | translate }</a></li>
@@ -36,41 +35,35 @@ ${ trigger.call("head") }
                 {% endif %}
                 <li class="close"><a class="toggle_admin" href="{% url "toggle_admin" %}">${ "Close" | translate }</a></li>
             </ul>
-        </div>
+        </nav>
         {% endif %}
-        {% if site.name %}
-        <div id="header">
-            <div class="header_box">
-                <h1><a href="$site.url">$site.name</a></h1>
-                {% if site.description %}
-                <h2>$site.description</h2>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
+        <header id="header">
+            <h1><a href="$site.url">${ site.name | fallback("Chyrp") }</a></h1>
+            {% if site.description %}
+            <p>$site.description</p>
+            {% endif %}
+        </header>
         <div id="wrapper">
-{% include "content/sidebar.twig" %}
-            <div id="content">
+            <main id="content">
                 {% for type, messages in flash.all | items %}
                 {% for message in messages %}
                 <div class="${ type | depluralize }">$message</div>
                 {% endfor %}
                 {% endfor %}
 {% block content %}{% endblock %}
-                <div class="clear"></div>
-                $posts.prev_link
-                $posts.next_link
                 {% if posts.paginated and posts.pages > 1 %}
-                <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
+                <nav class="pagination">
+                    $posts.prev_link
+                    <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
+                    $posts.next_link
+                </nav>
                 {% endif %}
-                <div id="footer">
-                    <p>Stardust theme &copy; 2008 <a href="mailto:aa.macdonald@gmail.com">Aaron MacDonald</a></p>
-                    <p>${ "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>" | translate }</p>
-                    <a class="atom" href="{% url "feed" %}">atom</a>
-                </div>
-            </div>
-            <div class="clear"></div>
+            </main>
+{% include "content/sidebar.twig" %}
         </div>
+        <footer id="footer">
+            <p>${ "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>" | translate } &middot; Stardust theme &copy; 2008 <a href="mailto:aa.macdonald@gmail.com">Aaron MacDonald</a> &middot; <a class="atom" href="{% url "feed" %}">Atom feed</a></p>
+        </footer>
         {% if debug and visitor.group.name == "Admin" %}
         <div id="debug">
             <h5>
