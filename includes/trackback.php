@@ -11,8 +11,8 @@
     if (empty($_POST['title']) and empty($_POST['url']) and empty($_POST['blog_name']))
         redirect($post->url());
 
-    if (!Post::exists($_GET['id']))
-        trackback_respond(true, __("Fake post ID, or nonexistent post."));
+    if ($post->no_results)
+        trackback_respond(true, __('Fake post ID, or nonexistent post.'));
 
     if (!empty($_POST['url'])) {
         header('Content-Type: text/xml; charset=utf-8');
