@@ -245,20 +245,10 @@
 
             $post = new self($id, array("drafts" => true));
 
-            if ($trackbacks !== "") {
-                $trackbacks = explode(",", $trackbacks);
-                $trackbacks = array_map("trim", $trackbacks);
-                $trackbacks = array_map("strip_tags", $trackbacks);
-                $trackbacks = array_unique($trackbacks);
-                $trackbacks = array_diff($trackbacks, array(""));
-
-                foreach ($trackbacks as $url)
-                    trackback_send($post, $url);
-            }
-
-            if (Config::current()->send_pingbacks and $pingbacks)
-                foreach ($values as $key => $value)
-                    send_pingbacks($value, $post);
+            if ($post->status == 'public')
+                $post->send_pings($trackbacks, $pingbacks);
+            elseif (trim($trackbacks) !== '')
+                $sql->insert('post_attributes', array('post_id' => $id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
 
             $post->redirect = isset($_POST['bookmarklet']) ? url("/admin/?action=bookmarklet&done") : $post->url() ;
 
@@ -353,7 +343,50 @@
                                        "name" => $name,
                                        "value" => $this->$name = $value));
 
+            if ($old->status != 'public' and $status == 'public')
+                self::published($this->id);
+
             $trigger->call("update_post", $this, $old, $options);
+        }
+
+        /**
+         * Function: published
+         * Sends the pings of a post that has just become public, with the trackbacks it was given while it wasn't.
+         *
+         * Parameters:
+         *     $post_id - The post's ID.
+         */
+        static function published($post_id) {
+            unset(Model::$caches['post'][$post_id]);
+            $post = new self($post_id, array('drafts' => true));
+            if ($post->no_results or $post->status != 'public')
+                return;
+
+            $post->send_pings(isset($post->attributes['pending_trackbacks']) ? $post->attributes['pending_trackbacks'] : '');
+            SQL::current()->delete('post_attributes', array('post_id' => $post->id, 'name' => 'pending_trackbacks'));
+        }
+
+        /**
+         * Function: send_pings
+         * Sends trackbacks to the given addresses and, if pingbacks are turned on, pingbacks to the addresses in the
+         * post's fields. Does nothing unless the post is public.
+         *
+         * Parameters:
+         *     $trackbacks - Comma-separated trackback addresses.
+         *     $pingbacks - Send pingbacks?
+         */
+        public function send_pings($trackbacks = '', $pingbacks = true) {
+            if ($this->no_results or $this->status != 'public')
+                return;
+
+            $urls = array_diff(array_unique(array_map('strip_tags', array_map('trim', explode(',', (string) $trackbacks)))), array(''));
+            foreach ($urls as $url)
+                trackback_send($this, $url);
+
+            if (Config::current()->send_pingbacks and $pingbacks)
+                foreach ($this->attributes as $name => $value)
+                    if ($name != 'pending_trackbacks' and is_string($value))
+                        send_pingbacks($value, $this);
         }
 
         /**

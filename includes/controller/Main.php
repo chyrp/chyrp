@@ -235,10 +235,13 @@
                                         "posts.status" => "scheduled"))->fetchAll();
 
             if (!empty($posts))
-                foreach ($posts as $post)
+                foreach ($posts as $post) {
                     $sql->update("posts",
                                  array("id" => $post),
                                  array("status" => "public"));
+
+                    Post::published($post['id']);
+                }
 
             $this->display("pages/index",
                            array("posts" => new Paginator(Post::find(array("placeholders" => true)),
