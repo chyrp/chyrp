@@ -686,6 +686,12 @@
             $sql = SQL::current();
             $user = new User($_POST['id']);
 
+            if ($user->group->can('edit_user')) {
+                $managing = $sql->select('permissions', 'group_id', array('id' => 'edit_user'))->fetchAll();
+                if (!$sql->count('users', array('group_id' => array_column($managing, 'group_id'), 'id not' => $user->id)))
+                    Flash::warning(__("You can't delete the last account that can manage users."), '/admin/?action=manage_users');
+            }
+
             if (isset($_POST['posts'])) {
                 if ($_POST['posts'] == "delete")
                     foreach ($user->post as $post)
