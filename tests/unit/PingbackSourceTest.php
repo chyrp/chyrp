@@ -9,7 +9,7 @@ final class PingbackSourceTest extends UnitTestCase {
     public function testWebSourcesAreKept(): void {
         $this->assertSame('https://example.test/page', pingback_source('https://example.test/page'));
         $this->assertSame('http://example.test/page', pingback_source('http://example.test/page'));
-        $this->assertSame('HTTPS://example.test/', pingback_source(' HTTPS://example.test/ '));
+        $this->assertSame('https://example.test/', pingback_source(' HTTPS://example.test/ '));
     }
 
     public function testSourcesWithoutASchemeGetHttp(): void {

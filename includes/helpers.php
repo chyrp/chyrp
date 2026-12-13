@@ -593,7 +593,10 @@
             $url = 'http://'.ltrim($url, '/');
 
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-        return (in_array($scheme, array('http', 'https')) and parse_url($url, PHP_URL_HOST)) ? $url : false ;
+        if (!in_array($scheme, array('http', 'https')) or !parse_url($url, PHP_URL_HOST))
+            return false;
+
+        return $scheme.substr($url, strpos($url, ':'));
     }
 
     /**

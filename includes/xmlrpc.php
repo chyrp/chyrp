@@ -95,12 +95,13 @@
             if (!$post or $post->no_results or $post->status != 'public')
                 return new IXR_Error(33, __("I can't find a post from that URL."));
 
-            # Wait for the "from" server to publish
-            sleep(1);
-
             $linked_from = pingback_source($linked_from);
             if ($linked_from === false)
                 return new IXR_Error(16, __('The source URL does not exist.'));
+
+            # Wait for the "from" server to publish
+            sleep(1);
+
 
             # Grab the page that linked here.
             $content = get_public_remote($linked_from);
