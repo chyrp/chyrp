@@ -135,15 +135,11 @@ final class UsersTest extends TestCase {
 
     public function testConfirmationLinkActivatesOnce(): void {
         $settings = $this->page($this->admin(), '/admin/?action=user_settings')->body;
-        $original = ['hash' => $this->hash()];
+        $original = $this->userSettings();
         $names = [];
-        foreach (['can_register', 'email_activation', 'enable_recaptcha'] as $box)
-            if (preg_match('~name="'.$box.'"[^>]*checked~', $settings))
-                $original[$box] = 'on';
         foreach (['default_group', 'guest_group'] as $select) {
             $this->assertMatchesRegularExpression('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings);
             preg_match('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings, $m);
-            $original[$select] = $m[1];
             $names[$select] = trim($m[2]);
         }
 
@@ -226,6 +222,39 @@ final class UsersTest extends TestCase {
                 $this->deleteUser($id);
             $this->admin()->post('/admin/?action=user_settings', $original);
         }
+    }
+
+    public function testUserSettingsSaveTheGravatarSettings(): void {
+        $original = $this->userSettings();
+        $others = array_diff_key($original, ['enable_gravatar' => true, 'gravatar_default' => true]);
+        try {
+            $response = $this->admin()->post('/admin/?action=user_settings', $others + ['enable_gravatar' => 'on', 'gravatar_default' => 'identicon']);
+            $this->assertSame(302, $response->status, "Changing the user settings didn't redirect.");
+            $saved = $this->userSettings();
+            $this->assertSame('on', $saved['enable_gravatar'] ?? null, "Turning Gravatar on didn't save.");
+            $this->assertSame('identicon', $saved['gravatar_default'] ?? null, "The default Gravatar image didn't save.");
+
+            $this->admin()->post('/admin/?action=user_settings', $others + ['gravatar_default' => 'javascript:alert(1)']);
+            $saved = $this->userSettings();
+            $this->assertArrayNotHasKey('enable_gravatar', $saved, "Turning Gravatar off didn't save.");
+            $this->assertSame('', $saved['gravatar_default'] ?? null, 'An unknown default Gravatar image was saved.');
+        } finally {
+            $this->admin()->post('/admin/?action=user_settings', $original);
+        }
+    }
+
+    private function userSettings(): array {
+        $body = $this->page($this->admin(), '/admin/?action=user_settings')->body;
+        $form = ['hash' => $this->hash()];
+        foreach (['can_register', 'email_activation', 'enable_recaptcha', 'enable_gravatar'] as $box)
+            if (preg_match('~name="'.$box.'"[^>]*checked~', $body))
+                $form[$box] = 'on';
+        foreach (['default_group', 'guest_group', 'gravatar_default'] as $name) {
+            preg_match('~<select name="'.$name.'"[^>]*>(.*?)</select>~s', $body, $select);
+            if (preg_match('~<option value="(\w*)" selected="selected">~', $select[1] ?? '', $m))
+                $form[$name] = $m[1];
+        }
+        return $form;
     }
 
     private function exportedUser(string $login): string {
