@@ -72,6 +72,15 @@ final class PublicPagesTest extends TestCase
         $this->assertStringContainsString('action: "write_post"', $body);
     }
 
+    public function testRequestCantAddMarkupToScriptOrFeedLinks(): void
+    {
+        foreach (["/%22%3E%3Cb%3Echyrp-test%3C/b%3E/", "/?a=1&%22%3E%3Cb%3Echyrp-test%3C/b%3E=1"] as $path) {
+            $body = $this->guest()->get($path)->body;
+            $this->assertStringContainsString("javascript.php?", $body, "No script tag on $path.");
+            $this->assertStringNotContainsString("<b>chyrp-test", $body, "$path added markup to the page.");
+        }
+    }
+
     public function testAdminRequiresLogin(): void
     {
         $this->assertSame(403, $this->guest()->get("/admin/")->status);

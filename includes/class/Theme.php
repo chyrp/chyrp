@@ -251,14 +251,14 @@
             $config = Config::current();
             $route = Route::current();
 
-            $args = "";
+            $query = array("action" => $route->action);
             foreach ($_GET as $key => $val)
                 if (!empty($val) and $val != $route->action)
-                    $args.= "&amp;".$key."=".urlencode($val);
+                    $query[$key] = $val;
 
             $javascripts = array($config->chyrp_url."/includes/lib/gz.php?file=jquery.js",
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
-                                 $config->chyrp_url.'/includes/javascript.php?action='.$route->action.$args);
+                                 $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
             Trigger::current()->filter($javascripts, "scripts");
 
             $javascripts = '<script src="'.
@@ -290,7 +290,7 @@
         public function feeds() {
             # Compute the URL of the per-page feed (if any):
             $config = Config::current();
-            $request = ($config->clean_urls) ? rtrim(Route::current()->request, "/") : fix(Route::current()->request) ;
+            $request = fix(($config->clean_urls) ? rtrim(Route::current()->request, "/") : Route::current()->request, true);
             $append = $config->clean_urls ?
                           "/feed" :
                           ((count($_GET) == 1 and Route::current()->action == "index") ?
