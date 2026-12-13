@@ -204,6 +204,17 @@
         }
 
         /**
+         * Function: reset_token_hash
+         * Returns the value stored for a lost password link's token.
+         *
+         * Parameters:
+         *     $token - The token from the link.
+         */
+        static function reset_token_hash($token) {
+            return "reset-".substr(hash("sha256", $token), 0, 34);
+        }
+
+        /**
          * Function: reset_token_valid
          * Checks a lost password link's token against the stored one.
          *
@@ -222,7 +233,7 @@
             if ($match[1] > $now or $now - $match[1] > 86400)
                 return false;
 
-            return hash_equals($stored, sha1($token));
+            return hash_equals((string) $stored, self::reset_token_hash($token));
         }
 
         /**

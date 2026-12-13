@@ -603,7 +603,7 @@
             if ($user->approved)
                 Flash::notice(__("Your account has already been activated."), "/");
 
-            if (empty($user->token) or !hash_equals($user->token, (string) $_GET['token']))
+            if (empty($user->token) or strpos($user->token, "reset-") === 0 or !hash_equals($user->token, (string) $_GET['token']))
                 error(__("Error"), __("Invalid token."));
 
             $config = Config::current();
@@ -736,7 +736,7 @@
                 $config = Config::current();
                 $token = time()."-".bin2hex(random_bytes(16));
                 $sql = SQL::current();
-                $sql->update("users", array("id" => $user->id), array("token" => sha1($token)));
+                $sql->update("users", array("id" => $user->id), array("token" => User::reset_token_hash($token)));
 
                 $sent = email($user->email,
                               __("Lost Password Request"),
