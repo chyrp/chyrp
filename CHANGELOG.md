@@ -14,6 +14,23 @@
   and registrations awaiting email confirmation can't log in until they
   confirm. You can't untick it on your own account, and New User ticks it by
   default (#294).
+- Comment notification emails go to each subscriber separately, so
+  subscribers no longer see each other's addresses. Comments need a valid
+  email address, so one comment can no longer subscribe a list of addresses.
+  Notifications are sent only for comments shown on the site: spam and held
+  comments are no longer emailed straight away, but when an admin approves
+  them.
+- Lost Password emails a link instead of changing the password straight
+  away; following the link sends the new password. The link works once and
+  expires after a day. Anyone could reset any user's password, locking them
+  out until they read the email. Generated passwords now come from a
+  cryptographic random generator.
+- Logging in gives the browser a new session ID, so a session ID planted in
+  the browser beforehand (session fixation) is no longer logged in with it.
+- Deleting a group changes the default or guest group only when the deleted
+  group is one of them, which needs the "Change Settings" permission, and
+  moving its members needs "Edit Users". Someone allowed only to delete
+  groups could make guests, new registrations or themselves administrators.
 
 ### Fixes
 
