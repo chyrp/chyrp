@@ -10,8 +10,13 @@
   XML-RPC media upload saves files in the uploads folder only, as images,
   audio, video or PDF. A user who could write posts was able to upload a
   script and run it.
-- `uploads/` comes with an `.htaccess` that stops scripts from running there
-  on Apache, including ones uploaded before this release.
+- Thumbnails (`includes/thumb.php`) are only made from images in the uploads
+  folder, and their cached copies are always saved as images. Anyone could
+  ask for a thumbnail of any file on the server, and could make it save a
+  `.php` file in `includes/caches/`.
+- `uploads/` and `includes/caches/` come with an `.htaccess` that stops
+  scripts from running there on Apache, including ones put there before
+  this release.
 - Audio, Photo and File posts can no longer be used to delete files outside
   the uploads folder. A user who could write posts was able to make Chyrp
   delete other files on the server, such as its configuration.
@@ -19,16 +24,17 @@
 ### Upgrading
 
 - When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
-  from this release. On nginx, add the equivalent rule to your site:
+  from this release. On nginx, add the equivalent rule to your site, and the
+  same rule for `/includes/caches/`:
   `location ^~ /uploads/ { location ~* \.(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp)(\.|$) { deny all; } }`.
-- If files in `uploads/` return a "500 Internal Server Error" after the
-  upgrade, your server doesn't allow these settings in `.htaccess` files:
-  delete `uploads/.htaccess` and add the rule to your server's configuration
-  instead.
+- If uploaded images or thumbnails return a "500 Internal Server Error"
+  after the upgrade, your server doesn't allow these settings in `.htaccess`
+  files: delete `uploads/.htaccess` and `includes/caches/.htaccess` and add
+  the rules to your server's configuration instead.
 - Check your site for files you didn't put there, and delete them: `.php` and
-  other scripts in `uploads/`, and new files anywhere Chyrp can write,
-  including the main folder, `includes/` and `themes/`, and hidden files such
-  as `.htaccess` or `.user.ini`.
+  other scripts in `uploads/` and `includes/caches/`, and new files anywhere
+  Chyrp can write, including the main folder, `includes/` and `themes/`, and
+  hidden files such as `.htaccess` or `.user.ini`.
 
 ### Fixes
 
