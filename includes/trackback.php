@@ -2,6 +2,8 @@
     define('TRACKBACK', true);
     require_once "common.php";
 
+    Route::current(MainController::current());
+
     if (!$config->enable_trackbacking)
         exit;
 
