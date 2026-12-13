@@ -185,7 +185,7 @@
          */
         public function post_from_url($route, $request, $return_post = false) {
             $config = Config::current();
-            $post_url_parts = preg_split("!(\([^)]+\))!", $config->post_url, null, PREG_SPLIT_DELIM_CAPTURE|PREG_SPLIT_NO_EMPTY);
+            $post_url_parts = preg_split('!(\([^)]+\))!', $config->post_url, -1, PREG_SPLIT_DELIM_CAPTURE|PREG_SPLIT_NO_EMPTY);
             $url_regex = "";
             $url_parameters = array();
             Trigger::current()->filter(Post::$url_attrs, "url_code");

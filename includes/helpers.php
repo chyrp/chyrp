@@ -511,7 +511,7 @@
      */
     function fix($string, $quotes = false, $double = false) {
         $quotes = ($quotes) ? ENT_QUOTES : ENT_NOQUOTES ;
-        return htmlspecialchars($string, $quotes, "utf-8", $double);
+        return htmlspecialchars((string) $string, $quotes, 'utf-8', $double);
     }
 
     /**
