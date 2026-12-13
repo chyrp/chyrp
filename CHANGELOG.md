@@ -4,9 +4,25 @@
 
 ### Security
 
+- Uploads can no longer be used to run code on the server. Files that web
+  servers run as code, such as PHP, are refused everywhere; the File feather
+  accepts common document, image, audio, video and archive types; and the
+  XML-RPC media upload saves files in the uploads folder only, as images,
+  audio, video or PDF. A user who could write posts was able to upload a
+  script and run it.
+- `uploads/` comes with an `.htaccess` that stops scripts from running there
+  on Apache.
 - Audio, Photo and File posts can no longer be used to delete files outside
   the uploads folder. A user who could write posts was able to make Chyrp
   delete other files on the server, such as its configuration.
+
+### Upgrading
+
+- When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
+  from this release. On nginx, add the equivalent rule to your site:
+  `location ^~ /uploads/ { location ~ \.(php\d*|phtml|phar|cgi|pl|py)$ { deny all; } }`.
+- Check `uploads/` for files you didn't put there, such as `.php` files, and
+  delete them.
 
 ### Fixes
 
