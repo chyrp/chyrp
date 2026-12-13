@@ -561,19 +561,21 @@
                              $chyrp->author->ip,
                              unfix($chyrp->author->agent),
                              $chyrp->status,
+                             $post->id,
+                             ($user_id ? $user_id : 0),
+                             0,
+                             0,
                              datetime($comment->published),
-                             ($comment->published == $comment->updated) ? null : datetime($comment->updated),
-                             $post,
-                             ($user_id ? $user_id : 0));
+                             ((string) $comment->published == (string) $comment->updated) ? null : datetime($comment->updated));
             }
         }
 
         static function import_wordpress_post($item, $post) {
-            $wordpress = $item->children("http://wordpress.org/export/1.0/");
+            $wordpress = $item->children('http://wordpress.org/export/1.2/');
             if (!isset($wordpress->comment)) return;
 
             foreach ($wordpress->comment as $comment) {
-                $comment = $comment->children("http://wordpress.org/export/1.0/");
+                $comment = $comment->children('http://wordpress.org/export/1.2/');
                 fallback($comment->comment_content, "");
                 fallback($comment->comment_author, "");
                 fallback($comment->comment_author_url, "");
@@ -587,10 +589,11 @@
                              $comment->comment_author_IP,
                              "",
                              ((isset($comment->comment_approved) and $comment->comment_approved == "1") ? "approved" : "denied"),
-                             $comment->comment_date,
-                             null,
-                             $post,
-                             0);
+                             $post->id,
+                             0,
+                             0,
+                             0,
+                             $comment->comment_date);
             }
         }
 
