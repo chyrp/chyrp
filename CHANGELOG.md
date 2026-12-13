@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Model relationships can use `(field)` placeholders for the related model
+  and its query conditions again on PHP 7 and later (#275, fixed by
+  @babyakd in #307).
+
 ## 2.7.1 — 2026-12-13
 
 ### Security
