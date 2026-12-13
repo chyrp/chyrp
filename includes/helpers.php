@@ -79,9 +79,6 @@
         if (TESTER)
             exit("ERROR: ".$body);
 
-        if ($title == __("Access Denied"))
-            $_SESSION['redirect_to'] = self_url();
-
         # Display the error.
         if (defined('THEME_DIR') and class_exists("Theme") and Theme::current()->file_exists("pages/error"))
             MainController::current()->display("pages/error",
@@ -1025,6 +1022,26 @@
     function self_url() {
         $protocol = (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off" or $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://" ;
         return $protocol.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+    }
+
+    /**
+     * Function: url_is_under
+     * Checks whether a URL is a given base URL or a page below it.
+     *
+     * Parameters:
+     *     $url - The URL to check.
+     *     $base - The base URL, such as the site's address.
+     *
+     * Returns:
+     *     @true@ if $url equals $base or continues it with "/", "?", "&" or "#".
+     */
+    function url_is_under($url, $base) {
+        $base = rtrim((string) $base, "/");
+        if (!is_string($url) or $base === "" or strncmp($url, $base, strlen($base)) !== 0)
+            return false;
+
+        $next = substr($url, strlen($base), 1);
+        return $next === false or in_array($next, array("", "/", "?", "&", "#"), true);
     }
 
     /**

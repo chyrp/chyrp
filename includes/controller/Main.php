@@ -626,6 +626,19 @@
             if (logged_in())
                 error(__("Error"), __("You're already logged in."));
 
+            if (empty($_POST)) {
+                $config = Config::current();
+                $referer = (string) @$_SERVER['HTTP_REFERER'];
+                $local = (url_is_under($referer, $config->url) or url_is_under($referer, $config->chyrp_url));
+
+                foreach (array("login", "logout", "register", "lost_password", "reset_password") as $action)
+                    if (url_is_under($referer, url($action, $this)))
+                        $local = false;
+
+                if ($local)
+                    $_SESSION['redirect_to'] = $referer;
+            }
+
             if (!empty($_POST)) {
                 fallback($_POST['login']);
                 fallback($_POST['password']);
