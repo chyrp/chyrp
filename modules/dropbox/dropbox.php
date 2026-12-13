@@ -1,7 +1,7 @@
 <?php
     # Register the AutoLoad function
     require_once("lib/Dropbox/AutoLoader.php");
-    require_once(INCLUDES_DIR."/lib/frontmatter.php");
+    require_once(INCLUDES_DIR.'/lib/FrontMatter.php');
 
     class Dropbox extends Modules {
 
