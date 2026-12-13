@@ -210,21 +210,20 @@
         }
 
         static function trackback_receive($url, $title, $excerpt, $blog_name) {
-            $sql = SQL::current();
-            $count = $sql->count("comments",
-                                 array("post_id" => $_GET['id'],
-                                       "author_url" => $_POST['url']));
-            if ($count)
-                trackback_respond(true, __("A ping from that URL is already registered.", "comments"));
-
-            $post = new Post($_GET["id"]);
+            $post = new Post($_GET['id']);
             if ($post->no_results)
                 return false;
 
+            $count = SQL::current()->count('comments',
+                                           array('post_id' => $post->id,
+                                                 'author_url' => Comment::website($url)));
+            if ($count)
+                trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
+
             Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
-                            "",
-                            $_POST["url"],
                             $blog_name,
+                            $url,
+                            '',
                             $post,
                             0,
                             0,
