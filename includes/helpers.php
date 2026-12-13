@@ -935,6 +935,8 @@
         $connect = @fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $port, $errno, $errstr, 2);
         if (!$connect) return false;
 
+        stream_set_timeout($connect, 3);
+
         # Send the GET headers
         fwrite($connect, "GET $path HTTP/1.1\r\n");
         fwrite($connect, "Host: $host\r\n");
