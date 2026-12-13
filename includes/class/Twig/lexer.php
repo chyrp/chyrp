@@ -41,6 +41,9 @@ class Twig_Lexer
     const REGEX_NUMBER = '/[0-9]+(?:\.[0-9])?/A';
     const REGEX_STRING = '/(?:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')/Asm';
     const REGEX_OPERATOR = '/<=?|>=?|[!=]=|[(){}.,%*\/+~|-]|\[|\]/A';
+    // Whitespace inside tags. The constructor turns line breaks into the two
+    // characters \n, so those count as whitespace too.
+    const SPACE = '(?:\s|\\\\n)';
 
     public function __construct($code, $filename=NULL)
     {
@@ -98,7 +101,7 @@ class Twig_Lexer
         // if no matches are left we return the rest of the template
         // as simple text token
         if (!preg_match('/(.*?)(\{[%#]|\$(?!\$))/A', $this->code, $match,
-                    NULL, $this->cursor)) {
+                    0, $this->cursor)) {
             $rv = Twig_Token::Text(substr($this->code, $this->cursor),
                                    $this->lineno);
             $this->cursor = $this->end;
@@ -124,9 +127,9 @@ class Twig_Lexer
             // if our section is a comment, just return the text
             if ($token[1] == '#') {
                 if (!preg_match('/.*?#\}/A', $this->code, $match,
-                        NULL, $this->cursor))
+                        0, $this->cursor))
                     throw new Twig_SyntaxError('unclosed comment',
-                                   $this->lineno);
+                                   $this->lineno, $this->filename);
                 $this->cursor += strlen($match[0]);
                 $this->lineno += substr_count($match[0], '\n');
                 return $result;
@@ -145,11 +148,10 @@ class Twig_Lexer
             $this->position = self::POSITION_VAR;
         }
 
-        // inline variable expressions.  If there is no name next we
-        // fail silently.  $ 42 could be common so no need to be a
-        // dickhead.
+        // inline variable expressions.  If there is no name next, the
+        // $ is text: "$ 42", "$(" (see the end of this function).
         else if (preg_match(self::REGEX_NAME, $this->code, $match,
-                        NULL, $this->cursor)) {
+                        0, $this->cursor)) {
             $result[] = new Twig_Token(Twig_Token::VAR_START_TYPE,
                            '', $lineno);
             $result[] = Twig_Token::Name($match[0], $lineno);
@@ -161,13 +163,13 @@ class Twig_Lexer
                 ++$this->cursor;
                 $result[] = Twig_Token::Operator('.', $this->lineno);
                 if (preg_match(self::REGEX_NAME, $this->code,
-                          $match, NULL, $this->cursor)) {
+                          $match, 0, $this->cursor)) {
                     $this->cursor += strlen($match[0]);
                     $result[] = Twig_Token::Name($match[0],
                                      $this->lineno);
                 }
                 else if (preg_match(self::REGEX_NUMBER, $this->code,
-                            $match, NULL, $this->cursor)) {
+                            $match, 0, $this->cursor)) {
                     $this->cursor += strlen($match[0]);
                     $result[] = Twig_Token::Number($match[0],
                                        $this->lineno);
@@ -181,13 +183,19 @@ class Twig_Lexer
                            '', $lineno);
         }
 
+        // a $ followed by anything else is printed as it is, except the
+        // second $ of "$$", which templates use to print one $ (e.g. for
+        // jQuery's $(...) in a script).
+        else if ($this->cursor < 2 || $this->code[$this->cursor - 2] !== '$')
+            $result[] = Twig_Token::Text('$', $lineno);
+
         return $result;
     }
 
     private function lexBlock()
     {
         $match = NULL;
-        if (preg_match('/\s*%\}/A', $this->code, $match, NULL, $this->cursor)) {
+        if (preg_match('/' . self::SPACE . '*%\}/A', $this->code, $match, 0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $lineno = $this->lineno;
             $this->lineno += substr_count($match[0], '\n');
@@ -200,7 +208,7 @@ class Twig_Lexer
     private function lexVar()
     {
         $match = NULL;
-        if (preg_match('/\s*\}/A', $this->code, $match, NULL, $this->cursor)) {
+        if (preg_match('/' . self::SPACE . '*\}/A', $this->code, $match, 0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $lineno = $this->lineno;
             $this->lineno += substr_count($match[0], '\n');
@@ -215,7 +223,7 @@ class Twig_Lexer
         $match = NULL;
 
         // skip whitespace
-        while (preg_match('/\s+/A', $this->code, $match, NULL,
+        while (preg_match('/' . self::SPACE . '+/A', $this->code, $match, 0,
                       $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $this->lineno += substr_count($match[0], '\n');
@@ -227,14 +235,14 @@ class Twig_Lexer
                                        $this->lineno, $this->filename);
 
         // first parse operators
-        if (preg_match(self::REGEX_OPERATOR, $this->code, $match, NULL,
+        if (preg_match(self::REGEX_OPERATOR, $this->code, $match, 0,
                    $this->cursor)) {
             $this->cursor += strlen($match[0]);
             return Twig_Token::Operator($match[0], $this->lineno);
         }
 
         // now names
-        if (preg_match(self::REGEX_NAME, $this->code, $match, NULL,
+        if (preg_match(self::REGEX_NAME, $this->code, $match, 0,
                    $this->cursor)) {
             $this->cursor += strlen($match[0]);
             return Twig_Token::Name($match[0], $this->lineno);
@@ -242,7 +250,7 @@ class Twig_Lexer
 
         // then numbers
         else if (preg_match(self::REGEX_NUMBER, $this->code, $match,
-                            NULL, $this->cursor)) {
+                            0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $value = (float)$match[0];
             if ((int)$value === $value)
@@ -252,7 +260,7 @@ class Twig_Lexer
 
         // and finally strings
         else if (preg_match(self::REGEX_STRING, $this->code, $match,
-                            NULL, $this->cursor)) {
+                            0, $this->cursor)) {
             $this->cursor += strlen($match[0]);
             $this->lineno += substr_count($match[0], '\n');
             $value = stripcslashes(substr($match[0], 1, strlen($match[0]) - 2));
@@ -336,7 +344,7 @@ class Twig_TokenStream
         $token = $this->current;
         if (!$token->test($primary, $secondary))
             throw new Twig_SyntaxError('unexpected token',
-                           $this->current->lineno);
+                           $this->current->lineno, $this->filename);
         $this->next();
         return $token;
     }

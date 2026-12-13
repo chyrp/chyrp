@@ -114,7 +114,7 @@
         /**
          * Function: create_sid
          * Generates a new session ID (32 hex characters, like PHP's default).
-         * Required by SessionHandlerInterface as of PHP 9; unused before PHP 8.6.
+         * PHP 8.6 warns on every request without it; earlier versions don't call it.
          */
         public function create_sid() {
             return bin2hex(random_bytes(16));
@@ -123,7 +123,7 @@
         /**
          * Function: validateId
          * Checks that a session with this ID exists (used with session.use_strict_mode).
-         * Required by SessionHandlerInterface as of PHP 9; unused before PHP 8.6.
+         * PHP 8.6 warns on every request without it; earlier versions don't call it.
          *
          * Parameters:
          *     $id - Session ID.

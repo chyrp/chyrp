@@ -191,7 +191,9 @@ class Twig_ForLoop extends Twig_Node
 class Twig_PaginateLoop extends Twig_Node
 {
     public $item;
+    public $per_page;
     public $seq;
+    public $as;
     public $body;
     public $else;
 

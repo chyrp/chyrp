@@ -137,10 +137,12 @@ There are two kinds of tests, both run by `composer test` (they need PHP 8.4 or 
 
 Add what changed under an `## Unreleased` heading in [CHANGELOG.md](CHANGELOG.md) as you go. To release:
 
-    composer publish -- minor --branch develop --dry-run   # check everything first
-    composer publish -- minor --branch develop             # then do it
+    composer publish -- minor --dry-run   # check everything first
+    composer publish -- minor             # then do it
 
-This bumps the version (`major`, `minor`, `patch` or an exact version like `2.7.0`), dates the changelog section, regenerates the translation templates, commits "Chyrp X.Y.Z", builds and verifies the archives, pushes the commit and the tag `vX.Y.Z`, and creates the GitHub release with the changelog section as its notes. It asks you to type the version before publishing; `--yes` skips that, and `--draft` creates a draft release you publish on GitHub yourself. See `tools/publish.sh --help` for all options.
+This bumps the version (`major`, `minor`, `patch` or an exact version like `2.7.0`), dates the changelog section, regenerates the translation templates, commits "Chyrp X.Y.Z", builds and verifies the archives, pushes the commit and the tag `vX.Y.Z`, and creates the GitHub release with the changelog section as its notes. It then brings the release into `main`: it opens a pull request from `develop` (or reuses an open one), waits for the required CI checks, merges it with a merge commit, and fast-forwards `develop` to `main`.
+
+It asks you to type the version before publishing; `--yes` skips that. `--no-merge` stops after the release, `--draft` creates a draft release you publish on GitHub yourself (and doesn't merge), and `--merge-only` finishes the merge for an existing release, for example after fixing a failed check. See `tools/publish.sh --help` for all options.
 
 Contributing
 ============

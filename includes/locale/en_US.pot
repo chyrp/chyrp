@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.6\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-12 23:40+0000\n"
+"POT-Creation-Date: 2026-12-13 03:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -809,6 +809,7 @@ msgstr ""
 
 #: admin/themes/default/pages/manage_groups.twig:12
 #: admin/themes/default/pages/new_group.twig:3
+#: admin/themes/default/pages/new_group.twig:6
 msgid "New Group"
 msgstr ""
 
@@ -964,6 +965,7 @@ msgid "Manage Users"
 msgstr ""
 
 #: admin/themes/default/pages/manage_users.twig:12
+#: admin/themes/default/pages/new_user.twig:6
 msgid "New User"
 msgstr ""
 
@@ -1198,6 +1200,7 @@ msgstr ""
 
 #: admin/themes/default/pages/write_post.twig:3
 #: includes/controller/Admin.php:2522
+#: tests/unit/TwigTest.php:147
 msgid "Write"
 msgstr ""
 
@@ -1392,9 +1395,9 @@ msgstr ""
 #: includes/controller/Main.php:652
 #: includes/controller/Main.php:667
 #: includes/controller/Main.php:891
-#: includes/helpers.php:1327
-#: includes/helpers.php:1329
-#: includes/helpers.php:1540
+#: includes/helpers.php:1328
+#: includes/helpers.php:1330
+#: includes/helpers.php:1541
 msgid "Error"
 msgstr ""
 
@@ -2153,22 +2156,22 @@ msgstr ""
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""
 
-#: includes/helpers.php:1311
-#: includes/helpers.php:1316
+#: includes/helpers.php:1312
+#: includes/helpers.php:1317
 msgid "Invalid Extension"
 msgstr ""
 
-#: includes/helpers.php:1311
+#: includes/helpers.php:1312
 #, php-format
 msgid "Only %s files are accepted."
 msgstr ""
 
-#: includes/helpers.php:1316
+#: includes/helpers.php:1317
 #, php-format
 msgid "Only %s files are supported."
 msgstr ""
 
-#: includes/helpers.php:1695
+#: includes/helpers.php:1696
 msgid "and "
 msgstr ""
 

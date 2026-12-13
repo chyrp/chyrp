@@ -1,5 +1,38 @@
 # Changelog
 
+## 2.6.3 — 2026-12-13
+
+### Audio posts
+
+- Audio posts use the browser's own audio player instead of jPlayer, which
+  hasn't been updated since 2014. It plays the same formats, works with the
+  keyboard and screen readers, fits small screens and follows the system's
+  light or dark mode. Starting one audio post still pauses the others.
+
+### Fixes
+
+- The New Group, New User and New Aggregate headings are translated; a typo
+  in their templates kept them in English.
+- Shortened text keeps its start when there's no space to break at: long
+  words, and titles Chyrp makes from Chinese or Japanese posts, used to
+  become just "...".
+- Templates print a `$` that doesn't start a variable, such as "costs $ 5";
+  it used to disappear. `$$` still prints one `$`.
+- Template tags and expressions can span several lines.
+
+### For developers
+
+- Template syntax errors name the template and line, e.g. "unexpected token
+  in pages/index.twig on line 3", instead of just "unexpected token".
+- The template engine no longer triggers PHP 8 deprecation notices.
+- Unit tests for the template engine, and a check that every template that
+  comes with Chyrp compiles and uses only filters that exist.
+- Themes: the audio player is an `<audio class="audio_player">` element.
+  jPlayer's markup and skin are gone, and a theme's `stylesheets/jplayer.css`
+  no longer has anything to style.
+- `composer publish` also brings the release into `main`: it opens or reuses
+  the pull request, waits for CI, merges it and fast-forwards `develop`.
+
 ## 2.6.2 — 2026-12-13
 
 ### Admin panel
