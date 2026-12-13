@@ -49,6 +49,12 @@ final class Client
                                    "CURLOPT_HTTPHEADER" => ["Content-Type: $contentType"]]);
     }
 
+    /** Sends this header with every request. */
+    public function sendHeader(string $header): void
+    {
+        $this->headers[] = $header;
+    }
+
     /** Sends this cookie with every request, as if someone had planted it in the browser. */
     public function plantCookie(string $name, string $value): void
     {
