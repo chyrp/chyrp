@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Gravatar
+
+- Gravatar support is built in (#325). Settings → Users turns it on or off
+  and picks the image Gravatar shows for addresses it doesn't know. It is on,
+  with the mystery-person image, after installing or upgrading.
+- Stardust shows a small avatar next to comments by registered users: their
+  own avatar, or their Gravatar if they have none and Gravatar is on.
+- Themes get `user.gravatar`, the user's Gravatar address
+  (`https://www.gravatar.com/avatar/` and the hash of their e-mail; add
+  `?s=24&d=identicon` or similar), as chyrp.net's Gravatar module gave it. It
+  is empty with Gravatar off. `user.avatar` now follows the setting too: it
+  gives the user's own avatar, else their Gravatar if Gravatar is on, else
+  nothing, and uses https.
+
 ## 2.7.3 — 2026-12-13
 
 ### Security
