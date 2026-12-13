@@ -4,14 +4,14 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": ">=7.4",
+        "php": ">=8.3",
         "michelf/php-markdown": "2.0.0",
         "michelf/php-smartypants": "1.8.1",
         "netcarver/textile": "4.1.13"
     },
     "config": {
         "platform": {
-            "php": "7.4.0"
+            "php": "8.3.0"
         },
         "sort-packages": true,
         "allow-plugins": {},

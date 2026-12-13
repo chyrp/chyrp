@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Requirements
+
+- Chyrp now needs PHP 8.3 or newer (#394). PHP 7.4 to 8.2 are no longer
+  supported; on older PHP, the site, the installer and the upgrader say so.
+
 ### Fixes
 
 - Chyrp works on PostgreSQL and SQLite again, with every bundled module and
