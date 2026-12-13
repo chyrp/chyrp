@@ -13,14 +13,14 @@ final class ResetTokenTest extends UnitTestCase
     {
         parent::setUpBeforeClass();
         $level = error_reporting(E_ALL & ~E_DEPRECATED);
-        require_once INCLUDES_DIR."/class/Model.php";
-        require_once INCLUDES_DIR."/model/User.php";
+        require_once INCLUDES_DIR.'/class/Model.php';
+        require_once INCLUDES_DIR.'/model/User.php';
         error_reporting($level);
     }
 
     private static function token(int $issued): string
     {
-        return $issued."-".bin2hex(random_bytes(16));
+        return $issued.'-'.bin2hex(random_bytes(16));
     }
 
     public function testMatchingTokenFromTheLastDayIsAccepted(): void
@@ -43,15 +43,15 @@ final class ResetTokenTest extends UnitTestCase
     {
         $token = self::token(self::NOW);
         $this->assertFalse(\User::reset_token_valid(\User::reset_token_hash(self::token(self::NOW)), $token, self::NOW));
-        $this->assertFalse(\User::reset_token_valid($token, $token, self::NOW), "The token itself was accepted as the stored value.");
+        $this->assertFalse(\User::reset_token_valid($token, $token, self::NOW), 'The token itself was accepted as the stored value.');
         $this->assertFalse(\User::reset_token_valid(null, $token, self::NOW));
-        $this->assertFalse(\User::reset_token_valid("", "", self::NOW));
+        $this->assertFalse(\User::reset_token_valid('', '', self::NOW));
     }
 
     public function testRetimedTokenIsRefused(): void
     {
         $token = self::token(self::NOW - 90000);
-        $retimed = self::NOW.substr($token, strpos($token, "-"));
+        $retimed = self::NOW.substr($token, strpos($token, '-'));
         $this->assertFalse(\User::reset_token_valid(\User::reset_token_hash($token), $retimed, self::NOW));
     }
 
@@ -69,7 +69,7 @@ final class ResetTokenTest extends UnitTestCase
     {
         $stored = \User::reset_token_hash(self::token(self::NOW));
         $this->assertSame(40, strlen($stored), "The stored token doesn't fit users.token.");
-        $this->assertStringStartsWith("reset-", $stored);
+        $this->assertStringStartsWith('reset-', $stored);
         $this->assertFalse(\User::reset_token_valid(sha1(self::token(self::NOW)), self::token(self::NOW), self::NOW));
     }
 }

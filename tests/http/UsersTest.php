@@ -9,10 +9,10 @@ final class UsersTest extends TestCase
 {
     public function testNewUserGetsTheChosenGroupAndApproval(): void
     {
-        $approved = "chyrptest".bin2hex(random_bytes(4));
-        $pending = "chyrptest".bin2hex(random_bytes(4));
-        $approvedId = $this->createUser($approved, "Friend", approved: true);
-        $pendingId = $this->createUser($pending, "Friend", approved: false);
+        $approved = 'chyrptest'.bin2hex(random_bytes(4));
+        $pending = 'chyrptest'.bin2hex(random_bytes(4));
+        $approvedId = $this->createUser($approved, 'Friend', approved: true);
+        $pendingId = $this->createUser($pending, 'Friend', approved: false);
 
         foreach ([$approvedId => true, $pendingId => false] as $id => $isApproved) {
             $form = $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body;
@@ -28,24 +28,24 @@ final class UsersTest extends TestCase
 
     public function testNewUserIsApprovedByDefault(): void
     {
-        $form = $this->page($this->admin(), "/admin/?action=new_user")->body;
+        $form = $this->page($this->admin(), '/admin/?action=new_user')->body;
         $this->assertMatchesRegularExpression('~<input[^>]*name="approved"[^>]*checked="checked"~', $form,
                                               "New User doesn't tick \"Approved?\" by default.");
     }
 
     public function testUnapprovedUsersCantLogIn(): void
     {
-        $login = "chyrptest".bin2hex(random_bytes(4));
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", false, $password);
+        $id = $this->createUser($login, 'Friend', false, $password);
         try {
             $client = $this->guest();
-            $client->get("/?action=login");
-            $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            $client->get('/?action=login');
+            $response = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
             $this->assertCleanResponse($response);
-            $this->assertStringContainsString("active yet", $response->body, "Logging in to an unapproved account didn't say why it failed.");
-            $this->assertStringContainsString("You must be logged in", $client->get("/?action=controls")->body,
-                                              "An unapproved user was logged in.");
+            $this->assertStringContainsString('active yet', $response->body, "Logging in to an unapproved account didn't say why it failed.");
+            $this->assertStringContainsString('You must be logged in', $client->get('/?action=controls')->body,
+                                              'An unapproved user was logged in.');
         } finally {
             $this->deleteUser($id);
         }
@@ -53,30 +53,30 @@ final class UsersTest extends TestCase
 
     public function testLoggingInGetsANewSessionId(): void
     {
-        $login = "chyrptest".bin2hex(random_bytes(4));
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", true, $password);
+        $id = $this->createUser($login, 'Friend', true, $password);
         try {
             $planted = bin2hex(random_bytes(16));
             $victim = $this->guest();
-            $victim->plantCookie("ChyrpSession", $planted);
-            $victim->get("/?action=login");
-            $response = $victim->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
-            $this->assertSame(302, $response->status, "Logging in failed.");
-            $this->assertMatchesRegularExpression("~^ChyrpSession=([^;]+)~", (string) $response->header("set-cookie"),
+            $victim->plantCookie('ChyrpSession', $planted);
+            $victim->get('/?action=login');
+            $response = $victim->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1']);
+            $this->assertSame(302, $response->status, 'Logging in failed.');
+            $this->assertMatchesRegularExpression('~^ChyrpSession=([^;]+)~', (string) $response->header('set-cookie'),
                                                   "Logging in didn't give the browser a new session ID.");
-            preg_match("~^ChyrpSession=([^;]+)~", $response->header("set-cookie"), $cookie);
-            $this->assertNotSame($planted, $cookie[1], "Logging in kept the planted session ID.");
+            preg_match('~^ChyrpSession=([^;]+)~', $response->header('set-cookie'), $cookie);
+            $this->assertNotSame($planted, $cookie[1], 'Logging in kept the planted session ID.');
 
             $loggedIn = $this->guest();
-            $loggedIn->plantCookie("ChyrpSession", $cookie[1]);
-            $this->assertStringNotContainsString("You must be logged in", $loggedIn->get("/?action=controls")->body,
+            $loggedIn->plantCookie('ChyrpSession', $cookie[1]);
+            $this->assertStringNotContainsString('You must be logged in', $loggedIn->get('/?action=controls')->body,
                                                  "The new session ID isn't logged in.");
 
             $attacker = $this->guest();
-            $attacker->plantCookie("ChyrpSession", $planted);
-            $this->assertStringContainsString("You must be logged in", $attacker->get("/?action=controls")->body,
-                                              "The planted session ID was logged in.");
+            $attacker->plantCookie('ChyrpSession', $planted);
+            $this->assertStringContainsString('You must be logged in', $attacker->get('/?action=controls')->body,
+                                              'The planted session ID was logged in.');
         } finally {
             $this->deleteUser($id);
         }
@@ -87,20 +87,20 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", true, $password);
+        $id = $this->createUser($login, 'Friend', true, $password);
         try {
             $client = $this->login($login, $password);
-            $this->assertStringNotContainsString("You must be logged in", $client->get("/?action=controls")->body);
+            $this->assertStringNotContainsString('You must be logged in', $client->get('/?action=controls')->body);
 
-            $response = $this->admin()->post("/admin/?action=update_user", [
-                "id" => (string) $id, "hash" => $this->hash(), "login" => $login, "email" => "$login@example.test",
-                "full_name" => "", "bio" => "", "website" => "", "group" => $this->groupId("Friend"),
+            $response = $this->admin()->post('/admin/?action=update_user', [
+                'id' => (string) $id, 'hash' => $this->hash(), 'login' => $login, 'email' => "$login@example.test",
+                'full_name' => '', 'bio' => '', 'website' => '', 'group' => $this->groupId('Friend'),
             ]);
             $this->assertSame(302, $response->status);
-            $this->assertSame("0", $this->field($this->exportedUser($login), "approved"));
+            $this->assertSame('0', $this->field($this->exportedUser($login), 'approved'));
 
-            $this->assertStringContainsString("You must be logged in", $client->get("/?action=controls")->body,
-                                              "An unapproved user stayed logged in.");
+            $this->assertStringContainsString('You must be logged in', $client->get('/?action=controls')->body,
+                                              'An unapproved user stayed logged in.');
         } finally {
             $this->deleteUser($id);
         }
@@ -108,66 +108,66 @@ final class UsersTest extends TestCase
 
     public function testAdministratorsCantDeactivateThemselves(): void
     {
-        $login = (string) getenv("CHYRP_TEST_LOGIN");
+        $login = (string) getenv('CHYRP_TEST_LOGIN');
         $before = $this->exportedUser($login);
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
-                   $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+                   $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "The admin isn't in Manage Users.");
 
-        $response = $this->admin()->post("/admin/?action=update_user", [
-            "id" => $m[1], "hash" => $this->hash(), "login" => $login, "email" => $this->field($before, "email"),
-            "full_name" => $this->field($before, "full_name"), "bio" => $this->field($before, "bio"),
-            "website" => $this->field($before, "website"), "group" => $this->groupId($this->field($before, "group")),
+        $response = $this->admin()->post('/admin/?action=update_user', [
+            'id' => $m[1], 'hash' => $this->hash(), 'login' => $login, 'email' => $this->field($before, 'email'),
+            'full_name' => $this->field($before, 'full_name'), 'bio' => $this->field($before, 'bio'),
+            'website' => $this->field($before, 'website'), 'group' => $this->groupId($this->field($before, 'group')),
         ]);
         $this->assertSame(302, $response->status);
 
-        $this->assertSame($before, $this->exportedUser($login), "Unticking Approved on your own account changed it.");
+        $this->assertSame($before, $this->exportedUser($login), 'Unticking Approved on your own account changed it.');
     }
 
     public function testOnlyAdministratorsCanImportOrExport(): void
     {
         $token = bin2hex(random_bytes(4));
-        $group = $this->createGroup("Chyrp test writers $token", ["view_site", "add_post", "edit_own_post"]);
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post', 'edit_own_post']);
         $password = bin2hex(random_bytes(8));
         $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
         $writer = $this->login("chyrp-test-$token", $password);
 
-        $export = $writer->post("/admin/?action=export", ["users" => "on", "filter_users" => ""]);
-        $import = $writer->get("/admin/?action=import");
+        $export = $writer->post('/admin/?action=export', ['users' => 'on', 'filter_users' => '']);
+        $import = $writer->get('/admin/?action=import');
 
         $this->deleteUser($user);
         $this->deleteGroup($group);
-        $this->assertSame(403, $export->status, "A writer exported the users, with their emails and password hashes.");
-        $this->assertSame(403, $import->status, "A writer could open Import.");
+        $this->assertSame(403, $export->status, 'A writer exported the users, with their emails and password hashes.');
+        $this->assertSame(403, $import->status, 'A writer could open Import.');
     }
 
     public function testConfirmationLinkActivatesOnce(): void
     {
-        $settings = $this->page($this->admin(), "/admin/?action=user_settings")->body;
-        $original = ["hash" => $this->hash()];
+        $settings = $this->page($this->admin(), '/admin/?action=user_settings')->body;
+        $original = ['hash' => $this->hash()];
         $names = [];
-        foreach (["can_register", "email_activation", "enable_recaptcha"] as $box)
+        foreach (['can_register', 'email_activation', 'enable_recaptcha'] as $box)
             if (preg_match('~name="'.$box.'"[^>]*checked~', $settings))
-                $original[$box] = "on";
-        foreach (["default_group", "guest_group"] as $select) {
+                $original[$box] = 'on';
+        foreach (['default_group', 'guest_group'] as $select) {
             $this->assertMatchesRegularExpression('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings);
             preg_match('~<select name="'.$select.'".*?<option value="(\d+)" selected="selected">([^<]+)<~s', $settings, $m);
             $original[$select] = $m[1];
             $names[$select] = trim($m[2]);
         }
 
-        $response = $this->admin()->post("/admin/?action=user_settings", [
-            "hash" => $this->hash(), "can_register" => "on", "email_activation" => "on",
-            "default_group" => $original["default_group"], "guest_group" => $original["guest_group"],
+        $response = $this->admin()->post('/admin/?action=user_settings', [
+            'hash' => $this->hash(), 'can_register' => 'on', 'email_activation' => 'on',
+            'default_group' => $original['default_group'], 'guest_group' => $original['guest_group'],
         ]);
         $this->assertSame(302, $response->status, "Changing the user settings didn't redirect.");
 
         $exported = function (string $login): string {
-            $zip = tempnam(sys_get_temp_dir(), "chyrp");
-            file_put_contents($zip, $this->admin()->post("/admin/?action=export", ["users" => "on", "filter_users" => $login])->body);
+            $zip = tempnam(sys_get_temp_dir(), 'chyrp');
+            file_put_contents($zip, $this->admin()->post('/admin/?action=export', ['users' => 'on', 'filter_users' => $login])->body);
             $archive = new \ZipArchive();
             $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
-            $yaml = (string) $archive->getFromName("users.yaml");
+            $yaml = (string) $archive->getFromName('users.yaml');
             $archive->close();
             unlink($zip);
             $this->assertStringContainsString("$login:", $yaml);
@@ -177,73 +177,73 @@ final class UsersTest extends TestCase
         $register = function (string $login): int {
             $password = bin2hex(random_bytes(8));
             $guest = $this->guest();
-            $guest->get("/?action=register");
-            $guest->post("/?action=register", ["login" => $login, "email" => md5($login)."@example.test",
-                                               "password1" => $password, "password2" => $password]);
+            $guest->get('/?action=register');
+            $guest->post('/?action=register', ['login' => $login, 'email' => md5($login).'@example.test',
+                                               'password1' => $password, 'password2' => $password]);
 
-            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
-                       $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+                       $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
             $this->assertNotEmpty($m, "Registering $login didn't create the user.");
             return (int) $m[1];
         };
 
         $ids = [];
         try {
-            $login = "chyrptest+é".bin2hex(random_bytes(4));
+            $login = 'chyrptest+é'.bin2hex(random_bytes(4));
             $ids[] = $id = $register($login);
 
             $pending = $exported($login);
-            $this->assertStringContainsString("approved: 0", $pending);
-            $this->assertStringContainsString("group: ".$names["guest_group"], $pending);
+            $this->assertStringContainsString('approved: 0', $pending);
+            $this->assertStringContainsString('group: '.$names['guest_group'], $pending);
             $this->assertMatchesRegularExpression('~token: "?([0-9a-f]{40})~', $pending, "No token stored for $login.");
             preg_match('~token: "?([0-9a-f]{40})~', $pending, $t);
-            $guessable = sha1($login.md5($login)."@example.test");
+            $guessable = sha1($login.md5($login).'@example.test');
             $this->assertNotSame($guessable, $t[1]);
 
-            $wrong = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=$guessable");
-            $this->assertStringContainsString("Invalid token.", $wrong->body);
+            $wrong = $this->guest()->get('/?action=validate&login='.rawurlencode($login)."&token=$guessable");
+            $this->assertStringContainsString('Invalid token.', $wrong->body);
             $this->assertSame($pending, $exported($login), "A wrong token changed $login.");
 
-            $first = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
+            $first = $this->guest()->get('/?action=validate&login='.rawurlencode($login).'&token='.$t[1]);
             $this->assertSame(302, $first->status);
-            $this->assertStringContainsString("action=login", (string) $first->header("location"));
+            $this->assertStringContainsString('action=login', (string) $first->header('location'));
 
             $active = $exported($login);
-            $this->assertStringContainsString("approved: 1", $active, "Activating didn't approve $login.");
-            $this->assertStringContainsString("group: ".$names["default_group"], $active, "Activating didn't move $login to the default group.");
-            $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, "The token can be used again.");
+            $this->assertStringContainsString('approved: 1', $active, "Activating didn't approve $login.");
+            $this->assertStringContainsString('group: '.$names['default_group'], $active, "Activating didn't move $login to the default group.");
+            $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, 'The token can be used again.');
 
             $again = $this->guest();
-            $second = $again->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
+            $second = $again->get('/?action=validate&login='.rawurlencode($login).'&token='.$t[1]);
             $this->assertSame(302, $second->status);
-            $this->assertStringNotContainsString("action=login", (string) $second->header("location"));
-            $this->assertStringContainsString("already been activated", $again->get("/")->body);
+            $this->assertStringNotContainsString('action=login', (string) $second->header('location'));
+            $this->assertStringContainsString('already been activated', $again->get('/')->body);
             $this->assertSame($active, $exported($login), "Following the link again changed $login.");
 
-            $other = "chyrptest".bin2hex(random_bytes(4));
+            $other = 'chyrptest'.bin2hex(random_bytes(4));
             $ids[] = $otherId = $register($other);
             preg_match('~token: "?([0-9a-f]{40})~', $exported($other), $t);
             $this->assertNotEmpty($t, "No token stored for $other.");
-            $this->assertSame(302, $this->admin()->post("/admin/?action=update_user", [
-                "id" => (string) $otherId, "hash" => $this->hash(), "login" => $other, "email" => md5($other)."@example.test",
-                "full_name" => "", "bio" => "", "website" => "", "group" => $original["default_group"], "approved" => "on",
+            $this->assertSame(302, $this->admin()->post('/admin/?action=update_user', [
+                'id' => (string) $otherId, 'hash' => $this->hash(), 'login' => $other, 'email' => md5($other).'@example.test',
+                'full_name' => '', 'bio' => '', 'website' => '', 'group' => $original['default_group'], 'approved' => 'on',
             ])->status);
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $exported($other),
                                                        "Approving $other in the admin left the confirmation token in place.");
         } finally {
             foreach ($ids as $id)
                 $this->deleteUser($id);
-            $this->admin()->post("/admin/?action=user_settings", $original);
+            $this->admin()->post('/admin/?action=user_settings', $original);
         }
     }
 
     private function exportedUser(string $login): string
     {
-        $zip = tempnam(sys_get_temp_dir(), "chyrp");
-        file_put_contents($zip, $this->admin()->post("/admin/?action=export", ["users" => "on", "filter_users" => $login])->body);
+        $zip = tempnam(sys_get_temp_dir(), 'chyrp');
+        file_put_contents($zip, $this->admin()->post('/admin/?action=export', ['users' => 'on', 'filter_users' => $login])->body);
         $archive = new \ZipArchive();
         $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
-        $yaml = (string) $archive->getFromName("users.yaml");
+        $yaml = (string) $archive->getFromName('users.yaml');
         $archive->close();
         unlink($zip);
         $this->assertStringContainsString("$login:", $yaml);
@@ -252,31 +252,31 @@ final class UsersTest extends TestCase
 
     private function groupId(string $name): string
     {
-        preg_match('~<option value="(\d+)">'.preg_quote($name, "~").'</option>~',
-                   $this->page($this->admin(), "/admin/?action=new_user")->body, $m);
+        preg_match('~<option value="(\d+)">'.preg_quote($name, '~').'</option>~',
+                   $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$name\".");
         return $m[1];
     }
 
     private function field(string $yaml, string $name): string
     {
-        preg_match("~^  ".$name.":[ ]?(.*)$~m", $yaml, $m);
-        return trim($m[1] ?? "");
+        preg_match('~^  '.$name.':[ ]?(.*)$~m', $yaml, $m);
+        return trim($m[1] ?? '');
     }
 
     private function fillProfile(string $login, string $password, string $token): void
     {
-        $png = tempnam(sys_get_temp_dir(), "chyrp");
-        file_put_contents($png, base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
-        $this->login($login, $password)->post("/?action=controls", [
-            "email" => "$login@example.test", "full_name" => "Test $token", "bio" => "Bio $token",
-            "website" => "https://$token.example.test", "new_password1" => "", "new_password2" => "",
-            "avatar" => new \CURLFile($png, "image/png", "chyrp-test-$token.png"),
+        $png = tempnam(sys_get_temp_dir(), 'chyrp');
+        file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+        $this->login($login, $password)->post('/?action=controls', [
+            'email' => "$login@example.test", 'full_name' => "Test $token", 'bio' => "Bio $token",
+            'website' => "https://$token.example.test", 'new_password1' => '', 'new_password2' => '',
+            'avatar' => new \CURLFile($png, 'image/png', "chyrp-test-$token.png"),
         ]);
         unlink($png);
         $yaml = $this->exportedUser($login);
-        $this->assertSame("Bio $token", $this->field($yaml, "bio"));
-        $this->assertStringStartsWith("chyrp-test-$token", $this->field($yaml, "avatar"), "Uploading an avatar on the profile page didn't store it.");
+        $this->assertSame("Bio $token", $this->field($yaml, 'bio'));
+        $this->assertStringStartsWith("chyrp-test-$token", $this->field($yaml, 'avatar'), "Uploading an avatar on the profile page didn't store it.");
     }
 
     public function testEditUserSavesGroupAndApprovalAndKeepsTheAvatar(): void
@@ -284,22 +284,22 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", true, $password);
+        $id = $this->createUser($login, 'Friend', true, $password);
         try {
             $this->fillProfile($login, $password, $token);
             $before = $this->exportedUser($login);
 
-            $response = $this->admin()->post("/admin/?action=update_user", [
-                "id" => (string) $id, "hash" => $this->hash(), "login" => $login, "email" => "$login@example.test",
-                "full_name" => "Test $token", "bio" => "Bio $token", "website" => "https://$token.example.test",
-                "group" => $this->groupId("Member"),
+            $response = $this->admin()->post('/admin/?action=update_user', [
+                'id' => (string) $id, 'hash' => $this->hash(), 'login' => $login, 'email' => "$login@example.test",
+                'full_name' => "Test $token", 'bio' => "Bio $token", 'website' => "https://$token.example.test",
+                'group' => $this->groupId('Member'),
             ]);
             $this->assertSame(302, $response->status);
 
             $after = $this->exportedUser($login);
-            $this->assertSame("Member", $this->field($after, "group"), "Edit User didn't change the group.");
-            $this->assertSame("0", $this->field($after, "approved"), "Edit User didn't take the approval away.");
-            $this->assertSame($this->field($before, "avatar"), $this->field($after, "avatar"), "Edit User changed the avatar.");
+            $this->assertSame('Member', $this->field($after, 'group'), "Edit User didn't change the group.");
+            $this->assertSame('0', $this->field($after, 'approved'), "Edit User didn't take the approval away.");
+            $this->assertSame($this->field($before, 'avatar'), $this->field($after, 'avatar'), 'Edit User changed the avatar.');
         } finally {
             $this->deleteUser($id);
         }
@@ -310,22 +310,22 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $group = $this->createGroup("Chyrp test move $token", ["view_site"]);
+        $group = $this->createGroup("Chyrp test move $token", ['view_site']);
         $id = $this->createUser($login, "Chyrp test move $token", true, $password);
         $deleted = false;
         try {
             $this->fillProfile($login, $password, $token);
             $before = $this->exportedUser($login);
 
-            $response = $this->admin()->post("/admin/?action=destroy_group", [
-                "id" => (string) $group, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $this->groupId("Member"),
+            $response = $this->admin()->post('/admin/?action=destroy_group', [
+                'id' => (string) $group, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'move_group' => $this->groupId('Member'),
             ]);
             $this->assertSame(302, $response->status);
             $deleted = true;
 
             $after = $this->exportedUser($login);
-            $this->assertSame("Member", $this->field($after, "group"), "Deleting the group didn't move its user.");
-            foreach (["bio", "website", "avatar", "email", "full_name"] as $name)
+            $this->assertSame('Member', $this->field($after, 'group'), "Deleting the group didn't move its user.");
+            foreach (['bio', 'website', 'avatar', 'email', 'full_name'] as $name)
                 $this->assertSame($this->field($before, $name), $this->field($after, $name), "Deleting the group changed the user's $name.");
         } finally {
             $this->deleteUser($id);
@@ -339,42 +339,42 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $deleters = $this->createGroup("Chyrp test deleters $token", ["view_site", "delete_group"]);
-        $throwaway = $this->createGroup("Chyrp test throwaway $token", ["view_site"]);
+        $deleters = $this->createGroup("Chyrp test deleters $token", ['view_site', 'delete_group']);
+        $throwaway = $this->createGroup("Chyrp test throwaway $token", ['view_site']);
         $id = $this->createUser($login, "Chyrp test deleters $token", true, $password);
-        $admin = $this->groupId("Admin");
-        $before = [$this->setting("default_group"), $this->setting("guest_group")];
+        $admin = $this->groupId('Admin');
+        $before = [$this->setting('default_group'), $this->setting('guest_group')];
         try {
             $deleter = $this->login($login, $password);
-            $response = $deleter->post("/admin/?action=destroy_group", [
-                "id" => (string) $throwaway, "hash" => $this->hash(), "destroy" => "indubitably",
-                "move_group" => $admin, "default_group" => $admin, "guest_group" => $admin,
+            $response = $deleter->post('/admin/?action=destroy_group', [
+                'id' => (string) $throwaway, 'hash' => $this->hash(), 'destroy' => 'indubitably',
+                'move_group' => $admin, 'default_group' => $admin, 'guest_group' => $admin,
             ]);
-            $this->assertSame(302, $response->status, "Deleting an empty group failed.");
-            $this->assertSame($before, [$this->setting("default_group"), $this->setting("guest_group")],
-                              "Deleting a group changed the default or guest group.");
+            $this->assertSame(302, $response->status, 'Deleting an empty group failed.');
+            $this->assertSame($before, [$this->setting('default_group'), $this->setting('guest_group')],
+                              'Deleting a group changed the default or guest group.');
 
-            $response = $deleter->post("/admin/?action=destroy_group", [
-                "id" => (string) $deleters, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $admin,
+            $response = $deleter->post('/admin/?action=destroy_group', [
+                'id' => (string) $deleters, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'move_group' => $admin,
             ]);
             $this->assertSame(403, $response->status, "Someone without Edit Users moved a group's members.");
-            $this->assertSame("Chyrp test deleters $token", $this->field($this->exportedUser($login), "group"),
-                              "Deleting their own group moved the user into another group.");
+            $this->assertSame("Chyrp test deleters $token", $this->field($this->exportedUser($login), 'group'),
+                              'Deleting their own group moved the user into another group.');
         } finally {
             $this->deleteUser($id);
             $this->deleteGroup($deleters);
-            if ($this->setting("default_group") !== $before[0] or $this->setting("guest_group") !== $before[1])
-                $this->fail("The default or guest group changed; reset them under Settings → Users.");
+            if ($this->setting('default_group') !== $before[0] or $this->setting('guest_group') !== $before[1])
+                $this->fail('The default or guest group changed; reset them under Settings → Users.');
         }
     }
 
     private function setting(string $name): string
     {
-        $body = $this->page($this->admin(), "/admin/?action=user_settings")->body;
+        $body = $this->page($this->admin(), '/admin/?action=user_settings')->body;
         preg_match('~<select name="'.$name.'"[^>]*>(.*?)</select>~s', $body, $select);
         $this->assertNotEmpty($select, "There's no $name setting.");
         preg_match('~<option value="(\d+)" selected="selected">~', $select[1], $m);
-        return $m[1] ?? "";
+        return $m[1] ?? '';
     }
 
     public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void
@@ -382,21 +382,21 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", true, $password);
+        $id = $this->createUser($login, 'Friend', true, $password);
         try {
             $this->fillProfile($login, $password, $token);
             $before = $this->exportedUser($login);
 
-            $response = $this->login($login, $password)->post("/?action=controls", [
-                "email" => "$login@example.test", "full_name" => "Test $token", "bio" => "New bio $token",
-                "website" => "https://$token.example.test", "new_password1" => "", "new_password2" => "",
+            $response = $this->login($login, $password)->post('/?action=controls', [
+                'email' => "$login@example.test", 'full_name' => "Test $token", 'bio' => "New bio $token",
+                'website' => "https://$token.example.test", 'new_password1' => '', 'new_password2' => '',
             ]);
-            $this->assertSame([], $response->phpErrors(), "Saving the profile without a new avatar raised PHP errors.");
+            $this->assertSame([], $response->phpErrors(), 'Saving the profile without a new avatar raised PHP errors.');
             $this->assertSame(302, $response->status);
 
             $after = $this->exportedUser($login);
-            $this->assertSame("New bio $token", $this->field($after, "bio"), "The profile wasn't saved.");
-            $this->assertSame($this->field($before, "avatar"), $this->field($after, "avatar"), "Saving the profile without a new avatar changed the avatar.");
+            $this->assertSame("New bio $token", $this->field($after, 'bio'), "The profile wasn't saved.");
+            $this->assertSame($this->field($before, 'avatar'), $this->field($after, 'avatar'), 'Saving the profile without a new avatar changed the avatar.');
         } finally {
             $this->deleteUser($id);
         }
@@ -407,32 +407,32 @@ final class UsersTest extends TestCase
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
         $password = bin2hex(random_bytes(8));
-        $id = $this->createUser($login, "Friend", true, $password);
+        $id = $this->createUser($login, 'Friend', true, $password);
         try {
             $this->fillProfile($login, $password, $token);
             $before = $this->exportedUser($login);
 
             $guest = $this->guest();
-            $guest->get("/?action=lost_password");
-            $response = $guest->post("/?action=lost_password", ["login" => $login]);
+            $guest->get('/?action=lost_password');
+            $response = $guest->post('/?action=lost_password', ['login' => $login]);
             $this->assertSame(200, $response->status);
-            $this->assertTrue(str_contains($response->body, "with a link that sends you a new password") or
-                              str_contains($response->body, "E-Mail could not be sent"),
+            $this->assertTrue(str_contains($response->body, 'with a link that sends you a new password') or
+                              str_contains($response->body, 'E-Mail could not be sent'),
                               "The lost password page didn't say what happened.");
 
-            $forged = time()."-".bin2hex(random_bytes(16));
-            $response = $this->guest()->get("/?action=reset_password&login=".urlencode($login)."&token=$forged");
-            $this->assertStringContainsString("invalid or has expired", $response->body, "A made-up reset link was accepted.");
+            $forged = time().'-'.bin2hex(random_bytes(16));
+            $response = $this->guest()->get('/?action=reset_password&login='.urlencode($login)."&token=$forged");
+            $this->assertStringContainsString('invalid or has expired', $response->body, 'A made-up reset link was accepted.');
             $this->assertSame([], $response->phpErrors());
 
             $after = $this->exportedUser($login);
-            foreach (["bio", "website", "avatar", "email", "full_name", "group", "approved"] as $name)
+            foreach (['bio', 'website', 'avatar', 'email', 'full_name', 'group', 'approved'] as $name)
                 $this->assertSame($this->field($before, $name), $this->field($after, $name), "Asking for a new password changed the user's $name.");
 
             $client = $this->guest();
-            $client->get("/?action=login");
-            $status = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"])->status;
-            $this->assertSame(302, $status, "Asking for a new password changed the password before the emailed link was followed.");
+            $client->get('/?action=login');
+            $status = $client->post('/?action=login', ['login' => $login, 'password' => $password, 'submit' => '1'])->status;
+            $this->assertSame(302, $status, 'Asking for a new password changed the password before the emailed link was followed.');
         } finally {
             $this->deleteUser($id);
         }

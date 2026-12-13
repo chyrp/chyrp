@@ -13,64 +13,64 @@
  * The sample users (mara, teo, june, pieter) log in with SEED_PASSWORD.
  */
 
-const SEED_PASSWORD = "port-ellery";
+const SEED_PASSWORD = 'port-ellery';
 
-const SEED_MODULES = array("markdown", "smartypants", "tags", "categorize", "comments", "likes",
-                           "paging", "read_more", "submission", "theme_editor");
+const SEED_MODULES = array('markdown', 'smartypants', 'tags', 'categorize', 'comments', 'likes',
+                           'paging', 'read_more', 'submission', 'theme_editor');
 
-const SEED_CONFLICTS = array("textilize");
+const SEED_CONFLICTS = array('textilize');
 
-const SEED_AUTHOR_DENIED = array("add_group", "edit_group", "delete_group", "add_user", "edit_user", "delete_user",
-                                 "change_settings", "toggle_extensions", "edit_post", "delete_post", "edit_draft",
-                                 "delete_draft", "add_page", "edit_page", "delete_page", "edit_comment",
-                                 "delete_comment", "manage_categorize");
+const SEED_AUTHOR_DENIED = array('add_group', 'edit_group', 'delete_group', 'add_user', 'edit_user', 'delete_user',
+                                 'change_settings', 'toggle_extensions', 'edit_post', 'delete_post', 'edit_draft',
+                                 'delete_draft', 'add_page', 'edit_page', 'delete_page', 'edit_comment',
+                                 'delete_comment', 'manage_categorize');
 
-if (PHP_SAPI != "cli")
+if (PHP_SAPI != 'cli')
     exit("Run this from the command line.\n");
 
-$fresh = in_array("--fresh", $argv);
-$content_phase = in_array("--content", $argv);
+$fresh = in_array('--fresh', $argv);
+$content_phase = in_array('--content', $argv);
 
-$_SERVER += array("REQUEST_URI" => "/",
-                  "SCRIPT_NAME" => "/tools/seed.php",
-                  "REQUEST_METHOD" => "GET",
-                  "HTTP_HOST" => "localhost",
-                  "HTTP_USER_AGENT" => "Chyrp seed",
-                  "HTTP_REFERER" => "",
-                  "REMOTE_ADDR" => "127.0.0.1");
+$_SERVER += array('REQUEST_URI' => '/',
+                  'SCRIPT_NAME' => '/tools/seed.php',
+                  'REQUEST_METHOD' => 'GET',
+                  'HTTP_HOST' => 'localhost',
+                  'HTTP_USER_AGENT' => 'Chyrp seed',
+                  'HTTP_REFERER' => '',
+                  'REMOTE_ADDR' => '127.0.0.1');
 
 chdir(dirname(__DIR__));
-require dirname(__DIR__)."/includes/common.php";
+require dirname(__DIR__).'/includes/common.php';
 Route::current(MainController::current());
-register_shutdown_function("session_abort");
+register_shutdown_function('session_abort');
 
 function say($message) {
     fwrite(STDOUT, $message."\n");
 }
 
 function fail($message) {
-    fwrite(STDERR, "seed: ".$message."\n");
+    fwrite(STDERR, 'seed: '.$message."\n");
     exit(1);
 }
 
 function table_exists($table) {
-    $prefix = SQL::current()->prefix ?? "";
-    return (bool) SQL::current()->query("SHOW TABLES LIKE :table", array(":table" => $prefix.$table))->fetchColumn();
+    $prefix = SQL::current()->prefix ?? '';
+    return (bool) SQL::current()->query('SHOW TABLES LIKE :table', array(':table' => $prefix.$table))->fetchColumn();
 }
 
 function enable_extension($type, $name) {
     $config = Config::current();
-    $list = ($type == "module") ? "enabled_modules" : "enabled_feathers";
-    $dir = ($type == "module") ? MODULES_DIR : FEATHERS_DIR;
+    $list = ($type == 'module') ? 'enabled_modules' : 'enabled_feathers';
+    $dir = ($type == 'module') ? MODULES_DIR : FEATHERS_DIR;
 
     if (in_array($name, $config->$list))
         return false;
 
-    require_once $dir."/".$name."/".$name.".php";
+    require_once $dir.'/'.$name.'/'.$name.'.php';
     $class = camelize($name);
 
-    if (method_exists($class, "__install"))
-        call_user_func(array($class, "__install"));
+    if (method_exists($class, '__install'))
+        call_user_func(array($class, '__install'));
 
     $config->set($list, array_merge($config->$list, array($name)));
     return true;
@@ -80,98 +80,98 @@ function setup($fresh) {
     $config = Config::current();
     $sql = SQL::current();
 
-    if (!$fresh and $sql->count("posts"))
-        fail("the site already has posts. Run with --fresh to delete all content first.");
+    if (!$fresh and $sql->count('posts'))
+        fail('the site already has posts. Run with --fresh to delete all content first.');
 
     $conflicting = array_intersect($config->enabled_modules, SEED_CONFLICTS);
     if (!empty($conflicting))
-        $config->set("enabled_modules", array_values(array_diff($config->enabled_modules, SEED_CONFLICTS)));
+        $config->set('enabled_modules', array_values(array_diff($config->enabled_modules, SEED_CONFLICTS)));
 
     $feathers = array();
-    foreach (glob(FEATHERS_DIR."/*/info.yaml") as $info)
-        if (enable_extension("feather", basename(dirname($info))))
+    foreach (glob(FEATHERS_DIR.'/*/info.yaml') as $info)
+        if (enable_extension('feather', basename(dirname($info))))
             $feathers[] = basename(dirname($info));
 
     $modules = array();
     foreach (SEED_MODULES as $module)
-        if (enable_extension("module", $module))
+        if (enable_extension('module', $module))
             $modules[] = $module;
 
-    say("Feathers enabled: ".(empty($feathers) ? "(all were already)" : implode(", ", $feathers)));
-    say("Modules enabled: ".(empty($modules) ? "(all were already)" : implode(", ", $modules)));
+    say('Feathers enabled: '.(empty($feathers) ? '(all were already)' : implode(', ', $feathers)));
+    say('Modules enabled: '.(empty($modules) ? '(all were already)' : implode(', ', $modules)));
     if (!empty($conflicting))
-        say("Modules disabled (they conflict with Markdown): ".implode(", ", $conflicting));
+        say('Modules disabled (they conflict with Markdown): '.implode(', ', $conflicting));
 
-    $config->set("allow_nested_comments", true);
-    $config->set("send_pingbacks", false);
+    $config->set('allow_nested_comments', true);
+    $config->set('send_pingbacks', false);
 
     if (!$fresh)
         return;
 
-    foreach (array("posts", "post_attributes", "pages", "comments", "likes", "categorize") as $table)
+    foreach (array('posts', 'post_attributes', 'pages', 'comments', 'likes', 'categorize') as $table)
         if (table_exists($table))
-            $sql->query("DELETE FROM __".$table);
+            $sql->query('DELETE FROM __'.$table);
 
-    $content = require __DIR__."/seed/content.php";
-    foreach (array_keys($content["users"]) as $login)
-        $sql->delete("users", array("login" => $login));
+    $content = require __DIR__.'/seed/content.php';
+    foreach (array_keys($content['users']) as $login)
+        $sql->delete('users', array('login' => $login));
 
-    $author = $sql->select("groups", "id", array("name" => "Author"))->fetchColumn();
+    $author = $sql->select('groups', 'id', array('name' => 'Author'))->fetchColumn();
     if ($author) {
-        $sql->delete("permissions", array("group_id" => $author));
-        $sql->delete("groups", array("id" => $author));
+        $sql->delete('permissions', array('group_id' => $author));
+        $sql->delete('groups', array('id' => $author));
     }
 
-    foreach (glob(MAIN_DIR.$config->uploads_path."seed-*") as $file)
+    foreach (glob(MAIN_DIR.$config->uploads_path.'seed-*') as $file)
         unlink($file);
 
-    say("Deleted the existing posts, pages, comments, likes, categories and sample users.");
+    say('Deleted the existing posts, pages, comments, likes, categories and sample users.');
 }
 
 function author_group() {
     $sql = SQL::current();
-    $id = $sql->select("groups", "id", array("name" => "Author"))->fetchColumn();
+    $id = $sql->select('groups', 'id', array('name' => 'Author'))->fetchColumn();
     if ($id)
         return $id;
 
-    $permissions = array_column($sql->select("permissions", "id", array("group_id" => 0))->fetchAll(), "id");
-    return Group::add("Author", array_values(array_diff($permissions, SEED_AUTHOR_DENIED)))->id;
+    $permissions = array_column($sql->select('permissions', 'id', array('group_id' => 0))->fetchAll(), 'id');
+    return Group::add('Author', array_values(array_diff($permissions, SEED_AUTHOR_DENIED)))->id;
 }
 
 function grant($group_name, $permissions) {
     $sql = SQL::current();
-    $group = $sql->select("groups", "id", array("name" => $group_name))->fetchColumn();
+    $group = $sql->select('groups', 'id', array('name' => $group_name))->fetchColumn();
     if (!$group)
         return;
 
     foreach ($permissions as $permission) {
-        $name = $sql->select("permissions", "name", array("id" => $permission, "group_id" => 0))->fetchColumn();
-        if ($name and !$sql->count("permissions", array("id" => $permission, "group_id" => $group)))
-            $sql->insert("permissions", array("id" => $permission, "name" => $name, "group_id" => $group));
+        $name = $sql->select('permissions', 'name', array('id' => $permission, 'group_id' => 0))->fetchColumn();
+        if ($name and !$sql->count('permissions', array('id' => $permission, 'group_id' => $group)))
+            $sql->insert('permissions', array('id' => $permission, 'name' => $name, 'group_id' => $group));
     }
 }
 
 function seed_users($users) {
     $sql = SQL::current();
-    $groups = array("Author" => author_group());
-    foreach ($sql->select("groups", "id, name")->fetchAll() as $group)
-        $groups[$group["name"]] = $group["id"];
+    $groups = array('Author' => author_group());
+    foreach ($sql->select('groups', 'id, name')->fetchAll() as $group)
+        $groups[$group['name']] = $group['id'];
 
-    $visitors = array("add_comment", "like_post", "unlike_post");
-    foreach (array("Guest", "Member", "Friend", "Author") as $group)
+    $visitors = array('add_comment', 'like_post', 'unlike_post');
+    foreach (array('Guest', 'Member', 'Friend', 'Author') as $group)
         grant($group, $visitors);
 
-    $admin = $sql->select("users", "id", array("login" => "admin"))->fetchColumn();
+    $admin = $sql->select('users', 'id', array('login' => 'admin'))->fetchColumn();
     if (!$admin)
-        $admin = $sql->select("users", "id", array("group_id" => $groups["Admin"]), "id")->fetchColumn();
+        $admin = $sql->select('users', 'id', array('group_id' => $groups['Admin']), 'id')->fetchColumn();
 
-    $result = array("admin" => new User($admin));
-    $joined = datetime(strtotime("-200 days"));
+    $result = array('admin' => new User($admin));
+    $joined = datetime(strtotime('-200 days'));
 
     foreach ($users as $login => $user) {
-        $added = User::add($login, SEED_PASSWORD, $user["email"], $user["full_name"], $user["bio"], $user["website"]);
-        $sql->update("users", array("id" => $added->id),
-                     array("group_id" => $groups[$user["group"]], "joined_at" => $joined));
+        $added = User::add($login, SEED_PASSWORD, $user['email'], $user['full_name'], $user['bio'], $user['website']);
+        $sql->update('users', array('id' => $added->id),
+                     array('group_id' => $groups[$user['group']], 'joined_at' => $joined));
         $result[$login] = new User($added->id);
     }
 
@@ -182,21 +182,21 @@ function seed_categories($categories) {
     $sql = SQL::current();
     $ids = array();
     foreach ($categories as $key => $name) {
-        $sql->insert("categorize", array("name" => $name, "clean" => sanitize($name), "show_on_home" => 1));
-        $ids[$key] = $sql->latest("categorize");
+        $sql->insert('categorize', array('name' => $name, 'clean' => sanitize($name), 'show_on_home' => 1));
+        $ids[$key] = $sql->latest('categorize');
     }
     return $ids;
 }
 
 function seed_pages($pages, $users) {
     $created = array();
-    $when = datetime(strtotime("-195 days 10:00"));
+    $when = datetime(strtotime('-195 days 10:00'));
 
     foreach ($pages as $page) {
-        $parent = isset($page["parent"]) ? $created[$page["parent"]]->id : 0;
-        $created[$page["key"]] = Page::add($page["title"], $page["body"], $users[$page["author"]], $parent,
-                                           (int) ($page["public"] ?? true), (int) ($page["show_in_list"] ?? true),
-                                           $page["order"], sanitize($page["title"]), "", $when, $when);
+        $parent = isset($page['parent']) ? $created[$page['parent']]->id : 0;
+        $created[$page['key']] = Page::add($page['title'], $page['body'], $users[$page['author']], $parent,
+                                           (int) ($page['public'] ?? true), (int) ($page['show_in_list'] ?? true),
+                                           $page['order'], sanitize($page['title']), '', $when, $when);
     }
 
     return $created;
@@ -204,8 +204,8 @@ function seed_pages($pages, $users) {
 
 function seed_media() {
     $uploads = MAIN_DIR.Config::current()->uploads_path;
-    foreach (glob(__DIR__."/seed/media/*") as $file)
-        copy($file, $uploads."seed-".basename($file));
+    foreach (glob(__DIR__.'/seed/media/*') as $file)
+        copy($file, $uploads.'seed-'.basename($file));
 }
 
 function blend($a, $b, $t) {
@@ -335,10 +335,10 @@ function generate_image($path, $scene, $seed) {
     imagealphablending($image, true);
 
     switch ($scene) {
-        case "fog":
-            gradient($image, 0, $horizon, array("#c3ccd3", "#dde3e6", "#e9edee"));
-            ridge($image, $horizon - 30, 120, "#cdd5da", $seed);
-            sea($image, $horizon, array("#d4dbdf", "#b7c2c8"), "#eef2f3", $seed);
+        case 'fog':
+            gradient($image, 0, $horizon, array('#c3ccd3', '#dde3e6', '#e9edee'));
+            ridge($image, $horizon - 30, 120, '#cdd5da', $seed);
+            sea($image, $horizon, array('#d4dbdf', '#b7c2c8'), '#eef2f3', $seed);
             imagefilledrectangle($image, 0, $horizon + 70, (int) ($width * 0.55), $horizon + 96,
                                  imagecolorallocatealpha($image, 70, 78, 84, 50));
             for ($i = 0; $i < 6; $i++)
@@ -346,49 +346,49 @@ function generate_image($path, $scene, $seed) {
                                      imagecolorallocatealpha($image, 236, 240, 241, 118));
             break;
 
-        case "midday":
-            gradient($image, 0, $horizon, array("#4f86c2", "#8fb8de", "#cfe2f1"));
-            disc($image, (int) ($width * 0.78), 170, 46, "#fff6d8", 60);
-            ridge($image, $horizon + 10, 150, "#7c9a68", $seed);
-            ridge($image, $horizon + 30, 110, "#56784a", $seed + 1);
-            sea($image, $horizon + 30, array("#3d7ea3", "#2a5f80"), "#cfe6f2", $seed);
+        case 'midday':
+            gradient($image, 0, $horizon, array('#4f86c2', '#8fb8de', '#cfe2f1'));
+            disc($image, (int) ($width * 0.78), 170, 46, '#fff6d8', 60);
+            ridge($image, $horizon + 10, 150, '#7c9a68', $seed);
+            ridge($image, $horizon + 30, 110, '#56784a', $seed + 1);
+            sea($image, $horizon + 30, array('#3d7ea3', '#2a5f80'), '#cfe6f2', $seed);
             imagefilledrectangle($image, 0, (int) ($height * 0.84), $width, $height, imagecolorallocate($image, 112, 108, 102));
             for ($x = 0; $x < $width; $x += 120)
                 imageline($image, $x, (int) ($height * 0.84), $x + 30, $height, imagecolorallocate($image, 88, 84, 80));
             break;
 
-        case "dusk":
-            gradient($image, 0, $horizon, array("#2c2452", "#7d3e6a", "#e9834c", "#f6c46e"));
-            disc($image, (int) ($width * 0.35), $horizon - 20, 54, "#ffd27a", 90);
-            sea($image, $horizon, array("#6f4256", "#2b2440"), "#ffc477", $seed, (int) ($width * 0.35));
-            ridge($image, $horizon + 40, 60, "#241b30", $seed);
+        case 'dusk':
+            gradient($image, 0, $horizon, array('#2c2452', '#7d3e6a', '#e9834c', '#f6c46e'));
+            disc($image, (int) ($width * 0.35), $horizon - 20, 54, '#ffd27a', 90);
+            sea($image, $horizon, array('#6f4256', '#2b2440'), '#ffc477', $seed, (int) ($width * 0.35));
+            ridge($image, $horizon + 40, 60, '#241b30', $seed);
             imagefilledpolygon($image, array((int) ($width * 0.62), $height, (int) ($width * 0.7), $horizon - 10,
                                              $width, $horizon - 40, $width, $height),
                                imagecolorallocate($image, 30, 22, 38));
             lighthouse($image, (int) ($width * 0.8), $horizon - 26, true);
             break;
 
-        case "night":
-            gradient($image, 0, $horizon, array("#070d24", "#13214a", "#22325f"));
+        case 'night':
+            gradient($image, 0, $horizon, array('#070d24', '#13214a', '#22325f'));
             mt_srand($seed);
             for ($i = 0; $i < 260; $i++) {
                 $shade = mt_rand(150, 255);
                 imagesetpixel($image, mt_rand(0, $width), mt_rand(0, $horizon - 60),
                               imagecolorallocate($image, $shade, $shade, min(255, $shade + 20)));
             }
-            disc($image, (int) ($width * 0.7), 190, 38, "#f4efd8", 70);
-            sea($image, $horizon, array("#152248", "#060b1e"), "#e6e2c8", $seed, (int) ($width * 0.7));
-            ridge($image, $horizon + 6, 70, "#060914", $seed);
+            disc($image, (int) ($width * 0.7), 190, 38, '#f4efd8', 70);
+            sea($image, $horizon, array('#152248', '#060b1e'), '#e6e2c8', $seed, (int) ($width * 0.7));
+            ridge($image, $horizon + 6, 70, '#060914', $seed);
             for ($i = 0; $i < 14; $i++)
                 imagefilledrectangle($image, 90 + $i * 70 + mt_rand(0, 30), $horizon - mt_rand(8, 40), 96 + $i * 70 + mt_rand(0, 30),
                                      $horizon - mt_rand(0, 6), imagecolorallocate($image, 255, 196, 110));
             break;
 
         default:
-            gradient($image, 0, $horizon, array("#7e878e", "#a9b0b4", "#c6cacc"));
-            ridge($image, $horizon + 10, 130, "#6c7a66", $seed);
-            ridge($image, $horizon + 40, 90, "#4d5b45", $seed + 1);
-            sea($image, $horizon + 40, array("#71808a", "#56636b"), "#c9d0d4", $seed);
+            gradient($image, 0, $horizon, array('#7e878e', '#a9b0b4', '#c6cacc'));
+            ridge($image, $horizon + 10, 130, '#6c7a66', $seed);
+            ridge($image, $horizon + 40, 90, '#4d5b45', $seed + 1);
+            sea($image, $horizon + 40, array('#71808a', '#56636b'), '#c9d0d4', $seed);
             imagefilledrectangle($image, 0, (int) ($height * 0.8), $width, $height, imagecolorallocate($image, 120, 112, 98));
             dinghy($image, (int) ($width * 0.28), (int) ($height * 0.86), 720);
     }
@@ -397,75 +397,75 @@ function generate_image($path, $scene, $seed) {
 }
 
 function slug_for($post) {
-    foreach (array("title", "name") as $field)
+    foreach (array('title', 'name') as $field)
         if (!empty($post[$field]))
             return sanitize($post[$field]);
 
-    $words = array_slice(preg_split("/\s+/", strip_tags($post["quote"])), 0, 6);
-    return sanitize(implode(" ", $words));
+    $words = array_slice(preg_split('/\s+/', strip_tags($post['quote'])), 0, 6);
+    return sanitize(implode(' ', $words));
 }
 
 function values_for($post, $uploads_url) {
     $uploads = MAIN_DIR.Config::current()->uploads_path;
 
-    switch ($post["feather"]) {
-        case "photo":
-            $filename = "seed-".$post["image"]["file"].".jpg";
-            generate_image($uploads.$filename, $post["image"]["scene"], crc32($filename));
-            return array("title" => $post["title"], "filename" => $filename, "caption" => $post["caption"]);
-        case "audio":
-            return array("title" => $post["title"], "filename" => "seed-".$post["audio"], "description" => $post["description"]);
-        case "file":
-            $filename = "seed-".$post["file"]["name"];
-            file_put_contents($uploads.$filename, $post["file"]["content"]);
-            return array("title" => $post["title"], "filename" => $filename, "caption" => $post["caption"]);
-        case "video":
-            return array("title" => $post["title"],
-                         "embed" => Feathers::$instances["video"]->embed_tag($post["video"]),
-                         "video" => $post["video"],
-                         "caption" => $post["caption"]);
-        case "quote":
-            return array("quote" => $post["quote"], "source" => $post["source"]);
-        case "link":
-            return array("name" => $post["name"], "source" => $post["source"], "description" => $post["description"]);
-        case "chat":
-            return array("title" => $post["title"], "dialogue" => $post["dialogue"]);
+    switch ($post['feather']) {
+        case 'photo':
+            $filename = 'seed-'.$post['image']['file'].'.jpg';
+            generate_image($uploads.$filename, $post['image']['scene'], crc32($filename));
+            return array('title' => $post['title'], 'filename' => $filename, 'caption' => $post['caption']);
+        case 'audio':
+            return array('title' => $post['title'], 'filename' => 'seed-'.$post['audio'], 'description' => $post['description']);
+        case 'file':
+            $filename = 'seed-'.$post['file']['name'];
+            file_put_contents($uploads.$filename, $post['file']['content']);
+            return array('title' => $post['title'], 'filename' => $filename, 'caption' => $post['caption']);
+        case 'video':
+            return array('title' => $post['title'],
+                         'embed' => Feathers::$instances['video']->embed_tag($post['video']),
+                         'video' => $post['video'],
+                         'caption' => $post['caption']);
+        case 'quote':
+            return array('quote' => $post['quote'], 'source' => $post['source']);
+        case 'link':
+            return array('name' => $post['name'], 'source' => $post['source'], 'description' => $post['description']);
+        case 'chat':
+            return array('title' => $post['title'], 'dialogue' => $post['dialogue']);
         default:
-            return array("title" => $post["title"], "body" => str_replace("{uploads}", $uploads_url, $post["body"]));
+            return array('title' => $post['title'], 'body' => str_replace('{uploads}', $uploads_url, $post['body']));
     }
 }
 
 function seed_posts($posts, $users, $categories) {
     $config = Config::current();
-    $uploads_url = rtrim($config->chyrp_url.$config->uploads_path, "/");
+    $uploads_url = rtrim($config->chyrp_url.$config->uploads_path, '/');
     $created = array();
     $comments = 0;
 
     foreach ($posts as $index => $post) {
-        $when = isset($post["days_ahead"]) ?
-                    strtotime("+".$post["days_ahead"]." days 11:00") :
-                    strtotime("-".$post["days_ago"]." days ".(7 + $index % 12).":".sprintf("%02d", ($index * 13) % 60));
+        $when = isset($post['days_ahead']) ?
+                    strtotime('+'.$post['days_ahead'].' days 11:00') :
+                    strtotime('-'.$post['days_ago'].' days '.(7 + $index % 12).':'.sprintf('%02d', ($index * 13) % 60));
 
-        $options = array("category_id" => $categories[$post["category"]]);
-        if ($post["feather"] == "photo")
-            $options["alt_text"] = $post["title"];
+        $options = array('category_id' => $categories[$post['category']]);
+        if ($post['feather'] == 'photo')
+            $options['alt_text'] = $post['title'];
 
-        $_POST = array("tags" => implode(", ", $post["tags"]));
+        $_POST = array('tags' => implode(', ', $post['tags']));
         $values = values_for($post, $uploads_url);
         $clean = slug_for($post);
-        $added = Post::add($values, $clean, Post::check_url($clean), $post["feather"], $users[$post["author"]],
-                           empty($post["pinned"]) ? 0 : 1, isset($post["status"]) ? $post["status"] : "public",
-                           datetime($when), datetime($when), "", false, $options);
+        $added = Post::add($values, $clean, Post::check_url($clean), $post['feather'], $users[$post['author']],
+                           empty($post['pinned']) ? 0 : 1, isset($post['status']) ? $post['status'] : 'public',
+                           datetime($when), datetime($when), '', false, $options);
         $_POST = array();
 
-        if (isset($post["key"]))
-            $created[$post["key"]] = $added;
+        if (isset($post['key']))
+            $created[$post['key']] = $added;
 
-        if (!empty($post["comments"]))
-            $comments += seed_comments($post["comments"], $added, $when, $users, 0);
+        if (!empty($post['comments']))
+            $comments += seed_comments($post['comments'], $added, $when, $users, 0);
 
-        if (!empty($post["likes"]))
-            seed_likes($added, $post["likes"], $when, $users);
+        if (!empty($post['likes']))
+            seed_likes($added, $post['likes'], $when, $users);
     }
 
     return array($created, $comments);
@@ -475,28 +475,28 @@ function seed_comments($comments, $post, $when, $users, $parent) {
     $count = 0;
 
     foreach ($comments as $index => $comment) {
-        $at = datetime($when + $comment["days_after"] * 86400 + (3 + $index * 2) * 3600 + $parent * 60);
+        $at = datetime($when + $comment['days_after'] * 86400 + (3 + $index * 2) * 3600 + $parent * 60);
 
-        if (isset($comment["user"])) {
-            $user = $users[$comment["user"]];
+        if (isset($comment['user'])) {
+            $user = $users[$comment['user']];
             $author = oneof($user->full_name, $user->login);
             $email = $user->email;
             $url = $user->website;
             $user_id = $user->id;
         } else {
-            $author = $comment["author"];
-            $email = $comment["email"];
-            $url = $comment["url"];
+            $author = $comment['author'];
+            $email = $comment['email'];
+            $url = $comment['url'];
             $user_id = 0;
         }
 
-        $added = Comment::add($comment["body"], $author, $url, $email, "127.0.0.1", "Mozilla/5.0 (Chyrp seed)",
-                              isset($comment["status"]) ? $comment["status"] : "approved",
+        $added = Comment::add($comment['body'], $author, $url, $email, '127.0.0.1', 'Mozilla/5.0 (Chyrp seed)',
+                              isset($comment['status']) ? $comment['status'] : 'approved',
                               $post->id, $user_id, $parent, 0, $at, $at);
         $count++;
 
-        if (!empty($comment["replies"]))
-            $count += seed_comments($comment["replies"], $post, $when, $users, $added->id);
+        if (!empty($comment['replies']))
+            $count += seed_comments($comment['replies'], $post, $when, $users, $added->id);
     }
 
     return $count;
@@ -507,10 +507,10 @@ function seed_likes($post, $count, $when, $users) {
     $user_ids = array_values(array_map(function ($user) { return $user->id; }, $users));
 
     for ($i = 0; $i < $count; $i++)
-        $sql->insert("likes", array("post_id" => $post->id,
-                                    "user_id" => ($i < count($user_ids)) ? $user_ids[$i] : 0,
-                                    "timestamp" => datetime($when + 3600 * ($i + 1)),
-                                    "session_hash" => md5("seed-like-".$post->id."-".$i)));
+        $sql->insert('likes', array('post_id' => $post->id,
+                                    'user_id' => ($i < count($user_ids)) ? $user_ids[$i] : 0,
+                                    'timestamp' => datetime($when + 3600 * ($i + 1)),
+                                    'session_hash' => md5('seed-like-'.$post->id.'-'.$i)));
 }
 
 function resolve_links($pages, $posts) {
@@ -518,11 +518,11 @@ function resolve_links($pages, $posts) {
     $main = MainController::current();
 
     $resolve = function ($text) use ($pages, $posts, $main) {
-        return preg_replace_callback("/\{(page|post|tag):([^}]+)\}/", function ($match) use ($pages, $posts, $main) {
+        return preg_replace_callback('/\{(page|post|tag):([^}]+)\}/', function ($match) use ($pages, $posts, $main) {
             switch ($match[1]) {
-                case "page": return $pages[$match[2]]->url();
-                case "post": return $posts[$match[2]]->url();
-                default: return url("tag/".urlencode(sanitize($match[2])), $main);
+                case 'page': return $pages[$match[2]]->url();
+                case 'post': return $posts[$match[2]]->url();
+                default: return url('tag/'.urlencode(sanitize($match[2])), $main);
             }
         }, $text);
     };
@@ -530,42 +530,42 @@ function resolve_links($pages, $posts) {
     foreach ($pages as $page) {
         $body = $resolve($page->body);
         if ($body != $page->body)
-            $sql->update("pages", array("id" => $page->id), array("body" => $body));
+            $sql->update('pages', array('id' => $page->id), array('body' => $body));
     }
 
-    foreach ($sql->select("post_attributes", "*", array("name" => "body"))->fetchAll() as $row) {
-        $body = $resolve($row["value"]);
-        if ($body != $row["value"])
-            $sql->update("post_attributes", array("post_id" => $row["post_id"], "name" => "body"), array("value" => $body));
+    foreach ($sql->select('post_attributes', '*', array('name' => 'body'))->fetchAll() as $row) {
+        $body = $resolve($row['value']);
+        if ($body != $row['value'])
+            $sql->update('post_attributes', array('post_id' => $row['post_id'], 'name' => 'body'), array('value' => $body));
     }
 }
 
 if (!$content_phase) {
     setup($fresh);
-    passthru(escapeshellarg(PHP_BINARY)." ".escapeshellarg(__FILE__)." --content", $status);
+    passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' --content', $status);
     exit($status);
 }
 
-$content = require __DIR__."/seed/content.php";
+$content = require __DIR__.'/seed/content.php';
 
-$_SESSION['user_id'] = SQL::current()->select("users", "id", array("group_id" => 1), "id")->fetchColumn();
+$_SESSION['user_id'] = SQL::current()->select('users', 'id', array('group_id' => 1), 'id')->fetchColumn();
 $visitor = &Visitor::current();
 $visitor = new Visitor();
 
 function seed_no_mail() {
     return true;
 }
-Trigger::current()->priorities["send_mail"][] = array("priority" => 10, "function" => function () { return "seed_no_mail"; });
+Trigger::current()->priorities['send_mail'][] = array('priority' => 10, 'function' => function () { return 'seed_no_mail'; });
 
-$users = seed_users($content["users"]);
-$categories = seed_categories($content["categories"]);
-$pages = seed_pages($content["pages"], $users);
+$users = seed_users($content['users']);
+$categories = seed_categories($content['categories']);
+$pages = seed_pages($content['pages'], $users);
 seed_media();
-list($posts, $comments) = seed_posts($content["posts"], $users, $categories);
+list($posts, $comments) = seed_posts($content['posts'], $users, $categories);
 resolve_links($pages, $posts);
 
-$likes = SQL::current()->count("likes");
-say(sprintf("Added %d users, %d categories, %d pages, %d posts, %d comments and %d likes.",
-            count($content["users"]), count($content["categories"]), count($content["pages"]),
-            count($content["posts"]), $comments, $likes));
-say("Sample users: ".implode(", ", array_keys($content["users"])).", with the password in tools/seed.php.");
+$likes = SQL::current()->count('likes');
+say(sprintf('Added %d users, %d categories, %d pages, %d posts, %d comments and %d likes.',
+            count($content['users']), count($content['categories']), count($content['pages']),
+            count($content['posts']), $comments, $likes));
+say('Sample users: '.implode(', ', array_keys($content['users'])).', with the password in tools/seed.php.');

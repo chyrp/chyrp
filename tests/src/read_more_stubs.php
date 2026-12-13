@@ -6,7 +6,7 @@
  * only when the real classes aren't.
  */
 
-if (!class_exists("Config", false)) {
+if (!class_exists('Config', false)) {
     class Config
     {
         public $enabled_modules = array();
@@ -20,10 +20,10 @@ if (!class_exists("Config", false)) {
     }
 }
 
-if (!class_exists("Route", false)) {
+if (!class_exists('Route', false)) {
     class Route
     {
-        public $action = "index";
+        public $action = 'index';
         public $controller = null;
 
         public static function & current()

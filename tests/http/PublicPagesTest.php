@@ -9,52 +9,52 @@ final class PublicPagesTest extends TestCase
 {
     public function testIndex(): void
     {
-        $response = $this->page($this->guest(), "/");
-        $this->assertStringContainsString("</html>", $response->body);
+        $response = $this->page($this->guest(), '/');
+        $this->assertStringContainsString('</html>', $response->body);
     }
 
     public function testFeedIsAtom(): void
     {
-        $response = $this->page($this->guest(), "/?action=feed");
-        $this->assertStringStartsWith("application/atom+xml", (string) $response->header("content-type"));
-        $this->assertNotFalse(@simplexml_load_string($response->body), "The feed is not well-formed XML.");
+        $response = $this->page($this->guest(), '/?action=feed');
+        $this->assertStringStartsWith('application/atom+xml', (string) $response->header('content-type'));
+        $this->assertNotFalse(@simplexml_load_string($response->body), 'The feed is not well-formed XML.');
     }
 
     public function testArchives(): void
     {
         $guest = $this->guest();
-        $this->page($guest, "/?action=archive");
-        $this->page($guest, "/?action=archive&year=".date("Y"));
-        $this->page($guest, "/?action=archive&year=".date("Y")."&month=".date("m"));
-        $this->page($guest, "/?action=archive&year=".date("Y")."&month=".date("m")."&day=".date("d"));
+        $this->page($guest, '/?action=archive');
+        $this->page($guest, '/?action=archive&year='.date('Y'));
+        $this->page($guest, '/?action=archive&year='.date('Y').'&month='.date('m'));
+        $this->page($guest, '/?action=archive&year='.date('Y').'&month='.date('m').'&day='.date('d'));
     }
 
     public function testSearchWithoutResults(): void
     {
-        $this->page($this->guest(), "/?action=search&query=".urlencode(self::marker("nothing")));
+        $this->page($this->guest(), '/?action=search&query='.urlencode(self::marker('nothing')));
     }
 
     public function testLoginPage(): void
     {
-        $response = $this->page($this->guest(), "/?action=login");
+        $response = $this->page($this->guest(), '/?action=login');
         $this->assertStringContainsString('name="password"', $response->body);
     }
 
     public function testUnknownActionIs404(): void
     {
-        $this->assertSame(404, $this->guest()->get("/?action=rghtueighntrwiu5ytn5ueygn")->status);
+        $this->assertSame(404, $this->guest()->get('/?action=rghtueighntrwiu5ytn5ueygn')->status);
     }
 
     public function testUnknownPathIs404(): void
     {
-        $this->assertSame(404, $this->guest()->get("/rghtueighntrwiu5ytn5ueygn/")->status);
+        $this->assertSame(404, $this->guest()->get('/rghtueighntrwiu5ytn5ueygn/')->status);
     }
 
     public function testBundledScriptsAreServed(): void
     {
         $guest = $this->guest();
-        foreach (["jquery.js" => "jQuery v3.", "plugins.js" => "jQuery UI"] as $file => $expected) {
-            $response = $guest->get("/includes/lib/gz.php?file=".$file);
+        foreach (['jquery.js' => 'jQuery v3.', 'plugins.js' => 'jQuery UI'] as $file => $expected) {
+            $response = $guest->get('/includes/lib/gz.php?file='.$file);
             $this->assertSame(200, $response->status, $file);
             $this->assertStringContainsString($expected, substr($response->body, 0, 400), $file);
         }
@@ -62,31 +62,31 @@ final class PublicPagesTest extends TestCase
 
     public function testScriptActionStaysAString(): void
     {
-        $body = $this->page($this->guest(), "/includes/javascript.php?action=".rawurlencode('"+x+"</script>'))->body;
+        $body = $this->page($this->guest(), '/includes/javascript.php?action='.rawurlencode('"+x+"</script>'))->body;
         $this->assertStringContainsString('action: "\\"+x+\\"<\\/script>"', $body);
 
-        $body = $this->page($this->guest(), "/includes/javascript.php?action=%FF")->body;
+        $body = $this->page($this->guest(), '/includes/javascript.php?action=%FF')->body;
         $this->assertStringContainsString('action: "\\ufffd"', $body);
 
-        $body = $this->page($this->guest(), "/includes/admin.js.php?action=write_post")->body;
+        $body = $this->page($this->guest(), '/includes/admin.js.php?action=write_post')->body;
         $this->assertStringContainsString('action: "write_post"', $body);
     }
 
     public function testRequestCantAddMarkupToScriptOrFeedLinks(): void
     {
-        foreach (["/%22%3E%3Cb%3Echyrp-test%3C/b%3E/", "/?a=1&%22%3E%3Cb%3Echyrp-test%3C/b%3E=1"] as $path) {
+        foreach (['/%22%3E%3Cb%3Echyrp-test%3C/b%3E/', '/?a=1&%22%3E%3Cb%3Echyrp-test%3C/b%3E=1'] as $path) {
             $body = $this->guest()->get($path)->body;
-            $this->assertStringContainsString("javascript.php?", $body, "No script tag on $path.");
-            $this->assertStringNotContainsString("<b>chyrp-test", $body, "$path added markup to the page.");
+            $this->assertStringContainsString('javascript.php?', $body, "No script tag on $path.");
+            $this->assertStringNotContainsString('<b>chyrp-test', $body, "$path added markup to the page.");
         }
 
-        $body = $this->guest()->get("/?action=search&query=".rawurlencode('x" data-chyrp-test="1'))->body;
-        $this->assertStringContainsString("<link rel=", $body);
-        $this->assertStringNotContainsString('" data-chyrp-test="1', $body, "The search query added an attribute to the feed link.");
+        $body = $this->guest()->get('/?action=search&query='.rawurlencode('x" data-chyrp-test="1'))->body;
+        $this->assertStringContainsString('<link rel=', $body);
+        $this->assertStringNotContainsString('" data-chyrp-test="1', $body, 'The search query added an attribute to the feed link.');
     }
 
     public function testAdminRequiresLogin(): void
     {
-        $this->assertSame(403, $this->guest()->get("/admin/")->status);
+        $this->assertSame(403, $this->guest()->get('/admin/')->status);
     }
 }

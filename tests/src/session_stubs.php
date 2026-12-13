@@ -5,7 +5,7 @@
  * database records the calls it gets. Loaded only when the real classes aren't.
  */
 
-if (!class_exists("SQL", false)) {
+if (!class_exists('SQL', false)) {
     class SQL
     {
         public static $stored = false;
@@ -18,7 +18,7 @@ if (!class_exists("SQL", false)) {
 
         public function select($table, $fields, $conds, $order)
         {
-            self::$calls[] = array("select", $conds);
+            self::$calls[] = array('select', $conds);
             return new class(self::$stored) {
                 public function __construct(private $value) {}
                 public function fetchColumn() { return $this->value; }
@@ -27,31 +27,31 @@ if (!class_exists("SQL", false)) {
 
         public function count($table, $conds)
         {
-            self::$calls[] = array("count", $conds);
+            self::$calls[] = array('count', $conds);
             return self::$stored === false ? 0 : 1;
         }
 
         public function insert($table, $data)
         {
-            self::$calls[] = array("insert", $data["id"]);
+            self::$calls[] = array('insert', $data['id']);
             return true;
         }
 
         public function update($table, $conds, $data)
         {
-            self::$calls[] = array("update", $conds["id"]);
+            self::$calls[] = array('update', $conds['id']);
             return true;
         }
 
         public function delete($table, $conds)
         {
-            self::$calls[] = array("delete", $conds["id"]);
+            self::$calls[] = array('delete', $conds['id']);
             return true;
         }
     }
 }
 
-if (!class_exists("Visitor", false)) {
+if (!class_exists('Visitor', false)) {
     class Visitor
     {
         public $id = 0;

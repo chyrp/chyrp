@@ -14,47 +14,47 @@ final class Client
 
     public function __construct(private string $base)
     {
-        $this->base = rtrim($base, "/");
+        $this->base = rtrim($base, '/');
         $this->curl = curl_init();
         curl_setopt_array($this->curl, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HEADER => true,
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_COOKIEFILE => "",          # in-memory cookie jar
+            CURLOPT_COOKIEFILE => '',          # in-memory cookie jar
             CURLOPT_TIMEOUT => 30,
-            CURLOPT_USERAGENT => "Chyrp HTTP tests",
+            CURLOPT_USERAGENT => 'Chyrp HTTP tests',
         ]);
     }
 
     public function url(string $path): string
     {
-        return preg_match("~^https?://~", $path) ? $path : $this->base."/".ltrim($path, "/");
+        return preg_match('~^https?://~', $path) ? $path : $this->base.'/'.ltrim($path, '/');
     }
 
     public function get(string $path): Response
     {
-        return $this->send($path, ["CURLOPT_HTTPGET" => true]);
+        return $this->send($path, ['CURLOPT_HTTPGET' => true]);
     }
 
     /** @param array<string, string|\CURLFile> $fields Sent as multipart/form-data. */
     public function post(string $path, array $fields): Response
     {
-        return $this->send($path, ["CURLOPT_POST" => true, "CURLOPT_POSTFIELDS" => $fields]);
+        return $this->send($path, ['CURLOPT_POST' => true, 'CURLOPT_POSTFIELDS' => $fields]);
     }
 
     /** Sends a raw body, e.g. an XML-RPC request. */
     public function postRaw(string $path, string $body, string $contentType): Response
     {
-        return $this->send($path, ["CURLOPT_POST" => true, "CURLOPT_POSTFIELDS" => $body,
-                                   "CURLOPT_HTTPHEADER" => ["Content-Type: $contentType"]]);
+        return $this->send($path, ['CURLOPT_POST' => true, 'CURLOPT_POSTFIELDS' => $body,
+                                   'CURLOPT_HTTPHEADER' => ["Content-Type: $contentType"]]);
     }
 
     /** Sends this header with every request, replacing an earlier header of the same name. */
     public function sendHeader(string $header): void
     {
-        $name = strtolower(strstr($header, ":", true));
+        $name = strtolower(strstr($header, ':', true));
         $this->headers = array_values(array_filter($this->headers,
-                                                   fn($line) => strtolower(strstr($line, ":", true)) !== $name));
+                                                   fn($line) => strtolower(strstr($line, ':', true)) !== $name));
         $this->headers[] = $header;
     }
 
@@ -67,7 +67,7 @@ final class Client
     /** Follows a redirect response with a GET, as a browser would after a form POST. */
     public function follow(Response $response): Response
     {
-        $location = $response->header("location");
+        $location = $response->header('location');
         if ($location === null)
             throw new \RuntimeException("Response {$response->status} has no Location header.");
         return $this->get($location);
@@ -79,8 +79,8 @@ final class Client
         $url = $this->url($path);
         # Reset per-request options left over from a previous request.
         curl_setopt_array($this->curl, [CURLOPT_URL => $url, CURLOPT_HTTPGET => true,
-                                        CURLOPT_HTTPHEADER => array_merge($this->headers, $options["CURLOPT_HTTPHEADER"] ?? [])]);
-        unset($options["CURLOPT_HTTPHEADER"]);
+                                        CURLOPT_HTTPHEADER => array_merge($this->headers, $options['CURLOPT_HTTPHEADER'] ?? [])]);
+        unset($options['CURLOPT_HTTPHEADER']);
         foreach ($options as $name => $value)
             curl_setopt($this->curl, constant($name), $value);
 

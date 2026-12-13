@@ -11,7 +11,7 @@ final class FlashTest extends UnitTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        self::load("class/Flash.php");
+        self::load('class/Flash.php');
     }
 
     protected function tearDown(): void
@@ -21,11 +21,11 @@ final class FlashTest extends UnitTestCase
 
     public function testServedMessagesAreRemovedFromTheSession(): void
     {
-        $_SESSION = array("notices" => array("Saved."), "warnings" => array("Careful."), "user_id" => 1);
+        $_SESSION = array('notices' => array('Saved.'), 'warnings' => array('Careful.'), 'user_id' => 1);
 
-        $this->assertSame(array("Saved."), \Flash::current()->notices());
-        $this->assertSame(array("Careful."), \Flash::current()->warnings());
-        $this->assertSame(array("user_id" => 1), $_SESSION, "Served messages were left in the session.");
+        $this->assertSame(array('Saved.'), \Flash::current()->notices());
+        $this->assertSame(array('Careful.'), \Flash::current()->warnings());
+        $this->assertSame(array('user_id' => 1), $_SESSION, 'Served messages were left in the session.');
     }
 
     public function testServingWithNoMessagesAddsNothing(): void

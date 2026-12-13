@@ -11,10 +11,10 @@ final class ImportHooksTest extends UnitTestCase
     {
         parent::setUpBeforeClass();
         $level = error_reporting(E_ALL & ~E_DEPRECATED);
-        self::load("class/Model.php");
-        self::load("class/Modules.php");
-        require_once realpath(self::ROOT."/modules/comments/comments.php");
-        require_once realpath(self::ROOT."/modules/tags/tags.php");
+        self::load('class/Model.php');
+        self::load('class/Modules.php');
+        require_once realpath(self::ROOT.'/modules/comments/comments.php');
+        require_once realpath(self::ROOT.'/modules/tags/tags.php');
         error_reporting($level);
     }
 
@@ -25,14 +25,14 @@ final class ImportHooksTest extends UnitTestCase
 
     private static function post(): object
     {
-        return (object) array("id" => 7);
+        return (object) array('id' => 7);
     }
 
     public function testTextpatternCommentsAreReadFromTheSourceConnection(): void
     {
         $_POST['prefix'] = "txp'";
         $link = new FakeSourceDb();
-        \Comments::import_textpattern_post(array("ID" => "5 OR 1=1"), self::post(), $link);
+        \Comments::import_textpattern_post(array('ID' => '5 OR 1=1'), self::post(), $link);
 
         $this->assertSame(array("SELECT * FROM txp\\'txp_discuss WHERE parentid = 5 ORDER BY discussid ASC"), $link->queries);
     }
@@ -40,26 +40,26 @@ final class ImportHooksTest extends UnitTestCase
     public function testMovableTypeCommentsAreReadFromTheSourceConnection(): void
     {
         $link = new FakeSourceDb();
-        \Comments::import_movabletype_post(array("entry_id" => "5 OR 1=1"), self::post(), $link);
+        \Comments::import_movabletype_post(array('entry_id' => '5 OR 1=1'), self::post(), $link);
 
-        $this->assertSame(array("SELECT * FROM mt_comment WHERE comment_entry_id = 5 ORDER BY comment_id ASC"), $link->queries);
+        $this->assertSame(array('SELECT * FROM mt_comment WHERE comment_entry_id = 5 ORDER BY comment_id ASC'), $link->queries);
     }
 
     public function testMovableTypeTagsAreReadFromTheSourceConnection(): void
     {
-        $link = new FakeSourceDb(array(array(array("objecttag_tag_id" => "3 OR 1=1")), array()));
+        $link = new FakeSourceDb(array(array(array('objecttag_tag_id' => '3 OR 1=1')), array()));
         $tags = (new \ReflectionClass(\Tags::class))->newInstanceWithoutConstructor();
-        $tags->import_movabletype_post(array("entry_id" => "5 OR 1=1"), self::post(), $link);
+        $tags->import_movabletype_post(array('entry_id' => '5 OR 1=1'), self::post(), $link);
 
-        $this->assertSame(array("SELECT * FROM mt_objecttag WHERE objecttag_object_id = 5 ORDER BY objecttag_object_id ASC",
-                                "SELECT tag_name, tag_n8d_id FROM mt_tag WHERE tag_id = 3"), $link->queries);
+        $this->assertSame(array('SELECT * FROM mt_objecttag WHERE objecttag_object_id = 5 ORDER BY objecttag_object_id ASC',
+                                'SELECT tag_name, tag_n8d_id FROM mt_tag WHERE tag_id = 3'), $link->queries);
     }
 
     public function testMovableTypeEntryWithoutTagsStopsAfterOneQuery(): void
     {
         $link = new FakeSourceDb();
         $tags = (new \ReflectionClass(\Tags::class))->newInstanceWithoutConstructor();
-        $tags->import_movabletype_post(array("entry_id" => "9"), self::post(), $link);
+        $tags->import_movabletype_post(array('entry_id' => '9'), self::post(), $link);
 
         $this->assertCount(1, $link->queries);
     }
@@ -69,7 +69,7 @@ final class ImportHooksTest extends UnitTestCase
 final class FakeSourceDb
 {
     public array $queries = array();
-    public string $error = "";
+    public string $error = '';
 
     public function __construct(private array $results = array()) {}
 

@@ -26,13 +26,13 @@ final class TemplatesTest extends UnitTestCase
         twig_load_compiler();
 
         $names = [];
-        foreach (["modules", "feathers", "includes"] as $dir) {
+        foreach (['modules', 'feathers', 'includes'] as $dir) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::ROOT."/$dir"));
             foreach ($files as $file) {
-                if ($file->getExtension() !== "php")
+                if ($file->getExtension() !== 'php')
                     continue;
                 $code = file_get_contents($file);
-                foreach (["/function\s+&?\s*(\w+)\s*\(/",             # methods
+                foreach (['/function\s+&?\s*(\w+)\s*\(/',             # methods
                           '/addAlias\(\s*["\'](\w+)["\']/',           # $this->addAlias("markup_text", ...)
                           '/priorities\[\s*["\'](\w+)["\']\s*\]/'] as $pattern)  # Trigger's built-in entries
                     if (preg_match_all($pattern, $code, $m))
@@ -46,12 +46,12 @@ final class TemplatesTest extends UnitTestCase
     {
         $root = realpath(self::ROOT);
         $templates = [];
-        foreach (["admin", "modules", "feathers", "themes"] as $dir) {
+        foreach (['admin', 'modules', 'feathers', 'themes'] as $dir) {
             if (!is_dir("$root/$dir"))
                 continue;
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$root/$dir"));
             foreach ($files as $file)
-                if ($file->getExtension() === "twig") {
+                if ($file->getExtension() === 'twig') {
                     $name = substr($file->getPathname(), strlen($root) + 1);
                     $templates[$name] = [$name];
                 }
@@ -60,10 +60,10 @@ final class TemplatesTest extends UnitTestCase
         return $templates;
     }
 
-    #[DataProvider("templates")]
+    #[DataProvider('templates')]
     public function testCompilesWithKnownFilters(string $name): void
     {
-        $node = twig_parse(file_get_contents(self::ROOT."/".$name), $name);
+        $node = twig_parse(file_get_contents(self::ROOT.'/'.$name), $name);
         $compiler = new \Twig_StringCompiler();
         $node->compile($compiler);
         $code = $compiler->getCode();
