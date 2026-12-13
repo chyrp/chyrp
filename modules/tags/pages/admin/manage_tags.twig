@@ -11,7 +11,7 @@
                     <a class="tag" href="$tag.url" style="font-size: $tag.size%" title="$tag.title">$tag.name</a>
                     <div class="controls">
                         <a class="edit_tag" href="{% admin "rename_tag&name="~ tag.clean %}"><img src="$theme_url/images/icons/edit.svg" alt="edit" /></a>
-                        <a class="delete_tag" href="{% admin "delete_tag&name="~ (tag.name | urlencode) ~"&clean="~ tag.clean %}"><img src="$theme_url/images/icons/delete.svg" alt="edit" /></a>
+                        <a class="delete_tag" href="{% admin "delete_tag&name="~ (tag.name | urlencode) ~"&clean="~ tag.clean ~"&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/delete.svg" alt="edit" /></a>
                     </div>
                 </span>
                 {% else %}
