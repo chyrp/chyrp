@@ -17,7 +17,6 @@
         public $entity_id;
         public $info = array();
         public $no_results = false;
-        public $queryString;
 
         /**
          * Function: __construct
