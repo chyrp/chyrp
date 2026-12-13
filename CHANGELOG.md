@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Importing a Chyrp export with comments no longer fails on PHP 8 (#306).
+
 ## 2.7.5 — 2026-12-13
 
 ### Security
