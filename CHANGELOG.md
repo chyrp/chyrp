@@ -18,6 +18,13 @@
   (#411).
 - Pages no longer raise hundreds of "dynamic property" deprecation notices
   from settings, modules, feathers and the theme on PHP 8.2 and later (#407).
+- Dates are formatted without `strftime()`, which PHP 8.1 deprecated
+  (#414). They look the same; month and day names follow the site's
+  language when PHP's intl extension is installed, and are in English
+  otherwise.
+- No more deprecation notices on PHP 8.1–8.6 from sessions (#415), the
+  bundled php-gettext (#416), empty values in a few places (#417) and the
+  Tags module's sorting (#418). The site's pages and the admin raise none.
 
 ## 2.7.8 — 2026-12-14
 
