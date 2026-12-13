@@ -189,7 +189,7 @@
             $this->auth($args[1], $args[2]);
 
             $config = Config::current();
-            $file = unique_filename(trim($args[3]['name'], ' /'));
+            $file = unique_filename(safe_upload_name($args[3]['name']));
             $path = MAIN_DIR.$config->uploads_path.$file;
 
             if (file_put_contents($path, $args[3]['bits']) === false)

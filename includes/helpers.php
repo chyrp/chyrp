@@ -583,6 +583,93 @@
     }
 
     /**
+     * Function: refused_upload_extension
+     * Answers whether an extension names a file a web server may execute or
+     * one that changes how a server treats the files beside it.
+     *
+     * Parameters:
+     *     $extension - The extension to check, with or without a leading dot.
+     *
+     * Returns:
+     *     true if the extension must not be used for an uploaded file.
+     */
+    function refused_upload_extension($extension) {
+        $extension = strtolower(ltrim(trim((string) $extension), "."));
+        # Trailing dots and spaces, and a colon followed by an alternate stream
+        # name, are dropped by the filesystem: "shell.php:" and
+        # "shell.php::$DATA" both reach the server as "shell.php".
+        $extension = current(explode(":", rtrim($extension, ". ")));
+        $refused = array("php", "php3", "php4", "php5", "php6", "php7", "php8",
+                         "phtml", "phtm", "pht", "phps", "phar", "cgi", "pl", "py", "rb",
+                         "sh", "asp", "aspx", "asa", "cer", "jsp", "jspx", "exe", "com", "bat",
+                         "html", "htm", "xht", "xhtml", "shtml", "shtm", "svg", "svgz",
+                         "js", "mjs",
+                         "htaccess", "htpasswd");
+
+        return in_array($extension, $refused);
+    }
+
+    /**
+     * Function: upload_extension_is_acceptable
+     * Answers whether an upload extension may be appended to a stored name.
+     *
+     * Parameters:
+     *     $extension - The extension to check, without a leading dot.
+     *
+     * Returns:
+     *     true if the extension is a plain alphanumeric token the server will
+     *     not execute and the filesystem will not rewrite.
+     */
+    function upload_extension_is_acceptable($extension) {
+        $extension = (string) $extension;
+
+        # A double extension ("tar.gz", "tar.bz2") reaches this check as one
+        # token, so every dot-separated component must be vouched for.
+        foreach (explode(".", $extension) as $part)
+            if (!preg_match("/^[a-z0-9]+$/i", $part) or refused_upload_extension($part))
+                return false;
+
+        return $extension !== "";
+    }
+
+    /**
+     * Function: safe_upload_name
+     * Reduces a client-supplied filename to a name that can only resolve
+     * inside the uploads directory and that the server will not execute.
+     *
+     * Parameters:
+     *     $name - The filename as the client sent it.
+     *     $fallback - The name to use when nothing usable is left.
+     *
+     * Returns:
+     *     A filename with no directory component and no refused extension.
+     */
+    function safe_upload_name($name, $fallback = "upload") {
+        $name = is_string($name) ? str_replace("\0", "", $name) : "";
+
+        # The split is done here rather than with basename() because basename()
+        # only treats "/" as a separator on Unix, keeps a backslash path whole,
+        # and passes a NUL byte through instead of ending the name at it.
+        $segments = explode("/", str_replace("\\", "/", trim($name)));
+        $parts = explode(".", end($segments));
+        $extension = (count($parts) > 1) ? strtolower(trim(array_pop($parts))) : "";
+
+        # A dot inside the stem would let x.php.jpg reach mod_mime's handler.
+        $stem = trim(sanitize(implode("-", $parts), false), "-");
+
+        if ($extension === "" or !preg_match("/^[a-z0-9]+$/", $extension) or refused_upload_extension($extension))
+            $extension = "";
+
+        if ($stem === "")
+            $stem = trim(sanitize($fallback, false), "-");
+
+        if ($stem === "")
+            $stem = "upload";
+
+        return ($extension === "") ? $stem : $stem.".".$extension;
+    }
+
+    /**
      * Function: normalize
      * Attempts to normalize all newlines and whitespace into single spaces.
      *
@@ -1227,6 +1314,39 @@
     }
 
     /**
+     * Function: numbered_filename
+     * Builds the numbered alternative to a filename that already exists.
+     *
+     * Parameters:
+     *     $name - The name to number.
+     *     $num - The suffix number.
+     *
+     * Returns:
+     *     The numbered name, keeping the extension and any double extension.
+     */
+    function numbered_filename($name, $num = 2) {
+        $parts = explode(".", $name);
+
+        # Handle common double extensions
+        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $extension) {
+            if (count($parts) < 2)
+                break;
+
+            list($first, $second) = explode(".", $extension);
+            $file_first =& $parts[count($parts) - 2];
+            if ($file_first == $first and end($parts) == $second) {
+                $file_first = $first.".".$second;
+                array_pop($parts);
+            }
+        }
+
+        $ext = (count($parts) > 1) ? ".".array_pop($parts) : "";
+        $base = ($ext === "") ? $parts[0] : implode(".", $parts);
+
+        return $base."-".$num.$ext;
+    }
+
+    /**
      * Function: unique_filename
      * Makes a given filename unique for the uploads directory.
      *
@@ -1243,25 +1363,44 @@
         if (!file_exists(MAIN_DIR.Config::current()->uploads_path.$path."/".$name))
             return $name;
 
-        $name = explode(".", $name);
+        while (true) {
+            $try = numbered_filename($name, $num);
 
-        # Handle common double extensions
-        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $extension) {
-            list($first, $second) = explode(".", $extension);
-            $file_first =& $name[count($name) - 2];
-            if ($file_first == $first and end($name) == $second) {
-                $file_first = $first.".".$second;
-                array_pop($name);
+            if (!file_exists(MAIN_DIR.Config::current()->uploads_path.$path."/".$try))
+                return $try;
+
+            $num++;
+        }
+    }
+
+    /**
+     * Function: upload_file_parts
+     * Splits a client-supplied filename the way <upload> stores it, keeping a
+     * common double extension ("tar.gz") in one part.
+     *
+     * Parameters:
+     *     $name - The filename as the client sent it.
+     *
+     * Returns:
+     *     The dot-separated parts of the name; the last one is the extension.
+     */
+    function upload_file_parts($name) {
+        $parts = explode(".", (string) $name);
+
+        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $ext) {
+            list($first, $second) = explode(".", $ext);
+
+            if (count($parts) < 2)
+                break;
+
+            if ($parts[count($parts) - 2] == $first and $parts[count($parts) - 1] == $second) {
+                $parts[count($parts) - 2] = $first.".".$second;
+                array_pop($parts);
+                break;
             }
         }
 
-        $ext = ".".array_pop($name);
-
-        $try = implode(".", $name)."-".$num.$ext;
-        if (!file_exists(MAIN_DIR.Config::current()->uploads_path.$path."/".$try))
-            return $try;
-
-        return unique_filename(implode(".", $name).$ext, $path, $num + 1);
+        return $parts;
     }
 
     /**
@@ -1278,26 +1417,24 @@
      *     The resulting filename from the upload.
      */
     function upload($file, $extension = null, $path = "", $put = false) {
-        $file_split = explode(".", $file['name']);
+        $name_split = explode(".", (string) $file['name']);
+        $original_ext = end($name_split);
+        $file_split = upload_file_parts($file['name']);
         $path = rtrim($path, "/");
         $dir = MAIN_DIR.Config::current()->uploads_path.$path;
 
         if (!file_exists($dir))
             mkdir($dir, 0777, true);
 
-        $original_ext = end($file_split);
-
-        # Handle common double extensions
-        foreach (array("tar.gz", "tar.bz", "tar.bz2") as $ext) {
-            list($first, $second) = explode(".", $ext);
-            $file_first =& $file_split[count($file_split) - 2];
-            if ($file_first == $first and end($file_split) == $second) {
-                $file_first = $first.".".$second;
-                array_pop($file_split);
-            }
-        }
-
         $file_ext = end($file_split);
+
+        if (refused_upload_extension($file_ext) or refused_upload_extension($original_ext))
+            error(__("Invalid Extension"), __("Executable files are not accepted."));
+
+        # Anything a webserver might read as an extension, ours or his, must be
+        # a plain alphanumeric token before it is appended to the stored name.
+        if (!upload_extension_is_acceptable($file_ext) or !upload_extension_is_acceptable($original_ext))
+            error(__("Invalid Extension"), __("The file extension may only contain letters and numbers."));
 
         if (is_array($extension)) {
             if (!in_array(strtolower($file_ext), $extension) and !in_array(strtolower($original_ext), $extension)) {
