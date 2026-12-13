@@ -238,6 +238,11 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
+            $visitor = Visitor::current();
+            if (!$visitor->group->can("edit_post") and
+                !($visitor->group->can("edit_own_post") and $post->user_id == $visitor->id))
+                $_POST['status'] = "draft";
+
             Feathers::$instances[$post->feather]->update($post);
 
             if (!isset($_POST['ajax']))
