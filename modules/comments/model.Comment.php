@@ -187,21 +187,24 @@
         static function add($body, $author, $url, $email, $ip, $agent, $status, $post, $user_id, $parent, $notify, $created_at = null, $updated_at = null) {
             $url = self::website($url);
 
+            $values = array('body' => sanitize_html($body),
+                            'author' => strip_tags($author),
+                            'author_url' => strip_tags($url),
+                            'author_email' => strip_tags($email),
+                            'author_ip' => self::address($ip),
+                            'author_agent' => $agent,
+                            'status' => $status,
+                            'post_id' => $post,
+                            'user_id' => $user_id,
+                            'parent_id' => $parent,
+                            'notify' => $notify,
+                            'created_at' => oneof($created_at, datetime()));
+
+            if (!empty($updated_at) and $updated_at != '0000-00-00 00:00:00')
+                $values['updated_at'] = $updated_at;
+
             $sql = SQL::current();
-            $sql->insert("comments",
-                         array("body" => sanitize_html($body),
-                               "author" => strip_tags($author),
-                               "author_url" => strip_tags($url),
-                               "author_email" => strip_tags($email),
-                               'author_ip' => self::address($ip),
-                               "author_agent" => $agent,
-                               "status" => $status,
-                               "post_id" => $post,
-                               "user_id"=> $user_id,
-                               "parent_id" => $parent,
-                               "notify" => $notify,
-                               "created_at" => oneof($created_at, datetime()),
-                               "updated_at" => oneof($updated_at, "0000-00-00 00:00:00")));
+            $sql->insert('comments', $values);
 
             $comment_id = $sql->latest("comments");
             fallback($_SESSION['comments'], array());
