@@ -17,6 +17,8 @@ final class ThumbTest extends TestCase
             "an image outside uploads" => ["../themes/stardust/images/dots-grey.gif"],
             "an FTP URL" => ["ftp://127.0.0.1/x.php"],
             "a phar path" => ["phar://../uploads/x.png/y.php"],
+            "a NUL byte" => ["../uploads/x\0.png"],
+            "a network path" => ["//127.0.0.1/share/x.gif"],
         ];
     }
 

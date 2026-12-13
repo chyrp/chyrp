@@ -13,13 +13,15 @@
     $quality = (int) fallback($_GET["quality"], 80);
     $requested = rtrim((string) fallback($_GET['file'], ""));
     $uploads = realpath(MAIN_DIR.$config->uploads_path);
-    $filename = (strpos($requested, "://") === false) ? realpath($requested) : false ;
+    $local = (strpos($requested, "://") === false and strpos($requested, "\0") === false and
+              !preg_match("~^[/\\\\]{2}~", $requested));
+    $filename = $local ? realpath($requested) : false ;
 
     if ($uploads === false or $filename === false or !is_file($filename) or
         strpos($filename, $uploads.DIRECTORY_SEPARATOR) !== 0)
         display_error("Image Not Found");
 
-    $relative = substr($filename, strlen($uploads) + 1);
+    $relative = str_replace(DIRECTORY_SEPARATOR, "/", substr($filename, strlen($uploads) + 1));
 
     function display_error($string) {
         $thumbnail = imagecreatetruecolor(oneof(@$_GET['max_width'], 100), 18);
@@ -101,8 +103,10 @@
     resize($crop_x, $crop_y, $new_width, $new_height, $original_width, $original_height);
 
     # If it's already below the maximum, just redirect to it.
-    if ($original_width <= $new_width and $original_height <= $new_height)
+    if ($original_width <= $new_width and $original_height <= $new_height) {
         header("Location: ".$config->chyrp_url.$config->uploads_path.str_replace("%2F", "/", rawurlencode($relative)));
+        exit;
+    }
 
     $cache_filename = md5($relative.$new_width.$new_height.$quality).".".$extension;
     $cache_file = INCLUDES_DIR."/caches/thumb_".$cache_filename;
