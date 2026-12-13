@@ -11,7 +11,7 @@
   audio, video or PDF. A user who could write posts was able to upload a
   script and run it.
 - `uploads/` comes with an `.htaccess` that stops scripts from running there
-  on Apache.
+  on Apache, including ones uploaded before this release.
 - Audio, Photo and File posts can no longer be used to delete files outside
   the uploads folder. A user who could write posts was able to make Chyrp
   delete other files on the server, such as its configuration.
@@ -21,8 +21,14 @@
 - When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
   from this release. On nginx, add the equivalent rule to your site:
   `location ^~ /uploads/ { location ~ \.(php\d*|phtml|phar|cgi|pl|py)$ { deny all; } }`.
-- Check `uploads/` for files you didn't put there, such as `.php` files, and
-  delete them.
+- If files in `uploads/` return a "500 Internal Server Error" after the
+  upgrade, your server doesn't allow these settings in `.htaccess` files:
+  delete `uploads/.htaccess` and add the rule to your server's configuration
+  instead.
+- Check your site for files you didn't put there, and delete them: `.php` and
+  other scripts in `uploads/`, and new files anywhere Chyrp can write,
+  including the main folder, `includes/` and `themes/`, and hidden files such
+  as `.htaccess` or `.user.ini`.
 
 ### Fixes
 
