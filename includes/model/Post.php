@@ -205,7 +205,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
+            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
             if (isset($clean) and !isset($url))
                 $url = self::check_url($clean);
@@ -305,7 +305,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
+            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
             if ($url != $this->url) # If they edited the slug, the clean URL should change too.
                 $clean = $url;
@@ -343,27 +343,38 @@
                                        "name" => $name,
                                        "value" => $this->$name = $value));
 
+            $trackbacks = (isset($_POST['trackbacks']) and is_string($_POST['trackbacks'])) ? trim($_POST['trackbacks']) : null ;
+            if (isset($trackbacks)) {
+                $sql->delete('post_attributes', array('post_id' => $this->id, 'name' => 'pending_trackbacks'));
+                if ($trackbacks !== '')
+                    $sql->insert('post_attributes', array('post_id' => $this->id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
+            }
+
             if ($old->status != 'public' and $status == 'public')
-                self::published($this->id);
+                self::send_pending_pings($this->id);
+            elseif ($status == 'public' and !empty($trackbacks))
+                self::send_pending_pings($this->id, false);
 
             $trigger->call("update_post", $this, $old, $options);
         }
 
         /**
-         * Function: published
-         * Sends the pings of a post that has just become public, with the trackbacks it was given while it wasn't.
+         * Function: send_pending_pings
+         * Sends the trackbacks a public post is waiting to send and, unless told not to, its pingbacks.
          *
          * Parameters:
          *     $post_id - The post's ID.
+         *     $pingbacks - Send pingbacks too?
          */
-        static function published($post_id) {
+        static function send_pending_pings($post_id, $pingbacks = true) {
             unset(Model::$caches['post'][$post_id]);
             $post = new self($post_id, array('drafts' => true));
             if ($post->no_results or $post->status != 'public')
                 return;
 
-            $post->send_pings(isset($post->attributes['pending_trackbacks']) ? $post->attributes['pending_trackbacks'] : '');
+            $trackbacks = isset($post->attributes['pending_trackbacks']) ? $post->attributes['pending_trackbacks'] : '' ;
             SQL::current()->delete('post_attributes', array('post_id' => $post->id, 'name' => 'pending_trackbacks'));
+            $post->send_pings($trackbacks, $pingbacks);
         }
 
         /**

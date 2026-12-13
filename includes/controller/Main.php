@@ -236,11 +236,12 @@
 
             if (!empty($posts))
                 foreach ($posts as $post) {
-                    $sql->update("posts",
-                                 array("id" => $post),
-                                 array("status" => "public"));
+                    $published = $sql->update('posts',
+                                              array('id' => $post['id'], 'status' => 'scheduled'),
+                                              array('status' => 'public'));
 
-                    Post::published($post['id']);
+                    if ($published and $published->affected())
+                        Post::send_pending_pings($post['id']);
                 }
 
             $this->display("pages/index",
