@@ -295,7 +295,7 @@
 
                     $archives[$month] = array("posts" => $posts,
                                               "year" => $time->year,
-                                              "month" => strftime("%B", $month),
+                                              'month' => strftime_format('%B', $month),
                                               "timestamp" => $month,
                                               "url" => url("archive/".when("Y/m/", $time->created_at)));
 
@@ -316,11 +316,11 @@
                 $this->display("pages/archive",
                                array("posts" => $posts,
                                      "archive" => array("year" => $_GET['year'],
-                                                        "month" => strftime("%B", $timestamp),
-                                                        "day" => strftime("%d", $timestamp),
+                                                        'month' => strftime_format('%B', $timestamp),
+                                                        'day' => strftime_format('%d', $timestamp),
                                                         "timestamp" => $timestamp,
                                                         "depth" => $depth)),
-                               _f("Archive of %s", array(strftime("%B %Y", $timestamp))));
+                               _f('Archive of %s', array(strftime_format('%B %Y', $timestamp))));
             }
         }
 
