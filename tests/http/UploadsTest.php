@@ -17,7 +17,7 @@ final class UploadsTest extends TestCase
         $token = "chyrp-test-".bin2hex(random_bytes(4));
         $now = date("Y-m-d H:i:s");
 
-        foreach (["$token.php", "$token.phtml", ".htaccess"] as $name) {
+        foreach (["$token.php", "$token.phtml", ".htaccess", "$token.xml", "$token.svg", "$token.html"] as $name) {
             $response = $this->admin()->post("/admin/?action=add_post", [
                 "feather" => "file", "hash" => $this->hash(), "title" => self::marker("script upload"),
                 "filename" => new \CURLFile($script, "text/plain", $name), "caption" => "",

@@ -8,7 +8,7 @@
                                    "odt", "ods", "odp", "epub", "zip", "gz", "tar.gz", "tgz", "bz2", "tar.bz2", "7z", "rar",
                                    "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff",
                                    "mp3", "m4a", "ogg", "oga", "opus", "wav", "flac", "mp4", "m4v", "webm", "mov",
-                                   "ics", "vcf", "gpx", "kml", "json", "xml");
+                                   "ics", "vcf", "json");
 
         public function __init() {
             $this->chyrp_config = Config::current();
