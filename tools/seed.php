@@ -189,24 +189,14 @@ function seed_categories($categories) {
 }
 
 function seed_pages($pages, $users) {
-    $sql = SQL::current();
     $created = array();
     $when = datetime(strtotime("-195 days 10:00"));
 
     foreach ($pages as $page) {
         $parent = isset($page["parent"]) ? $created[$page["parent"]]->id : 0;
-        $added = Page::add($page["title"], $page["body"], $users[$page["author"]], $parent, true, true,
-                           $page["order"], sanitize($page["title"]), "", $when, $when);
-
-        $flags = array();
-        if (isset($page["public"]) and !$page["public"])
-            $flags["public"] = 0;
-        if (isset($page["show_in_list"]) and !$page["show_in_list"])
-            $flags["show_in_list"] = 0;
-        if (!empty($flags))
-            $sql->update("pages", array("id" => $added->id), $flags);
-
-        $created[$page["key"]] = $added;
+        $created[$page["key"]] = Page::add($page["title"], $page["body"], $users[$page["author"]], $parent,
+                                           (int) ($page["public"] ?? true), (int) ($page["show_in_list"] ?? true),
+                                           $page["order"], sanitize($page["title"]), "", $when, $when);
     }
 
     return $created;
