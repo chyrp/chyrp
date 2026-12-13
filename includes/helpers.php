@@ -2053,13 +2053,13 @@
 
        if ($handle = opendir($dir)) {
            while ($obj = readdir($handle)) {
-               if ($obj != '.' && $obj != '..')
-                   if (is_dir($dir.$obj))
+               if ($obj != '.' && $obj != '..') {
+                   if (is_dir($dir.$obj) and !is_link($dir.$obj)) {
                        if (!delete_dir($dir.$obj))
                            return false;
-                   elseif (is_file($dir.$obj))
-                       if (!unlink($dir.$obj))
-                           return false;
+                   } elseif (!unlink($dir.$obj))
+                       return false;
+               }
            }
 
            closedir($handle);
