@@ -188,7 +188,7 @@
         public function fetchAll($style = null) {
             switch($this->sql->method) {
                 case "pdo":
-                    return $this->query->fetchAll($style);
+                    return ($style === null) ? $this->query->fetchAll() : $this->query->fetchAll($style);
                 case "mysqli":
                     $results = array();
 
