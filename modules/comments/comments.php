@@ -234,6 +234,9 @@
         }
 
         public function pingback($post, $to, $from, $title, $excerpt) {
+            if (!empty($post->comment_status) and $post->comment_status != 'open')
+                return new IXR_Error(49, __('You cannot comment on this post.', 'comments'));
+
             $sql = SQL::current();
             $count = $sql->count("comments",
                                  array("post_id" => $post->id,
