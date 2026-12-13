@@ -66,8 +66,8 @@ final class ImportTest extends TestCase {
                             <uri>http://approved-$token.example.test/</uri>
                             <email>approved@example.test</email>
                             <chyrp:login></chyrp:login>
-                            <chyrp:ip>10.0.2.1</chyrp:ip>
-                            <chyrp:agent>Agent</chyrp:agent>
+                            <chyrp:ip>203.0.113.1</chyrp:ip>
+                            <chyrp:agent>Agent $token</chyrp:agent>
                         </author>
                         <content>Tom &amp;amp; Jerry $token</content>
                         <chyrp:status>approved</chyrp:status>
@@ -102,8 +102,82 @@ final class ImportTest extends TestCase {
             $this->assertCleanResponse($post);
             $this->assertComment($post, "Tom (&|&amp;) Jerry $token", $token, 'January 03, 2020|2020-01-03');
             $this->assertStringNotContainsString("Denied comment $token", $post->body, 'The denied comment is shown to visitors.');
+
+            $export = $this->exported('posts', $id);
+            $this->assertStringContainsString('<chyrp:ip>203.0.113.1</chyrp:ip>', $export, "The imported comment's IP address wasn't kept.");
+            $this->assertStringContainsString("<chyrp:agent>Agent $token</chyrp:agent>", $export, "The imported comment's user agent wasn't kept.");
         } finally {
             $this->deletePost($id);
+        }
+    }
+
+    public function testChyrpImportKeepsTheEditDateOfPostsAndPages(): void {
+        $title = self::marker('Chyrp edit date');
+        $token = self::token($title);
+        $head = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">
+                <title>Chyrp test export</title>
+                <id>tag:example.test,2020:Chyrp</id>
+                <updated>2020-02-03T04:05:06+00:00</updated>
+                <generator uri="http://chyrp.net/" version="2.7">Chyrp</generator>
+            XML;
+        $dates = <<<XML
+                    <title type="html">$title</title>
+                    <id>tag:example.test,2020:Chyrp/$token</id>
+                    <updated>2020-02-03T04:05:06+00:00</updated>
+                    <published>2020-01-02T10:00:00+00:00</published>
+                    <author chyrp:user_id="1">
+                        <name>Someone</name>
+                        <chyrp:login>chyrp-test-nobody-$token</chyrp:login>
+                    </author>
+            XML;
+        $posts = <<<XML
+            $head
+                <entry xml:base="http://example.test/chyrp-test-$token/">
+            $dates
+                    <content>
+                        <title>$title</title>
+                        <body>Edited post $token</body>
+                    </content>
+                    <chyrp:feather>text</chyrp:feather>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+                    <chyrp:pinned>0</chyrp:pinned>
+                    <chyrp:status>public</chyrp:status>
+                </entry>
+            </feed>
+            XML;
+        $pages = <<<XML
+            $head
+                <entry xml:base="http://example.test/chyrp-test-$token/" chyrp:parent_id="0">
+            $dates
+                    <content type="html">Edited page $token</content>
+                    <chyrp:public>1</chyrp:public>
+                    <chyrp:show_in_list>0</chyrp:show_in_list>
+                    <chyrp:list_order>0</chyrp:list_order>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+                </entry>
+            </feed>
+            XML;
+
+        $response = $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'posts_file' => new \CURLStringFile($posts, 'posts.atom', 'application/atom+xml'),
+            'pages_file' => new \CURLStringFile($pages, 'pages.atom', 'application/atom+xml'),
+        ]);
+        $this->assertImported($response, 'Chyrp');
+
+        $post = $this->findId('post', $title);
+        $page = $this->findId('page', $title);
+        try {
+            foreach (['posts' => $post, 'pages' => $page] as $type => $id)
+                $this->assertStringContainsString('<updated>2020-02-03T04:05:06+00:00</updated>', $this->exported($type, $id),
+                                                  "The edit date of the imported $type wasn't kept.");
+        } finally {
+            $this->deletePost($post);
+            $this->deletePage($page);
         }
     }
 
@@ -226,6 +300,18 @@ final class ImportTest extends TestCase {
         $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://approved-$token\\.example\\.test/\"[^>]*>\\s*Approved $token\\s*</a>~", $post->body,
                                               "The approved comment's author isn't on the imported post.");
         $this->assertMatchesRegularExpression("~$date~", $post->body, "The approved comment's date wasn't kept.");
+    }
+
+    private function exported(string $type, int $id): string {
+        $zip = tempnam(sys_get_temp_dir(), 'chyrp');
+        file_put_contents($zip, $this->admin()->post('/admin/?action=export', [$type => 'on', "filter_$type" => "id:$id"])->body);
+        $archive = new \ZipArchive();
+        $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
+        $atom = (string) $archive->getFromName("$type.atom");
+        $archive->close();
+        unlink($zip);
+        $this->assertStringContainsString('<entry ', $atom, "The $type export is empty.");
+        return $atom;
     }
 
     private function assertImported(Response $response, string $source): void {

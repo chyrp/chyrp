@@ -553,15 +553,15 @@
                 $chyrp = $comment->children("http://chyrp.net/export/1.0/");
                 $comment = $comment->children("http://www.w3.org/2005/Atom");
 
-                $login = $comment->author->children("http://chyrp.net/export/1.0/")->login;
-                $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                $author = $comment->author->children('http://chyrp.net/export/1.0/');
+                $user_id = $sql->select('users', 'id', array('login' => $author->login), 'id DESC')->fetchColumn();
 
                 Comment::add(unfix($comment->content),
                              unfix($comment->author->name),
                              unfix($comment->author->uri),
                              unfix($comment->author->email),
-                             $chyrp->author->ip,
-                             unfix($chyrp->author->agent),
+                             $author->ip,
+                             unfix($author->agent),
                              $chyrp->status,
                              $post->id,
                              ($user_id ? $user_id : 0),

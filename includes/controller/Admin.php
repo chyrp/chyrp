@@ -1234,7 +1234,7 @@
                                       (bool) (int) $chyrp->pinned,
                                       $chyrp->status,
                                       datetime($entry->published),
-                                      ($entry->updated == $entry->published) ?
+                                      ((string) $entry->updated == (string) $entry->published) ?
                                           null :
                                           datetime($entry->updated),
                                       "",
@@ -1261,7 +1261,7 @@
                                       $chyrp->clean,
                                       Page::check_url($chyrp->url),
                                       datetime($entry->published),
-                                      ($entry->updated == $entry->published) ? null : datetime($entry->updated));
+                                      ((string) $entry->updated == (string) $entry->published) ? null : datetime($entry->updated));
 
                     $trigger->call("import_chyrp_page", $entry, $page);
                 }
