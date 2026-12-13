@@ -32,6 +32,9 @@ final class AttachmentTest extends UnitTestCase {
         error_reporting($level);
 
         \SQL::current()->connect();
+        \SQL::current()->query('CREATE TABLE permissions (id VARCHAR(100), name VARCHAR(100), group_id INTEGER)');
+        foreach ([[1, 'change_settings'], [2, 'view_site']] as [$group, $permission])
+            \SQL::current()->insert('permissions', ['id' => $permission, 'name' => $permission, 'group_id' => $group]);
         \Attachments::__install();
         (new \Attachments)->__init();
     }
@@ -302,5 +305,63 @@ final class AttachmentTest extends UnitTestCase {
     #[DataProvider('destinations')]
     public function testRedirectsStayOnTheSite(mixed $url, bool $kept): void {
         $this->assertSame($kept ? $url : '/', \Attachments::destination($url));
+    }
+
+    public function testInstallCreatesTheManagePermissionForAdministrators(): void {
+        $groups = fn() => array_map('intval', array_column(\SQL::current()->select('permissions', 'group_id', ['id' => 'manage_attachments'],
+                                                                                    'group_id')->fetchAll(), 'group_id'));
+        $this->assertSame([0, 1], $groups(), "Manage Attachments wasn't created, or not only for the group that can change settings.");
+
+        \Attachments::__install();
+        $this->assertSame([0, 1], $groups(), 'Installing again added the permission twice.');
+
+        \Attachments::__uninstall(false);
+        $this->assertSame([], $groups(), "Uninstalling didn't remove the permission.");
+    }
+
+    public function testManagersCanDeleteAttachmentsOfMissingEntities(): void {
+        $attachment = new \Attachment(self::row('attachments/orphan.txt', 'attachmentowner', 404));
+        $this->assertFalse($attachment->deletable());
+
+        \Group::$permissions = ['manage_attachments'];
+        $this->assertTrue($attachment->deletable());
+    }
+
+    public function testEntityTypeAndLink(): void {
+        \AttachmentOwner::$ids = [1];
+        $this->assertSame('Attachmentowner', (new \Attachment(self::row('a.txt')))->entity_type_name());
+        $this->assertSame('Attachmentowner #1', (new \Attachment(self::row('a.txt')))->entity_link());
+        $this->assertSame('Attachmentowner #2 <span class="sub">(missing)</span>', (new \Attachment(self::row('a.txt', 'attachmentowner', 2)))->entity_link());
+        $this->assertSame('No such model #3', (new \Attachment(self::row('a.txt', 'no_such_model', 3)))->entity_link());
+        $this->assertSame('No such model', (new \Attachment(self::row('a.txt', 'no_such_model', 3)))->entity_type_name());
+    }
+
+    public function testDeletionsAreFollowedOnlyWithTheSettingOn(): void {
+        self::row('attachments/a.txt');
+        \Trigger::current()->priorities = [];
+
+        (new \Attachments)->__init();
+        $this->assertSame([], \Trigger::current()->priorities, 'Deletions were followed with the setting off.');
+
+        \Config::current()->attachment_delete_with_entity = true;
+        (new \Attachments)->__init();
+        $this->assertSame(['delete_attachmentowner'], array_keys(\Trigger::current()->priorities));
+        $this->assertSame('Attachments::entity_deleted', \Trigger::current()->priorities['delete_attachmentowner'][0]['function']);
+    }
+
+    public function testDeletingAnEntityDeletesItsAttachments(): void {
+        $mine = self::upload('attachments/mine.txt');
+        $other = self::upload('attachments/other.txt');
+        self::row('attachments/mine.txt', 'attachmentowner', 1);
+        self::row('attachments/other.txt', 'attachmentowner', 2);
+        \AttachmentOwner::$ids = [1, 2];
+
+        $owner = new \AttachmentOwner(1);
+        $owner->id = 1;
+        \Attachments::entity_deleted($owner);
+
+        $this->assertFileDoesNotExist($mine);
+        $this->assertFileExists($other, "Another entity's attachment was deleted.");
+        $this->assertSame(1, \SQL::current()->count('attachments'));
     }
 }

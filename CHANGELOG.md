@@ -14,6 +14,20 @@
   logged in. Run `upgrade.php` so this also covers sessions that were
   already logged in before the upgrade.
 
+### Attachments
+
+- The Attachments module has a Manage → Attachments page (#334). It lists
+  attachments newest first with their size and what they're attached to,
+  searches file names and types, and deletes through the usual
+  confirmation page. A new Manage Attachments permission controls it;
+  groups that can change settings get it when the module is installed, or
+  when `upgrade.php` runs on a site that already has the module. Its
+  holders can delete any attachment, including ones whose post or page is
+  gone.
+- A Clean Up setting under Settings → Attachments, off by default, deletes
+  attachments and their files when the post, page or other item they're
+  attached to is deleted.
+
 ### Gravatar
 
 - Gravatar support is built in (#325). Settings → Users turns it on or off

@@ -1,0 +1,53 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Manage Attachments" | translate("attachments") }{% endblock %}
+
+{% block content %}
+            <h2>${ "Need more detail?" | translate }</h2>
+            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
+                <fieldset>
+                    <input type="hidden" name="action" value="manage_attachments" />
+                    <div class="pad">
+                        <h3>${ "Search&hellip;" | translate }</h3>
+                        <input class="text" type="text" name="query" value="${ GET.query | escape }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
+                    </div>
+                </fieldset>
+            </form>
+            <br />
+            <h2>{% if GET.query %}${ "Search Results" | translate }{% else %}${ "Last 25 Attachments" | translate("attachments") }{% endif %}</h2>
+            <table border="0" cellspacing="0" cellpadding="0" class="wide">
+                <thead>
+                    <tr class="head">
+                        <th>${ "File" | translate("attachments") }</th>
+                        <th>${ "Size" | translate("attachments") }</th>
+                        <th>${ "Attached To" | translate("attachments") }</th>
+                        <th>${ "Controls" | translate }</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for attachment in attachments.paginated %}
+                    <tr id="attachment_$attachment.id" class="attachment{% if loop.last %} last{% endif %}">
+                        <td class="main">
+                            ${ attachment.thumbnail(24, 24) }
+                            {% if attachment.url and not attachment.file_missing %}<a href="${ attachment.url | escape }">${ attachment.filename | truncate | escape }</a>{% else %}${ attachment.filename | truncate | escape }{% endif %}
+                        </td>
+                        <td>{% if attachment.file_missing %}<span class="sub">${ "(missing)" | translate("attachments") }</span>{% else %}${ attachment.size | filesizeformat }{% endif %}</td>
+                        <td>${ attachment.entity_link }</td>
+                        ${ attachment.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate), '<td class="controls">', '</td>') }
+                    </tr>
+                {% else %}
+                    <tr class="last">
+                        <td colspan="4" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if attachments.paginated and attachments.pages > 1 %}
+            <br />
+            <div class="pagination">
+                $attachments.next_link
+                $attachments.prev_link
+                <span class="pages">${ "Page %d of %d" | translate | format(attachments.page, attachments.pages) }</span>
+            </div>
+            {% endif %}
+{% endblock %}
