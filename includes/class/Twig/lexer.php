@@ -145,9 +145,8 @@ class Twig_Lexer
             $this->position = self::POSITION_VAR;
         }
 
-        // inline variable expressions.  If there is no name next we
-        // fail silently.  $ 42 could be common so no need to be a
-        // dickhead.
+        // inline variable expressions.  If there is no name next, the
+        // $ is text: "$ 42", "$(" (see the end of this function).
         else if (preg_match(self::REGEX_NAME, $this->code, $match,
                         0, $this->cursor)) {
             $result[] = new Twig_Token(Twig_Token::VAR_START_TYPE,
@@ -180,6 +179,12 @@ class Twig_Lexer
             $result[] = new Twig_Token(Twig_Token::VAR_END_TYPE,
                            '', $lineno);
         }
+
+        // a $ followed by anything else is printed as it is, except the
+        // second $ of "$$", which templates use to print one $ (e.g. for
+        // jQuery's $(...) in a script).
+        else if ($this->cursor < 2 || $this->code[$this->cursor - 2] !== '$')
+            $result[] = Twig_Token::Text('$', $lineno);
 
         return $result;
     }
