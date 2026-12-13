@@ -6,6 +6,9 @@
 
 - Fetching a remote address no longer raises a deprecation notice on
   PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
+- The last account that can manage users can no longer be deleted (#298).
+  Before, an admin could delete their own account and leave the site with
+  nobody able to manage users.
 
 ## 2.7.8 — 2026-12-14
 
