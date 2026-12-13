@@ -66,8 +66,8 @@ final class ImportTest extends TestCase {
                             <uri>http://approved-$token.example.test/</uri>
                             <email>approved@example.test</email>
                             <chyrp:login></chyrp:login>
-                            <chyrp:ip>10.0.2.1</chyrp:ip>
-                            <chyrp:agent>Agent</chyrp:agent>
+                            <chyrp:ip>203.0.113.1</chyrp:ip>
+                            <chyrp:agent>Agent $token</chyrp:agent>
                         </author>
                         <content>Tom &amp;amp; Jerry $token</content>
                         <chyrp:status>approved</chyrp:status>
@@ -102,6 +102,10 @@ final class ImportTest extends TestCase {
             $this->assertCleanResponse($post);
             $this->assertComment($post, "Tom (&|&amp;) Jerry $token", $token, 'January 03, 2020|2020-01-03');
             $this->assertStringNotContainsString("Denied comment $token", $post->body, 'The denied comment is shown to visitors.');
+
+            $export = $this->exported('posts', $id);
+            $this->assertStringContainsString('<chyrp:ip>203.0.113.1</chyrp:ip>', $export, "The imported comment's IP address wasn't kept.");
+            $this->assertStringContainsString("<chyrp:agent>Agent $token</chyrp:agent>", $export, "The imported comment's user agent wasn't kept.");
         } finally {
             $this->deletePost($id);
         }

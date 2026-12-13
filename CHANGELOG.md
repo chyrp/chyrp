@@ -27,6 +27,8 @@
   need Lost Password to set one. MovableType authors who could create
   blogs join the importing administrator's group, so check their
   permissions in MovableType before importing.
+- Comments imported from a Chyrp export keep their IP address and user
+  agent (#347).
 - Posts and pages imported from a Chyrp export keep the date they were
   last edited (#348).
 
