@@ -31,6 +31,8 @@
   agent (#347).
 - Posts and pages imported from a Chyrp export keep the date they were
   last edited (#348).
+- A page imported without edits no longer shows as edited at the time of the
+  import (#356).
 
 ## 2.7.5 — 2026-12-13
 
