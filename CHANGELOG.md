@@ -17,6 +17,14 @@
 - `uploads/` and `includes/caches/` come with an `.htaccess` that stops
   scripts from running there on Apache, including ones put there before
   this release.
+- Audio, Photo and File posts only use files uploaded for them. A user who
+  could write posts was able to name someone else's upload and have it
+  deleted.
+- Posts can no longer be made to look like another type of post or to show
+  another author through hidden form fields.
+- "From URL" uploads only copy from public web addresses. They could be used
+  to make the server fetch pages from its own network, such as a cloud
+  provider's metadata service.
 - Audio, Photo and File posts can no longer be used to delete files outside
   the uploads folder. A user who could write posts was able to make Chyrp
   delete other files on the server, such as its configuration.
