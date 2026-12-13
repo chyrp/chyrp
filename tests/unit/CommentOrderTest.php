@@ -9,23 +9,23 @@ final class CommentOrderTest extends UnitTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        require_once __DIR__."/../src/read_more_stubs.php";
-        self::load("class/Model.php");
-        self::load("class/Modules.php");
-        require_once self::ROOT."/modules/comments/comments.php";
+        require_once __DIR__.'/../src/read_more_stubs.php';
+        self::load('class/Model.php');
+        self::load('class/Modules.php');
+        require_once self::ROOT.'/modules/comments/comments.php';
     }
 
     private function order(array $parents, bool $nested): array
     {
         $rows = [];
         foreach ($parents as $id => $parent)
-            $rows[] = ["id" => $id, "parent_id" => $parent];
+            $rows[] = ['id' => $id, 'parent_id' => $parent];
 
-        $comments = [$rows, "Comment"];
+        $comments = [$rows, 'Comment'];
         \Config::current()->allow_nested_comments = $nested;
         try {
             (new \Comments())->comments_process($comments);
-            return array_column($comments[0], "id");
+            return array_column($comments[0], 'id');
         } finally {
             \Config::current()->allow_nested_comments = false;
         }

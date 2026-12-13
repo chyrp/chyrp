@@ -434,7 +434,7 @@
 
         function __construct($comments) {
             # A reply can be visible even when its parent is hidden.
-            $ids = array_flip(array_column($comments, "id"));
+            $ids = array_flip(array_column($comments, 'id'));
             foreach ($comments as $comment) {
                 if (!isset($ids[$comment['parent_id']]))
                     $this->parents[$comment['id']][] = $comment;

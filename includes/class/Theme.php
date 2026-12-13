@@ -258,7 +258,7 @@
 
             $javascripts = array($config->chyrp_url."/includes/lib/gz.php?file=jquery.js",
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
-                                 $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
+                                 $config->chyrp_url."/includes/javascript.php?".fix(http_build_query($query), true));
             Trigger::current()->filter($javascripts, "scripts");
 
             $javascripts = '<script src="'.

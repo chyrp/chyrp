@@ -9,7 +9,7 @@ final class XmlRpcTest extends TestCase
 {
     private function call(string $method, array $params = []): \SimpleXMLElement
     {
-        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>$method</methodName><params>";
+        $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
         foreach ($params as $param) {
             $value = is_int($param) ? "<int>$param</int>" : "<string>".htmlspecialchars($param)."</string>";
             $xml .= "<param><value>$value</value></param>";
@@ -57,7 +57,7 @@ final class XmlRpcTest extends TestCase
             $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
 
         $title = self::marker("xmlrpc fields");
-        $xml = "<?xml version=\"1.0\"?><!--&pinned=1&--><methodCall><methodName>metaWeblog.newPost</methodName><params>".
+        $xml = '<?xml version="1.0"?><!--&pinned=1&--><methodCall><methodName>metaWeblog.newPost</methodName><params>'.
                "<param><value><string>1</string></value></param>".
                "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
                "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
@@ -84,7 +84,7 @@ final class XmlRpcTest extends TestCase
         $id = $this->createPost(self::marker("pingback"), "Pingback target.");
         $target = $this->guest()->get("/?action=id&id=$id")->header("location");
 
-        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>pingback.ping</methodName><params>".
+        $xml = '<?xml version="1.0"?><methodCall><methodName>pingback.ping</methodName><params>'.
                "<param><value><string>http://127.0.0.1/</string></value></param>".
                "<param><value><string>".htmlspecialchars($target)."</string></value></param></params></methodCall>";
         $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
@@ -106,7 +106,7 @@ final class XmlRpcTest extends TestCase
         $title = self::marker("xmlrpc draft");
         $id = $this->createPost($title, "Someone else's draft.", "draft");
 
-        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.editPost</methodName><params>".
+        $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.editPost</methodName><params>'.
                "<param><value><string>$id</string></value></param>".
                "<param><value><string>chyrp-test-$token</string></value></param>".
                "<param><value><string>$password</string></value></param>".
@@ -133,7 +133,7 @@ final class XmlRpcTest extends TestCase
         $password = bin2hex(random_bytes(8));
         $user = $this->createUser($login, "Admin", false, $password);
 
-        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.getRecentPosts</methodName><params>".
+        $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.getRecentPosts</methodName><params>'.
                "<param><value><string>1</string></value></param>".
                "<param><value><string>$login</string></value></param>".
                "<param><value><string>$password</string></value></param>".

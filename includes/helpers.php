@@ -79,9 +79,6 @@
         if (TESTER)
             exit("ERROR: ".$body);
 
-        if ($title == __("Access Denied"))
-            $_SESSION['redirect_to'] = self_url();
-
         # Display the error.
         if (defined('THEME_DIR') and class_exists("Theme") and Theme::current()->file_exists("pages/error"))
             MainController::current()->display("pages/error",
@@ -1028,6 +1025,26 @@
     }
 
     /**
+     * Function: url_is_under
+     * Checks whether a URL is a given base URL or a page below it.
+     *
+     * Parameters:
+     *     $url - The URL to check.
+     *     $base - The base URL, such as the site's address.
+     *
+     * Returns:
+     *     @true@ if $url equals $base or continues it with "/", "?" or "#".
+     */
+    function url_is_under($url, $base) {
+        $base = rtrim((string) $base, "/");
+        if (!is_string($url) or $base === "" or strncmp($url, $base, strlen($base)) !== 0)
+            return false;
+
+        $next = substr($url, strlen($base), 1);
+        return $next === false or in_array($next, array("", "/", "?", "#"), true);
+    }
+
+    /**
      * Function: camelize
      * Converts a given string to camel-case.
      *
@@ -1539,7 +1556,7 @@
      */
     function is_executable_extension($extension) {
         return is_string($extension) and
-               (bool) preg_match('/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|asa|cer|ashx|asmx|jsp|config|htaccess|htpasswd|ini)$/i', trim($extension));
+               (bool) preg_match("/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|asa|cer|ashx|asmx|jsp|config|htaccess|htpasswd|ini)$/i", trim($extension));
     }
 
     /**

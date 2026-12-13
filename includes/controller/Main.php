@@ -510,9 +510,9 @@
          * Deliver a notification to comply with EU Directive 2002/58 on Privacy and Electronic Communications.
          */
         public function cookies_notification() {
-            if (!isset($_SESSION['cookies_notified']) and Config::current()->cookies_notification) {
+            if (empty($_COOKIE['ChyrpCookiesNotified']) and Config::current()->cookies_notification) {
                 Flash::notice(__("By browsing this website you are agreeing to our use of cookies."));
-                $_SESSION['cookies_notified'] = true;
+                setcookie("ChyrpCookiesNotified", "1", time() + 60 * 60 * 24 * 365, "/");
             }
         }
 
@@ -560,7 +560,7 @@
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, $config->guest_group);
+                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], "", "", "", null, false, $config->guest_group);
                         SQL::current()->update("users", array("id" => $user->id), array("token" => $token));
                         $sent = email($to, $subject, $message, $headers);
 
@@ -625,6 +625,21 @@
         public function login() {
             if (logged_in())
                 error(__("Error"), __("You're already logged in."));
+
+            if (empty($_POST)) {
+                $config = Config::current();
+                $referer = (string) @$_SERVER['HTTP_REFERER'];
+                $local = (url_is_under($referer, $config->url) or url_is_under($referer, $config->chyrp_url));
+
+                foreach (array("login", "logout", "register", "lost_password", "reset_password") as $action)
+                    if (strpos($referer, url($action, $this)) === 0)
+                        $local = false;
+
+                if ($local)
+                    $_SESSION['redirect_to'] = $referer;
+                elseif (strpos($referer, url("login", $this)) !== 0)
+                    unset($_SESSION['redirect_to']);
+            }
 
             if (!empty($_POST)) {
                 fallback($_POST['login']);

@@ -548,7 +548,7 @@ if (!$content_phase) {
 
 $content = require __DIR__."/seed/content.php";
 
-$_SESSION["user_id"] = SQL::current()->select("users", "id", array("group_id" => 1), "id")->fetchColumn();
+$_SESSION['user_id'] = SQL::current()->select("users", "id", array("group_id" => 1), "id")->fetchColumn();
 $visitor = &Visitor::current();
 $visitor = new Visitor();
 

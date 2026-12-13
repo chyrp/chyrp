@@ -32,7 +32,7 @@ final class TemplatesTest extends UnitTestCase
                 if ($file->getExtension() !== "php")
                     continue;
                 $code = file_get_contents($file);
-                foreach (['/function\s+&?\s*(\w+)\s*\(/',             # methods
+                foreach (["/function\s+&?\s*(\w+)\s*\(/",             # methods
                           '/addAlias\(\s*["\'](\w+)["\']/',           # $this->addAlias("markup_text", ...)
                           '/priorities\[\s*["\'](\w+)["\']\s*\]/'] as $pattern)  # Trigger's built-in entries
                     if (preg_match_all($pattern, $code, $m))
