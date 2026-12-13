@@ -227,7 +227,7 @@
                              bio VARCHAR(250) DEFAULT '',
                              website VARCHAR(128) DEFAULT '',
                              avatar VARCHAR(250) DEFAULT '',
-                             approved BOOLEAN DEFAULT 1,
+                             approved BOOLEAN DEFAULT '1',
                              token VARCHAR(40) DEFAULT NULL,
                              group_id INTEGER DEFAULT 0,
                              joined_at DATETIME DEFAULT NULL,
