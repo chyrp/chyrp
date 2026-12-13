@@ -84,7 +84,7 @@
                              array('data'       => $data,
                                    'user_id'    => $user_id,
                                    'updated_at' => datetime()));
-            else
+            elseif (empty(self::$data))
                 $sql->insert('sessions',
                              array('id'         => $id,
                                    'data'       => $data,
