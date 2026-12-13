@@ -13,6 +13,9 @@
   Trackbacks field shows the addresses a post is waiting to send.
 - Scheduled posts go live on sites with the Categorize or Aggregator module
   too. They're now published on any page visit once their time has come.
+- The posts table has an index on status and date, so looking for due
+  scheduled posts on each page visit stays quick. Run `upgrade.php` to add
+  it to an existing site.
 
 ## 2.7.6 — 2026-12-13
 
