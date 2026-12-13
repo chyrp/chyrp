@@ -209,6 +209,29 @@ final class AttachmentTest extends UnitTestCase {
         $this->assertFalse(\Attachment::problem('attachments/report.docx'));
     }
 
+    public function testRefusedUploadsAreDeleted(): void {
+        $kept = self::upload('attachments/kept.html');
+        $html = self::upload('attachments/x.html');
+        $large = self::upload('attachments/large.zip', str_repeat('x', 2048));
+        $fine = self::upload('attachments/fine.zip');
+        $outside = self::$dir.'/secret.html';
+        file_put_contents($outside, 'secret');
+        \Config::current()->attachment_max_size = 0.001;
+
+        $this->assertNotFalse(\Attachment::check('attachments/kept.html'));
+        $this->assertFileExists($kept, 'A file that wasn\'t just uploaded was deleted.');
+
+        $this->assertNotFalse(\Attachment::check('attachments/x.html', true));
+        $this->assertFileDoesNotExist($html, 'An uploaded file of a type that isn\'t allowed was left in uploads.');
+        $this->assertNotFalse(\Attachment::check('attachments/large.zip', true));
+        $this->assertFileDoesNotExist($large, 'An uploaded file that is too large was left in uploads.');
+        $this->assertNotFalse(\Attachment::check('../secret.html', true));
+        $this->assertFileExists($outside);
+
+        $this->assertFalse(\Attachment::check('attachments/fine.zip', true));
+        $this->assertFileExists($fine);
+    }
+
     public function testExtensionsSettingIsParsed(): void {
         $this->assertSame(['zip', 'png', 'pdf', 'gz'], \Attachment::parse_extensions('zip, .PNG pdf php phtml, tar.gz  gz,,zip;x'));
         $this->assertSame([], \Attachment::parse_extensions(['zip']));

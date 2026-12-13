@@ -52,15 +52,16 @@
          *     $path - The file's path relative to the uploads directory.
          *     $entity_type - The entity's model, e.g. "topic".
          *     $entity_id - The entity's ID.
+         *     $uploaded - Was the file just uploaded for this? If so, it is deleted when it can't be attached.
          *
          * Returns:
          *     The new <Attachment>. Shows an error if the file can't be attached.
          *
          * See Also:
-         *     <Attachment.problem>
+         *     <Attachment.check>, <Attachment.upload>
          */
-        static function add($filename, $path, $entity_type, $entity_id) {
-            if ($problem = self::problem($path))
+        static function add($filename, $path, $entity_type, $entity_id, $uploaded = false) {
+            if ($problem = self::check($path, $uploaded))
                 error(__('Error'), $problem);
 
             $sql = SQL::current();
@@ -106,7 +107,7 @@
 
             $path = upload($file, $extensions, 'attachments');
 
-            return self::add(basename($path), $path, $entity_type, $entity_id);
+            return self::add(basename($path), $path, $entity_type, $entity_id, true);
         }
 
         /**
@@ -255,6 +256,28 @@
                 return self::too_large();
 
             return false;
+        }
+
+        /**
+         * Function: check
+         * Says why a file can't be attached, and deletes it if it was just uploaded.
+         *
+         * Parameters:
+         *     $path - The file's path relative to the uploads directory.
+         *     $uploaded - Was the file just uploaded to be attached?
+         *
+         * Returns:
+         *     A message, or @false@ if the file can be attached.
+         *
+         * See Also:
+         *     <Attachment.problem>
+         */
+        static function check($path, $uploaded = false) {
+            $problem = self::problem($path);
+            if ($problem and $uploaded and ($file = self::file($path)))
+                @unlink($file);
+
+            return $problem;
         }
 
         /**
