@@ -1010,9 +1010,10 @@
         extract(parse_url($url), EXTR_SKIP);
 
         if (ini_get("allow_url_fopen")) {
-            $content = @file_get_contents($url);
-            if (!$content or !strpos($http_response_header[0], " 200 OK"))
-                $content = "Server returned a message: $http_response_header[0]";
+            list($content, $headers) = fetch_url($url, stream_context_create(array('http' => array('ignore_errors' => true))));
+            $status = $headers[0] ?? '';
+            if (!$content or !strpos($status, ' 200 OK'))
+                $content = 'Server returned a message: '.$status;
         } elseif (function_exists("curl_init")) {
             $handle = curl_init();
             curl_setopt($handle, CURLOPT_URL, $url);
@@ -1052,6 +1053,29 @@
     }
 
     /**
+     * Function: fetch_url
+     * Reads a URL through PHP's stream wrappers.
+     *
+     * Parameters:
+     *     $url - The URL to read.
+     *     $context - A stream context, or @null@.
+     *
+     * Returns:
+     *     An array of the body (@false@ if the URL couldn't be opened) and the response headers.
+     */
+    function fetch_url($url, $context = null) {
+        $stream = @fopen($url, 'r', false, $context ?? stream_context_create());
+        if (!$stream)
+            return array(false, array());
+
+        $meta = stream_get_meta_data($stream);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+
+        return array($content, (isset($meta['wrapper_data']) and is_array($meta['wrapper_data'])) ? $meta['wrapper_data'] : array());
+    }
+
+    /**
      * Function: get_public_remote
      * Grabs the contents of a public http or https URL, following up to five redirects.
      * Every address must pass <public_address>, and each request goes to the address that was checked.
@@ -1083,11 +1107,10 @@
                                                                        'timeout' => 60,
                                                                        'header' => 'Host: '.$authority),
                                                        'ssl' => array('peer_name' => $host)));
-                $http_response_header = array();
-                $content = @file_get_contents($scheme.'://'.$ip.':'.$port.$path.
-                                              (isset($parts['query']) ? '?'.$parts['query'] : ''), false, $context);
-                $status = preg_match('~^HTTP/\S+\s+(\d+)~', (string) reset($http_response_header), $match) ? (int) $match[1] : 0;
-                foreach ($http_response_header as $header)
+                list($content, $headers) = fetch_url($scheme.'://'.$ip.':'.$port.$path.
+                                                     (isset($parts['query']) ? '?'.$parts['query'] : ''), $context);
+                $status = preg_match('~^HTTP/\S+\s+(\d+)~', (string) reset($headers), $match) ? (int) $match[1] : 0;
+                foreach ($headers as $header)
                     if (preg_match('/^Location:\s*(\S+)/i', $header, $match))
                         $location = $match[1];
             } elseif (function_exists('curl_init')) {
