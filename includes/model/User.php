@@ -57,13 +57,13 @@
                     # Backwards-compatibility:
                     # if their old password is stored as MD5, update
                     # it on authentication to the new hashing scheme.
-                    $check->update(null, self::hashPassword($password));
+                    SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                     return true;
                 } elseif (SQL::current()->adapter == "mysql") {
                     # Some imports might use MySQL password hashing (such as MovableType 3).
                     # Try those too, and update the user if they match.
                     if ($password == $check->password) {
-                        $check->update(null, self::hashPassword($password));
+                        SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                         return true;
                     }
                 }
