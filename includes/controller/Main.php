@@ -573,6 +573,7 @@
 
                         Trigger::current()->call("user_registered", $user);
 
+                        session_regenerate_id(true);
                         $_SESSION['user_id'] = $user->id;
 
                         Flash::notice(__("Registration successful."), "/");
@@ -644,6 +645,7 @@
                 }
 
                 if (!Flash::exists("warning")) {
+                    session_regenerate_id(true);
                     $_SESSION['user_id'] = $user->id;
 
                     if (!isset($redirect)) {
