@@ -556,7 +556,10 @@
                          'colspan', 'rowspan', 'align', 'start', 'width', 'height');
         $addresses = array('href', 'src', 'cite');
 
-        return preg_replace_callback('/<([a-z][a-z0-9]*)((?:"[^"]*"|\'[^\']*\'|[^"\'>])*)>/i', function ($tag) use ($allowed, $addresses) {
+        return preg_replace_callback('/<([a-z][a-z0-9]*)((?:"[^"]*"|\'[^\']*\'|[^"\'>])*)>|<(?=[a-z])/i', function ($tag) use ($allowed, $addresses) {
+            if (!isset($tag[1]))
+                return '&lt;';
+
             preg_match_all('/\G[\s\/]*([^\s=\/>"\']+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>"\']*))?/', $tag[2], $attributes, PREG_SET_ORDER);
 
             $rebuilt = '<'.$tag[1];
