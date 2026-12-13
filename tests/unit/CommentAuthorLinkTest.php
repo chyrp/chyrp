@@ -29,7 +29,7 @@ final class CommentAuthorLinkTest extends UnitTestCase {
     }
 
     public function testOtherSchemesAndMarkupAreDropped(): void {
-        foreach (['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', 'ftp://example.test',
+        foreach (['http://', 'HTTPS://', 'javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', 'ftp://example.test',
                   'http://example.test/" onmouseover="alert(1)', "http://example.test/'x", 'http://example.test/<b>',
                   'http://example.test/a b'] as $url)
             $this->assertSame('', \Comment::website($url), "$url was kept.");
