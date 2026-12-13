@@ -327,6 +327,49 @@ final class UsersTest extends TestCase
         }
     }
 
+    public function testDeletingAGroupDoesntChangeTheDefaultOrGuestGroup(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $login = "chyrptest$token";
+        $password = bin2hex(random_bytes(8));
+        $deleters = $this->createGroup("Chyrp test deleters $token", ["view_site", "delete_group"]);
+        $throwaway = $this->createGroup("Chyrp test throwaway $token", ["view_site"]);
+        $id = $this->createUser($login, "Chyrp test deleters $token", true, $password);
+        $admin = $this->groupId("Admin");
+        $before = [$this->setting("default_group"), $this->setting("guest_group")];
+        try {
+            $deleter = $this->login($login, $password);
+            $response = $deleter->post("/admin/?action=destroy_group", [
+                "id" => (string) $throwaway, "hash" => $this->hash(), "destroy" => "indubitably",
+                "move_group" => $admin, "default_group" => $admin, "guest_group" => $admin,
+            ]);
+            $this->assertSame(302, $response->status, "Deleting an empty group failed.");
+            $this->assertSame($before, [$this->setting("default_group"), $this->setting("guest_group")],
+                              "Deleting a group changed the default or guest group.");
+
+            $response = $deleter->post("/admin/?action=destroy_group", [
+                "id" => (string) $deleters, "hash" => $this->hash(), "destroy" => "indubitably", "move_group" => $admin,
+            ]);
+            $this->assertSame(403, $response->status, "Someone without Edit Users moved a group's members.");
+            $this->assertSame("Chyrp test deleters $token", $this->field($this->exportedUser($login), "group"),
+                              "Deleting their own group moved the user into another group.");
+        } finally {
+            $this->deleteUser($id);
+            $this->deleteGroup($deleters);
+            if ($this->setting("default_group") !== $before[0] or $this->setting("guest_group") !== $before[1])
+                $this->fail("The default or guest group changed; reset them under Settings → Users.");
+        }
+    }
+
+    private function setting(string $name): string
+    {
+        $body = $this->page($this->admin(), "/admin/?action=user_settings")->body;
+        preg_match('~<select name="'.$name.'"[^>]*>(.*?)</select>~s', $body, $select);
+        $this->assertNotEmpty($select, "There's no $name setting.");
+        preg_match('~<option value="(\d+)" selected="selected">~', $select[1], $m);
+        return $m[1] ?? "";
+    }
+
     public function testSavingTheProfileWithoutANewAvatarKeepsIt(): void
     {
         $token = bin2hex(random_bytes(4));
