@@ -2055,7 +2055,7 @@
            $dir .= '/';
 
        if ($handle = opendir($dir)) {
-           while ($obj = readdir($handle)) {
+           while (($obj = readdir($handle)) !== false) {
                if ($obj != '.' && $obj != '..') {
                    if (is_dir($dir.$obj) and !is_link($dir.$obj)) {
                        if (!delete_dir($dir.$obj))
