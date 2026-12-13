@@ -43,6 +43,10 @@
   and the cookie notice remembers that it was shown in its own cookie,
   `ChyrpCookiesNotified`.
 
+### Contributors
+
+Thanks to @babyakd for #305 and #307.
+
 ## 2.7.1 — 2026-12-13
 
 ### Security
