@@ -17,6 +17,8 @@
 
 ### Fixes
 
+- Choosing a new attachment when editing a File post now replaces the old
+  file. Previously only the text changes were saved (#281).
 - Users → Edit User saves the group and "Approved" setting again; it used to
   keep the old group and store the setting in the user's avatar.
 - Deleting a group moves its users to the chosen group; it used to leave them

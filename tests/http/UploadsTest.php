@@ -30,6 +30,53 @@ final class UploadsTest extends TestCase
         $this->page($this->guest(), "/uploads/$token.php", 404);
     }
 
+    public function testEditingAFilePostWithAndWithoutAReplacement(): void
+    {
+        if (!str_contains($this->page($this->admin(), "/admin/?action=write_post")->body, "feather=file"))
+            $this->markTestSkipped("Needs the File feather enabled.");
+
+        $file = tempnam(sys_get_temp_dir(), "chyrp");
+        $title = self::marker("replace file");
+        $token = self::token($title);
+        $now = date("Y-m-d H:i:s");
+        $fields = [
+            "hash" => $this->hash(), "title" => $title, "caption" => "", "status" => "public",
+            "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+        ];
+
+        try {
+            file_put_contents($file, "original");
+            $response = $this->admin()->post("/admin/?action=add_post", $fields + [
+                "feather" => "file", "filename" => new \CURLFile($file, "text/plain", "$token-old.txt"),
+            ]);
+            $this->assertSame(302, $response->status);
+            $id = $this->findId("post", $title);
+            $this->assertSame("original", $this->page($this->guest(), "/uploads/$token-old.txt")->body);
+
+            $fields["id"] = (string) $id;
+            file_put_contents($file, "replacement");
+            $response = $this->admin()->post("/admin/?action=update_post", $fields + [
+                "filename" => new \CURLFile($file, "text/plain", "$token-new.txt"),
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame("replacement", $this->page($this->guest(), "/uploads/$token-new.txt")->body);
+            $this->page($this->guest(), "/uploads/$token-old.txt", 404);
+
+            $fields["caption"] = "Updated caption";
+            $this->assertSame(302, $this->admin()->post("/admin/?action=update_post", $fields)->status);
+            $guest = $this->guest();
+            $view = $guest->follow($guest->get("/?action=id&id=$id"));
+            $this->assertCleanResponse($view);
+            $this->assertStringContainsString("Updated caption", $view->body);
+            $this->assertStringContainsString("$token-new.txt", $view->body);
+            $this->page($this->guest(), "/uploads/$token-new.txt");
+        } finally {
+            unlink($file);
+            if (isset($id))
+                $this->deletePost($id);
+        }
+    }
+
     public function testFromUrlRefusesInternalAddresses(): void
     {
         if (!str_contains($this->page($this->admin(), "/admin/?action=write_post")->body, "feather=file"))

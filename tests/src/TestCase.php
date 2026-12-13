@@ -207,7 +207,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /** Finds the id of a post or page by its title's unique token in the admin's Manage lists. */
-    private function findId(string $type, string $title): int
+    protected function findId(string $type, string $title): int
     {
         $token = self::token($title);
         $list = $this->page($this->admin(), "/admin/?action=manage_{$type}s&query=".urlencode($token));
