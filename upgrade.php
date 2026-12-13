@@ -1214,6 +1214,23 @@
     }
 
     /**
+     * Function: remove_dropbox
+     * Disables and deletes the Dropbox module, whose API was shut down.
+     */
+    function remove_dropbox() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('dropbox', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('dropbox'))),
+                        __('Disabling the Dropbox module...'));
+
+        Config::remove('module_dropbox');
+
+        if (is_dir(MAIN_DIR.'/modules/dropbox'))
+            echo __('Deleting the <code>modules/dropbox</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/dropbox'));
+    }
+
+    /**
      * Function: clean_user_websites
      * Empties users' websites that aren't http or https addresses, and adds http:// to those without a scheme.
      */
@@ -1548,6 +1565,8 @@
         remove_unsafe_thumbnails();
 
         remove_extension_manager();
+
+        remove_dropbox();
 
         fix_session_owners();
 

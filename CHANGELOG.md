@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Removed
+
+- The Dropbox module (#410). Dropbox retired the API it used in 2017, so it
+  couldn't connect or import posts. Run `upgrade.php`: it disables the
+  module, removes its setting and deletes its folder.
+
 ### Fixes
 
 - Fetching a remote address no longer raises a deprecation notice on
