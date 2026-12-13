@@ -608,10 +608,11 @@
                              $comment["ip"],
                              "",
                              $status,
-                             $comment["posted"],
-                             null,
-                             $post,
-                             0);
+                             $post->id,
+                             0,
+                             0,
+                             0,
+                             $comment["posted"]);
             }
         }
 
@@ -626,10 +627,12 @@
                              $comment["comment_ip"],
                              "",
                              ($comment["comment_visible"] ? "approved" : "denied"),
+                             $post->id,
+                             0,
+                             0,
+                             0,
                              $comment["comment_created_on"],
-                             $comment["comment_modified_on"],
-                             $post,
-                             0);
+                             $comment["comment_modified_on"]);
         }
 
         static function view_feed($context) {
