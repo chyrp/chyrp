@@ -121,6 +121,7 @@ This enables every feather and the modules that work without outside services, a
 | `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor) into `includes/lib/`. |
 | `composer test` | Run the HTTP tests against a running site (see below). |
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
+| `composer run style` | Check PHP against [STYLE](STYLE); add `-- --diff=develop` to check only your changes, and `--fix` to fix what can be fixed automatically. CI checks the lines a pull request adds. |
 | `composer run gettext` | Regenerate the translation templates (`locale/en_US.pot`). |
 | `composer run triggers` | Regenerate `triggers_list`, the list of triggers and filters. |
 | `composer run seed` | Fill the site with sample content (see above; run it where the database is reachable, e.g. `ddev composer run seed -- --fresh`). |

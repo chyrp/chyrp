@@ -31,7 +31,7 @@
     "scripts-descriptions": {
         "build": "Copy the packages' runtime code into includes/lib/packages/ (committed).",
         "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them).",
-        "style": "Check Chyrp's PHP for strings that should use single quotes (add -- --diff=develop to check only your changes, -- --fix to fix them).",
+        "style": "Check Chyrp's PHP against STYLE (add -- --diff=develop to check only your changes, -- --fix to fix what can be fixed).",
         "gettext": "Regenerate the locale/en_US.pot translation templates (core, feathers, modules, themes).",
         "triggers": "Regenerate triggers_list, the list of trigger calls and filters in core.",
         "seed": "Fill a development site with sample content (add -- --fresh to delete all content first).",
