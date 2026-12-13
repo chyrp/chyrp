@@ -311,7 +311,7 @@
                 if (is_int($key)) # Full expression
                     $cond = $val;
                 else { # Key => Val expression
-                    if (is_string($val) and strlen($val) and $val[0] == ":")
+                    if (is_string($val) and preg_match('/^:[a-zA-Z0-9_]+$/', $val))
                         $cond = self::safecol($key)." = ".$val;
                     else {
                         if (is_bool($val))
