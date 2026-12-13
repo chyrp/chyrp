@@ -15,6 +15,8 @@
 - Comments can be added on PostgreSQL, and on MySQL servers whose SQL mode
   rejects zero dates (#378).
 - With the Categorize module enabled, pages load on PostgreSQL (#383).
+- The Likes module can be enabled again on PostgreSQL after being disabled
+  (#372).
 
 ## 2.7.7 — 2026-12-13
 

@@ -141,6 +141,10 @@
                                             WHERE (type = 'index'
                                               AND tbl_name = '__likes'
                                               AND name = 'key_post_id_sh_pair')")->fetchObject();
+            elseif ($sql->adapter == 'pgsql')
+                $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM pg_indexes
+                                            WHERE (tablename = '__likes'
+                                              AND indexname = 'key_post_id_sh_pair')")->fetchObject();
             else
                 $constraints = $sql->query("SELECT COUNT(*) AS unique_keys FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
                                             WHERE (TABLE_NAME = '__likes'
