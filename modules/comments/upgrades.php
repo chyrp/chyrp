@@ -10,12 +10,8 @@
     }
 
     function remove_defensio_set_akismet() {
-        if (!Config::check("defensio_api_key"))
-            Config::set("akismet_api_key", null, "Creating akismet_api_key setting...");
-        else {
-            Config::remove("defensio_api_key", " ", "Removing defensio_api_key...");;
-            Config::set("akismet_api_key", " ", "Creating akismet_api_key setting...");
-        }
+        Config::remove('defensio_api_key');
+        Config::fallback('akismet_api_key', null);
     }
 
     function add_comment_parent_id_field() {
@@ -30,8 +26,12 @@
                 test(SQL::current()->query("ALTER TABLE __comments ADD notify INTEGER DEFAULT 0 AFTER parent_id"));
     }
 
+    Config::fallback('default_comment_status', 'denied');
+    Config::fallback('allowed_comment_html', array('strong', 'em', 'blockquote', 'code', 'pre', 'a'));
+    Config::fallback('comments_per_page', 25);
     Config::fallback("auto_reload_comments", 30);
     Config::fallback("enable_reload_comments", false);
+    Config::fallback('allow_nested_comments', false);
 
     remove_signature_add_updated_at();
     remove_defensio_set_akismet();

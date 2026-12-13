@@ -74,6 +74,21 @@
   SQL::$host" and the like for every query, and "Returning a value from a
   constructor" on PHP 8.6) (#319).
 
+### Upgrading
+
+- `upgrade.php` adds every setting a fresh install has, with the install's
+  defaults (#320). Sites upgraded from 2.5 or earlier lacked some, such as
+  `cookies_notification`, and showed "Undefined property: Config::$…"
+  warnings on every page. The Comments upgrader adds
+  `allow_nested_comments` and the module's other settings, and a new
+  reCAPTCHA upgrader adds its keys. Run `upgrade.php` again on a site that
+  was already upgraded to add what's missing.
+- A site old enough to lack the email activation and registration captcha
+  settings gets both switched off, as on a fresh install, rather than on.
+  Turn them on under Settings → Users.
+- The Comments upgrader no longer erases a configured Akismet API key, and
+  removes the obsolete `defensio_api_key` even when it's empty.
+
 ## 2.7.3 — 2026-12-13
 
 ### Security
