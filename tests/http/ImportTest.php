@@ -99,10 +99,7 @@ final class ImportTest extends TestCase {
             $guest = $this->guest();
             $post = $guest->follow($guest->get("/?action=id&id=$id"));
             $this->assertCleanResponse($post);
-            $this->assertStringContainsString("Tom & Jerry $token", $post->body, "The approved comment isn't on the imported post.");
-            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
-                                              "The approved comment's author isn't on the imported post.");
-            $this->assertStringContainsString('January 03, 2020', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertComment($post, "Tom (&|&amp;) Jerry $token", $token, 'January 03, 2020|2020-01-03');
             $this->assertStringNotContainsString("Denied comment $token", $post->body, 'The denied comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
@@ -170,14 +167,19 @@ final class ImportTest extends TestCase {
             $guest = $this->guest();
             $post = $guest->follow($guest->get("/?action=id&id=$id"));
             $this->assertCleanResponse($post);
-            $this->assertStringContainsString("Approved comment $token", $post->body, "The approved comment isn't on the imported post.");
-            $this->assertStringContainsString("<a href=\"http://approved-$token.example.test/\">Approved $token</a>", $post->body,
-                                              "The approved comment's author isn't on the imported post.");
-            $this->assertStringContainsString('May 07, 2019', $post->body, "The approved comment's date wasn't kept.");
+            $this->assertComment($post, "Approved comment $token", $token, 'May 07, 2019|2019-05-07');
             $this->assertStringNotContainsString("Held comment $token", $post->body, 'The unapproved comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
         }
+    }
+
+    /** Checks the approved comment on a post page, whichever theme and text filters (Markdown, SmartyPants) the site uses. */
+    private function assertComment(Response $post, string $text, string $token, string $date): void {
+        $this->assertMatchesRegularExpression("~$text~", $post->body, "The approved comment isn't on the imported post.");
+        $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://approved-$token\\.example\\.test/\"[^>]*>\\s*Approved $token\\s*</a>~", $post->body,
+                                              "The approved comment's author isn't on the imported post.");
+        $this->assertMatchesRegularExpression("~$date~", $post->body, "The approved comment's date wasn't kept.");
     }
 
     private function assertImported(Response $response, string $source): void {
