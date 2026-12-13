@@ -197,11 +197,18 @@
                 return new IXR_Error(403, __("Files of this type can't be uploaded."));
 
             $temp = tempnam(sys_get_temp_dir(), "chyrp");
-            if ($temp === false or file_put_contents($temp, $args[3]['bits']) === false)
+            if ($temp === false)
+                return new IXR_Error(500, __("Failed to write file."));
+
+            register_shutdown_function(function () use ($temp) {
+                if (is_file($temp))
+                    unlink($temp);
+            });
+
+            if (file_put_contents($temp, $args[3]['bits']) === false)
                 return new IXR_Error(500, __("Failed to write file."));
 
             $file = upload(array("name" => $name, "tmp_name" => $temp), $extensions, "", true);
-            @unlink($temp);
             $path = MAIN_DIR.$config->uploads_path.$file;
 
             $url = $config->chyrp_url.$config->uploads_path.str_replace('+', '%20', urlencode($file));
