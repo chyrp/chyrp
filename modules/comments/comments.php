@@ -108,6 +108,8 @@
                              $_POST['notify'],
                              $created_at);
 
+            Comment::notify_approved($comment, $comment->status, $status);
+
             if (isset($_POST['ajax']))
                 exit("{ \"comment_id\": \"".$_POST['id']."\", \"comment_timestamp\": \"".$created_at."\" }");
 
@@ -393,6 +395,7 @@
                         $false_positives[] = $comment;
 
                     $sql->update("comments", array("id" => $comment->id), array("status" => "approved"));
+                    Comment::notify_approved($comment, $comment->status, "approved");
                 }
 
                 Flash::notice(__("Selected comments approved.", "comments"));
