@@ -7,6 +7,29 @@ use Chyrp\Tests\TestCase;
 /** File names of uploads posted to the Audio, File and Photo feathers (needs admin credentials). */
 final class UploadsTest extends TestCase
 {
+    public function testFilePostsRefuseScripts(): void
+    {
+        if (!str_contains($this->page($this->admin(), "/admin/?action=write_post")->body, "feather=file"))
+            $this->markTestSkipped("Needs the File feather enabled.");
+
+        $script = tempnam(sys_get_temp_dir(), "chyrp");
+        file_put_contents($script, "not a script");
+        $token = "chyrp-test-".bin2hex(random_bytes(4));
+        $now = date("Y-m-d H:i:s");
+
+        foreach (["$token.php", "$token.phtml", ".htaccess"] as $name) {
+            $response = $this->admin()->post("/admin/?action=add_post", [
+                "feather" => "file", "hash" => $this->hash(), "title" => self::marker("script upload"),
+                "filename" => new \CURLFile($script, "text/plain", $name), "caption" => "",
+                "status" => "draft", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
+            ]);
+            $this->assertNotSame(302, $response->status, "A File post accepted \"$name\".");
+        }
+        unlink($script);
+
+        $this->page($this->guest(), "/uploads/$token.php", 404);
+    }
+
     public function testPostedFileNameMustStayInsideUploads(): void
     {
         $write = $this->page($this->admin(), "/admin/?action=write_post")->body;

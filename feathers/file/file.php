@@ -4,6 +4,12 @@
     TODO: support upload to subfolder
  */
     class File extends Feathers implements Feather {
+        public $extensions = array("pdf", "txt", "csv", "tsv", "rtf", "md", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+                                   "odt", "ods", "odp", "epub", "zip", "gz", "tar.gz", "tgz", "bz2", "tar.bz2", "7z", "rar",
+                                   "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff",
+                                   "mp3", "m4a", "ogg", "oga", "opus", "wav", "flac", "mp4", "m4v", "webm", "mov",
+                                   "ics", "vcf", "gpx", "kml", "json", "xml");
+
         public function __init() {
             $this->chyrp_config = Config::current();
             $this->setField(array("attr" => "filename",
@@ -78,9 +84,9 @@
         public function submit() {
             if (!isset($_POST['filename'])) {
                 if (isset($_FILES['filename']) and $_FILES['filename']['error'] == 0)
-                    $filename = upload($_FILES['filename']);
+                    $filename = upload($_FILES['filename'], $this->extensions);
                 elseif (!empty($_POST['from_url']))
-                    $filename = upload_from_url($_POST['from_url']);
+                    $filename = upload_from_url($_POST['from_url'], $this->extensions);
                 else
                     error(__("Error"), __("Couldn't upload file."));
             } elseif (is_upload_name($_POST['filename']))
@@ -103,10 +109,10 @@
             if (!isset($_POST['filename']))
                 if (isset($_FILES['file']) and $_FILES['file']['error'] == 0) {
                     $this->delete_file($post);
-                    $filename = upload($_FILES['file']);
+                    $filename = upload($_FILES['file'], $this->extensions);
                 } elseif (!empty($_POST['from_url'])) {
                     $this->delete_file($post);
-                    $filename = upload_from_url($_POST['from_url']);
+                    $filename = upload_from_url($_POST['from_url'], $this->extensions);
                 } else
                     $filename = $post->filename;
             else {
