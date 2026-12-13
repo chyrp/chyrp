@@ -17,7 +17,8 @@
   where they were and copy their website into their bio.
 - Resetting a lost password changes only the password; it used to copy the
   user's website into their bio and their group number into their website.
-- Saving your profile without a new image keeps your avatar (#290).
+- Saving your profile without a new image keeps your avatar (#290), and no
+  longer logs an "Undefined property" warning (#293).
 - Requests with an empty session no longer log "Failed to write session
   data" warnings, and a session that has been emptied no longer keeps its old
   data in the database (#267).
