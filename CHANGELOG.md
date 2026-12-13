@@ -32,7 +32,10 @@
   is now saved as a comment credited to the sending blog's name and
   linked to its URL, and the sender gets the trackback response instead
   of a redirect. A repeated trackback from the same URL is refused, and
-  so is one to a post that visitors can't see, such as a draft.
+  so is one to a post that visitors can't see, such as a draft, or whose
+  comments aren't open. Trackbacks are shown without moderation, whatever
+  the Default Comment Status; to stop them, turn off Enable Trackbacking
+  in Settings → Content.
 
 ## 2.7.5 — 2026-12-13
 
