@@ -1499,7 +1499,8 @@
                             $translate_types["photo"] = "text";
                             $link = fix((string) $post->photo_url[0], true);
                             $values = array("title" => "",
-                                            "body" => '<p><a href="'.$link.'">'.$link.'</a></p>'.fallback($post->photo_caption));
+                                            "body" => (preg_match("~^https?://~i", $link) ? '<p><a href="'.$link.'">'.$link.'</a></p>' : "").
+                                                      fallback($post->photo_caption));
                         }
                         break;
                     case "quote":
