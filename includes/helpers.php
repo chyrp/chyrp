@@ -540,28 +540,44 @@
     }
 
     /**
-     * Function: safe_links
-     * Removes link and source attributes whose address isn't a web or mail
-     * address, such as javascript: links that markup like Markdown can create.
+     * Function: safe_html
+     * Rebuilds the tags in HTML with only the attributes that text markup and
+     * comment HTML need, and only web, mail and relative addresses.
      *
      * Parameters:
-     *     $html - The HTML to clean.
+     *     $html - The HTML to clean, such as a comment after Markdown or Textile.
      *
      * Returns:
-     *     The HTML with only relative, http, https and mailto addresses left.
+     *     The HTML without event handlers, styles or other attributes, and
+     *     without links or sources that use schemes such as javascript:.
      */
-    function safe_links($html) {
-        return preg_replace_callback('/<[a-z][^>]*>/i', function ($tag) {
-            return preg_replace_callback('/\s(?:href|src|action|formaction|xlink:href|background|poster|data)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]*)/i', function ($attribute) {
-                $address = html_entity_decode(trim($attribute[1], '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                $address = preg_replace('/[\x00-\x20\x7f]+/', '', $address);
+    function safe_html($html) {
+        $allowed = array('href', 'src', 'cite', 'alt', 'title', 'id', 'class', 'role', 'lang', 'dir',
+                         'colspan', 'rowspan', 'align', 'start', 'width', 'height');
+        $addresses = array('href', 'src', 'cite');
 
-                if (!preg_match('/^([a-z][a-z0-9+.-]*):/i', $address, $scheme) or
-                    in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
-                    return $attribute[0];
+        return preg_replace_callback('/<([a-z][a-z0-9]*)((?:"[^"]*"|\'[^\']*\'|[^"\'>])*)>/i', function ($tag) use ($allowed, $addresses) {
+            preg_match_all('/\G[\s\/]*([^\s=\/>"\']+)(?:\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>"\']*))?/', $tag[2], $attributes, PREG_SET_ORDER);
 
-                return '';
-            }, $tag[0]);
+            $rebuilt = '<'.$tag[1];
+            $seen = array();
+            foreach ($attributes as $attribute) {
+                $name = strtolower($attribute[1]);
+                if (!in_array($name, $allowed, true) or isset($seen[$name]))
+                    continue;
+
+                $seen[$name] = true;
+                $value = html_entity_decode(trim(isset($attribute[2]) ? $attribute[2] : '', '"\''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+                if (in_array($name, $addresses, true) and
+                    preg_match('/^([a-z][a-z0-9+.-]*):/i', preg_replace('/[\x00-\x20\x7f]+/', '', $value), $scheme) and
+                    !in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true))
+                    continue;
+
+                $rebuilt.= ' '.$name.'="'.fix($value, true, true).'"';
+            }
+
+            return $rebuilt.(preg_match('/\/\s*$/', $tag[2]) ? ' />' : '>');
         }, $html);
     }
 
