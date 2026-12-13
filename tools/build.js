@@ -92,6 +92,18 @@ async function buildPlugins() {
     console.log(`plugins.js: jQuery UI ${version("jquery-ui")}, Migrate ${version("jquery-migrate")}, Form ${version("jquery-form")}`);
 }
 
+// themes/stardust/stylesheets/simple.css: the stock minified Simple.css, which
+// Stardust builds on. Theme stylesheets load alphabetically, so it comes before
+// the theme's own stardust.css.
+function buildSimpleCss() {
+    const css = readFileSync(join(root, "node_modules", "simpledotcss", "simple.min.css"), "utf8");
+    const license = readFileSync(join(root, "node_modules", "simpledotcss", "LICENSE"), "utf8").trim();
+    writeFileSync(join(root, "themes", "stardust", "stylesheets", "simple.css"),
+        `/* Simple.css ${version("simpledotcss")}, https://simplecss.org\n\n${license.replaceAll("*/", "* /")}\n*/\n${css.trim()}\n`);
+    console.log(`stardust/simple.css: Simple.css ${version("simpledotcss")}`);
+}
+
 await buildEditor();
 buildJQuery();
 await buildPlugins();
+buildSimpleCss();
