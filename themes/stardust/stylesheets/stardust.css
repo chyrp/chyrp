@@ -334,10 +334,7 @@ a.comment_edit_link, a.comment_delete_link { float: right; margin-inline-start: 
 .post.photo p, .post.audio p, .post.video p { margin: .4em 0; color: var(--text-light); }
 img.smiley { margin: 0 0 -.3em; }
 
-/* The audio/video player skin is laid out for content-box sizing. */
-.post div.jp-audio, .post div.jp-audio *, .post div.jp-video, .post div.jp-video * { box-sizing: content-box; }
-.post div.jp-audio, .post div.jp-video { max-width: 100%; }
-.post div.jp-audio ul.jp-controls { width: auto; }
+.post audio.audio_player { display: block; width: 100%; max-width: 420px; margin: 0 0 1em; }
 
 /* Pagination and post navigation */
 nav.pagination { margin: 0 0 2rem; }
@@ -441,12 +438,4 @@ body > footer a.atom:hover { background: #eea64a; }
 @media (width <= 760px) {
     body > header h1 { font-size: 2rem; }
     body > header p { font-size: 1.5rem; }
-
-    /* Leave the progress bar room: volume is on the device anyway. */
-    .post div.jp-audio div.jp-volume-bar,
-    .post div.jp-audio a.jp-volume-max { display: none !important; /* jPlayer sets inline display styles */ }
-    .post div.jp-audio div.jp-type-single a.jp-mute,
-    .post div.jp-audio div.jp-type-single a.jp-unmute { right: 20px; }
-    .post div.jp-audio div.jp-type-single div.jp-progress,
-    .post div.jp-audio div.jp-type-single div.jp-time-holder { right: 55px; }
 }
