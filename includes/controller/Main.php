@@ -637,6 +637,8 @@
 
                 if ($local)
                     $_SESSION['redirect_to'] = $referer;
+                elseif (strpos($referer, url("login", $this)) !== 0)
+                    unset($_SESSION['redirect_to']);
             }
 
             if (!empty($_POST)) {
