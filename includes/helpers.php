@@ -731,6 +731,9 @@
     function trackback_send(Post $post, $target) {
         if (empty($target)) return false;
 
+        $address = public_address($target);
+        if ($address === false) return false;
+
         $target = parse_url($target);
         $title = $post->title();
         fallback($title, ucfirst($post->feather)." Post #".$post->id);
@@ -739,7 +742,7 @@
         if (!empty($target["query"])) $target["query"] = "?".$target["query"];
         if (empty($target["port"])) $target["port"] = 80;
 
-        $connect = fsockopen($target["host"], $target["port"]);
+        $connect = fsockopen((strpos($address, ":") !== false) ? "[".$address."]" : $address, $target["port"]);
         if (!$connect) return false;
 
         $config = Config::current();
@@ -770,7 +773,7 @@
      */
     function send_pingbacks($string, Post $post) {
         foreach (grab_urls($string) as $url)
-            if ($ping_url = pingback_url($url)) {
+            if (($ping_url = pingback_url($url)) and public_address($ping_url) !== false) {
                 require_once INCLUDES_DIR."/lib/ixr.php";
 
                 $client = new IXR_Client($ping_url);
@@ -791,15 +794,17 @@
      *     The pingback target, if the URL is pingback-capable.
      */
     function pingback_url($url) {
+        $address = public_address($url);
+        if ($address === false) return false;
+
         extract(parse_url($url), EXTR_SKIP);
-        if (!isset($host)) return false;
 
         $path = (!isset($path)) ? '/' : $path ;
         if (isset($query)) $path.= '?'.$query;
         $port = (isset($port)) ? $port : 80 ;
 
         # Connect
-        $connect = @fsockopen($host, $port, $errno, $errstr, 2);
+        $connect = @fsockopen((strpos($address, ":") !== false) ? "[".$address."]" : $address, $port, $errno, $errstr, 2);
         if (!$connect) return false;
 
         # Send the GET headers
