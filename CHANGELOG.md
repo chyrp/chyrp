@@ -29,6 +29,8 @@
   permissions in MovableType before importing.
 - Comments imported from a Chyrp export keep their IP address and user
   agent (#347).
+- Posts and pages imported from a Chyrp export keep the date they were
+  last edited (#348).
 
 ## 2.7.5 — 2026-12-13
 
