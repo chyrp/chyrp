@@ -177,17 +177,13 @@
         static function add($body, $author, $url, $email, $ip, $agent, $status, $post, $user_id, $parent, $notify, $created_at = null, $updated_at = null) {
             $url = self::website($url);
 
-            $ip = ip2long($ip);
-            if ($ip === false)
-                $ip = 0;
-
             $sql = SQL::current();
             $sql->insert("comments",
                          array("body" => sanitize_html($body),
                                "author" => strip_tags($author),
                                "author_url" => strip_tags($url),
                                "author_email" => strip_tags($email),
-                               "author_ip" => $ip,
+                               'author_ip' => self::address($ip),
                                "author_agent" => $agent,
                                "status" => $status,
                                "post_id" => $post,
@@ -300,6 +296,19 @@
                 $url = 'http://'.$url;
 
             return preg_match('~^https?://[^\s"\'<>]+$~i', $url) ? $url : '';
+        }
+
+        /**
+         * Function: address
+         * Returns the IP address if it is a valid IPv4 or IPv6 address, otherwise an empty string.
+         *
+         * Parameters:
+         *     $ip - The IP address.
+         */
+        static function address($ip) {
+            $ip = filter_var(trim((string) $ip), FILTER_VALIDATE_IP);
+
+            return ($ip === false) ? '' : $ip ;
         }
 
         public function author_link() {

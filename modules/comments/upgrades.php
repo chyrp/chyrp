@@ -26,6 +26,46 @@
                 test(SQL::current()->query("ALTER TABLE __comments ADD notify INTEGER DEFAULT 0 AFTER parent_id"));
     }
 
+    function comment_author_ip_is_number() {
+        $sql = SQL::current();
+
+        if ($sql->adapter == 'mysql')
+            $type = $sql->query("SHOW COLUMNS FROM __comments LIKE 'author_ip'");
+        elseif ($sql->adapter == 'pgsql')
+            $type = $sql->query("SELECT data_type FROM information_schema.columns WHERE table_name = '__comments' AND column_name = 'author_ip'");
+        else
+            return false;
+
+        $type = $type ? $type->fetch() : false;
+
+        return ($type and stripos($type[($sql->adapter == 'mysql') ? 'Type' : 'data_type'], 'int') !== false);
+    }
+
+    function store_comment_author_ip_as_text() {
+        $sql = SQL::current();
+
+        if (comment_author_ip_is_number())
+            echo __('Changing author_ip column of comments table to text...', 'comments').
+                test($sql->query(($sql->adapter == 'pgsql') ?
+                                 "ALTER TABLE __comments ALTER COLUMN author_ip DROP DEFAULT, ALTER COLUMN author_ip TYPE VARCHAR(45) USING author_ip::VARCHAR(45), ALTER COLUMN author_ip SET DEFAULT ''" :
+                                 "ALTER TABLE __comments MODIFY author_ip VARCHAR(45) DEFAULT ''"));
+
+        if (comment_author_ip_is_number())
+            return;
+
+        $converted = null;
+        foreach ($sql->select('comments', array('id', 'author_ip'))->fetchAll() as $comment) {
+            if (!preg_match('/^-?\d+$/', (string) $comment['author_ip']))
+                continue;
+
+            $ip = ($comment['author_ip'] == 0) ? '' : long2ip((int) $comment['author_ip']) ;
+            $converted = ($sql->update('comments', array('id' => $comment['id']), array('author_ip' => $ip)) and $converted !== false);
+        }
+
+        if ($converted !== null)
+            echo __('Converting comment IP addresses to text...', 'comments').test($converted);
+    }
+
     Config::fallback('default_comment_status', 'denied');
     Config::fallback('allowed_comment_html', array('strong', 'em', 'blockquote', 'code', 'pre', 'a'));
     Config::fallback('comments_per_page', 25);
@@ -37,3 +77,4 @@
     remove_defensio_set_akismet();
     add_comment_parent_id_field();
     add_comment_notify_field();
+    store_comment_author_ip_as_text();
