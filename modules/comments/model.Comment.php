@@ -116,6 +116,10 @@
                               $visitor->id,
                               $parent,
                               $notify);
+
+                    if ($type != 'comment')
+                        return;
+
                     error(__("Spam Comment"), __("Your comment has been marked as spam. It has to be reviewed and/or approved by an admin.", "comments"));
                 } else {
                     $comment = self::add($body,
@@ -129,6 +133,9 @@
                                          $visitor->id,
                                          $parent,
                                          $notify);
+
+                    if ($type != 'comment')
+                        return $comment;
 
                     if (isset($_POST['ajax']))
                         exit("{ \"comment_id\": \"".$comment->id."\", \"comment_timestamp\": \"".$comment->created_at."\" }");
@@ -147,6 +154,9 @@
                                      $visitor->id,
                                      $parent,
                                      $notify);
+
+                if ($type != 'comment')
+                    return $comment;
 
                 if (isset($_POST['ajax']))
                     exit("{ \"comment_id\": \"".$comment->id."\", \"comment_timestamp\": \"".$comment->created_at."\" }");
