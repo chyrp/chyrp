@@ -591,7 +591,7 @@ class Twig_Parser
         }
         catch (Twig_SyntaxError $e) {
             if (is_null($e->filename))
-                $e->filename = $this->stream->filename;
+                $e->setFilename($this->stream->filename);
             throw $e;
         }
         if (!is_null($this->extends))

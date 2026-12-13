@@ -147,7 +147,7 @@ class Twig_BaseLoader
         if (is_null($fn))
             $fn = $this->getFilename($name);
 
-        $node = twig_parse(file_get_contents($fn, $name), $name);
+        $node = twig_parse(file_get_contents($fn), $name);
         $node->compile($compiler);
         if ($returnCode)
             return $compiler->getCode();

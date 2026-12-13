@@ -28,12 +28,28 @@ class Twig_SyntaxError extends Twig_Exception
 {
     public $lineno;
     public $filename;
+    public $error;  # The message without the template and line.
 
     public function __construct($message, $lineno, $filename=null)
     {
         parent::__construct($message);
+        $this->error = $message;
         $this->lineno = $lineno;
+        $this->setFilename($filename);
+    }
+
+    /**
+     * Sets the template's name and puts it, with the line, in the message:
+     * "unexpected token in pages/index.twig on line 3".
+     */
+    public function setFilename($filename)
+    {
         $this->filename = $filename;
+        $this->message = $this->error;
+        if (!is_null($filename))
+            $this->message .= ' in ' . $filename;
+        if ($this->lineno)
+            $this->message .= ' on line ' . $this->lineno;
     }
 }
 

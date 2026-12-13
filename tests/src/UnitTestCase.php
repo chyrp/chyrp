@@ -23,6 +23,23 @@ abstract class UnitTestCase extends \PHPUnit\Framework\TestCase
         }
     }
 
+    /**
+     * Loads the template engine (includes/class/Twig/) with stand-ins for the
+     * Chyrp classes it calls at run time (see twig_stubs.php).
+     */
+    protected static function loadTwig(): void
+    {
+        if (!defined("ADMIN"))
+            define("ADMIN", false);
+        require_once __DIR__."/twig_stubs.php";
+
+        # Twig keeps its filter table and current template in globals. Loaded
+        # from inside a method, they would be that method's local variables,
+        # so the file is required here, after declaring them global.
+        global $twig_filters, $twig_current_template;
+        require_once realpath(self::ROOT."/includes/class/Twig.php");
+    }
+
     /** Loads one of Chyrp's class files, e.g. "class/Update.php". */
     protected static function load(string $file): void
     {
