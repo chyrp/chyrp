@@ -1204,8 +1204,8 @@
                                           $user['full_name'],
                                           $user['bio'],
                                           $user['website'],
-                                          null,
-                                          true,
+                                          isset($user['avatar']) ? $user['avatar'] : null,
+                                          isset($user['approved']) ? (bool) $user['approved'] : true,
                                           $group,
                                           $user['joined_at'],
                                           false);
