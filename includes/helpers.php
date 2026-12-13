@@ -937,6 +937,7 @@
                 $handle = curl_init($url);
                 if (!filter_var($host, FILTER_VALIDATE_IP))
                     curl_setopt($handle, CURLOPT_RESOLVE, array($host.":".$port.":".$ip));
+                curl_setopt($handle, CURLOPT_PROXY, "");
                 curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 10);
                 curl_setopt($handle, CURLOPT_TIMEOUT, 60);
