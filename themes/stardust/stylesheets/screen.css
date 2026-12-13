@@ -763,19 +763,11 @@ div.post img,
 div.page img {
     height: auto;
 }
-/* The audio/video player skin is laid out for content-box sizing. */
-div.post div.jp-audio,
-div.post div.jp-audio *,
-div.post div.jp-video,
-div.post div.jp-video * {
-    box-sizing: content-box;
-}
-div.post div.jp-audio,
-div.post div.jp-video {
-    max-width: 100%;
-}
-div.post div.jp-audio ul.jp-controls {
-    width: auto;
+div.post audio.audio_player {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 0 1em;
 }
 
 /* Phones and narrow tablets: one column, sidebar below the content */
@@ -805,18 +797,5 @@ div.post div.jp-audio ul.jp-controls {
     .inline_edit .more_options p {
         float: none;
         width: 100%;
-    }
-    /* Leave the progress bar room: volume is on the device anyway. */
-    div.post div.jp-audio div.jp-volume-bar,
-    div.post div.jp-audio a.jp-volume-max {
-        display: none !important;   /* jPlayer sets inline display styles */
-    }
-    div.post div.jp-audio div.jp-type-single a.jp-mute,
-    div.post div.jp-audio div.jp-type-single a.jp-unmute {
-        right: 20px;
-    }
-    div.post div.jp-audio div.jp-type-single div.jp-progress,
-    div.post div.jp-audio div.jp-type-single div.jp-time-holder {
-        right: 55px;
     }
 }
