@@ -1,0 +1,42 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/** POSTs from other sites are refused; POSTs from this site still work. */
+final class CrossSiteTest extends TestCase {
+    public function testUserControlsRefuseAnotherSite(): void {
+        $token = bin2hex(random_bytes(4));
+        $login = "chyrptest$token";
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, 'Friend', true, $password);
+        try {
+            $client = $this->login($login, $password);
+            $fields = ['email' => "$login@example.test", 'full_name' => '', 'bio' => '', 'website' => '',
+                       'new_password1' => 'changed-by-another-site', 'new_password2' => 'changed-by-another-site'];
+
+            $client->sendHeader('Origin: https://evil.example');
+            $this->assertSame(403, $client->post('/?action=controls', $fields)->status, 'A POST from another site was accepted.');
+
+            $other = $this->guest();
+            $other->get('/?action=login');
+            $this->assertNotSame(302, $other->post('/?action=login', ['login' => $login, 'password' => 'changed-by-another-site', 'submit' => '1'])->status,
+                                 'The password was changed from another site.');
+
+            $client->sendHeader('Origin: '.self::baseUrl());
+            $this->assertSame(302, $client->post('/?action=controls', $fields)->status, 'A POST from this site was refused.');
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
+    public function testAjaxAndLoginRefuseAnotherSite(): void {
+        $client = $this->guest();
+        $client->sendHeader('Origin: https://evil.example');
+        $this->assertSame(403, $client->post('/includes/ajax.php', ['action' => 'delete_post', 'id' => '1'])->status);
+
+        $client->sendHeader('Origin: null');
+        $this->assertSame(403, $client->post('/?action=login', ['login' => 'x', 'password' => 'y', 'submit' => '1'])->status);
+    }
+}
