@@ -75,6 +75,7 @@
             if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
             if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
+            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__("Error"), __("Invalid e-mail address."));
 
             fallback($parent, (int) $_POST['parent_id'], 0);
             fallback($notify, (int) !empty($_POST['notify']));

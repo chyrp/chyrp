@@ -358,7 +358,7 @@
 
         /**
          * Function: recipients
-         * Returns the addresses to notify of a new comment, without blanks, repeats or the comment's own author.
+         * Returns the addresses to notify of a new comment, without blanks, invalid addresses, repeats or the comment's own author.
          *
          * Parameters:
          *     $emails - The addresses of commenters who asked to be notified
@@ -371,7 +371,7 @@
             foreach ($emails as $email) {
                 $key = strtolower(trim($email));
 
-                if (isset($skip[$key]))
+                if (isset($skip[$key]) or !filter_var(trim($email), FILTER_VALIDATE_EMAIL))
                     continue;
 
                 $skip[$key] = true;
