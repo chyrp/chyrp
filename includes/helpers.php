@@ -1366,7 +1366,7 @@
      */
     function is_executable_extension($extension) {
         return is_string($extension) and
-               (bool) preg_match('/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp|htaccess|htpasswd|ini)$/i', trim($extension));
+               (bool) preg_match('/^(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|asa|cer|ashx|asmx|jsp|config|htaccess|htpasswd|ini)$/i', trim($extension));
     }
 
     /**
@@ -1378,10 +1378,10 @@
      *
      * Returns:
      *     @true@ for a plain file name, @false@ for anything with a directory part,
-     *     an empty name, "." or "..", or a value that isn't a string.
+     *     an empty name, a name starting with a dot, or a value that isn't a string.
      */
     function is_upload_name($name) {
-        return is_string($name) and $name !== "" and $name !== "." and $name !== ".." and
+        return is_string($name) and $name !== "" and $name[0] !== "." and
                strpbrk($name, "/\\\0") === false;
     }
 
