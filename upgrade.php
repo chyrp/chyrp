@@ -10,6 +10,9 @@
 
     header("Content-type: text/html; charset=UTF-8");
 
+    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+        exit('Chyrp requires PHP 8.3 or newer. The upgrade cannot continue.');
+
     define('DEBUG',        true);
     define('CHYRP_VERSION', "2.1.2");
     define('CACHE_TWIG',   false);

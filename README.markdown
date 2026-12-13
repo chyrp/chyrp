@@ -10,7 +10,7 @@ What's new in each release is in the [changelog](CHANGELOG.md).
 Requirements
 ============
 
-* **PHP 7.4 or newer.** Chyrp 2.6 is tested on PHP 8.6.
+* **PHP 8.3 or newer.** Chyrp is tested on PHP 8.6.
   * The extension for your database: MySQLi for MySQL/MariaDB, PDO with `pdo_pgsql` for PostgreSQL, or PDO with `pdo_sqlite` for SQLite.
   * The GD extension, for photo thumbnails.
 * **A database:** MySQL or MariaDB, PostgreSQL, or SQLite 3. Every change is tested on MariaDB 11.8 (in its default SQL mode and in a strict one like MySQL 8's), PostgreSQL 19 and SQLite. On MySQL and MariaDB, Chyrp stores text as utf8mb4, so emoji and other 4-byte characters work.
