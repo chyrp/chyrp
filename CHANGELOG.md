@@ -23,11 +23,19 @@
   upload and have it deleted.
 - Hidden form fields can no longer give a post another author, turn it into
   another type of post or set other fields, including in XML-RPC requests.
-- "From URL" uploads, pingbacks, the importers, the aggregator and the
-  Flickr bookmarklet only fetch from public web addresses, and only connect
-  to the address they checked. They could be used to make the server fetch
+- "From URL" uploads, trackbacks, pingbacks, the importers, the aggregator
+  and the Flickr bookmarklet only fetch from or send to public web
+  addresses, and only connect to the address they checked. They could be used to make the server fetch
   pages from its own network, such as a cloud provider's metadata service,
   and pingbacks could do this without logging in.
+- Only administrators (users who can change settings) can import and export.
+  Any user who could write posts was able to export every user's email
+  address and password hash, and to import users, groups and posts under
+  any author.
+- Users who may only edit their own drafts can no longer publish them by
+  editing.
+- Files the importers and the aggregator copy from other sites are limited
+  to images, audio, video and PDF.
 
 ### Fixes
 
@@ -35,6 +43,8 @@
   be saved; it used to be deleted first.
 
 ### Upgrading
+
+- Import and Export need the "Change Settings" permission.
 
 - Importers and the aggregator no longer copy files from addresses on your
   own network, such as an intranet or staging server: those links are left
