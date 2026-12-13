@@ -552,7 +552,10 @@
                         $token   = bin2hex(random_bytes(20));
                         $to      = $_POST['email'];
                         $subject = _f($config->name." Registration Pending");
-                        $message = _f("Hello, ".fix($_POST['login']).".\n\nYou are receiving this message because you recently registered at ".$config->chyrp_url."\nTo complete your registration, go to ".$config->chyrp_url."/?action=validate&login=".urlencode($_POST['login'])."&token=".$token);
+                        $message = _f("Hello, %s.\n\nYou are receiving this message because you recently registered at %s\nTo complete your registration, go to %s",
+                                      array(fix($_POST['login']),
+                                            $config->chyrp_url,
+                                            $config->chyrp_url."/?action=validate&login=".urlencode($_POST['login'])."&token=".$token));
                         $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;

@@ -80,7 +80,7 @@ final class UsersTest extends TestCase
             $password = bin2hex(random_bytes(8));
             $guest = $this->guest();
             $guest->get("/?action=register");
-            $guest->post("/?action=register", ["login" => $login, "email" => "$login@example.test",
+            $guest->post("/?action=register", ["login" => $login, "email" => md5($login)."@example.test",
                                                "password1" => $password, "password2" => $password]);
 
             preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
@@ -91,7 +91,7 @@ final class UsersTest extends TestCase
 
         $ids = [];
         try {
-            $login = "chyrptest".bin2hex(random_bytes(4));
+            $login = "chyrptest+é".bin2hex(random_bytes(4));
             $ids[] = $id = $register($login);
 
             $pending = $exported($login);
@@ -99,14 +99,14 @@ final class UsersTest extends TestCase
             $this->assertStringContainsString("group: ".$names["guest_group"], $pending);
             $this->assertMatchesRegularExpression('~token: "?([0-9a-f]{40})~', $pending, "No token stored for $login.");
             preg_match('~token: "?([0-9a-f]{40})~', $pending, $t);
-            $guessable = sha1($login.$login."@example.test");
+            $guessable = sha1($login.md5($login)."@example.test");
             $this->assertNotSame($guessable, $t[1]);
 
-            $wrong = $this->guest()->get("/?action=validate&login=$login&token=$guessable");
+            $wrong = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=$guessable");
             $this->assertStringContainsString("Invalid token.", $wrong->body);
             $this->assertSame($pending, $exported($login), "A wrong token changed $login.");
 
-            $first = $this->guest()->get("/?action=validate&login=$login&token=".$t[1]);
+            $first = $this->guest()->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
             $this->assertSame(302, $first->status);
             $this->assertStringContainsString("action=login", (string) $first->header("location"));
 
@@ -116,7 +116,7 @@ final class UsersTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $active, "The token can be used again.");
 
             $again = $this->guest();
-            $second = $again->get("/?action=validate&login=$login&token=".$t[1]);
+            $second = $again->get("/?action=validate&login=".rawurlencode($login)."&token=".$t[1]);
             $this->assertSame(302, $second->status);
             $this->assertStringNotContainsString("action=login", (string) $second->header("location"));
             $this->assertStringContainsString("already been activated", $again->get("/")->body);
@@ -127,7 +127,7 @@ final class UsersTest extends TestCase
             preg_match('~token: "?([0-9a-f]{40})~', $exported($other), $t);
             $this->assertNotEmpty($t, "No token stored for $other.");
             $this->assertSame(302, $this->admin()->post("/admin/?action=update_user", [
-                "id" => (string) $otherId, "hash" => $this->hash(), "login" => $other, "email" => "$other@example.test",
+                "id" => (string) $otherId, "hash" => $this->hash(), "login" => $other, "email" => md5($other)."@example.test",
                 "full_name" => "", "bio" => "", "website" => "", "group" => $original["default_group"], "approved" => "on",
             ])->status);
             $this->assertDoesNotMatchRegularExpression('~token: "?[0-9a-f]{40}~', $exported($other),
