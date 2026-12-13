@@ -1,3 +1,10 @@
+/*
+ * Chyrp admin, on top of Pico CSS (includes/lib/pico.css, which loads first).
+ * Pico styles the type, forms, buttons and tables; this file lays out the
+ * admin's frame and styles what's Chyrp's own. Colours come from Pico's
+ * variables where possible, so the light and dark schemes both work.
+ */
+
 /* @group Variables */
 :root {
     --pico-font-size: 100%;
