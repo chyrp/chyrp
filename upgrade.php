@@ -1403,8 +1403,8 @@
 
         // Added in 2.5
         Config::fallback("admin_theme", "default");
-        Config::fallback("email_activation", true);
-        Config::fallback("enable_recaptcha", true);
+        Config::fallback('email_activation', false);
+        Config::fallback('enable_recaptcha', false);
         Config::fallback("enable_wysiwyg", true);
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
