@@ -52,6 +52,22 @@ final class ContentTest extends TestCase
         $this->deletePage($id);
     }
 
+    public function testPageCanBeLeftOutOfThePageList(): void
+    {
+        $title = self::marker("hidden page");
+        $id = $this->createPage($title, "Body of the hidden page.", inList: false);
+
+        $this->assertStringNotContainsString(self::token($title), $this->page($this->guest(), "/")->body,
+                                             "A page left out of the page list is in the front page's page list.");
+
+        $list = $this->page($this->admin(), "/admin/?action=manage_pages");
+        preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
+        $this->assertNotEmpty($m, "The hidden page isn't in Manage Pages.");
+        $this->assertStringContainsString("Body of the hidden page.", $this->page($this->guest(), html_entity_decode($m[1]))->body);
+
+        $this->deletePage($id);
+    }
+
     public function testSearchFindsPost(): void
     {
         $title = self::marker("searchable");
