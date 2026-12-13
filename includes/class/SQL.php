@@ -35,6 +35,42 @@
         # Ignore errors?
         public $silence_errors = false;
 
+        # String: $adapter
+        # The database engine: mysql, sqlite or pgsql.
+        public $adapter;
+
+        # String: $host
+        # The database server.
+        public $host;
+
+        # Integer: $port
+        # The database server's port.
+        public $port;
+
+        # String: $username
+        # The database user.
+        public $username;
+
+        # String: $password
+        # The database user's password.
+        public $password;
+
+        # String: $database
+        # The database name, or the SQLite database file.
+        public $database;
+
+        # String: $prefix
+        # The prefix of the table names.
+        public $prefix;
+
+        # String: $method
+        # The connection method: mysqli or pdo.
+        public $method;
+
+        # Boolean: $connected
+        # Is there a connection to the database?
+        public $connected = false;
+
         /**
          * Function: __construct
          * The class constructor is private so there is only one connection.

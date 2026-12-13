@@ -2337,10 +2337,17 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
+            $gravatar_default = isset($_POST['gravatar_default']) ? $_POST['gravatar_default'] : '' ;
+
+            if (!in_array($gravatar_default, array('', 'mp', 'identicon', 'monsterid', 'wavatar', 'retro', 'robohash', 'blank'), true))
+                $gravatar_default = '';
+
             $config = Config::current();
             $set = array($config->set("can_register", !empty($_POST['can_register'])),
                          $config->set("email_activation", !empty($_POST['email_activation'])),
                          $config->set("enable_recaptcha", !empty($_POST['enable_recaptcha'])),
+                         $config->set('enable_gravatar', !empty($_POST['enable_gravatar'])),
+                         $config->set('gravatar_default', $gravatar_default),
                          $config->set("default_group", $_POST['default_group']),
                          $config->set("guest_group", $_POST['guest_group']));
 

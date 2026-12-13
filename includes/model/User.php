@@ -57,13 +57,13 @@
                     # Backwards-compatibility:
                     # if their old password is stored as MD5, update
                     # it on authentication to the new hashing scheme.
-                    $check->update(null, self::hashPassword($password));
+                    SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                     return true;
                 } elseif (SQL::current()->adapter == "mysql") {
                     # Some imports might use MySQL password hashing (such as MovableType 3).
                     # Try those too, and update the user if they match.
                     if ($password == $check->password) {
-                        $check->update(null, self::hashPassword($password));
+                        SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                         return true;
                     }
                 }
@@ -200,6 +200,14 @@
                          array("id" => $this->id),
                          $new_values);
 
+            if ($new_values['password'] !== $old->password) {
+                $sessions = array('user_id' => $this->id);
+                if (class_exists('Visitor', false) and Visitor::current()->id == $this->id and session_id() !== '')
+                    $sessions['id not'] = session_id();
+
+                $sql->delete('sessions', $sessions);
+            }
+
             $trigger->call("update_user", $this, $old);
         }
 
@@ -279,14 +287,45 @@
             return $hasher->CheckPassword($password, $storedHash);
         }
 
-        public function avatar($size = 80, $tag = false)
-        {
-            if (!empty($this->avatar)) {
-                $config = Config::current();
-                return $config->chyrp_url.'/includes/thumb.php?file=..'.$config->uploads_path.urlencode($this->avatar).'&amp;max_width='.$size;
-            }
+        /**
+         * Function: avatar
+         * Returns the user's own avatar, or their Gravatar if they have none and Gravatar is turned on.
+         *
+         * Parameters:
+         *     $size - The width in pixels.
+         *     $tag - Return an @<img>@ tag instead of the address?
+         *
+         * Returns:
+         *     The address or tag, or an empty string if there is no avatar to show.
+         */
+        public function avatar($size = 80, $tag = false) {
+            $config = Config::current();
+            $size = (int) $size;
+
+            if (!empty($this->avatar))
+                $url = $config->chyrp_url.'/includes/thumb.php?file=..'.$config->uploads_path.urlencode($this->avatar).'&amp;max_width='.$size;
+            elseif ($this->gravatar() !== '')
+                $url = $this->gravatar().'?s='.$size.(empty($config->gravatar_default) ? '' : '&amp;d='.urlencode($config->gravatar_default));
             else
-                return get_gravatar($this->email, $size, 'm', 'g', $tag);
+                return '';
+
+            return $tag ? '<img class="avatar" src="'.$url.'" alt="" />' : $url ;
+        }
+
+        /**
+         * Function: gravatar
+         * Returns the address of the user's Gravatar, without a size or default image.
+         *
+         * Returns:
+         *     The address, or an empty string if Gravatar is turned off or the user has no e-mail.
+         */
+        public function gravatar() {
+            $email = strtolower(trim((string) $this->email));
+
+            if (empty(Config::current()->enable_gravatar) or $email === '')
+                return '';
+
+            return 'https://www.gravatar.com/avatar/'.md5($email);
         }
 
         /**

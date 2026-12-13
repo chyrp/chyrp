@@ -1,0 +1,30 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Attachment Settings" | translate("attachments") }{% endblock %}
+
+{% block content %}
+            <form id="attachment_settings" class="split" action="{% admin "attachment_settings" %}" method="post" accept-charset="utf-8">
+                <fieldset>
+                    <p>
+                        <label for="extensions">${ "Allowed File Types" | translate("attachments") }</label>
+                        <input class="text" type="text" name="extensions" value="${ extensions | escape }" id="extensions" />
+                        <small>${ "File extensions, separated by commas. Types that web servers run as code, such as <code>php</code>, are never allowed." | translate("attachments") }</small>
+                    </p>
+                    <p>
+                        <label for="max_size">${ "Largest File Size" | translate("attachments") }</label>
+                        <input class="text" type="text" name="max_size" value="${ site.attachment_max_size | escape }" size="4" id="max_size" /> MB
+                        <small>${ "This server accepts uploads of at most %s." | translate("attachments") | format(server_max_size | escape) }</small>
+                    </p>
+                    <p>
+                        <label for="delete_with_entity">${ "Clean Up" | translate("attachments") }</label>
+                        <input class="checkbox" type="checkbox" name="delete_with_entity" id="delete_with_entity"${ site.attachment_delete_with_entity | checked } />
+                        ${ "Delete attachments, and their files, when the post, page or other item they're attached to is deleted." | translate("attachments") }
+                    </p>
+                    <p class="buttons">
+                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
+                    </p>
+
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}

@@ -22,6 +22,15 @@ Requirements
             try_files $uri $uri/ /index.php?$args;
         }
 
+    nginx doesn't read `uploads/.htaccess`, so add its rules to the server block too. Use `/blog/uploads/` instead if Chyrp is in a `/blog/` subfolder; the block takes precedence over the location that runs PHP wherever you put it:
+
+        location ^~ /uploads/ {
+            add_header X-Content-Type-Options "nosniff" always;
+            location ~* \.(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp)(\.|$) {
+                deny all;
+            }
+        }
+
 Internet Explorer isn't supported.
 
 Installation
@@ -57,7 +66,7 @@ Extensions add functionality to Chyrp. There are four kinds: *feathers* (post ty
 Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
-* **Modules:** Aggregator, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor, WordPress Post Types Importer and Dropbox. (The Dropbox module no longer works: Dropbox shut down the API it uses.)
+* **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor, WordPress Post Types Importer and Dropbox. (The Dropbox module no longer works: Dropbox shut down the API it uses.)
 * **Theme:** Stardust.
 
 ## Feathers

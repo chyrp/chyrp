@@ -836,4 +836,11 @@ The New Year's Day swim leaves from the harbour steps at eleven. The Thursday sw
 
 Bring a towel, something warm for afterwards and someone to hold your coat. Teo has promised not to photograph anyone who asks him not to, and to photograph everyone else.
 MD
-                                    )));
+                                    )),
+
+             'attachments' => array(array('entity' => 'post', 'key' => 'sourdough-schedule', 'file' => 'sourdough-timings.txt',
+                                          'text' => "Rye sourdough, one loaf\n\nFriday 21:00   feed the starter\nSaturday 09:00 mix the dough\nSaturday 13:00 bake\n"),
+                                    array('entity' => 'post', 'key' => 'coastal-path', 'file' => 'coastal-path-from-the-lookout.png',
+                                          'scene' => 'midday'),
+                                    array('entity' => 'page', 'key' => 'wren-parts', 'file' => 'wren-parts-list.txt',
+                                          'text' => "Wren: parts still to buy\n\n2 bronze rowlocks\n1 pair of oars, 7 ft\n4 m of half-round brass\n")));

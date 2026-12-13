@@ -3,10 +3,27 @@
      * Class: Query
      * Handles a query based on the <SQL.method>.
      */
+    #[\AllowDynamicProperties]
     class Query {
         # Variable: $query
         # Holds the current query.
         public $query;
+
+        # Variable: $sql
+        # The <SQL> instance that runs the query.
+        public $sql;
+
+        # Variable: $db
+        # The database connection of <SQL>.
+        public $db;
+
+        # Array: $params
+        # The parameters of the query.
+        public $params = array();
+
+        # Boolean: $throw_exceptions
+        # Throw exceptions on error?
+        public $throw_exceptions = false;
 
         /**
          * Function: __construct
@@ -81,9 +98,9 @@
                             throw new PDOException;
                     } catch (PDOException $error) {
                         if (!empty($error->errorInfo[1]) and $error->errorInfo[1] == 17)
-                            return new self($sql, $query, $params, $throw_exceptions);
-
-                        return $this->handle($error);
+                            new self($sql, $query, $params, $throw_exceptions);
+                        else
+                            $this->handle($error);
                     }
                     break;
                 case "mysqli":
@@ -104,7 +121,7 @@
                         if (!$this->query = $this->db->query($query))
                             throw new Exception($this->db->error);
                     } catch (Exception $error) {
-                        return $this->handle($error);
+                        $this->handle($error);
                     }
                     break;
             }

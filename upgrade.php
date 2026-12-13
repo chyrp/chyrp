@@ -146,7 +146,7 @@
          *     $message - The message to display with test().
          */
         static function set($setting, $value, $message = null) {
-            if (self::get($setting) == $value) return;
+            if (array_key_exists($setting, Config::$yaml['config']) and Config::$yaml['config'][$setting] == $value) return;
 
             if (!isset($message))
                 $message = _f("Setting %s to %s...", array($setting, normalize(print_r($value, true))));
@@ -196,7 +196,7 @@
          *     $setting - The setting to remove.
          */
         static function remove($setting) {
-            if (!self::check($setting)) return;
+            if (!array_key_exists($setting, Config::$yaml['config'])) return;
 
             unset(Config::$yaml["config"][$setting]);
 
@@ -1211,6 +1211,22 @@
     }
 
     /**
+     * Function: fix_session_owners
+     * Stores the owner of logged-in sessions that were saved without one.
+     */
+    function fix_session_owners() {
+        if (!$sessions = SQL::current()->query("SELECT id, data FROM __sessions WHERE user_id = 0 AND data LIKE '%user_id|%'"))
+            return;
+
+        while ($session = $sessions->fetchObject())
+            if (preg_match('/(?:^|[;}])user_id\|(?:i:(\d+);|s:\d+:"(\d+)";)/', $session->data, $match))
+                echo __('Storing the owner of a session...').
+                     test(SQL::current()->update('sessions',
+                                                 array('id'      => $session->id),
+                                                 array('user_id' => (int) ($match[1] !== '' ? $match[1] : $match[2]))));
+    }
+
+    /**
      * Function: remove_unsafe_thumbnails
      * Removes cached thumbnails that aren't images.
      */
@@ -1388,14 +1404,19 @@
 
         // Added in 2.5
         Config::fallback("admin_theme", "default");
-        Config::fallback("email_activation", true);
-        Config::fallback("enable_recaptcha", true);
+        Config::fallback('email_activation', false);
+        Config::fallback('enable_recaptcha', false);
         Config::fallback("enable_wysiwyg", true);
         Config::fallback("check_updates", true);
         Config::fallback("enable_emoji", true);
+        Config::fallback('cookies_notification', true);
 
         # Added in 2.6
         Config::fallback('default_post_status', 'public');
+
+        # Added in 2.7
+        Config::fallback('enable_gravatar', true);
+        Config::fallback('gravatar_default', 'mp');
 
         Config::remove("rss_posts");
         Config::remove("time_offset");
@@ -1472,6 +1493,21 @@
         remove_unsafe_thumbnails();
 
         remove_extension_manager();
+
+        fix_session_owners();
+
+        Config::fallback('locale', 'en_US');
+        Config::fallback('theme', 'stardust');
+        Config::fallback('posts_per_page', 5);
+        Config::fallback('feed_items', 20);
+        Config::fallback('feed_url', '');
+        Config::fallback('enable_trackbacking', true);
+        Config::fallback('send_pingbacks', false);
+        Config::fallback('can_register', false);
+        Config::fallback('clean_urls', false);
+        Config::fallback('post_url', '(year)/(month)/(day)/(url)/');
+        Config::fallback('enabled_modules', array());
+        Config::fallback('enabled_feathers', array('text'));
 
         # Perform Module/Feather upgrades.
 

@@ -1,0 +1,9 @@
+name: Attachments
+url: http://chyrp.net/
+version: 1.1
+description: Lets other modules attach uploaded files to their content. You choose the file types and the largest size allowed.
+author:
+  name: Alex Suraci
+  url: http://ecks.tc/
+uploader: true
+confirm: Do you want to delete the attachments and their files?

@@ -8,3 +8,8 @@
         Deny from all
     </IfModule>
 </FilesMatch>
+
+# Browsers must use the type the server sends, not guess one from the content.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -191,4 +191,17 @@ final class TwigTest extends UnitTestCase {
         $this->expectException(\Twig_TemplateNotFound::class);
         (new \Twig_Loader(self::$dir, self::$dir))->getTemplate('no-such-template.twig');
     }
+
+    public function testTheGravatarFilterFollowsTheGravatarSettings(): void {
+        \Config::current()->enable_gravatar = true;
+        \Config::current()->gravatar_default = 'identicon';
+        $this->assertSame('https://www.gravatar.com/avatar/'.md5('myemailaddress@example.com').'?s=24&amp;d=identicon&amp;r=g', twig_get_gravatar('myemailaddress@example.com', 24));
+
+        \Config::current()->gravatar_default = '';
+        $this->assertSame('https://www.gravatar.com/avatar/'.md5('myemailaddress@example.com').'?s=24&amp;r=g', twig_get_gravatar('myemailaddress@example.com', 24));
+
+        \Config::current()->enable_gravatar = false;
+        $this->assertSame('', twig_get_gravatar('myemailaddress@example.com', 24));
+        $this->assertSame('', twig_get_gravatar('myemailaddress@example.com', 24, true));
+    }
 }

@@ -1,5 +1,94 @@
 # Changelog
 
+## 2.7.5 — 2026-12-13
+
+### Security
+
+- Uploaded files are served with `X-Content-Type-Options: nosniff` on
+  Apache with mod_headers, so browsers don't treat them as a different type
+  of file than the server says. On nginx, add the `uploads/` location block
+  from the README, which also stops scripts there from running.
+- Changing a password ends the account's other sessions, so anyone else
+  logged in as that user is logged out. This covers User Controls, Edit
+  User and Lost Password links; the session that made the change stays
+  logged in. Run `upgrade.php` so this also covers sessions that were
+  already logged in before the upgrade.
+
+### Attachments
+
+- The Attachments module has a Manage → Attachments page (#334). It lists
+  attachments newest first with their size and what they're attached to,
+  searches file names and types, and deletes through the usual
+  confirmation page. A new Manage Attachments permission controls it;
+  groups that can change settings get it when the module is installed, or
+  when `upgrade.php` runs on a site that already has the module. Its
+  holders can delete any attachment, including ones whose post or page is
+  gone.
+- A Clean Up setting under Settings → Attachments, off by default, deletes
+  attachments and their files when the post, page or other item they're
+  attached to is deleted.
+
+### Gravatar
+
+- Gravatar support is built in (#325). Settings → Users turns it on or off
+  and picks the image Gravatar shows for addresses it doesn't know. It is on,
+  with the mystery-person image, after installing or upgrading.
+- Stardust shows a small avatar next to comments by registered users: their
+  own avatar, or their Gravatar if they have none and Gravatar is on.
+- Themes get `user.gravatar`, the user's Gravatar address
+  (`https://www.gravatar.com/avatar/` and the hash of their e-mail; add
+  `?s=24&d=identicon` or similar), as chyrp.net's Gravatar module gave it. It
+  is empty with Gravatar off. `user.avatar` now follows the setting too: it
+  gives the user's own avatar, else their Gravatar if Gravatar is on, else
+  nothing, and uses https.
+- The `gravatar` filter (`email | gravatar(size)`) uses https too, gives
+  nothing with Gravatar turned off, and uses the default image from
+  Settings → Users (#329).
+
+### Attachments
+
+- New bundled module, Attachments (#324): chyrp.net's model for attaching
+  uploaded files to other content, which its forum and extension directory
+  use. It has no pages of its own: other modules store files with
+  `Attachment::upload()`, and themes show `attachment.thumbnail` and
+  `attachment.delete_link`. `Attachment::add()` still attaches a file that
+  is already in the uploads directory, as before, but now refuses one the
+  settings don't allow and leaves that file in place, so callers that use
+  `upload()` and then `add()` should switch to `Attachment::upload()`.
+- Settings → Attachments sets the file types that can be attached (common
+  images, PDF, text and zip by default) and the largest file size (10 MB by
+  default). Types that web servers run as code are never allowed.
+- Deleting an attachment goes through a confirmation page and needs the
+  security key. The old module deleted on a plain link, which any other site
+  could trigger. Stored paths, thumbnails and deletion stay inside the
+  uploads directory.
+- A site that used chyrp.net's copy can replace `modules/attachments` with
+  this one. Its `attachments` table and files keep working, and the
+  settings start at their defaults: add the other file types it accepted
+  (such as `rar` or `patch`) under Settings → Attachments.
+
+### Fixes
+
+- `upgrade.php` no longer fills its output with deprecation notices from
+  the database classes on PHP 8.2 and later ("Creation of dynamic property
+  SQL::$host" and the like for every query, and "Returning a value from a
+  constructor" on PHP 8.6) (#319).
+
+### Upgrading
+
+- `upgrade.php` adds every setting a fresh install has, with the install's
+  defaults (#320). Sites upgraded from 2.5 or earlier lacked some, such as
+  `cookies_notification`, and showed "Undefined property: Config::$…"
+  warnings on every page. The Comments upgrader adds
+  `allow_nested_comments` and the module's other settings, and a new
+  reCAPTCHA upgrader adds its keys. Run `upgrade.php` again on a site that
+  was already upgraded to add what's missing.
+- A site old enough to lack the email activation and registration captcha
+  settings gets both switched off, as on a fresh install, rather than on.
+  Turn them on under Settings → Users.
+- The Comments upgrader no longer erases a configured Akismet API key, and
+  removes the obsolete `defensio_api_key` even when it's empty.
+
 ## 2.7.4 — 2026-12-13
 
 ### Security
