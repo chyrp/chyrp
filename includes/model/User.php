@@ -57,13 +57,13 @@
                     # Backwards-compatibility:
                     # if their old password is stored as MD5, update
                     # it on authentication to the new hashing scheme.
-                    $check->update(null, self::hashPassword($password));
+                    SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                     return true;
                 } elseif (SQL::current()->adapter == "mysql") {
                     # Some imports might use MySQL password hashing (such as MovableType 3).
                     # Try those too, and update the user if they match.
                     if ($password == $check->password) {
-                        $check->update(null, self::hashPassword($password));
+                        SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
                         return true;
                     }
                 }
@@ -199,6 +199,14 @@
             $sql->update("users",
                          array("id" => $this->id),
                          $new_values);
+
+            if ($new_values['password'] !== $old->password) {
+                $sessions = array('user_id' => $this->id);
+                if (class_exists('Visitor', false) and Visitor::current()->id == $this->id and session_id() !== '')
+                    $sessions['id not'] = session_id();
+
+                $sql->delete('sessions', $sessions);
+            }
 
             $trigger->call("update_user", $this, $old);
         }

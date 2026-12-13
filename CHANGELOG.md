@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+- Changing a password ends the account's other sessions, so anyone else
+  logged in as that user is logged out. This covers User Controls, Edit
+  User and Lost Password links; the session that made the change stays
+  logged in. Run `upgrade.php` so this also covers sessions that were
+  already logged in before the upgrade.
+
 ### Gravatar
 
 - Gravatar support is built in (#325). Settings → Users turns it on or off
