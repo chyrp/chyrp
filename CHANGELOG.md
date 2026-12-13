@@ -17,6 +17,7 @@
 
 ### Fixes
 
+- Stardust indents replies when nested comments are enabled (#268).
 - Choosing a new attachment when editing a File post now replaces the old
   file. Previously only the text changes were saved (#281).
 - Users → Edit User saves the group and "Approved" setting again; it used to
