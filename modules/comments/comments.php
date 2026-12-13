@@ -571,11 +571,11 @@
         }
 
         static function import_wordpress_post($item, $post) {
-            $wordpress = $item->children("http://wordpress.org/export/1.0/");
+            $wordpress = $item->children('http://wordpress.org/export/1.2/');
             if (!isset($wordpress->comment)) return;
 
             foreach ($wordpress->comment as $comment) {
-                $comment = $comment->children("http://wordpress.org/export/1.0/");
+                $comment = $comment->children('http://wordpress.org/export/1.2/');
                 fallback($comment->comment_content, "");
                 fallback($comment->comment_author, "");
                 fallback($comment->comment_author_url, "");
