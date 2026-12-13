@@ -27,6 +27,12 @@
   need Lost Password to set one. MovableType authors who could create
   blogs join the importing administrator's group, so check their
   permissions in MovableType before importing.
+- Trackbacks work again (#323). Every trackback got an error page ("Route
+  was initiated without a Controller") and nothing was saved. A trackback
+  is now saved as a comment credited to the sending blog's name and
+  linked to its URL, and the sender gets the trackback response instead
+  of a redirect. A repeated trackback from the same URL is refused, and
+  so is one to a post that visitors can't see, such as a draft.
 
 ## 2.7.5 — 2026-12-13
 
