@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Chyrp works on PostgreSQL and SQLite again, with every bundled module and
+  feather, and both are now tested on every change alongside MariaDB (#316).
+  The fixes are listed below.
 - Sessions work on SQLite and PostgreSQL (#369). Before, every request
   warned that session data couldn't be read, and logging in didn't stick.
 - The Likes module can be enabled on SQLite (#368). Before, it failed with a
