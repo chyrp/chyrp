@@ -563,6 +563,7 @@
                       $_POST['full_name'],
                       $_POST['bio'],
                       $_POST['website'],
+                      null,
                       isset($_POST['approved']) ? 1 : 0,
                       $_POST['group']);
 

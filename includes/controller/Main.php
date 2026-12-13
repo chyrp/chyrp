@@ -556,7 +556,7 @@
                                    "Reply-To:".$config->email. "\r\n" .
                                    "X-Mailer: PHP/".phpversion() ;
 
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', false, 5);
+                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, 5);
                         $sent = email($to, $subject, $message, $headers);
 
                         if ($sent)
