@@ -328,7 +328,7 @@ final class UsersTest extends TestCase
         }
     }
 
-    public function testLostPasswordChangesOnlyThePassword(): void
+    public function testLostPasswordKeepsThePasswordUntilTheLinkIsFollowed(): void
     {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
@@ -340,21 +340,25 @@ final class UsersTest extends TestCase
 
             $guest = $this->guest();
             $guest->get("/?action=lost_password");
-            $body = $guest->post("/?action=lost_password", ["login" => $login])->body;
-            $sent = str_contains($body, "An e-mail has been sent");
-            $this->assertTrue($sent or str_contains($body, "E-Mail could not be sent"), "The lost password page didn't say what happened.");
+            $response = $guest->post("/?action=lost_password", ["login" => $login]);
+            $this->assertCleanResponse($response);
+            $this->assertTrue(str_contains($response->body, "with a link that sends you a new password") or
+                              str_contains($response->body, "E-Mail could not be sent"),
+                              "The lost password page didn't say what happened.");
+
+            $forged = time()."-".bin2hex(random_bytes(16));
+            $response = $this->guest()->get("/?action=reset_password&login=".urlencode($login)."&token=$forged");
+            $this->assertStringContainsString("invalid or has expired", $response->body, "A made-up reset link was accepted.");
+            $this->assertSame([], $response->phpErrors());
 
             $after = $this->exportedUser($login);
             foreach (["bio", "website", "avatar", "email", "full_name", "group", "approved"] as $name)
-                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Resetting the password changed the user's $name.");
+                $this->assertSame($this->field($before, $name), $this->field($after, $name), "Asking for a new password changed the user's $name.");
 
             $client = $this->guest();
             $client->get("/?action=login");
             $status = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"])->status;
-            if ($sent)
-                $this->assertNotSame(302, $status, "The old password still works after a new one was sent.");
-            else
-                $this->assertSame(302, $status, "The old password stopped working although no email was sent.");
+            $this->assertSame(302, $status, "Asking for a new password changed the password before the emailed link was followed.");
         } finally {
             $this->deleteUser($id);
         }
