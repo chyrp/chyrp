@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Saving a draft, private, scheduled or registered-only post no longer
+  sends trackbacks and pingbacks (#362), which gave its title and an
+  excerpt to the sites it linked to. They're sent when the post becomes
+  public, including when a scheduled post goes live.
+
 ## 2.7.6 — 2026-12-13
 
 ### Security
