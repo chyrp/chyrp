@@ -203,7 +203,10 @@
             $new = new self($comment_id);
 
             Trigger::current()->call("add_comment", $new);
-            self::notify(strip_tags($author), $body, $post);
+
+            if (self::is_shown($status))
+                self::notify(strip_tags($author), $body, $post, strip_tags($email));
+
             return $new;
         }
 
@@ -331,26 +334,83 @@
          *     $author - The new comment author
          *     $body - The new comment message
          *     $post - The new comment post ID
+         *     $email - The new comment author's email address
          */
-        static function notify($author, $body, $post) {
+        static function notify($author, $body, $post, $email = "") {
             $post = new Post($post);
             $emails = SQL::current()->select("comments",
                                              "author_email",
-                                             array("notify" => 1, "post_id" => $post->id))->fetchAll();
+                                             array("notify" => 1,
+                                                   "post_id" => $post->id,
+                                                   "status" => "approved"))->fetchAll();
 
-            $list = array();
-            foreach ($emails as $email)
-                $list[] = $email["author_email"];
+            $list = self::recipients(array_column($emails, "author_email"), $email);
+
+            if (empty($list))
+                return;
 
             $config = Config::current();
 
-            $to = implode(", ", $list);
             $subject = $config->name.__("New Comment");
-            $message = __("There is a new comment at ").$post->url()."\n Poster: ".fix($author)."\n Message: ".fix($body);
+            $message = __("There is a new comment at ").htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
             $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email."\r\n".
                                    "X-Mailer: PHP/".phpversion();
-            $sent = email($to, $subject, $message, $headers);
+
+            foreach ($list as $to)
+                email($to, $subject, $message, $headers);
+        }
+
+        /**
+         * Function: notify_approved
+         * Emails subscribers about a comment that was held back and is now shown.
+         *
+         * Parameters:
+         *     $comment - The <Comment>.
+         *     $old_status - The comment's status before it changed.
+         *     $new_status - The comment's new status.
+         */
+        static function notify_approved($comment, $old_status, $new_status) {
+            if ($comment->no_results or self::is_shown($old_status) or !self::is_shown($new_status))
+                return;
+
+            self::notify($comment->author, $comment->body_unfiltered, $comment->post_id, $comment->author_email);
+        }
+
+        /**
+         * Function: is_shown
+         * Returns whether comments with the given status are shown on the site.
+         *
+         * Parameters:
+         *     $status - A comment status.
+         */
+        static function is_shown($status) {
+            return !in_array($status, array("spam", "denied"));
+        }
+
+        /**
+         * Function: recipients
+         * Returns the addresses to notify of a new comment, without blanks, invalid addresses, repeats or the comment's own author.
+         *
+         * Parameters:
+         *     $emails - The addresses of commenters who asked to be notified
+         *     $author_email - The new comment author's email address
+         */
+        static function recipients($emails, $author_email) {
+            $skip = array(strtolower(trim($author_email)) => true, "" => true);
+            $list = array();
+
+            foreach ($emails as $email) {
+                $key = strtolower(trim($email));
+
+                if (isset($skip[$key]) or !filter_var(trim($email), FILTER_VALIDATE_EMAIL))
+                    continue;
+
+                $skip[$key] = true;
+                $list[] = trim($email);
+            }
+
+            return $list;
         }
 
         # !! DEPRECATED AFTER 2.0 !!

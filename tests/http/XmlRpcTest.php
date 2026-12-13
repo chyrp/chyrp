@@ -127,6 +127,24 @@ final class XmlRpcTest extends TestCase
         $this->assertSame("Draft", trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
     }
 
+    public function testUnapprovedUsersAreRefused(): void
+    {
+        $login = "chyrp-test-".bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser($login, "Admin", false, $password);
+
+        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.getRecentPosts</methodName><params>".
+               "<param><value><string>1</string></value></param>".
+               "<param><value><string>$login</string></value></param>".
+               "<param><value><string>$password</string></value></param>".
+               "<param><value><int>1</int></value></param></params></methodCall>";
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+
+        $this->deleteUser($user);
+        $this->assertStringContainsString("<fault>", $response->body, "An unapproved user was let in over XML-RPC.");
+        $this->assertStringContainsString("active yet", $response->body);
+    }
+
     public function testListMethods(): void
     {
         $methods = array_map("strval", $this->call("system.listMethods")->xpath("//string"));

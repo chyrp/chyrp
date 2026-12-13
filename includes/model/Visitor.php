@@ -16,7 +16,12 @@
          * Checks if a valid user is logged in.
          */
         public function __construct() {
-            if (!empty($_SESSION['user_id']))
+            if (empty($_SESSION['user_id']))
+                return;
+
+            $user = new User($_SESSION['user_id']);
+
+            if (!$user->no_results and $user->approved)
                 parent::__construct($_SESSION['user_id']);
         }
 

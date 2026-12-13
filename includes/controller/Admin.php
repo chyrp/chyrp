@@ -638,7 +638,11 @@
 
             $approved = (isset($_POST['approved'])) ? 1 : 0;
 
-            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, $approved, $_POST['group']);
+            if (!$approved and $user->id == $visitor->id)
+                Flash::warning(__("You can't deactivate your own account."),
+                               "/admin/?action=edit_user&id=".$user->id);
+
+            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
 
             if ($_POST['id'] == $visitor->id)
                 $_SESSION['password'] = $password;
@@ -834,17 +838,47 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $group = new Group($_POST['id']);
-            foreach ($group->users as $user)
-                $user->update($user->login, $user->password, $user->email, $user->full_name, $user->website, $_POST['move_group']);
+            $group = new Group((int) $_POST['id']);
+            if ($group->no_results)
+                error(__("Error"), __("Invalid group specified."));
 
+            $replacement = function($name) use ($group) {
+                if (empty($_POST[$name]) or !is_numeric($_POST[$name]))
+                    error(__("Error"), __("Invalid group specified."));
+
+                $target = new Group((int) $_POST[$name]);
+                if ($target->no_results or $target->id == $group->id)
+                    error(__("Error"), __("Invalid group specified."));
+
+                return $target;
+            };
+
+            $visitor = Visitor::current();
             $config = Config::current();
-            if (!empty($_POST['default_group']))
-                $config->set("default_group", $_POST['default_group']);
-            if (!empty($_POST['guest_group']))
-                $config->set("guest_group", $_POST['guest_group']);
+            $settings = array();
 
-            Group::delete($_POST['id']);
+            foreach (array("default_group", "guest_group") as $setting)
+                if ($config->$setting == $group->id) {
+                    if (!$visitor->group->can("change_settings"))
+                        show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
+
+                    $settings[$setting] = $replacement($setting)->id;
+                }
+
+            $users = $group->users;
+            if (!empty($users)) {
+                if (!$visitor->group->can("edit_user"))
+                    show_403(__("Access Denied"), __("You do not have sufficient privileges to edit users."));
+
+                $move = $replacement("move_group");
+                foreach ($users as $user)
+                    $user->update(null, null, null, null, null, null, null, null, $move->id);
+            }
+
+            foreach ($settings as $setting => $value)
+                $config->set($setting, $value);
+
+            Group::delete($group->id);
 
             Flash::notice(__("Group deleted."), "/admin/?action=manage_groups");
         }

@@ -1,5 +1,77 @@
 # Changelog
 
+## 2.7.1 — 2026-12-13
+
+### Security
+
+- Email confirmation links use a random token that works once. The old link
+  could be worked out from the login and email address, and following it
+  again put the account back into the Member group, un-banning a banned user
+  (#271).
+- Accounts that aren't approved can no longer log in, on the site or over
+  XML-RPC; they see "Your account isn't active yet." Unticking "Approved?"
+  under Users → Edit User now suspends an account and ends its sessions,
+  and registrations awaiting email confirmation can't log in until they
+  confirm. You can't untick it on your own account, and New User ticks it by
+  default (#294).
+- Comment notification emails go to each subscriber separately, so
+  subscribers no longer see each other's addresses. Comments need a valid
+  email address, so one comment can no longer subscribe a list of addresses.
+  Notifications are sent only for comments shown on the site: spam and held
+  comments are no longer emailed straight away, but when an admin approves
+  them.
+- Lost Password emails a link instead of changing the password straight
+  away; following the link sends the new password. The link works once and
+  expires after a day. Anyone could reset any user's password, locking them
+  out until they read the email. Generated passwords now come from a
+  cryptographic random generator.
+- Logging in gives the browser a new session ID, so a session ID planted in
+  the browser beforehand (session fixation) is no longer logged in with it.
+- Deleting a group changes the default or guest group only when the deleted
+  group is one of them, which needs the "Change Settings" permission, and
+  moving its members needs "Edit Users". Someone allowed only to delete
+  groups could make guests, new registrations or themselves administrators.
+  Users who may delete groups but not edit users can now only delete groups
+  that have no members.
+
+### Fixes
+
+- Choosing a new attachment when editing a File post now replaces the old
+  file. Previously only the text changes were saved (#281, fixed by
+  @babyakd in #304).
+- Users → Edit User saves the group and "Approved" setting again; it used to
+  keep the old group and store the setting in the user's avatar.
+- Deleting a group moves its users to the chosen group; it used to leave them
+  where they were and copy their website into their bio.
+- Resetting a lost password changes only the password; it used to copy the
+  user's website into their bio and their group number into their website.
+- Saving your profile without a new image keeps your avatar (#290), and no
+  longer logs an "Undefined property" warning (#293).
+- A new comment only sends a notification email when someone else asked to
+  be notified about the post. It used to call `mail()` with no recipients,
+  which logged "no To addresses specified" on some servers, and it emailed
+  commenters about their own comments (#266).
+- Comment notification emails now link to the right post with clean URLs
+  turned off. The link used to contain `&amp;` instead of `&` (#302, fixed
+  by @babyakd in #303).
+- Requests with an empty session no longer log "Failed to write session
+  data" warnings, and a session that has been emptied no longer keeps its old
+  data in the database (#267).
+
+### Upgrading
+
+- Run `upgrade.php`: it adds a `token` column to the users table.
+  Confirmation links mailed before the upgrade no longer work; approve those
+  accounts under Users, or have them register again.
+- Users who aren't approved can no longer log in. Earlier versions ignored
+  the setting, and New User left it unticked, so check users you added
+  yourself: tick "Approved?" under Users → Edit User for anyone who should
+  keep logging in.
+
+### Contributors
+
+Thanks to @babyakd for #303 and #304, their first contributions to Chyrp.
+
 ## 2.7.0 — 2026-12-13
 
 ### Security

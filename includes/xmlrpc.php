@@ -531,6 +531,9 @@
             else
                 $user = new User(null, array('where' => array('login' => $login)));
 
+            if (!$user->approved)
+                throw new Exception(__("Your account isn't active yet."));
+
             if (!$user->group->can("{$do}_own_post", "{$do}_post", "{$do}_draft", "{$do}_own_draft"))
                 throw new Exception(_f("You don't have permission to %s posts/drafts.", array($do)));
         }

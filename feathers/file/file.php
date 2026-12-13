@@ -102,8 +102,8 @@
         }
 
         public function update($post) {
-            if (isset($_FILES['file']) and $_FILES['file']['error'] == 0) {
-                $filename = upload($_FILES['file'], $this->extensions);
+            if (isset($_FILES['filename']) and $_FILES['filename']['error'] == 0) {
+                $filename = upload($_FILES['filename'], $this->extensions);
                 $this->delete_file($post);
             } elseif (!empty($_POST['from_url'])) {
                 $filename = upload_from_url($_POST['from_url'], $this->extensions) or
