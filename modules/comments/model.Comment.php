@@ -283,10 +283,10 @@
         }
 
         public function author_link() {
-            if ($this->author_url != "") # If a URL is set
-                return '<a href="'.$this->author_url.'">'.$this->author.'</a>';
-            else # If not, just return their name
-                return $this->author;
+            if (!preg_match('~^https?://~i', (string) $this->author_url))
+                return fix($this->author);
+
+            return '<a href="'.fix($this->author_url, true).'">'.fix($this->author).'</a>';
         }
 
         static function user_can($post) {
