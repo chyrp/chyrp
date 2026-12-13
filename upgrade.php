@@ -1361,7 +1361,8 @@
 <?php
     $key_given = (isset($_POST['upgrade'], $_POST['key']) and is_string($_POST['key']));
     $authorized = (!Config::check('secure_hashkey') or
-                   ($key_given and Config::get('secure_hashkey') !== '' and hash_equals((string) Config::get('secure_hashkey'), trim($_POST['key']))));
+                   ($key_given and is_string(Config::get('secure_hashkey')) and Config::get('secure_hashkey') !== '' and
+                    hash_equals(Config::get('secure_hashkey'), trim($_POST['key']))));
 ?>
 <?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
             <pre class="pane"><?php
