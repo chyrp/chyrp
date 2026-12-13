@@ -191,6 +191,8 @@
                              updated_at DATETIME DEFAULT NULL
                          ) DEFAULT CHARSET=utf8");
 
+            add_posts_status_index();
+
             # Post attributes table.
             $sql->query("CREATE TABLE IF NOT EXISTS __post_attributes (
                              post_id INTEGER NOT NULL ,

@@ -580,6 +580,28 @@
     }
 
     /**
+     * Function: add_posts_status_index
+     * Adds the index that finds scheduled posts that are due, unless it's there already.
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
+     */
+    function add_posts_status_index() {
+        $sql = SQL::current();
+        $name = $sql->prefix.'posts_status_created_at';
+
+        if ($sql->adapter == 'mysql') {
+            $found = $sql->query('SHOW INDEX FROM __posts WHERE Key_name = :name', array(':name' => $name));
+            if ($found and $found->fetch())
+                return null;
+
+            return (bool) $sql->query('CREATE INDEX '.$name.' ON __posts (status, created_at)');
+        }
+
+        return (bool) $sql->query('CREATE INDEX IF NOT EXISTS '.$name.' ON __posts (status, created_at)');
+    }
+
+    /**
      * Function: pingback_source
      * Returns a pingback's source address with http:// added when it has no scheme, or @false@ unless it is an
      * http or https address with a host.
