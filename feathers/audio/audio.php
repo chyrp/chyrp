@@ -30,11 +30,11 @@
             $this->respondTo("feed_item", "enclose_audio");
             $this->respondTo("filter_post", "filter_post");
             $this->respondTo("post_options", "add_option");
-            $this->respondTo("scripts", "add_jplayer_script");
+            $this->respondTo("scripts", "add_player_script");
         }
 
-        public function add_jplayer_script($scripts) {
-            $scripts[] = Config::current()->chyrp_url."/feathers/audio/jplayer/jquery.jplayer.js";
+        public function add_player_script($scripts) {
+            $scripts[] = Config::current()->chyrp_url."/feathers/audio/audio.js";
             return $scripts;
         }
 
@@ -119,27 +119,6 @@
             }
         }
 
-        public function audio_ext($filename) {
-            $file_split = explode(".", $filename);
-            $audio_type = strtolower(end($file_split));
-            switch($audio_type) {
-                case "mp3":
-                    return "mp3";
-                case "m4a":
-                    return "m4a";
-                case "mp4":
-                    return "m4a";
-                case "oga":
-                    return "oga";
-                case "ogg":
-                    return "oga";
-                case "webm":
-                    return "webma";
-                default:
-                    return "application/octet-stream";
-            }
-        }
-
         public function enclose_audio($post) {
             if ($post->feather != "audio" or !file_exists(uploaded($post->filename, false)))
                 return;
@@ -149,78 +128,23 @@
             echo '          <link rel="enclosure" href="'.uploaded($post->filename).'" type="'.$this->audio_type($post->filename).'" title="'.truncate(strip_tags($post->description)).'" length="'.$length.'" />'."\n";
         }
 
-        public function audio_player($filename, $params = array(), $post) {
-            $vars = "";
-            foreach ($params as $name => $val)
-                $vars.= "&amp;".$name."=".$val;
+        /**
+         * Function: audio_player
+         * Returns the browser's own audio player for an uploaded file, with a
+         * download link for browsers that can't play its format.
+         *
+         * Parameters:
+         *     $filename - The uploaded file.
+         *     $params - Unused; kept for compatibility.
+         *     $post - The post (unused; kept for compatibility).
+         */
+        public function audio_player($filename, $params = array(), $post = null) {
+            $url = fix(uploaded($filename), true);
 
-            $config = Config::current();
-
-            $player = "\n\t".'<div id="jquery_jplayer_'.$post->id.'" class="jp-jplayer"></div>';
-            $player.= "\n\t".'<div id="jp_container_'.$post->id.'" class="jp-audio">';
-            $player.= "\n\t\t".'<div class="jp-type-single">';
-            $player.= "\n\t\t\t".'<div class="jp-gui jp-interface" style="display:none;">';
-            $player.= "\n\t\t\t\t".'<ul class="jp-controls">';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-play" tabindex="1">play</a></li>';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-pause" tabindex="1">pause</a></li>';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-stop" tabindex="1">stop</a></li>';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-mute" tabindex="1" title="mute">mute</a></li>';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-unmute" tabindex="1" title="unmute">unmute</a></li>';
-            $player.= "\n\t\t\t\t\t".'<li><a href="javascript:;" class="jp-volume-max" tabindex="1" title="max volume">max volume</a></li>';
-            $player.= "\n\t\t\t\t".'</ul>';
-            $player.= "\n\t\t\t\t".'<div class="jp-progress">';
-            $player.= "\n\t\t\t\t\t".'<div class="jp-seek-bar">';
-            $player.= "\n\t\t\t\t\t\t".'<div class="jp-play-bar"></div>';
-            $player.= "\n\t\t\t\t\t".'</div>';
-            $player.= "\n\t\t\t\t".'</div>';
-            $player.= "\n\t\t\t\t".'<div class="jp-volume-bar">';
-            $player.= "\n\t\t\t\t\t".'<div class="jp-volume-bar-value"></div>';
-            $player.= "\n\t\t\t\t".'</div>';
-            $player.= "\n\t\t\t\t".'<div class="jp-time-holder">';
-            $player.= "\n\t\t\t\t\t".'<div class="jp-current-time"></div>';
-            $player.= "\n\t\t\t\t\t".'<div class="jp-duration"></div>';
-            $player.= "\n\t\t\t\t\t".'<ul class="jp-toggles">';
-            $player.= "\n\t\t\t\t\t\t".'<li><a href="javascript:;" class="jp-repeat" tabindex="1" title="repeat">repeat</a></li>';
-            $player.= "\n\t\t\t\t\t\t".'<li><a href="javascript:;" class="jp-repeat-off" tabindex="1" title="repeat off">repeat off</a></li>';
-            $player.= "\n\t\t\t\t\t".'</ul>';
-            $player.= "\n\t\t\t\t".'</div>';
-            $player.= "\n\t\t\t".'</div>';
-            $player.= "\n\t\t\t".'<div class="jp-no-solution">';
-            $player.= "\n\t\t\t\t".'<span>Update Required</span>';
-            $player.= "\n\t\t\t\t".'To play the media you will need to either update your browser to a recent version or update your <a href="http://get.adobe.com/flashplayer/" target="_blank">Flash plugin</a>.';
-            $player.= "\n\t\t\t".'</div>';
-            $player.= "\n\t\t\t".'<noscript>';
-            $player.= "\n\t\t\t\t".'<div class="jp-no-solution" style="display:block;">';
-            $player.= "\n\t\t\t\t\t".'<span>JavaScript Required</span>';
-            $player.= "\n\t\t\t\t\t".'To play <a href="'.uploaded($post->filename).'" type="'.$this->audio_type($post->filename).'">'.truncate(strip_tags($post->description)).'</a> you must enable JavaScript.';
-            $player.= "\n\t\t\t\t".'</div>';
-            $player.= "\n\t\t\t".'</noscript>';
-            $player.= "\n\t\t".'</div>';
-            $player.= "\n\t".'</div>';
-
-            if (!file_exists(THEME_DIR."/stylesheets/jplayer.css"))
-                $player.= "\n\t".'<link href="'.$config->chyrp_url.'/feathers/audio/skin/blue.monday.hd/jplayer.blue.monday.hd.css" rel="stylesheet" type="text/css" />';
-
-            $player.= "\n\t".'<script>';
-            $player.= "\n\t".'$(function(){';
-            $player.= "\n\t\t".'$("#jquery_jplayer_'.$post->id.'").jPlayer({';
-            $player.= "\n\t\t\t".'ready: function() {';
-            $player.= "\n\t\t\t\t".'$(this).jPlayer("setMedia", {';
-            $player.= "\n\t\t\t\t\t".$this->audio_ext($post->filename).': "'.$config->chyrp_url.$config->uploads_path.$filename.'"';
-            $player.= "\n\t\t\t\t".'});';
-            $player.= "\n\t\t\t".'},';
-            $player.= "\n\t\t\t".'play: function() {';
-            $player.= "\n\t\t\t\t".'$(this).jPlayer("pauseOthers");';
-            $player.= "\n\t\t\t".'},';
-            $player.= "\n\t\t\t".'swfPath: "'.$config->chyrp_url.'/feathers/audio/jplayer/",';
-            $player.= "\n\t\t\t".'supplied: "'.$this->audio_ext($post->filename).'",';
-            $player.= "\n\t\t\t".'wmode:"window",';
-            $player.= "\n\t\t\t".'solution: "html,flash",';
-            $player.= "\n\t\t\t".'cssSelectorAncestor: "#jp_container_'.$post->id.'",';
-            $player.= "\n\t\t\t".'preload: "auto"';
-            $player.= "\n\t\t".'});';
-            $player.= "\n\t".'});';
-            $player.= "\n\t".'</script>'."\n";
+            $player = "\n\t".'<audio class="audio_player" controls preload="metadata">';
+            $player.= "\n\t\t".'<source src="'.$url.'" type="'.$this->audio_type($filename).'" />';
+            $player.= "\n\t\t".'<a href="'.$url.'">'.__("Download the audio file", "audio").'</a>';
+            $player.= "\n\t".'</audio>'."\n";
 
             return $player;
         }
