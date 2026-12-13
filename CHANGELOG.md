@@ -9,6 +9,12 @@
   again put the account back into the Member group, un-banning a banned user
   (#271).
 
+### Fixes
+
+- Requests with an empty session no longer log "Failed to write session
+  data" warnings, and a session that has been emptied no longer keeps its old
+  data in the database (#267).
+
 ### Upgrading
 
 - Run `upgrade.php`: it adds a `token` column to the users table.
