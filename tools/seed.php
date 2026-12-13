@@ -2,12 +2,12 @@
 /*
  * Fills a local development site with sample content from tools/seed/content.php:
  * every feather, the modules that work without outside services, pages, users,
- * categories, tags, comments and likes. For development only; never run it
+ * categories, tags, comments, likes and attachments. For development only; never run it
  * against a live site.
  *
  *   php tools/seed.php            Refuses if the site already has posts.
  *   php tools/seed.php --fresh    Deletes all posts, pages, comments, likes,
- *                                 categories and sample users first.
+ *                                 categories, attachments and sample users first.
  *
  * With DDEV: ddev exec php tools/seed.php --fresh
  * The sample users (mara, teo, june, pieter) log in with SEED_PASSWORD.
@@ -16,14 +16,14 @@
 const SEED_PASSWORD = 'port-ellery';
 
 const SEED_MODULES = array('markdown', 'smartypants', 'tags', 'categorize', 'comments', 'likes',
-                           'paging', 'read_more', 'submission', 'theme_editor');
+                           'paging', 'read_more', 'submission', 'theme_editor', 'attachments');
 
 const SEED_CONFLICTS = array('textilize');
 
 const SEED_AUTHOR_DENIED = array('add_group', 'edit_group', 'delete_group', 'add_user', 'edit_user', 'delete_user',
                                  'change_settings', 'toggle_extensions', 'edit_post', 'delete_post', 'edit_draft',
                                  'delete_draft', 'add_page', 'edit_page', 'delete_page', 'edit_comment',
-                                 'delete_comment', 'manage_categorize');
+                                 'delete_comment', 'manage_categorize', 'manage_attachments');
 
 if (PHP_SAPI != 'cli')
     exit("Run this from the command line.\n");
@@ -108,7 +108,7 @@ function setup($fresh) {
     if (!$fresh)
         return;
 
-    foreach (array('posts', 'post_attributes', 'pages', 'comments', 'likes', 'categorize') as $table)
+    foreach (array('posts', 'post_attributes', 'pages', 'comments', 'likes', 'categorize', 'attachments') as $table)
         if (table_exists($table))
             $sql->query('DELETE FROM __'.$table);
 
@@ -122,10 +122,10 @@ function setup($fresh) {
         $sql->delete('groups', array('id' => $author));
     }
 
-    foreach (glob(MAIN_DIR.$config->uploads_path.'seed-*') as $file)
+    foreach (array_merge(glob(MAIN_DIR.$config->uploads_path.'seed-*'), glob(MAIN_DIR.$config->uploads_path.'attachments/seed-*')) as $file)
         unlink($file);
 
-    say('Deleted the existing posts, pages, comments, likes, categories and sample users.');
+    say('Deleted the existing posts, pages, comments, likes, categories, attachments and sample users.');
 }
 
 function author_group() {
@@ -206,6 +206,25 @@ function seed_media() {
     $uploads = MAIN_DIR.Config::current()->uploads_path;
     foreach (glob(__DIR__.'/seed/media/*') as $file)
         copy($file, $uploads.'seed-'.basename($file));
+}
+
+function seed_attachments($attachments, $pages, $posts) {
+    $dir = MAIN_DIR.Config::current()->uploads_path.'attachments';
+    if (!is_dir($dir))
+        mkdir($dir, 0777, true);
+
+    foreach ($attachments as $attachment) {
+        $path = 'attachments/seed-'.$attachment['file'];
+        if (isset($attachment['scene']))
+            generate_image($dir.'/seed-'.$attachment['file'], $attachment['scene'], crc32($attachment['file']));
+        else
+            file_put_contents($dir.'/seed-'.$attachment['file'], $attachment['text']);
+
+        $entity = ($attachment['entity'] == 'page') ? $pages[$attachment['key']] : $posts[$attachment['key']];
+        Attachment::add($attachment['file'], $path, $attachment['entity'], $entity->id);
+    }
+
+    return count($attachments);
 }
 
 function blend($a, $b, $t) {
@@ -563,9 +582,10 @@ $pages = seed_pages($content['pages'], $users);
 seed_media();
 list($posts, $comments) = seed_posts($content['posts'], $users, $categories);
 resolve_links($pages, $posts);
+$attachments = seed_attachments($content['attachments'], $pages, $posts);
 
 $likes = SQL::current()->count('likes');
-say(sprintf('Added %d users, %d categories, %d pages, %d posts, %d comments and %d likes.',
+say(sprintf('Added %d users, %d categories, %d pages, %d posts, %d comments, %d likes and %d attachments.',
             count($content['users']), count($content['categories']), count($content['pages']),
-            count($content['posts']), $comments, $likes));
+            count($content['posts']), $comments, $likes, $attachments));
 say('Sample users: '.implode(', ', array_keys($content['users'])).', with the password in tools/seed.php.');
