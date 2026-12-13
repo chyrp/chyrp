@@ -161,6 +161,17 @@ function closing($tokens, $i) {
     return null;
 }
 
+function opening($tokens, $i) {
+    $depth = 0;
+    for (; $i >= 0; $i--) {
+        if (closes($tokens[$i]['type']))
+            $depth++;
+        elseif (opens($tokens[$i]['type']) and --$depth === 0)
+            return $i;
+    }
+    return null;
+}
+
 function starts_line($tokens, $i) {
     return $i > 0 and $tokens[$i - 1]['type'] === T_WHITESPACE and strpos($tokens[$i - 1]['text'], "\n") !== false;
 }
@@ -183,7 +194,8 @@ function block($tokens, $i) {
     $depth = 0;
     for ($k = $j + 1; $k < $end; $k++) {
         $type = $tokens[$k]['type'];
-        if ($depth === 0 and in_array($type, array('{', T_IF, T_FOREACH, T_FOR, T_WHILE, T_DO, T_SWITCH, T_TRY), true))
+        if (in_array($type, array(T_INLINE_HTML, T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG, T_COMMENT, T_DOC_COMMENT), true) or
+            ($depth === 0 and in_array($type, array('{', T_IF, T_FOREACH, T_FOR, T_WHILE, T_DO, T_SWITCH, T_TRY), true)))
             return array($j, $end, false);
         if (opens($type))
             $depth++;
@@ -312,7 +324,8 @@ function problems($source, $rules) {
         }
 
         if (isset($check['shortcuts']) and in_array($type, array(T_FOREACH, T_FOR, T_WHILE), true) and
-            !($type === T_WHILE and ($p = previous_code($tokens, $i)) !== null and $tokens[$p]['type'] === '}') and
+            !($type === T_WHILE and ($p = previous_code($tokens, $i)) !== null and $tokens[$p]['type'] === '}' and
+              ($o = opening($tokens, $p)) !== null and ($d = previous_code($tokens, $o)) !== null and $tokens[$d]['type'] === T_DO) and
             ($b = block($tokens, $i)) !== null and $b[2])
             $found[] = array($tokens[$b[0]]['line'], 'shortcuts', null, null);
     }
