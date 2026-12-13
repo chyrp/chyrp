@@ -83,6 +83,30 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
+    /** Uploads a file with XML-RPC's metaWeblog.newMediaObject and returns the parsed response (faults included). */
+    protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement
+    {
+        $login = getenv("CHYRP_TEST_LOGIN");
+        $password = getenv("CHYRP_TEST_PASSWORD");
+        if (!$login or $password === false)
+            $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
+
+        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>".
+               "<param><value><string>1</string></value></param>".
+               "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
+               "<param><value><string>".htmlspecialchars($password)."</string></value></param>".
+               "<param><value><struct>".
+               "<member><name>name</name><value><string>".htmlspecialchars($name)."</string></value></member>".
+               "<member><name>bits</name><value><base64>".base64_encode($bits)."</base64></value></member>".
+               "</struct></value></param></params></methodCall>";
+
+        $response = $this->guest()->postRaw("/includes/xmlrpc.php", $xml, "text/xml");
+        $this->assertSame(200, $response->status);
+        $parsed = @simplexml_load_string($response->body);
+        $this->assertNotFalse($parsed, "Not an XML-RPC response: ".substr($response->body, 0, 200));
+        return $parsed;
+    }
+
     /** Creates a text post as the admin and returns its id. */
     protected function createPost(string $title, string $body, string $status = "public"): int
     {
