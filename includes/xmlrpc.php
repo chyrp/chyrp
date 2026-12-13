@@ -293,10 +293,6 @@
 
             $trigger->call('metaWeblog_newPost', $args[3], $post);
 
-            # Send any and all pingbacks to URLs in the body
-            if (Config::current()->send_pingbacks and $post->status == 'public')
-                send_pingbacks($args[3]['description'], $post);
-
             return $post->id;
         }
 
