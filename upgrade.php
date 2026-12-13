@@ -1211,6 +1211,20 @@
     }
 
     /**
+     * Function: clean_user_websites
+     * Empties users' websites that aren't http or https addresses, and adds http:// to those without a scheme.
+     */
+    function clean_user_websites() {
+        if (!$users = SQL::current()->query("SELECT id, website FROM __users WHERE website != ''"))
+            return;
+
+        while ($user = $users->fetchObject())
+            if (($website = web_address($user->website)) !== $user->website)
+                echo _f('Cleaning the website of user %d...', array($user->id)).
+                     test(SQL::current()->update('users', array('id' => $user->id), array('website' => $website)));
+    }
+
+    /**
      * Function: fix_session_owners
      * Stores the owner of logged-in sessions that were saved without one.
      */
@@ -1495,6 +1509,8 @@
         remove_extension_manager();
 
         fix_session_owners();
+
+        clean_user_websites();
 
         Config::fallback('locale', 'en_US');
         Config::fallback('theme', 'stardust');

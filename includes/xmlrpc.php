@@ -92,7 +92,7 @@
                                                                  str_replace(rtrim($config->url, "/"), "/", $linked_to),
                                                                  true);
 
-            if (!$post)
+            if (!$post or $post->no_results or $post->status != 'public')
                 return new IXR_Error(33, __("I can't find a post from that URL."));
 
             # Wait for the "from" server to publish
@@ -139,7 +139,9 @@
 
             $excerpt = "[...] ".trim(normalize($excerpt))." [...]";
 
-            Trigger::current()->call("pingback", $post, $linked_to, $linked_from, $title, $excerpt);
+            $received = Trigger::current()->call('pingback', $post, $linked_to, $linked_from, $title, $excerpt);
+            if ($received instanceof IXR_Error)
+                return $received;
 
             return _f("Pingback from %s to %s registered!", array($linked_from, $linked_to));
         }

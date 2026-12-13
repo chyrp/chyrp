@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Security
+
+- On MySQL and MariaDB, a user's stored password hash no longer works as
+  their password. Anyone who had the hashes, for example from a backup or
+  an export, could log in as any user that way. Passwords stored in plain
+  text, which only that check accepted, no longer work either; those users
+  can set a new one with Lost Password.
+- A user's website is kept only as an `http` or `https` address, and admin
+  pages escape it. A registered user could save a website that ran a
+  script for an administrator on Delete User or Manage Users. Run
+  `upgrade.php` to clean websites that are already stored.
+- Pingbacks are refused for posts whose comments are closed, private or
+  for registered users only, and for posts that aren't public. Anyone who
+  linked to a post could add a comment to it however its comments were
+  set, and pingbacks to drafts and private posts were accepted.
+
 ### Fixes
 
 - With nested comments on, a reply to a reply is listed under the comment
