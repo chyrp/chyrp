@@ -205,7 +205,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = array_diff_key((array) $options, array_flip(self::$columns));
+            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
 
             if (isset($clean) and !isset($url))
                 $url = self::check_url($clean);
@@ -315,7 +315,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = array_diff_key((array) $options, array_flip(self::$columns));
+            $options = is_array($options) ? array_diff_key($options, array_flip(self::$columns)) : array();
 
             if ($url != $this->url) # If they edited the slug, the clean URL should change too.
                 $clean = $url;
