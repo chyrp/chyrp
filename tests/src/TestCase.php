@@ -91,7 +91,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         if (!$login or $password === false)
             $this->markTestSkipped("Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.");
 
-        $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>".
+        $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>'.
                "<param><value><string>1</string></value></param>".
                "<param><value><string>".htmlspecialchars($login)."</string></value></param>".
                "<param><value><string>".htmlspecialchars($password)."</string></value></param>".

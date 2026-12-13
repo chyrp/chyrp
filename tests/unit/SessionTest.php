@@ -37,23 +37,23 @@ final class SessionTest extends UnitTestCase
 
     public function testEmptiedSessionDeletesItsRow(): void
     {
-        $session = $this->session('user_id|i:1;');
+        $session = $this->session("user_id|i:1;");
         $this->assertTrue($session->write("abc", ""));
         $this->assertSame(array(array("delete", "abc")), $this->calls("delete"));
 
         \SQL::$stored = false;
-        $this->assertTrue($session->write("abc", 'user_id|i:1;'));
+        $this->assertTrue($session->write("abc", "user_id|i:1;"));
         $this->assertSame(array(array("insert", "abc")), $this->calls("insert"), "Writing the old data back after emptying the session didn't store it.");
     }
 
     public function testSessionWithDataIsStored(): void
     {
         $session = $this->session(false);
-        $this->assertTrue($session->write("abc", 'user_id|i:1;'));
+        $this->assertTrue($session->write("abc", "user_id|i:1;"));
         $this->assertSame(array(array("insert", "abc")), $this->calls("insert"));
 
-        $session = $this->session('user_id|i:1;');
-        $this->assertTrue($session->write("abc", 'user_id|i:2;'));
+        $session = $this->session("user_id|i:1;");
+        $this->assertTrue($session->write("abc", "user_id|i:2;"));
         $this->assertSame(array(array("update", "abc")), $this->calls("update"));
         $this->assertSame(array(), $this->calls("delete"));
     }

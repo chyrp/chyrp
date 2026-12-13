@@ -20,7 +20,7 @@ final class ImportHooksTest extends UnitTestCase
 
     protected function tearDown(): void
     {
-        unset($_POST["prefix"]);
+        unset($_POST['prefix']);
     }
 
     private static function post(): object
@@ -30,7 +30,7 @@ final class ImportHooksTest extends UnitTestCase
 
     public function testTextpatternCommentsAreReadFromTheSourceConnection(): void
     {
-        $_POST["prefix"] = "txp'";
+        $_POST['prefix'] = "txp'";
         $link = new FakeSourceDb();
         \Comments::import_textpattern_post(array("ID" => "5 OR 1=1"), self::post(), $link);
 

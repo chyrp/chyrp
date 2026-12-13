@@ -260,7 +260,7 @@ final class UsersTest extends TestCase
 
     private function field(string $yaml, string $name): string
     {
-        preg_match('~^  '.$name.':[ ]?(.*)$~m', $yaml, $m);
+        preg_match("~^  ".$name.":[ ]?(.*)$~m", $yaml, $m);
         return trim($m[1] ?? "");
     }
 

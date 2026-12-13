@@ -12,7 +12,7 @@ final class UpdatePageTest extends TestCase
     {
         $states = array_filter([
             "up to date" => str_contains($body, "Chyrp is up to date!"),
-            "update available" => (bool) preg_match('~<h2>Chyrp v[\d.]+[^<]* is available</h2>~', $body),
+            "update available" => (bool) preg_match("~<h2>Chyrp v[\d.]+[^<]* is available</h2>~", $body),
             "GitHub unreachable" => str_contains($body, "Couldn't reach GitHub"),
         ]);
         $this->assertCount(1, $states, "The Update page should be in exactly one state.");
@@ -44,7 +44,7 @@ final class UpdatePageTest extends TestCase
     {
         $page = $this->page($this->admin(), "/admin/?action=update");
         $notice = $this->page($this->admin(), "/admin/?action=manage_posts")->body;
-        $available = (bool) preg_match('~<h2>Chyrp v[\d.]+[^<]* is available</h2>~', $page->body);
+        $available = (bool) preg_match("~<h2>Chyrp v[\d.]+[^<]* is available</h2>~", $page->body);
 
         if ($available)
             $this->assertMatchesRegularExpression("~Chyrp v[\d.]+ is available, you have v[\d.]+\.~", $notice);
