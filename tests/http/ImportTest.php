@@ -173,10 +173,54 @@ final class ImportTest extends TestCase {
         $page = $this->findId('page', $title);
         try {
             foreach (['posts' => $post, 'pages' => $page] as $type => $id)
-                $this->assertStringContainsString('<updated>2020-02-03T04:05:06+00:00</updated>', $this->exported($type, $id),
-                                                  "The edit date of the imported $type wasn't kept.");
+                $this->assertSame(strtotime('2020-02-03T04:05:06+00:00'), self::entryUpdated($this->exported($type, $id)),
+                                  "The edit date of the imported $type wasn't kept.");
         } finally {
             $this->deletePost($post);
+            $this->deletePage($page);
+        }
+    }
+
+    public function testChyrpImportLeavesUneditedPagesUnedited(): void {
+        $title = self::marker('Chyrp unedited page');
+        $token = self::token($title);
+        $pages = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">
+                <title>Chyrp test export</title>
+                <id>tag:example.test,2019:Chyrp</id>
+                <updated>2019-01-02T03:04:05+00:00</updated>
+                <generator uri="http://chyrp.net/" version="2.7">Chyrp</generator>
+                <entry xml:base="http://example.test/chyrp-test-$token/" chyrp:parent_id="0">
+                    <title type="html">$title</title>
+                    <id>tag:example.test,2019:Chyrp/$token</id>
+                    <updated>2019-01-02T03:04:05+00:00</updated>
+                    <published>2019-01-02T03:04:05+00:00</published>
+                    <author chyrp:user_id="1">
+                        <name>Someone</name>
+                        <chyrp:login>chyrp-test-nobody-$token</chyrp:login>
+                    </author>
+                    <content type="html">Unedited page $token</content>
+                    <chyrp:public>1</chyrp:public>
+                    <chyrp:show_in_list>0</chyrp:show_in_list>
+                    <chyrp:list_order>0</chyrp:list_order>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+                </entry>
+            </feed>
+            XML;
+
+        $response = $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'pages_file' => new \CURLStringFile($pages, 'pages.atom', 'application/atom+xml'),
+        ]);
+        $this->assertImported($response, 'Chyrp');
+
+        $page = $this->findId('page', $title);
+        try {
+            $this->assertSame(strtotime('2019-01-02T03:04:05+00:00'), self::entryUpdated($this->exported('pages', $page)),
+                              'The unedited imported page got a later edit date.');
+        } finally {
             $this->deletePage($page);
         }
     }
@@ -300,6 +344,11 @@ final class ImportTest extends TestCase {
         $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://approved-$token\\.example\\.test/\"[^>]*>\\s*Approved $token\\s*</a>~", $post->body,
                                               "The approved comment's author isn't on the imported post.");
         $this->assertMatchesRegularExpression("~$date~", $post->body, "The approved comment's date wasn't kept.");
+    }
+
+    /** The moment in the first entry's <updated>, whatever time zone the site writes it in. */
+    private static function entryUpdated(string $atom): int|false {
+        return preg_match('~<entry\b.*?<updated>([^<]+)</updated>~s', $atom, $match) ? strtotime($match[1]) : false;
     }
 
     private function exported(string $type, int $id): string {

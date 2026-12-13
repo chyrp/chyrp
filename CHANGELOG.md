@@ -40,6 +40,8 @@
   comments aren't open. Trackbacks are shown without moderation, whatever
   the Default Comment Status; to stop them, turn off Enable Trackbacking
   in Settings → Content.
+- A page imported without edits no longer shows as edited at the time of the
+  import (#356).
 
 ## 2.7.5 — 2026-12-13
 
