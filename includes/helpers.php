@@ -845,17 +845,15 @@
      *
      * Parameters:
      *     $url - The URL of the location to grab.
-     *     $redirects - Follow redirects? (defaults to true)
      *
      * Returns:
      *     The response from the remote URL.
      */
-    function get_remote($url, $redirects = true) {
+    function get_remote($url) {
         extract(parse_url($url), EXTR_SKIP);
 
         if (ini_get("allow_url_fopen")) {
-            $context = stream_context_create(array("http" => array("follow_location" => $redirects ? 1 : 0)));
-            $content = @file_get_contents($url, false, $context);
+            $content = @file_get_contents($url);
             if (!$content or !strpos($http_response_header[0], " 200 OK"))
                 $content = "Server returned a message: $http_response_header[0]";
         } elseif (function_exists("curl_init")) {
@@ -894,6 +892,78 @@
         }
 
         return $content;
+    }
+
+    /**
+     * Function: get_public_remote
+     * Grabs the contents of a public http or https URL, following up to five redirects.
+     * Every address must pass <public_address>, and each request goes to the address that was checked.
+     *
+     * Parameters:
+     *     $url - The URL of the location to grab.
+     *
+     * Returns:
+     *     The response body, or false if an address isn't public or the response isn't 200 OK.
+     */
+    function get_public_remote($url) {
+        for ($hops = 0; $hops <= 5; $hops++) {
+            $address = public_address($url);
+            if ($address === false)
+                return false;
+
+            $parts = parse_url($url);
+            $scheme = strtolower($parts["scheme"]);
+            $host = trim($parts["host"], "[]");
+            $port = isset($parts["port"]) ? (int) $parts["port"] : ($scheme == "https" ? 443 : 80);
+            $authority = $parts["host"].(isset($parts["port"]) ? ":".$port : "");
+            $path = isset($parts["path"]) ? $parts["path"] : "/";
+            $ip = (strpos($address, ":") !== false) ? "[".$address."]" : $address;
+            $location = "";
+
+            if (ini_get("allow_url_fopen")) {
+                $context = stream_context_create(array("http" => array("follow_location" => 0,
+                                                                       "ignore_errors" => true,
+                                                                       "timeout" => 60,
+                                                                       "header" => "Host: ".$authority),
+                                                       "ssl" => array("peer_name" => $host)));
+                $http_response_header = array();
+                $content = @file_get_contents($scheme."://".$ip.":".$port.$path.
+                                              (isset($parts["query"]) ? "?".$parts["query"] : ""), false, $context);
+                $status = preg_match("~^HTTP/\S+\s+(\d+)~", (string) reset($http_response_header), $match) ? (int) $match[1] : 0;
+                foreach ($http_response_header as $header)
+                    if (preg_match("/^Location:\s*(\S+)/i", $header, $match))
+                        $location = $match[1];
+            } elseif (function_exists("curl_init")) {
+                $handle = curl_init($url);
+                if (!filter_var($host, FILTER_VALIDATE_IP))
+                    curl_setopt($handle, CURLOPT_RESOLVE, array($host.":".$port.":".$ip));
+                curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 10);
+                curl_setopt($handle, CURLOPT_TIMEOUT, 60);
+                $content = curl_exec($handle);
+                $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
+                $location = (string) curl_getinfo($handle, CURLINFO_REDIRECT_URL);
+                curl_close($handle);
+            } else
+                return false;
+
+            if ($status == 200)
+                return $content;
+
+            if ($status < 300 or $status > 399 or $location === "")
+                return false;
+
+            if (substr($location, 0, 2) == "//")
+                $url = $scheme.":".$location;
+            elseif (preg_match("~^[a-z][a-z0-9+.-]*:~i", $location))
+                $url = $location;
+            elseif ($location[0] == "/")
+                $url = $scheme."://".$authority.$location;
+            else
+                $url = $scheme."://".$authority.preg_replace("~[^/]*$~", "", $path).$location;
+        }
+
+        return false;
     }
 
     /**
@@ -1346,15 +1416,19 @@
      *     $extension - An array of valid extensions (case-insensitive).
      *     $path - A sub-folder in the uploads directory (optional).
      *
+     * Returns:
+     *     The file's name in the uploads directory, or false if it couldn't be copied from a public web address.
+     *
      * See Also:
      *     <upload>
      */
     function upload_from_url($url, $extension = null, $path = "") {
-        if (!is_public_url($url))
-            error(__("Error"), __("Files can only be copied from public web addresses."));
+        $content = get_public_remote($url);
+        if ($content === false)
+            return false;
 
         $file = tempnam(getcwd()."/tmp", "chyrp");
-        file_put_contents($file, get_remote($url, false));
+        file_put_contents($file, $content);
 
         $fake_file = array("name" => basename(parse_url($url, PHP_URL_PATH)),
                            "tmp_name" => $file);
@@ -1363,29 +1437,84 @@
     }
 
     /**
-     * Function: is_public_url
-     * Checks that a URL is an http or https address whose host resolves to public IP addresses only.
+     * Function: public_address
+     * Resolves the host of an http or https URL, refusing hosts with any address that isn't public.
      *
      * Parameters:
      *     $url - The URL.
+     *
+     * Returns:
+     *     An IP address to connect to, or false.
      */
-    function is_public_url($url) {
+    function public_address($url) {
         $parts = is_string($url) ? parse_url($url) : false;
-        if (!is_array($parts) or !isset($parts["scheme"], $parts["host"]) or
-            !in_array(strtolower($parts["scheme"]), array("http", "https")))
+        if (!is_array($parts) or !isset($parts["scheme"], $parts["host"]) or isset($parts["user"]) or
+            !in_array(strtolower($parts["scheme"]), array("http", "https")) or strpos($url, "\\") !== false)
             return false;
 
         $host = trim($parts["host"], "[]");
-        $addresses = filter_var($host, FILTER_VALIDATE_IP) ? array($host) : gethostbynamel($host);
+        if (filter_var($host, FILTER_VALIDATE_IP))
+            $addresses = array($host);
+        else {
+            $addresses = gethostbynamel($host) ?: array();
+            foreach (@dns_get_record($host, DNS_AAAA) ?: array() as $record)
+                if (isset($record["ipv6"]))
+                    $addresses[] = $record["ipv6"];
+        }
+
         if (empty($addresses))
             return false;
 
         foreach ($addresses as $address)
-            if (!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) or
-                (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) and (ip2long($address) & 0xFFC00000) == 0x64400000))
+            if (!is_public_ip($address))
+                return false;
+
+        return $addresses[0];
+    }
+
+    /**
+     * Function: is_public_ip
+     * Checks that an IP address is a public internet address.
+     *
+     * Parameters:
+     *     $address - An IPv4 or IPv6 address.
+     */
+    function is_public_ip($address) {
+        $packed = @inet_pton($address);
+        if ($packed === false)
+            return false;
+
+        if (strlen($packed) == 16)
+            return ip_in_range($packed, "2000::/3") and !ip_in_range($packed, "2001::/32") and
+                   !ip_in_range($packed, "2001:db8::/32") and !ip_in_range($packed, "2002::/16");
+
+        foreach (array("0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16",
+                       "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.168.0.0/16", "198.18.0.0/15",
+                       "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/3") as $range)
+            if (ip_in_range($packed, $range))
                 return false;
 
         return true;
+    }
+
+    /**
+     * Function: ip_in_range
+     * Checks that a packed IP address is inside a CIDR range.
+     *
+     * Parameters:
+     *     $packed - An address from inet_pton().
+     *     $range - A range such as "10.0.0.0/8".
+     */
+    function ip_in_range($packed, $range) {
+        list($network, $bits) = explode("/", $range);
+        $network = inet_pton($network);
+        if (strlen($network) != strlen($packed))
+            return false;
+
+        $bytes = (int) ($bits / 8);
+        $mask = (0xFF << (8 - $bits % 8)) & 0xFF;
+        return substr($packed, 0, $bytes) === substr($network, 0, $bytes) and
+               ($bits % 8 == 0 or (ord($packed[$bytes]) & $mask) == (ord($network[$bytes]) & $mask));
     }
 
     /**

@@ -61,7 +61,8 @@
             if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0)
                 $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "bmp"));
             elseif (!empty($_POST['from_url']))
-                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "bmp"));
+                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "bmp")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             else
                 error(__("Error"), __("Couldn't upload photo."));
                 
@@ -84,7 +85,8 @@
                 $filename = upload($_FILES['photo'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
             } elseif (!empty($_POST['from_url'])) {
                 $this->delete_file($post);
-                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp"));
+                $filename = upload_from_url($_POST['from_url'], array("jpg", "jpeg", "png", "gif", "tiff", "bmp")) or
+                    error(__("Error"), __("Couldn't copy the file. Files can only be copied from public web addresses."));
             } else
                 $filename = $post->filename;
             

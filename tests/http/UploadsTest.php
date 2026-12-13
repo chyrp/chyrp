@@ -43,7 +43,7 @@ final class UploadsTest extends TestCase
                 "status" => "draft", "slug" => "", "created_at" => $now, "original_time" => $now, "trackbacks" => "",
             ]);
             $this->assertNotSame(302, $response->status, "A File post was copied from $url.");
-            $this->assertStringContainsString("Files can only be copied from public web addresses.", $response->body);
+            $this->assertStringContainsString("Couldn't copy the file. Files can only be copied from public web addresses.", $response->body);
         }
     }
 
