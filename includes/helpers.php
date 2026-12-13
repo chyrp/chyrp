@@ -848,8 +848,10 @@
         if (!empty($target["query"])) $target["query"] = "?".$target["query"];
         if (empty($target["port"])) $target["port"] = 80;
 
-        $connect = fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $target['port']);
+        $connect = @fsockopen((strpos($address, ':') !== false) ? '['.$address.']' : $address, $target['port'], $errno, $errstr, 3);
         if (!$connect) return false;
+
+        stream_set_timeout($connect, 3);
 
         $config = Config::current();
         $query = "url=".rawurlencode($post->url())."&".
