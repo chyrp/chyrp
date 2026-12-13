@@ -25,6 +25,10 @@
     --label-rule: #ccc;
     --button-bg: #e2e2e2;
     --button-text: #3c4d69;
+    --button-hover-bg: #cfcfcf;
+    --button-hover-text: #111;
+    --edit-hover: #6b8f2f;
+    --delete-hover: #b23c24;
     --field-bg: #fff;
     --chat-them: #2d3879;
     --chat-me: #ab2f26;
@@ -53,6 +57,14 @@
         --label-rule: #555;
         --button-bg: #333;
         --button-text: #bcc7ea;
+    --button-hover-bg: #474747;
+    --button-hover-text: #fff;
+    --edit-hover: #b5d982;
+    --delete-hover: #f28b73;
+        --button-hover-bg: #474747;
+        --button-hover-text: #fff;
+        --edit-hover: #b5d982;
+        --delete-hover: #f28b73;
         --field-bg: #2b2b2b;
         --chat-them: #9fb0f0;
         --chat-me: #f0968c;
@@ -101,6 +113,10 @@
     --label-rule: #555;
     --button-bg: #333;
     --button-text: #bcc7ea;
+    --button-hover-bg: #474747;
+    --button-hover-text: #fff;
+    --edit-hover: #b5d982;
+    --delete-hover: #f28b73;
     --field-bg: #2b2b2b;
     --chat-them: #9fb0f0;
     --chat-me: #f0968c;
@@ -314,6 +330,8 @@ article.post {
 a.edit_link, a.delete_link, a.comment_edit_link, a.comment_delete_link { font-weight: bold; text-decoration: none; }
 a.edit_link, a.edit_link:visited { color: #93ba52; }
 a.delete_link, a.delete_link:visited { color: #d8583e; }
+a.edit_link:hover { color: var(--edit-hover); text-decoration: underline; }
+a.delete_link:hover { color: var(--delete-hover); text-decoration: underline; }
 a.comment_edit_link, a.comment_delete_link { float: right; margin-inline-start: .5em; }
 
 .post.quote blockquote {
@@ -347,7 +365,11 @@ a.next_page, a.prev_page, a.next_post, a.prev_post {
     font-weight: bold;
     text-decoration: none;
 }
-a.next_page:hover, a.prev_page:hover, a.next_post:hover, a.prev_post:hover { color: var(--accent); }
+a.next_page:hover, a.prev_page:hover, a.next_post:hover, a.prev_post:hover {
+    background: var(--button-hover-bg);
+    color: var(--button-hover-text);
+    text-decoration: none;
+}
 span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 
 /* Comments: dark speech bubbles. */
