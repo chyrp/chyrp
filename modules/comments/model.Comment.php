@@ -346,13 +346,14 @@
 
             $config = Config::current();
 
-            $to = implode(", ", $list);
             $subject = $config->name.__("New Comment");
             $message = __("There is a new comment at ").$post->url()."\n Poster: ".fix($author)."\n Message: ".fix($body);
             $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email."\r\n".
                                    "X-Mailer: PHP/".phpversion();
-            $sent = email($to, $subject, $message, $headers);
+
+            foreach ($list as $to)
+                email($to, $subject, $message, $headers);
         }
 
         /**
