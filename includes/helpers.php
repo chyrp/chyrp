@@ -1419,7 +1419,7 @@
      *
      * Parameters:
      *     $url - The URL to copy.
-     *     $extension - An array of valid extensions (case-insensitive).
+     *     $extension - An array of valid extensions (case-insensitive). Defaults to images, audio, video and PDF.
      *     $path - A sub-folder in the uploads directory (optional).
      *
      * Returns:
@@ -1429,6 +1429,13 @@
      *     <upload>
      */
     function upload_from_url($url, $extension = null, $path = "") {
+        if (!isset($extension)) {
+            $extension = array("jpg", "jpeg", "png", "gif", "webp", "bmp",
+                               "mp3", "m4a", "ogg", "oga", "mp4", "m4v", "webm", "mov", "pdf");
+            if (!in_array(strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION)), $extension))
+                return false;
+        }
+
         $content = get_public_remote($url);
         if ($content === false)
             return false;

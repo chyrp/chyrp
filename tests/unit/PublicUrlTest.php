@@ -59,4 +59,10 @@ final class PublicUrlTest extends UnitTestCase
         $this->assertTrue(is_public_ip("223.255.255.255"));
         $this->assertFalse(is_public_ip("not an address"));
     }
+
+    public function testCopiesWithoutAListOnlyTakeMedia(): void
+    {
+        foreach (["page.html", "image.svg", "feed.xml", "script.php", "archive.zip", "noextension"] as $name)
+            $this->assertFalse(upload_from_url("http://8.8.8.8/$name"), "$name was fetched.");
+    }
 }
