@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Forms and AJAX actions no longer accept POSTs sent from other sites. A
+  page that a logged-in user visited could change their password or email
+  under User Controls (taking over the account), delete posts and comments,
+  enable or disable modules, moderate comments, upload images, or log them
+  into another account. Requests whose Origin or Referer names another site
+  are now refused, Manage Spam's "Delete All" needs the security key, and
+  the session cookie defaults to `SameSite=Lax`.
+
 ## 2.7.2 — 2026-12-13
 
 ### Security
