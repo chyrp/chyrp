@@ -26,8 +26,8 @@
 - "From URL" uploads, pingbacks, the importers, the aggregator and the
   Flickr bookmarklet only fetch from public web addresses, and only connect
   to the address they checked. They could be used to make the server fetch
-  pages from its own network, such as a cloud provider's metadata service;
-  pingbacks without logging in.
+  pages from its own network, such as a cloud provider's metadata service,
+  and pingbacks could do this without logging in.
 
 ### Fixes
 
