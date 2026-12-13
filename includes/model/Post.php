@@ -144,7 +144,7 @@
 
             fallback($options["order"], "pinned DESC, created_at DESC, id DESC");
 
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -423,7 +423,7 @@
          *     <Model::destroy>
          */
         static function delete($id) {
-            parent::destroy(get_class(), $id);
+            parent::destroy(self::class, $id);
             SQL::current()->delete("post_attributes", array("post_id" => $id));
         }
 

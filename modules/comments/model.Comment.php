@@ -56,7 +56,7 @@
          *     <Model::search>
          */
         static function find($options = array(), $options_for_object = array()) {
-            $comments = parent::search(get_class(), $options, $options_for_object);
+            $comments = parent::search(self::class, $options, $options_for_object);
 
             $trigger = Trigger::current();
             $trigger->filter($comments, "comments_process");

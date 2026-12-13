@@ -31,7 +31,7 @@
          */
         static function find($options = array(), $options_for_object = array()) {
             fallback($options["order"], "id ASC");
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -246,7 +246,7 @@
          *     $id - The user to delete.
          */
         static function delete($id) {
-            parent::destroy(get_class(), $id);
+            parent::destroy(self::class, $id);
         }
 
         /**
