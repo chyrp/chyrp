@@ -217,9 +217,13 @@
             if (!empty($post->comment_status) and $post->comment_status != 'open')
                 trackback_respond(true, __('You cannot comment on this post.', 'comments'));
 
+            $source = Comment::website($url);
+            if ($source === '')
+                trackback_respond(true, __('The trackback needs the address of the page that links here.', 'comments'));
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
-                                                 'author_url' => Comment::website($url)));
+                                                 'author_url' => $source));
             if ($count)
                 trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
 
@@ -237,9 +241,13 @@
             if (!empty($post->comment_status) and $post->comment_status != 'open')
                 return new IXR_Error(49, __('You cannot comment on this post.', 'comments'));
 
+            $source = Comment::website($from);
+            if ($source === '')
+                return new IXR_Error(16, __('The source URL does not exist.'));
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
-                                                 'author_url' => Comment::website($from)));
+                                                 'author_url' => $source));
             if ($count)
                 return new IXR_Error(48, __('A ping from that URL is already registered.', 'comments'));
 
