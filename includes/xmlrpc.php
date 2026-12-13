@@ -189,11 +189,20 @@
             $this->auth($args[1], $args[2]);
 
             $config = Config::current();
-            $file = unique_filename(trim($args[3]['name'], ' /'));
-            $path = MAIN_DIR.$config->uploads_path.$file;
+            $name = basename(str_replace("\\", "/", (string) @$args[3]['name']));
+            $extensions = array("jpg", "jpeg", "png", "gif", "webp", "bmp",
+                                "mp3", "m4a", "ogg", "oga", "mp4", "m4v", "webm", "mov", "pdf");
 
-            if (file_put_contents($path, $args[3]['bits']) === false)
+            if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), $extensions))
+                return new IXR_Error(403, __("Files of this type can't be uploaded."));
+
+            $temp = tempnam(sys_get_temp_dir(), "chyrp");
+            if ($temp === false or file_put_contents($temp, $args[3]['bits']) === false)
                 return new IXR_Error(500, __("Failed to write file."));
+
+            $file = upload(array("name" => $name, "tmp_name" => $temp), $extensions, "", true);
+            @unlink($temp);
+            $path = MAIN_DIR.$config->uploads_path.$file;
 
             $url = $config->chyrp_url.$config->uploads_path.str_replace('+', '%20', urlencode($file));
             Trigger::current()->filter($url, 'metaWeblog_newMediaObject', $path);
