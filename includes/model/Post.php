@@ -599,7 +599,7 @@
             $excerpt = $post->excerpt();
             Trigger::current()->filter($excerpt, "title_from_excerpt");
 
-            $split_lines = explode("\n", $excerpt);
+            $split_lines = explode("\n", (string) $excerpt);
             $first_line = $split_lines[0];
 
             $stripped = strip_tags($first_line); # Strip all HTML

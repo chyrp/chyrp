@@ -598,11 +598,11 @@
         }
 
         public function sort_tags_popularity_asc($a, $b) {
-            return $a["popularity"] > $b["popularity"];
+            return $a['popularity'] <=> $b['popularity'];
         }
 
         public function sort_tags_popularity_desc($a, $b) {
-            return $a["popularity"] < $b["popularity"];
+            return $b['popularity'] <=> $a['popularity'];
         }
 
         private function mb_strcasecmp($str1, $str2, $encoding = null) {

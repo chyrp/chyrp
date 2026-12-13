@@ -25,7 +25,7 @@
          * Function: open
          * Returns: @true@
          */
-        public function open($path, $name) {
+        public function open($path, $name): bool {
             return true;
         }
 
@@ -33,7 +33,7 @@
          * Function: close
          * Returns: @true@
          */
-        public function close() {
+        public function close(): bool {
             return true;
         }
 
@@ -44,7 +44,7 @@
          * Parameters:
          *     $id - Session ID.
          */
-        public function read($id) {
+        public function read($id): string|false {
             self::$data = SQL::current()->select("sessions",
                                                  "data",
                                                  array("id" => $id),
@@ -61,8 +61,7 @@
          *     $id - Session ID.
          *     $data - Data to write.
          */
-        #[\ReturnTypeWillChange]
-        public function write($id, $data) {
+        public function write($id, $data): bool {
             if (empty($data)) {
                 if (!empty(self::$data))
                     SQL::current()->delete('sessions', array('id' => $id));
@@ -101,7 +100,7 @@
          * Parameters:
          *     $id - Session ID.
          */
-        public function destroy($id) {
+        public function destroy($id): bool {
             if (SQL::current()->delete("sessions", array("id" => $id)))
                 return true;
 
@@ -112,11 +111,11 @@
          * Function: gc
          * Garbage collector. Removes sessions older than 30 days and sessions with no stored data.
          */
-        public function gc($max_lifetime) {
+        public function gc($max_lifetime): int|false {
             SQL::current()->delete("sessions",
                                    "created_at <= :thirty_days OR data = '' OR data IS NULL",
                                    array(":thirty_days" => datetime(strtotime("-30 days"))));
-            return true;
+            return 0;
         }
 
         /**

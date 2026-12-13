@@ -185,7 +185,7 @@
          */
         public function post_from_url($route, $request, $return_post = false) {
             $config = Config::current();
-            $post_url_parts = preg_split("!(\([^)]+\))!", $config->post_url, null, PREG_SPLIT_DELIM_CAPTURE|PREG_SPLIT_NO_EMPTY);
+            $post_url_parts = preg_split('!(\([^)]+\))!', $config->post_url, -1, PREG_SPLIT_DELIM_CAPTURE|PREG_SPLIT_NO_EMPTY);
             $url_regex = "";
             $url_parameters = array();
             Trigger::current()->filter(Post::$url_attrs, "url_code");
@@ -295,7 +295,7 @@
 
                     $archives[$month] = array("posts" => $posts,
                                               "year" => $time->year,
-                                              "month" => strftime("%B", $month),
+                                              'month' => strftime_format('%B', $month),
                                               "timestamp" => $month,
                                               "url" => url("archive/".when("Y/m/", $time->created_at)));
 
@@ -316,11 +316,11 @@
                 $this->display("pages/archive",
                                array("posts" => $posts,
                                      "archive" => array("year" => $_GET['year'],
-                                                        "month" => strftime("%B", $timestamp),
-                                                        "day" => strftime("%d", $timestamp),
+                                                        'month' => strftime_format('%B', $timestamp),
+                                                        'day' => strftime_format('%d', $timestamp),
                                                         "timestamp" => $timestamp,
                                                         "depth" => $depth)),
-                               _f("Archive of %s", array(strftime("%B %Y", $timestamp))));
+                               _f('Archive of %s', array(strftime_format('%B %Y', $timestamp))));
             }
         }
 

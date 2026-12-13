@@ -1852,7 +1852,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";
@@ -1920,7 +1920,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";
@@ -1983,7 +1983,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";

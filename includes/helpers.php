@@ -480,9 +480,89 @@
         $time = (is_numeric($when)) ? $when : strtotime($when) ;
 
         if ($strftime)
-            return strftime($formatting, $time);
+            return strftime_format($formatting, $time);
         else
             return date($formatting, $time);
+    }
+
+    /**
+     * Function: strftime_format
+     * Formats a timestamp with the conversion codes of @strftime@, which PHP deprecates.
+     * Names follow the LC_TIME locale when the intl extension is loaded, and are in English otherwise.
+     * In English, %c, %x and %X give the C locale's forms; glibc flags such as %-d aren't supported.
+     *
+     * Parameters:
+     *     $format - The format, with @strftime@ codes such as @%B %d, %Y@.
+     *     $time - A Unix timestamp.
+     *
+     * Returns:
+     *     The formatted date.
+     */
+    function strftime_format($format, $time) {
+        $format = strtr($format, array('%D' => '%m/%d/%y', '%F' => '%Y-%m-%d', '%h' => '%b', '%r' => '%I:%M:%S %p',
+                                       '%R' => '%H:%M', '%T' => '%H:%M:%S'));
+        $locale = preg_replace('/[.@].*$/', '', (string) setlocale(LC_TIME, 0));
+        if (in_array($locale, array('', 'C', 'POSIX')))
+            $locale = 'en_US';
+
+        $intl = (extension_loaded('intl') and strpos($locale, 'en') !== 0);
+        if (!$intl)
+            $format = strtr($format, array('%c' => '%a %b %e %H:%M:%S %Y', '%x' => '%m/%d/%y', '%X' => '%H:%M:%S'));
+
+        $context = preg_match('/%[de]/', $format) ? 'M' : 'L';
+        $named = function ($pattern, $english) use ($intl, $locale, $time) {
+            if (!$intl)
+                return date($english, $time);
+
+            $formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE,
+                                               date_default_timezone_get(), null, $pattern);
+            return $formatter->format($time);
+        };
+        $styled = function ($date, $clock) use ($locale, $time) {
+            return (new IntlDateFormatter($locale, $date, $clock, date_default_timezone_get()))->format($time);
+        };
+
+        return preg_replace_callback('/%([a-zA-Z%])/', function ($match) use ($time, $named, $styled, $context) {
+            switch ($match[1]) {
+                case 'a': return $named('EEE', 'D');
+                case 'A': return $named('EEEE', 'l');
+                case 'b': return $named($context == 'M' ? 'MMM' : 'LLL', 'M');
+                case 'B': return $named($context == 'M' ? 'MMMM' : 'LLLL', 'F');
+                case 'p': return $named('a', 'A');
+                case 'P': return strtolower($named('a', 'A'));
+                case 'c': return $styled(IntlDateFormatter::MEDIUM, IntlDateFormatter::MEDIUM);
+                case 'x': return $styled(IntlDateFormatter::SHORT, IntlDateFormatter::NONE);
+                case 'X': return $styled(IntlDateFormatter::NONE, IntlDateFormatter::MEDIUM);
+                case 'C': return sprintf('%02d', intdiv((int) date('Y', $time), 100));
+                case 'd': return date('d', $time);
+                case 'e': return sprintf('%2d', date('j', $time));
+                case 'g': return sprintf('%02d', date('o', $time) % 100);
+                case 'G': return date('o', $time);
+                case 'H': return date('H', $time);
+                case 'I': return date('h', $time);
+                case 'j': return sprintf('%03d', date('z', $time) + 1);
+                case 'k': return sprintf('%2d', date('G', $time));
+                case 'l': return sprintf('%2d', date('g', $time));
+                case 'm': return date('m', $time);
+                case 'M': return date('i', $time);
+                case 'n': return "\n";
+                case 's': return (string) $time;
+                case 'S': return date('s', $time);
+                case 't': return "\t";
+                case 'u': return date('N', $time);
+                case 'U': return sprintf('%02d', intdiv(date('z', $time) + 7 - date('w', $time), 7));
+                case 'V': return date('W', $time);
+                case 'w': return date('w', $time);
+                case 'W': return sprintf('%02d', intdiv(date('z', $time) + 7 - ((date('w', $time) + 6) % 7), 7));
+                case 'y': return date('y', $time);
+                case 'Y': return date('Y', $time);
+                case 'z': return date('O', $time);
+                case 'Z': return date('T', $time);
+                case '%': return '%';
+            }
+
+            return $match[0];
+        }, $format);
     }
 
     /**
@@ -511,7 +591,7 @@
      */
     function fix($string, $quotes = false, $double = false) {
         $quotes = ($quotes) ? ENT_QUOTES : ENT_NOQUOTES ;
-        return htmlspecialchars($string, $quotes, "utf-8", $double);
+        return htmlspecialchars((string) $string, $quotes, 'utf-8', $double);
     }
 
     /**

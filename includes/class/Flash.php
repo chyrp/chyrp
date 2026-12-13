@@ -25,7 +25,7 @@
         static $exists = array("message" => false,
                                "notice" => false,
                                "warning" => false,
-                               null => false);
+                               '' => false);
 
         /**
          * Function: __construct
@@ -155,7 +155,7 @@
          */
         public function serve($type) {
             if (!empty($_SESSION[$type]))
-                self::$exists[depluralize($type)] = self::$exists[null] = true;
+                self::$exists[depluralize($type)] = self::$exists[''] = true;
 
             if (isset($_SESSION[$type])) {
                 $this->$type = $_SESSION[$type];
@@ -173,15 +173,15 @@
          *     $type - The type of message to check for.
          */
         static function exists($type = null) {
-            if (self::$exists[$type])
-                return self::$exists[$type];
+            if (self::$exists[(string) $type])
+                return self::$exists[(string) $type];
 
             if (isset($type))
                 return self::$exists[$type] = !empty($_SESSION[pluralize($type)]);
             else
                 foreach (array("messages", "notices", "warnings") as $type)
                     if (!empty($_SESSION[$type]))
-                        return self::$exists[depluralize($type)] = self::$exists[null] = true;
+                        return self::$exists[depluralize($type)] = self::$exists[''] = true;
 
             return false;
         }
