@@ -52,6 +52,8 @@ final class SafeHtmlTest extends UnitTestCase {
     public function testIdsAndClassesAreOnlyKeptForFootnotes(): void {
         $this->assertSame('<p><a href="#c">del</a></p>', self::markdown('[del](#c){.comment_delete_link #comment_delete_123}'));
         $this->assertSame('<li id="fn:1" class="footnote">x</li>', safe_html('<li id="fn:1" class="footnote">x</li>'));
+        $this->assertSame('<p><a href="http://o.test/">x</a></p>', self::markdown('[x](http://o.test/){.footnote .comment_delete_link}'));
+        $this->assertSame('<a>x</a>', safe_html('<a id="fn x" class="footnote-ref comment_delete_link">x</a>'));
     }
 
     public function testUnclosedTagsBecomeText(): void {
