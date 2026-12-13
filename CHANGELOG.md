@@ -20,7 +20,7 @@
 
 - When you put your `uploads/` folder back, keep the new `uploads/.htaccess`
   from this release. On nginx, add the equivalent rule to your site:
-  `location ^~ /uploads/ { location ~ \.(php\d*|phtml|phar|cgi|pl|py)$ { deny all; } }`.
+  `location ^~ /uploads/ { location ~* \.(php\d*|pht|phtm|phtml|phar|phps|pgif|shtml|shtm|stm|cgi|fcgi|pl|py|rb|sh|asp|aspx|jsp)(\.|$) { deny all; } }`.
 - If files in `uploads/` return a "500 Internal Server Error" after the
   upgrade, your server doesn't allow these settings in `.htaccess` files:
   delete `uploads/.htaccess` and add the rule to your server's configuration
