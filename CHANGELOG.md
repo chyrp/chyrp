@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Pages with "Public" or "Show in pages list" unticked can be created again;
+  on current MySQL and MariaDB they failed with a database error.
+
 ## 2.6.3 — 2026-12-13
 
 ### Audio posts
