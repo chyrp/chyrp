@@ -1195,6 +1195,22 @@
     }
 
     /**
+     * Function: remove_extension_manager
+     * Disables and deletes the Extension Manager module, which Chyrp no longer
+     * ships: it could install code from any address.
+     */
+    function remove_extension_manager() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('extension_manager', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('extension_manager'))),
+                        __('Disabling the Extension Manager module...'));
+
+        if (is_dir(MAIN_DIR.'/modules/extension_manager'))
+            echo __('Deleting the <code>modules/extension_manager</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/extension_manager'));
+    }
+
+    /**
      * Function: remove_unsafe_thumbnails
      * Removes cached thumbnails that aren't images.
      */
@@ -1291,6 +1307,15 @@
             button {
                 width: 100%;
             }
+            input {
+                box-sizing: border-box;
+                width: 100%;
+                padding: .5em;
+                font: 1em monospace;
+            }
+            p.boo {
+                color: #c00;
+            }
             a.big:hover,
             button:hover {
                 background: #f5f5f5;
@@ -1333,7 +1358,12 @@
     </head>
     <body>
         <div class="window">
-<?php if ((!empty($_POST) and $_POST['upgrade'] == "yes") or isset($_GET['task']) == "upgrade") : ?>
+<?php
+    $key_given = (isset($_POST['upgrade'], $_POST['key']) and is_string($_POST['key']));
+    $authorized = (!Config::check('secure_hashkey') or
+                   ($key_given and Config::get('secure_hashkey') !== '' and hash_equals((string) Config::get('secure_hashkey'), trim($_POST['key']))));
+?>
+<?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
             <pre class="pane"><?php
         # Begin with file/config upgrade tasks.
         fix_htaccess();
@@ -1440,6 +1470,8 @@
 
         remove_unsafe_thumbnails();
 
+        remove_extension_manager();
+
         # Perform Module/Feather upgrades.
 
         foreach ((array) Config::get("enabled_modules") as $module)
@@ -1493,6 +1525,13 @@
             </ol>
             <p><?php echo __("If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."); ?></p>
             <form action="upgrade.php" method="post">
+<?php if (Config::check('secure_hashkey')) : ?>
+                <p><label for="key"><?php echo __('To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:'); ?></label></p>
+<?php if ($key_given) : ?>
+                <p class="boo"><?php echo __('That is not this site&rsquo;s security key.'); ?></p>
+<?php endif; ?>
+                <input type="text" name="key" id="key" autocomplete="off" spellcheck="false" required />
+<?php endif; ?>
                 <button type="submit" name="upgrade" value="yes"><?php echo __("Upgrade me!"); ?></button>
             </form>
 <?php endif; ?>

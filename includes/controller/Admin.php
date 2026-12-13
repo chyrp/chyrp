@@ -2034,6 +2034,12 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
+                error(__('Error'), __('No such extension.'));
+
             if ($type == "module" and module_enabled($_GET[$type]))
                 Flash::warning(__("Module already enabled."), "/admin/?action=modules");
 
@@ -2105,6 +2111,12 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
+                error(__('Error'), __('No such extension.'));
+
             if ($type == "module" and !module_enabled($_GET[$type]))
                 Flash::warning(__("Module already disabled."), "/admin/?action=modules");
 
@@ -2140,8 +2152,14 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+
+            if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(THEMES_DIR.'/'.$_GET['theme']))
+                error(__('Error'), __('No such theme.'));
 
             $config = Config::current();
             $config->set("theme", $_GET['theme']);
@@ -2173,8 +2191,14 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+
+            if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(ADMIN_THEMES_DIR.'/'.$_GET['theme']))
+                error(__('Error'), __('No such theme.'));
 
             $config = Config::current();
             $config->set("admin_theme", $_GET['theme']);
@@ -2208,6 +2232,9 @@
 
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to preview."));
+
+            if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(THEMES_DIR.'/'.$_GET['theme']))
+                error(__('Error'), __('No such theme.'));
 
             $info = YAML::load(THEMES_DIR."/".$_GET['theme']."/info.yaml");
 

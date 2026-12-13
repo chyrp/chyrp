@@ -290,6 +290,9 @@
             if (!Visitor::current()->group->can("manage_categorize"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage categories.", "categorize"));
 
+            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             Category::deleteCategory($_REQUEST['id']);
             Flash::notice(__("Category deleted.", "categorize"), "/admin/?action=manage_category");
         }

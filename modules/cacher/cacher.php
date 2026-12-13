@@ -40,6 +40,7 @@
 
         public function route_init($route) {
             if (!empty($_POST) or
+                logged_in() or
                 !($route->controller instanceof MainController) or
                 in_array($this->url, Config::current()->cache_exclude) or
                 $this->cancelled or
@@ -57,6 +58,7 @@
 
         public function end($route) {
             if (!($route->controller instanceof MainController) or
+                logged_in() or
                 in_array($this->url, Config::current()->cache_exclude) or
                 $this->cancelled or
                 $this->cacher->url_available() or

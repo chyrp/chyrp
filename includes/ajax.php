@@ -9,6 +9,9 @@
     # Parse the route.
     $route = Route::current($main);
 
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' and !same_origin())
+        show_403(__('Access Denied'), __('This request came from another site.'));
+
     if (!$visitor->group->can("view_site"))
         if ($trigger->exists("can_not_view_site"))
             $trigger->call("can_not_view_site");
@@ -120,6 +123,10 @@
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable modules.")."\"] }");
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
+
+            if (!isset($_POST['extension']) or !is_string($_POST['extension']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['extension']) or
+                !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_POST['extension']))
+                exit('{ "notifications": ["'.__('No such extension.').'"] }');
 
             if (($type == "module" and module_enabled($_POST['extension'])) or
                 ($type == "feather" and feather_enabled($_POST['extension'])))

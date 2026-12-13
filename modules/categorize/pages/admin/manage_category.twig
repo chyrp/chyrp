@@ -37,7 +37,7 @@
                         ${ category.name | truncate }
                     </td>
                     <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}"><img src="$theme_url/images/icons/edit.svg" alt="edit" /></a>
-                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id %}"><img src="$theme_url/images/icons/delete.svg" alt="delete" /></a>
+                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/delete.svg" alt="delete" /></a>
                 </tr>
                 {% else %}
                 <tr class="last">

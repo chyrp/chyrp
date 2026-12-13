@@ -5,7 +5,7 @@
      * Chyrp - A Lightweight Blogging Engine
      *
      * Version:
-     *     v2.7.2
+     *     v2.7.3
      *
      * License:
      *     Modified MIT (See COPYING)
@@ -16,7 +16,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.7.2');
+    define('CHYRP_VERSION', '2.7.3');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -311,6 +311,9 @@
     # Filter the visitor immediately after the Modules are initialized.
     # Example usage scenario: custom auth systems (e.g. OpenID)
     $trigger->filter($visitor, "visitor");
+
+    # Give each logged-in visitor's session its own security key.
+    $config->secure_hashkey = hash_hmac('sha1', logged_in() ? $visitor->id.'|'.session_id() : 'guest', $config->secure_hashkey);
 
     # First general-purpose trigger. There are many cases you may want to use @route_init@ instead of this, however.
     $trigger->call("runtime");
