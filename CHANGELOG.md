@@ -12,6 +12,8 @@
 - On PostgreSQL, modules with their own tables (Attachments, Comments,
   Categorize, Likes) can be enabled again after being disabled (#375).
 - The Categorize module can be enabled on PostgreSQL (#376).
+- Comments can be added on PostgreSQL, and on MySQL servers whose SQL mode
+  rejects zero dates (#378).
 
 ## 2.7.7 — 2026-12-13
 
