@@ -566,7 +566,7 @@
                              0,
                              0,
                              datetime($comment->published),
-                             ($comment->published == $comment->updated) ? null : datetime($comment->updated));
+                             ((string) $comment->published == (string) $comment->updated) ? null : datetime($comment->updated));
             }
         }
 
