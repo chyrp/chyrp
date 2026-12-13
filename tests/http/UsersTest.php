@@ -26,6 +26,73 @@ final class UsersTest extends TestCase
         $this->deleteUser($pendingId);
     }
 
+    public function testNewUserIsApprovedByDefault(): void
+    {
+        $form = $this->page($this->admin(), "/admin/?action=new_user")->body;
+        $this->assertMatchesRegularExpression('~<input[^>]*name="approved"[^>]*checked="checked"~', $form,
+                                              "New User doesn't tick \"Approved?\" by default.");
+    }
+
+    public function testUnapprovedUsersCantLogIn(): void
+    {
+        $login = "chyrptest".bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, "Friend", false, $password);
+        try {
+            $client = $this->guest();
+            $client->get("/?action=login");
+            $response = $client->post("/?action=login", ["login" => $login, "password" => $password, "submit" => "1"]);
+            $this->assertCleanResponse($response);
+            $this->assertStringContainsString("active yet", $response->body, "Logging in to an unapproved account didn't say why it failed.");
+            $this->assertStringContainsString("You must be logged in", $client->get("/?action=controls")->body,
+                                              "An unapproved user was logged in.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
+    public function testUnapprovingAUserEndsTheirSession(): void
+    {
+        $token = bin2hex(random_bytes(4));
+        $login = "chyrptest$token";
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createUser($login, "Friend", true, $password);
+        try {
+            $client = $this->login($login, $password);
+            $this->assertStringNotContainsString("You must be logged in", $client->get("/?action=controls")->body);
+
+            $response = $this->admin()->post("/admin/?action=update_user", [
+                "id" => (string) $id, "hash" => $this->hash(), "login" => $login, "email" => "$login@example.test",
+                "full_name" => "", "bio" => "", "website" => "", "group" => $this->groupId("Friend"),
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame("0", $this->field($this->exportedUser($login), "approved"));
+
+            $this->assertStringContainsString("You must be logged in", $client->get("/?action=controls")->body,
+                                              "An unapproved user stayed logged in.");
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
+    public function testAdministratorsCantDeactivateThemselves(): void
+    {
+        $login = (string) getenv("CHYRP_TEST_LOGIN");
+        $before = $this->exportedUser($login);
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, "~").'</a>~',
+                   $this->page($this->admin(), "/admin/?action=manage_users")->body, $m);
+        $this->assertNotEmpty($m, "The admin isn't in Manage Users.");
+
+        $response = $this->admin()->post("/admin/?action=update_user", [
+            "id" => $m[1], "hash" => $this->hash(), "login" => $login, "email" => $this->field($before, "email"),
+            "full_name" => $this->field($before, "full_name"), "bio" => $this->field($before, "bio"),
+            "website" => $this->field($before, "website"), "group" => $this->groupId($this->field($before, "group")),
+        ]);
+        $this->assertSame(302, $response->status);
+
+        $this->assertSame($before, $this->exportedUser($login), "Unticking Approved on your own account changed it.");
+    }
+
     public function testOnlyAdministratorsCanImportOrExport(): void
     {
         $token = bin2hex(random_bytes(4));
