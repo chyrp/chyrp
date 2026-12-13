@@ -142,6 +142,8 @@
             if ($post->feather != "file") return;
             
             $post->link = uploaded($post->filename);
+            $path = uploaded($post->filename, false);
+            $post->filesize = ($post->filename === basename($post->filename) and is_file($path)) ? filesize($path) : 0;
             if (empty($post->caption)) $post->caption=$post->filename;
             
         }
