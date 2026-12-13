@@ -668,7 +668,8 @@
         if (!$exact) {
             $spacepos = strrpos($truncate, " ");
 
-            if (isset($spacepos)) {
+            # Without a space to break at, cut where the length ends.
+            if ($spacepos !== false) {
                 if ($html) {
                     $bits = substr($truncate, $spacepos);
                     preg_match_all('/<\/([a-z]+)>/', $bits, $droppedTags, PREG_SET_ORDER);
