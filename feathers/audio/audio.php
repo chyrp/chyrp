@@ -46,8 +46,10 @@
                     $filename = upload_from_url($_POST['from_url'], array("mp3", "m4a", "mp4", "oga", "ogg", "webm"));
                 else
                     error(__("Error"), __("Couldn't upload audio file.", "audio"));
-            } else
+            } elseif (is_upload_name($_POST['filename']))
                 $filename = $_POST['filename'];
+            else
+                error(__("Error"), __("Invalid file name."));
 
             return Post::add(array("title" => $_POST['title'],
                                    "filename" => $filename,
@@ -67,6 +69,9 @@
                 } else
                     $filename = $post->filename;
             else {
+                if (!is_upload_name($_POST['filename']))
+                    error(__("Error"), __("Invalid file name."));
+
                 $this->delete_file($post);
                 $filename = $_POST['filename'];
             }
@@ -89,7 +94,7 @@
         }
 
         public function delete_file($post) {
-            if ($post->feather != "audio") return;
+            if ($post->feather != "audio" or !is_upload_name($post->filename)) return;
             unlink(MAIN_DIR.Config::current()->uploads_path.$post->filename);
         }
 

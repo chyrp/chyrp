@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security
+
+- Audio, Photo and File posts can no longer be used to delete files outside
+  the uploads folder. A user who could write posts was able to make Chyrp
+  delete other files on the server, such as its configuration.
+
 ### Fixes
 
 - Stardust shows File posts: the title, a download link with the file's name

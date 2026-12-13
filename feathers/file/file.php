@@ -83,8 +83,10 @@
                     $filename = upload_from_url($_POST['from_url']);
                 else
                     error(__("Error"), __("Couldn't upload file."));
-            } else
+            } elseif (is_upload_name($_POST['filename']))
                 $filename = $_POST['filename'];
+            else
+                error(__("Error"), __("Invalid file name."));
 
             # Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -108,6 +110,9 @@
                 } else
                     $filename = $post->filename;
             else {
+                if (!is_upload_name($_POST['filename']))
+                    error(__("Error"), __("Invalid file name."));
+
                 $this->delete_file($post);
                 $filename = $_POST['filename'];
             }
@@ -134,7 +139,7 @@
             return $post->caption.'<br /><br />'.self::file_link($post);
         }
         public function delete_file($post) {
-            if ($post->feather != "file") return;
+            if ($post->feather != "file" or !is_upload_name($post->filename)) return;
             unlink(MAIN_DIR.Config::current()->uploads_path.$post->filename);
         }
 
