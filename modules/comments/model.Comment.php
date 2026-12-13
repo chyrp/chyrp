@@ -290,7 +290,7 @@
          */
         static function website($url) {
             $url = trim((string) $url);
-            if ($url === '')
+            if ($url === '' or preg_match('~^https?://$~i', $url))
                 return '';
 
             if (!@parse_url($url, PHP_URL_SCHEME))
