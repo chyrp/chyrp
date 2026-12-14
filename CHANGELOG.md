@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Sitemap
+
+- A new bundled module, Sitemap, serves an XML sitemap for search engines at
+  `/sitemap.xml` (or `/?action=sitemap` without clean URLs). It lists the
+  site's address, public posts and the public pages shown in the page list,
+  whoever asks for it. Sites with more than 50,000 addresses get a sitemap
+  index. Enable it under *Extend*; other modules add their own addresses
+  with the `sitemap_urls` filter (#459).
+
 ## 2.7.11 — 2026-12-14
 
 ### Fixes
