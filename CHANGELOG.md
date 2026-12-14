@@ -9,12 +9,20 @@
   username that contains `@` still works. XML-RPC clients can log in with
   the e-mail address too (#462).
 - E-mail addresses are unique: registration, Controls and Add/Edit User
-  refuse an address another account already uses. `upgrade.php` adds a
-  unique index on the address. If accounts on your site share an address,
-  it lists them instead; change or delete those accounts under
-  Manage → Users and run `upgrade.php` again. A user imported with an
-  address that's already taken is imported without one (Chyrp), or their
-  posts go to the account that has it (MovableType) (#462).
+  refuse an address another account already uses, and a username that is
+  another account's address. `upgrade.php` adds a unique index on the
+  address. If accounts on your site share an address, it lists them
+  instead; change or delete those accounts under Manage → Users and run
+  `upgrade.php` again. A user imported with an address that's already
+  taken is imported without one (Chyrp), or their posts go to the account
+  that has it (MovableType) (#462).
+
+### For developers
+
+- `User::authenticate()` accepts an e-mail address as well as a username.
+  A module that calls it and then loads the user by login should call
+  `User::check()` instead, which returns the account the password matched
+  (#462).
 
 ## 2.8.0 — 2026-12-14
 
