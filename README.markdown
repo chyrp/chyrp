@@ -66,7 +66,7 @@ Extensions add functionality to Chyrp. There are four kinds: *feathers* (post ty
 Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
-* **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
+* **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
 * **Theme:** Stardust.
 
 ## Feathers
@@ -87,6 +87,14 @@ Modules add extra features.
 2. In the administration panel, go to *Extend* and drag it from the Disabled pane to the Enabled pane.
 
 Some modules conflict with each other because they do similar things; the Modules page marks them with red lines between them.
+
+### Sitemap
+
+The Sitemap module serves an XML sitemap for search engines at `/sitemap.xml`, or at `/?action=sitemap` if your site doesn't use clean URLs. It lists the site's address, your public posts and the public pages shown in the page list, and nothing a guest can't see. A site with more than 50,000 addresses gets a sitemap index that points to numbered files.
+
+Chyrp doesn't ship a `robots.txt`. To tell search engines where the sitemap is, add a line such as `Sitemap: https://example.com/sitemap.xml` to your own, or submit the address in their webmaster tools.
+
+Other modules can add or remove addresses with the `sitemap_urls` filter. It receives the list of entries, each an array with a `loc` (the full address, not escaped) and optionally a `lastmod` (a [W3C date](https://www.w3.org/TR/NOTE-datetime)).
 
 ## Themes
 

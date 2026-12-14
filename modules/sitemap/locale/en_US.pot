@@ -1,0 +1,27 @@
+# Chyrp v2.8 Translation File.
+# Copyright (C) 2026 Chyrp Team
+# This file is distributed under the same license as the Chyrp v2.8 package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Chyrp v2.8\n"
+"Report-Msgid-Bugs-To: email@chyrp.net\n"
+"POT-Creation-Date: 2026-12-14 20:24+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
+"Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: modules/sitemap/info.yaml:1
+msgid "Sitemap"
+msgstr ""
+
+#: modules/sitemap/info.yaml:4
+msgid "Serves an XML sitemap of your public posts and pages at <code>/sitemap.xml</code> for search engines."
+msgstr ""
+
