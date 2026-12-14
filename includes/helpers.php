@@ -703,6 +703,27 @@
     }
 
     /**
+     * Function: add_users_lower_index
+     * Adds the index that keeps a column of users unique in any letter case, unless it's there already. MySQL needs
+     * none: its collation already compares in any letter case.
+     *
+     * Parameters:
+     *     $column - The column, "login" or "email".
+     *     $sql - The <SQL> connection to use, if not the current one (the installer's).
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already or isn't needed.
+     */
+    function add_users_lower_index($column, $sql = null) {
+        $sql = $sql ?? SQL::current();
+
+        if ($sql->adapter == 'mysql')
+            return null;
+
+        return add_index('users', 'users_'.$column.'_lower', 'LOWER('.$column.')', true, $sql);
+    }
+
+    /**
      * Function: add_url_index
      * Adds the index that keeps the URLs of posts or pages unique, unless it's there already.
      *
@@ -732,6 +753,25 @@
 
         foreach ($query ? $query->grab('address') : array() as $address)
             $shared[$address] = $sql->select('users', 'login', array('LOWER(email)' => $address), 'id ASC')->grab('login');
+
+        return $shared;
+    }
+
+    /**
+     * Function: shared_user_logins
+     * Finds the logins that more than one user has in different letter case.
+     *
+     * Returns:
+     *     An array of the lowercase logins, each with the logins of its users.
+     */
+    function shared_user_logins() {
+        $sql = SQL::current();
+        $shared = array();
+
+        $query = $sql->query('SELECT LOWER(login) AS name FROM __users GROUP BY LOWER(login) HAVING COUNT(*) > 1 ORDER BY LOWER(login)');
+
+        foreach ($query ? $query->grab('name') : array() as $name)
+            $shared[$name] = $sql->select('users', 'login', array('LOWER(login)' => $name), 'id ASC')->grab('login');
 
         return $shared;
     }

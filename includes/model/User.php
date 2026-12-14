@@ -94,9 +94,38 @@
         }
 
         /**
+         * Function: named
+         * Finds the user with the given Login or, if there's none, the only one with it in another letter case.
+         *
+         * Parameters:
+         *     $login - The Login.
+         *
+         * Returns:
+         *     The <User>, or @false@ if there's none.
+         */
+        static function named($login) {
+            $login = (string) $login;
+
+            if ($login === '')
+                return false;
+
+            $user = new self(array('login' => $login));
+
+            if ($user->no_results) {
+                $ids = SQL::current()->select('users', 'id', array('LOWER(login) = LOWER(:login)'), 'id ASC',
+                                              array(':login' => $login), 2)->grab('id');
+
+                if (count($ids) == 1)
+                    $user = new self($ids[0]);
+            }
+
+            return $user->no_results ? false : $user ;
+        }
+
+        /**
          * Function: candidates
-         * Returns the user with the given Login, then the one with the given e-mail address, if it's another user and no
-         * other user has it.
+         * Returns the user with the given Login (see <named>), then the one with the given e-mail address, if it's
+         * another user and no other user has it.
          *
          * Parameters:
          *     $login - The Login or e-mail address.
@@ -108,8 +137,8 @@
             if ($login === '')
                 return $candidates;
 
-            $user = new self(array('login' => $login));
-            if (!$user->no_results)
+            $user = self::named($login);
+            if ($user)
                 $candidates[] = $user;
 
             $ids = SQL::current()->select('users',
@@ -119,10 +148,24 @@
                                           array(),
                                           2)->grab('id');
 
-            if (count($ids) == 1 and ($user->no_results or $user->id != $ids[0]))
+            if (count($ids) == 1 and (!$user or $user->id != $ids[0]))
                 $candidates[] = new self($ids[0]);
 
             return $candidates;
+        }
+
+        /**
+         * Function: login_used
+         * Checks whether a user other than the given one has a login, in any letter case.
+         *
+         * Parameters:
+         *     $login - The login.
+         *     $id - The ID of the user to leave out.
+         */
+        static function login_used($login, $id = 0) {
+            return SQL::current()->count('users',
+                                         array('LOWER(login) = LOWER(:login)', 'id not' => (int) $id),
+                                         array(':login' => strip_tags((string) $login))) > 0;
         }
 
         /**

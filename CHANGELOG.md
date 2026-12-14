@@ -17,6 +17,13 @@
 - Attachments: deleting an attachment, or a post or page with Clean Up on,
   keeps the file when another attachment still uses it. Before, the other
   attachment was left pointing to a missing file (#466).
+- On PostgreSQL and SQLite, usernames work in any letter case, as they
+  already did on MySQL: "Admin" can't be registered or added next to
+  "admin", and logging in as "ADMIN" works. If two accounts already
+  differ only in letter case, each still logs in with its exact username,
+  and `upgrade.php` lists them so that you can rename one; it then adds
+  indexes that keep usernames and e-mail addresses unique in any letter
+  case (#467).
 
 ### Features
 

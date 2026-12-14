@@ -558,8 +558,7 @@
             if (empty($_POST['login']))
                 error(__("Error"), __("Please enter a username for your account."));
 
-            $check = new User(array("login" => $_POST['login']));
-            if (!$check->no_results or User::email_used($_POST['login']))
+            if (User::login_used($_POST['login']) or User::email_used($_POST['login']))
                 error(__("Error"), __("That username is already in use."));
 
             if (empty($_POST['password1']) or empty($_POST['password2']))
@@ -629,10 +628,7 @@
             if (!$visitor->group->can("edit_user"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit users."));
 
-            $check_name = new User(null, array("where" => array("login" => $_POST['login'],
-                                                                "id not" => $_POST['id'])));
-
-            if (!$check_name->no_results or User::email_used($_POST['login'], $_POST['id']))
+            if (User::login_used($_POST['login'], $_POST['id']) or User::email_used($_POST['login'], $_POST['id']))
                 Flash::notice(_f("Login &#8220;%s&#8221; is already in use.", array($_POST['login'])),
                               "/admin/?action=edit_user&id=".$_POST['id']);
 
@@ -1235,7 +1231,7 @@
                     $group = ($group_id) ? $group_id : $config->default_group ;
                     fallback($user['bio'], '');
 
-                    if (!$sql->count("users", array("login" => $login)))
+                    if (!User::login_used($login))
                         $user = User::add($login,
                                           $user['password'],
                                           (User::email_used($user['email']) ? '' : $user['email']),
@@ -1256,8 +1252,8 @@
                 foreach ($posts->entry as $entry) {
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $data = xml2arr($entry->content);
                     $data["imported_from"] = "chyrp";
@@ -1287,8 +1283,8 @@
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
                     $attr  = $entry->attributes("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $page = Page::add($entry->title,
                                       $entry->content,
