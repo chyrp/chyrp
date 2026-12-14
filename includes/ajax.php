@@ -102,6 +102,10 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable extensions."));
 
             $dir = ($_POST['type'] == "module") ? MODULES_DIR : FEATHERS_DIR ;
+            if (!isset($_POST['check']) or !is_string($_POST['check']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['check']) or
+                !is_file($dir.'/'.$_POST['check'].'/info.yaml'))
+                break;
+
             $info = YAML::load($dir."/".$_POST['check']."/info.yaml");
             fallback($info["confirm"], "");
 
@@ -128,11 +132,14 @@
         case "enable_module": case "enable_feather":
             $type = ($_POST['action'] == "enable_module") ? "module" : "feather" ;
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('toggle_extensions'))
                 if ($type == "module")
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable modules.")."\"] }");
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (!isset($_POST['extension']) or !is_string($_POST['extension']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['extension']) or
                 !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_POST['extension']))
@@ -187,11 +194,14 @@
         case "disable_module": case "disable_feather":
             $type = ($_POST['action'] == "disable_module") ? "module" : "feather" ;
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('toggle_extensions'))
                 if ($type == "module")
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable modules.")."\"] }");
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (($type == "module" and !module_enabled($_POST['extension'])) or
                 ($type == "feather" and !feather_enabled($_POST['extension'])))

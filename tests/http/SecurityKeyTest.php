@@ -53,6 +53,27 @@ final class SecurityKeyTest extends TestCase {
         }
     }
 
+    public function testExtendDragAndDropNeedsTheKeyAndToggleExtensions(): void {
+        $response = $this->admin()->post('/includes/ajax.php', ['action' => 'disable_module', 'extension' => 'aggregator']);
+        $this->assertStringContainsString('Invalid security key.', $response->body, 'A module was disabled over AJAX without the security key.');
+
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test settings $token", ['view_site', 'change_settings']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test settings $token", true, $password);
+        try {
+            $client = $this->login("chyrp-test-$token", $password);
+            preg_match('~<meta name="chyrp-hash" content="([^"]+)"~', $this->page($client, '/admin/?action=general_settings')->body, $key);
+            $this->assertNotEmpty($key, 'The settings page has no security key.');
+            $response = $client->post('/includes/ajax.php', ['action' => 'disable_module', 'extension' => 'aggregator', 'hash' => $key[1]]);
+            $this->assertStringContainsString('sufficient privileges', $response->body,
+                                              'Someone who may change settings but not enable extensions disabled a module.');
+        } finally {
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
     public function testActionsRefuseRequestsWithoutTheKey(): void {
         $admin = $this->admin();
         $requests = [

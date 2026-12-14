@@ -238,6 +238,7 @@ var Extend = {
                 url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
                 data: {
                     action: Extend.Drop.action + "_" + Extend.Drop.extension.type,
+                    hash: $("meta[name=chyrp-hash]").attr("content"),
                     extension: Extend.Drop.extension.name,
                     confirm: Extend.Drop.confirmed
                 },
