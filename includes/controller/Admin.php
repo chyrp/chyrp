@@ -439,9 +439,18 @@
          * Reorders pages.
          */
         public function reorder_pages() {
-            foreach ($_POST['list_order'] as $id => $order) {
-                $page = new Page($id);
-                $page->update($page->title, $page->body, null, $page->parent_id, $page->public, $page->show_in_list, $order, null, $page->url);
+            if (!Visitor::current()->group->can('edit_page'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            foreach ((array) @$_POST['list_order'] as $id => $order) {
+                $page = new Page((int) $id, array('filter' => false));
+                if ($page->no_results)
+                    continue;
+
+                $page->update($page->title, $page->body, null, $page->parent_id, $page->public, $page->show_in_list, (int) $order, null, $page->url);
             }
 
             Flash::notice(__("Pages reordered."), "/admin/?action=manage_pages");

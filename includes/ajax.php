@@ -111,11 +111,14 @@
             break;
 
         case "organize_pages":
-            foreach ($_POST['parent'] as $id => $parent)
-                $sql->update("pages", array("id" => $id), array("parent_id" => $parent));
+            if (!$visitor->group->can('edit_page'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
 
-            foreach ($_POST['page_list'] as $index => $page)
-                $sql->update("pages", array("id" => $page), array("list_order" => $index));
+            foreach ((array) @$_POST['parent'] as $id => $parent)
+                $sql->update('pages', array('id' => (int) $id), array('parent_id' => (int) $parent));
+
+            foreach ((array) @$_POST['page_list'] as $index => $page)
+                $sql->update('pages', array('id' => (int) $page), array('list_order' => (int) $index));
 
             break;
 
@@ -204,11 +207,21 @@
             break;
 
         case "reorder_feathers":
-            $reorder = oneof(@$_POST['list'], $config->enabled_feathers);
-            foreach ($reorder as &$value)
-                $value = preg_replace("/feathers\[([^\]]+)\]/", "\\1", $value);
+            if (!$visitor->group->can('add_post', 'add_draft'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to reorder feathers.'));
 
-            $config->set("enabled_feathers", $reorder);
+            $reorder = array();
+            foreach ((array) @$_POST['list'] as $value)
+                $reorder[] = is_string($value) ? preg_replace('/feathers\[([^\]]+)\]/', '\\1', $value) : '';
+
+            $proposed = $reorder;
+            $enabled = $config->enabled_feathers;
+            sort($proposed);
+            sort($enabled);
+
+            if ($proposed === $enabled)
+                $config->set('enabled_feathers', $reorder);
+
             break;
     }
 
