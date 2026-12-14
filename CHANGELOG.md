@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Security
+
+- An ID sent as a list (such as `id[0]=…` in a link or a form) can no longer
+  become part of a database query. Anyone, without logging in, could run SQL
+  through a post's permalink, a comment form and many other pages, and read
+  any data in the database, including password hashes and the sessions of
+  logged-in users. A list ID now finds nothing, unless it's a plain lookup
+  by column name.
+- The preview on the Write and Edit pages is only available to users who
+  may write or edit posts or pages. Before, anyone who could view the site
+  could use it; with the Video feather on, until 2.7.9 that let them make
+  the server request any address.
+
 ### Fixes
 
 - Enabling a module or feather gives the permissions it adds to the groups
