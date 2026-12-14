@@ -20,6 +20,8 @@
   that group (#405).
 - A group can be created or saved with no permissions ticked; before, that
   was an error (#423).
+- Deleting a group removes its permissions too (#422). Run `upgrade.php` to
+  clear those left by groups deleted before.
 - Loading posts, pages, users, groups and attachments no longer raises
   "dynamic property" deprecation notices on PHP 8.2 and later (#336).
 - Posts, pages and comments no longer raise "implicitly nullable"

@@ -199,6 +199,7 @@
          */
         static function delete($id) {
             parent::destroy(self::class, $id);
+            SQL::current()->delete('permissions', array('group_id' => $id));
         }
 
         /**
