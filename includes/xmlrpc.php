@@ -363,7 +363,7 @@
             else if (!$post->deletable($user))
                 return new IXR_Error(500, __("You don't have permission to delete this post."));
 
-            Post::delete($args[1]);
+            Post::delete($post->id);
             return true;
         }
 

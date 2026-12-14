@@ -146,7 +146,7 @@
             if (!$comment->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this comment.", "comments"));
 
-            Comment::delete($_POST['id']);
+            Comment::delete($comment->id);
 
             if (isset($_POST['ajax']))
                 exit;
@@ -538,7 +538,7 @@
                     if (!$comment->deletable())
                         break;
 
-                    Comment::delete($_POST['id']);
+                    Comment::delete($comment->id);
                     break;
                 case "edit_comment":
                     $comment = new Comment($_POST['comment_id'], array("filter" => false));

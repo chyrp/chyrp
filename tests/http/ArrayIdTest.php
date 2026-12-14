@@ -28,6 +28,39 @@ final class ArrayIdTest extends TestCase {
         }
     }
 
+    public function testDeletingDeletesThePostThatWasChecked(): void {
+        $victim = $this->createPost(self::marker('array id victim'), 'Someone else\'s post.');
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post', 'delete_own_post']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $writer = $this->login("chyrp-test-$token", $password);
+        try {
+            $page = $writer->get('/admin/?action=write_post')->body;
+            preg_match('~name="hash" value="([^"]+)"~', $page, $hash);
+            $this->assertNotEmpty($hash, "The writer can't open Write.");
+            $now = date('Y-m-d H:i:s');
+            $own_title = self::marker('array id own');
+            $response = $writer->post('/admin/?action=add_post', [
+                'feather' => 'text', 'hash' => $hash[1], 'title' => $own_title, 'body' => 'The writer\'s post.',
+                'status' => 'public', 'slug' => (string) $victim, 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
+            ]);
+            $this->assertSame(302, $response->status, "The writer couldn't publish a post.");
+            $own = $this->findId('post', $own_title);
+
+            $writer->post('/includes/ajax.php', ['action' => 'delete_post', 'id[url]' => (string) $victim]);
+
+            $this->assertStringContainsString('chyrp-test-', $this->permalink("id=$victim"), "Deleting the writer's own post deleted someone else's.");
+            $this->assertStringNotContainsString('chyrp-test-', $this->permalink("id=$own"), "The writer's own post wasn't deleted.");
+        } finally {
+            $this->deletePost($victim);
+            if (isset($own))
+                $this->deletePost($own);
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
     public function testCommentsOnAnArrayPostIdAreRefused(): void {
         $title = self::marker('array post_id');
         $id = $this->createPost($title, 'A post for the array post_id test.');
