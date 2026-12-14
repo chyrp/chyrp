@@ -127,8 +127,8 @@
             if (preg_match('~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $video, $match))
                 return 'https://www.youtube-nocookie.com/embed/'.$match[1];
 
-            if (preg_match('~^https?://(?:www\.)?vimeo\.com/(\d+)(?!\w)~i', $video, $match))
-                return 'https://player.vimeo.com/video/'.$match[1];
+            if (preg_match('~^https?://(?:www\.)?vimeo\.com/(\d+)(?:/([0-9a-f]+))?(?![\w/])~i', $video, $match))
+                return 'https://player.vimeo.com/video/'.$match[1].(empty($match[2]) ? '' : '?h='.$match[2]);
 
             return false;
         }

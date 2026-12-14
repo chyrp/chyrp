@@ -35,7 +35,8 @@ final class VideoEmbedTest extends UnitTestCase {
                 'youtu.be, http'   => ['http://youtu.be/aqz-KE-bpKQ?si=abc', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ'],
                 'YouTube Shorts'   => ['https://www.youtube.com/shorts/aqz-KE-bpKQ', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ'],
                 'Vimeo'            => ['https://vimeo.com/76979871', 'https://player.vimeo.com/video/76979871'],
-                'Vimeo, http'      => ['http://www.vimeo.com/76979871', 'https://player.vimeo.com/video/76979871']];
+                'Vimeo, http'      => ['http://www.vimeo.com/76979871', 'https://player.vimeo.com/video/76979871'],
+                'Vimeo, unlisted'  => ['https://vimeo.com/76979871/8a3f9c2b1d', 'https://player.vimeo.com/video/76979871?h=8a3f9c2b1d']];
     }
 
     #[DataProvider('players')]
@@ -74,5 +75,11 @@ final class VideoEmbedTest extends UnitTestCase {
 
     public function testOtherAddressesAreLeftAsTheyWere(): void {
         $this->assertSame('https://example.test/clip', self::video()->embed_tag('https://example.test/clip'));
+    }
+
+    public function testLookAlikeHostsAreNotEmbedded(): void {
+        foreach (['https://youtube.com.example.test/watch?v=aqz-KE-bpKQ', 'https://example.test/?u=https://youtu.be/aqz-KE-bpKQ',
+                  'https://vimeo.com.example.test/76979871', 'https://www.youtube.com/watch?xv=aqz-KE-bpKQ'] as $url)
+            $this->assertStringNotContainsString('<iframe src="https://', self::video()->embed_tag($url), $url);
     }
 }
