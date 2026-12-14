@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.7.10 — 2026-12-14
 
 ### Security
 
