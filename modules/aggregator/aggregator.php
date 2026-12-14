@@ -272,7 +272,7 @@
             if (empty($_POST))
                 return $admin->display("aggregation_settings");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -292,7 +292,7 @@
             if (empty($_POST))
                 return $admin->display("new_aggregate");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['data']))
@@ -346,7 +346,7 @@
                                                                                          "",
                                                                                          YAML::dump($aggregate["data"])))));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $aggregate = array("url" => $_POST['url'],
@@ -389,7 +389,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_aggregates");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (!Visitor::current()->group->can("delete_aggregate"))

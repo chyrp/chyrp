@@ -271,7 +271,7 @@
         }
 
         public function admin_update_tags($admin) {
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (!isset($_POST['id']))
@@ -287,7 +287,7 @@
         }
 
         public function admin_update_tag($admin) {
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (!Visitor::current()->group->can("edit_post"))
@@ -320,7 +320,7 @@
             if (!Visitor::current()->group->can("edit_post"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete tags.", "tags"));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $sql = SQL::current();
@@ -345,7 +345,7 @@
         }
 
         public function admin_bulk_tag($admin) {
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['name']) or empty($_POST['post']))
@@ -754,7 +754,7 @@
             if (empty($_POST['name']) or empty($_POST['post']))
                 exit("{}");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $sql = SQL::current();

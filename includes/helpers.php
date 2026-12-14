@@ -620,6 +620,21 @@
     }
 
     /**
+     * Function: valid_key
+     * Checks request data for the visitor's security key.
+     *
+     * Parameters:
+     *     $data - The request data holding the key as "hash", e.g. @$_POST@.
+     *
+     * Returns:
+     *     @true@ if the key is there and is the current visitor's.
+     */
+    function valid_key($data) {
+        return (isset($data['hash']) and is_string($data['hash']) and
+                hash_equals(Config::current()->secure_hashkey, $data['hash']));
+    }
+
+    /**
      * Function: same_origin
      * Checks that a request comes from a page of this site (the requested host,
      * or the host of the url or chyrp_url setting, with or without "www."),

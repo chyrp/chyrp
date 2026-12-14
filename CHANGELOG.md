@@ -23,6 +23,13 @@
   a PHP error with status 200. Modules with their own section of the site
   get the same protection without keeping a list of their own (#453).
 
+### For developers
+
+- `valid_key($_POST)` (or `$_GET`) checks a request for the visitor's
+  security key. Core and the bundled modules use it in place of comparing
+  `$_POST['hash']` with `$config->secure_hashkey` themselves; modules that
+  still do that keep working (#454).
+
 ## 2.7.10 — 2026-12-14
 
 ### Security

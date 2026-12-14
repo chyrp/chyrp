@@ -26,7 +26,7 @@
 
             if (!empty($_POST)) {
 
-                if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                if (!valid_key($_POST))
                     show_403(__("Access Denied"), __("Invalid security key."));
 
                 if (empty($_POST['body']))

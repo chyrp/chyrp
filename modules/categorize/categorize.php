@@ -255,7 +255,7 @@
             if (!Visitor::current()->group->can('manage_categorize'))
                 show_403(__("Access Denied"), __('You do not have sufficient privileges to manage categories.', 'categorize'));
 
-            if (isset($_POST['add']) and (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey))
+            if (isset($_POST['add']) and !valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             # deal with a good submission
@@ -277,7 +277,7 @@
             if (empty($_REQUEST['id']))
                 error(__("No ID Specified"), __("An ID is required to edit a category.", "categorize"));
 
-            if (isset($_POST['update']) and (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey))
+            if (isset($_POST['update']) and !valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (isset($_POST['update']))
@@ -296,7 +296,7 @@
             if (!Visitor::current()->group->can("manage_categorize"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage categories.", "categorize"));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             Category::deleteCategory($_REQUEST['id']);

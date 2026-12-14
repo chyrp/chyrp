@@ -86,9 +86,28 @@ final class SecurityKeyTest extends TestCase {
             ['/includes/ajax.php', ['action' => 'tag_post', 'post' => '1', 'name' => 'chyrp-test']],
         ];
 
-        foreach ($requests as [$path, $fields]) {
-            $response = $admin->post($path, $fields);
-            $this->assertSame(403, $response->status, "$path (".($fields['action'] ?? 'form').') worked without the security key.');
-        }
+        $key = $this->hash();
+        $keys = ['no key' => [], 'a wrong key' => ['hash' => strrev($key)], 'the key in a list' => ['hash[0]' => $key],
+                 'part of the key' => ['hash' => substr($key, 0, -1)]];
+
+        foreach ($requests as [$path, $fields])
+            foreach ($keys as $what => $hash) {
+                $response = $admin->post($path, $fields + $hash);
+                $this->assertSame(403, $response->status, "$path (".($fields['action'] ?? 'form').") worked with $what.");
+            }
+    }
+
+    public function testAjaxActionsCheckTheKey(): void {
+        $admin = $this->admin();
+        $key = $this->hash();
+
+        $response = $admin->post('/includes/ajax.php', ['action' => 'organize_pages', 'hash' => $key]);
+        $this->assertSame(200, $response->status, "Organizing the pages with the security key didn't work.");
+
+        foreach (['enable_module', 'disable_module', 'enable_feather', 'disable_feather'] as $action)
+            foreach (['a wrong key' => ['hash' => strrev($key)], 'the key in a list' => ['hash[0]' => $key]] as $what => $hash) {
+                $response = $admin->post('/includes/ajax.php', ['action' => $action, 'extension' => 'chyrp-test-none'] + $hash);
+                $this->assertStringContainsString('Invalid security key.', $response->body, "$action was accepted with $what.");
+            }
     }
 }
