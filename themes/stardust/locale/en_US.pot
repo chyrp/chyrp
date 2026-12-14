@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 23:14+0000\n"
+"POT-Creation-Date: 2026-12-14 00:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -30,11 +30,15 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:12
+#: themes/stardust/content/comment.twig:11
+msgid "Reply"
+msgstr ""
+
+#: themes/stardust/content/comment.twig:13
 msgid "%B %d, %Y, at %I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:12
+#: themes/stardust/content/comment.twig:13
 #, php-format
 msgid "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>"
 msgstr ""
