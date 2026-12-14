@@ -1231,7 +1231,7 @@
                     $group = ($group_id) ? $group_id : $config->default_group ;
                     fallback($user['bio'], '');
 
-                    if (!$sql->count("users", array("login" => $login)))
+                    if (!User::login_used($login))
                         $user = User::add($login,
                                           $user['password'],
                                           (User::email_used($user['email']) ? '' : $user['email']),
@@ -1252,8 +1252,8 @@
                 foreach ($posts->entry as $entry) {
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $data = xml2arr($entry->content);
                     $data["imported_from"] = "chyrp";
@@ -1283,8 +1283,8 @@
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
                     $attr  = $entry->attributes("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $page = Page::add($entry->title,
                                       $entry->content,
