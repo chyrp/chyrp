@@ -529,6 +529,16 @@
                     break;
                 case "show_comment":
                     $comment = new Comment($_POST['comment_id']);
+                    $own = (($comment->user_id and $comment->user_id == $visitor->id) or
+                            in_array($comment->id, (array) @$_SESSION['comments']));
+
+                    if ($comment->no_results or (new Post($comment->post_id, array('drafts' => true)))->no_results or
+                        !($comment->editable() or Comment::is_shown($comment->status) or
+                          ($own and $comment->status != 'spam'))) {
+                        header('HTTP/1.1 404 Not Found');
+                        exit;
+                    }
+
                     $trigger->call("show_comment", $comment);
 
                     $main->display("content/comment", array("comment" => $comment));
