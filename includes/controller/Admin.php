@@ -181,7 +181,7 @@
             if (!$visitor->group->can("add_post", "add_draft"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create posts."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (!isset($_POST['draft']) and !$visitor->group->can("add_post"))
@@ -236,7 +236,7 @@
             if (!$post->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this post."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $visitor = Visitor::current();
@@ -281,7 +281,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_posts");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $post = new Post($_POST['id'], array("drafts" => true));
@@ -373,7 +373,7 @@
             if (!Visitor::current()->group->can("add_page"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create pages."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['title']) and empty($_POST['slug']))
@@ -415,7 +415,7 @@
             if (!Visitor::current()->group->can("edit_page"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit pages."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['title']) and empty($_POST['slug']))
@@ -442,7 +442,7 @@
             if (!Visitor::current()->group->can('edit_page'))
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             foreach ((array) @$_POST['list_order'] as $id => $order) {
@@ -484,7 +484,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_pages");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $page = new Page($_POST['id']);
@@ -552,7 +552,7 @@
             if (!Visitor::current()->group->can("add_user"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to add users."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['login']))
@@ -619,7 +619,7 @@
             if (empty($_POST['id']))
                 error(__("No ID Specified"), __("An ID is required to edit a user."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $visitor = Visitor::current();
@@ -700,7 +700,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_users");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $sql = SQL::current();
@@ -775,7 +775,7 @@
             if (!Visitor::current()->group->can("add_group"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create groups."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             Group::add($_POST['name'], array_keys((array) ($_POST['permissions'] ?? array())));
@@ -807,7 +807,7 @@
             if (!Visitor::current()->group->can("edit_group"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit groups."));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $permissions = array_keys((array) ($_POST['permissions'] ?? array()));
@@ -864,7 +864,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_groups");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $group = new Group((int) $_POST['id']);
@@ -1181,7 +1181,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=import");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (isset($_FILES['posts_file']) and $_FILES['posts_file']['error'] == 0)
@@ -1313,7 +1313,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=import");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -1478,7 +1478,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=import");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -1624,7 +1624,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=import");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
@@ -1699,7 +1699,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=import");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
@@ -2080,7 +2080,7 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
@@ -2157,7 +2157,7 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
@@ -2198,7 +2198,7 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (empty($_GET['theme']))
@@ -2237,7 +2237,7 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (empty($_GET['theme']))
@@ -2320,7 +2320,7 @@
                 return $this->display("general_settings", array("locales" => $locales,
                                                                 "timezones" => timezones()));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -2349,7 +2349,7 @@
             if (empty($_POST))
                 return $this->display('content_settings', array('groups' => Group::find(array('order' => 'id ASC'))));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -2380,7 +2380,7 @@
             if (empty($_POST))
                 return $this->display("user_settings", array("groups" => Group::find(array("order" => "id DESC"))));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $gravatar_default = isset($_POST['gravatar_default']) ? $_POST['gravatar_default'] : '' ;
@@ -2412,7 +2412,7 @@
             if (empty($_POST))
                 return $this->display("route_settings");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();

@@ -147,7 +147,7 @@
             if ($_SERVER['REQUEST_METHOD'] !== 'POST')
                 redirect('/admin/?action=delete_attachment&id='.$id, true);
 
-            if (!isset($_POST['hash']) or !is_string($_POST['hash']) or !hash_equals(Config::current()->secure_hashkey, $_POST['hash']))
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $redirect = self::destination(@$_POST['redirect_to']);
@@ -177,7 +177,7 @@
                                              'server_max_size' => ini_get('upload_max_filesize')),
                                        __('Attachment Settings', 'attachments'));
 
-            if (!isset($_POST['hash']) or !is_string($_POST['hash']) or !hash_equals(Config::current()->secure_hashkey, $_POST['hash']))
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $max_size = isset($_POST['max_size']) ? str_replace(',', '.', trim((string) $_POST['max_size'])) : '' ;
