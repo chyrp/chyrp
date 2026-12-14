@@ -11,6 +11,9 @@
   it's edited. `upgrade.php` adds unique indexes on the URLs of posts and
   pages; if some already share one, it lists them by ID instead, so that
   you can change their slugs and run it again (#464).
+- Categorize: adding or editing a category whose URL another category
+  already has (such as "Foo" next to "foo") shows a warning on the form
+  instead of a database error (#465).
 
 ### Features
 

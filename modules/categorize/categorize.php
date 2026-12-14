@@ -258,15 +258,20 @@
             if (isset($_POST['add']) and !valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
+            $fields = array();
+
             # deal with a good submission
             if (isset($_POST['add']))
-                if (!empty($_POST['name'])) {
-                    Category::addCategory($_POST);
-                    Flash::notice(__("Category added.", "categorize"), "/admin/?action=manage_category");
-                } else
+                if (empty($_POST['name']))
                     $fields['categorize'] = array("name" => $_POST['name']);
+                elseif (Category::addCategory($_POST))
+                    Flash::notice(__('Category added.', 'categorize'), '/admin/?action=manage_category');
+                else {
+                    Flash::warning(__('A category with that URL already exists.', 'categorize'));
+                    $fields['categorize'] = array('name' => $_POST['name'], 'clean' => @$_POST['clean']);
+                }
 
-            $admin->display("add_category", $fields = array());
+            $admin->display('add_category', $fields);
             # we land here when we aren't posting
         }
 
@@ -281,11 +286,17 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (isset($_POST['update']))
-                if (!empty($_POST['name'])) {
-                    Category::updateCategory($_POST);
-                    Flash::notice(__("Category updated.", "categorize"), "/admin/?action=manage_category");
-                } else
+                if (empty($_POST['name']))
                     $fields["categorize"] = array("name" => $_POST['name'], "show_on_home" => $_POST['show_on_home']);
+                elseif (Category::updateCategory($_POST))
+                    Flash::notice(__('Category updated.', 'categorize'), '/admin/?action=manage_category');
+                else {
+                    Flash::warning(__('A category with that URL already exists.', 'categorize'));
+                    $fields['categorize'] = array('id' => (int) $_POST['id'],
+                                                  'name' => $_POST['name'],
+                                                  'clean' => @$_POST['clean'],
+                                                  'show_on_home' => isset($_POST['show_on_home']));
+                }
             else
                 $fields["categorize"] = Category::getCategory($_REQUEST['id']);
 

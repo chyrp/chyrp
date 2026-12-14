@@ -51,9 +51,15 @@
             $show_on_home = (isset($post['show_on_home'])) ? 1 : 0;
             $clean = sanitize(fallback($_POST['clean'], $_POST['name']));
             $name = $post['name'];
+
+            if (self::clean_used($clean))
+                return false;
+
             SQL::current()->insert("categorize",
                 array("name" => ":name", "clean" => ":clean", "show_on_home" => ":show_on_home"),
                 array(":name" => $name, ":clean" => $clean, ":show_on_home" => $show_on_home));
+
+            return true;
         }
 
         static function updateCategory($post = array()) {
@@ -61,9 +67,19 @@
             $clean = sanitize(fallback($_POST['clean'], $_POST['name']));
             $name = $post['name'];
             $id = $post['id'];
+
+            if (self::clean_used($clean, $id))
+                return false;
+
             SQL::current()->update("categorize", "`id` = :id",
                 array("name" => ":name", "clean" => ":clean", "show_on_home" => ":show_on_home"),
                 array(":id" => $id, ":name" => $name, ":clean" => $clean, ":show_on_home" => $show_on_home));
+
+            return true;
+        }
+
+        static function clean_used($clean, $id = 0) {
+            return SQL::current()->count('categorize', array('clean' => $clean, 'id not' => (int) $id)) > 0;
         }
 
         static function deleteCategory($id = int, $confirm = FALSE) {
