@@ -1294,6 +1294,10 @@
             if ($added !== null)
                 echo __('Adding an index that keeps e-mail addresses unique...').test($added);
 
+            $added = add_users_lower_index('email');
+            if ($added !== null)
+                echo __('Adding an index that keeps e-mail addresses unique in any letter case...').test($added);
+
             return;
         }
 
@@ -1303,6 +1307,35 @@
 
         echo __('Adding an index that keeps e-mail addresses unique...').
              test(false, __('These e-mail addresses belong to more than one user. Change or delete those users under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);
+    }
+
+    /**
+     * Function: unique_user_logins
+     * Adds the index that keeps logins unique in any letter case, unless some users have the same login in different
+     * letter case; those are listed for the admin to change.
+     */
+    function unique_user_logins() {
+        $sql = SQL::current();
+
+        if ($sql->adapter == 'mysql' or !$sql->query('SELECT login FROM __users LIMIT 1'))
+            return;
+
+        $shared = shared_user_logins();
+
+        if (empty($shared)) {
+            $added = add_users_lower_index('login');
+            if ($added !== null)
+                echo __('Adding an index that keeps logins unique in any letter case...').test($added);
+
+            return;
+        }
+
+        $list = '';
+        foreach ($shared as $name => $logins)
+            $list.= '    '.fix(implode(', ', $logins))."\n";
+
+        echo __('Adding an index that keeps logins unique in any letter case...').
+             test(false, __('These logins differ only in letter case. Change all but one of them under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);
     }
 
     /**
@@ -1678,6 +1711,8 @@
         add_posts_index();
 
         unique_user_emails();
+
+        unique_user_logins();
 
         unique_urls();
 

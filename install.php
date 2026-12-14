@@ -238,6 +238,8 @@
                          ) DEFAULT CHARSET=utf8");
 
             add_users_email_index($sql);
+            add_users_lower_index('login', $sql);
+            add_users_lower_index('email', $sql);
 
             # Groups table
             $sql->query("CREATE TABLE IF NOT EXISTS __groups (
