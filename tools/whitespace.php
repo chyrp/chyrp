@@ -25,7 +25,7 @@ $extensions = array('php', 'js', 'css', 'twig');
 $skip = array('includes/lib/jquery.js', 'includes/lib/plugins.js', 'includes/lib/tiptap/', 'includes/lib/packages/',
               'includes/lib/gettext/', 'includes/lib/ixr.php', 'includes/lib/PasswordHash.php', 'includes/lib/YAML',
               'includes/lib/flexnav/', 'includes/lib/zip.php', 'includes/class/Twig/',
-              'modules/comments/lib/', 'feathers/video/lib/');
+              'modules/comments/lib/');
 
 $fix = false;
 $diff = null;

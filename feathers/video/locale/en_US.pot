@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 23:14+0000\n"
+"POT-Creation-Date: 2026-12-14 00:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: feathers/video/info.yaml:1
-#: feathers/video/video.php:14
+#: feathers/video/video.php:12
 msgid "Video"
 msgstr ""
 
@@ -26,27 +26,19 @@ msgstr ""
 msgid "Lets you post videos to your site."
 msgstr ""
 
-#: feathers/video/video.php:21
+#: feathers/video/video.php:19
 msgid "Caption"
 msgstr ""
 
-#: feathers/video/video.php:116
+#: feathers/video/video.php:140
 msgid "Video Embeds"
 msgstr ""
 
-#: feathers/video/video.php:118
-msgid "Chyrp will automatically parse a video URL and create the right embed code for you. "
+#: feathers/video/video.php:142
+msgid "Enter a YouTube or Vimeo link and Chyrp embeds its player for you, for example:"
 msgstr ""
 
-#: feathers/video/video.php:119
-msgid "You can simply enter the URL to a video:"
-msgstr ""
-
-#: feathers/video/video.php:122
-msgid "Although AutoEmbed supports most of the major video hosting sites, i.e. YouTube, Vimeo, DailyMotion, Blip.tv, etc."
-msgstr ""
-
-#: feathers/video/video.php:123
-msgid "you may still paste the respective video embed code accordingly."
+#: feathers/video/video.php:144
+msgid "For a video on another site, paste the embed code from its Share or Embed button."
 msgstr ""
 

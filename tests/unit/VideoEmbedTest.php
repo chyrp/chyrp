@@ -8,7 +8,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * The video feather embeds YouTube and Vimeo through their iframe players,
- * also for posts saved with the old Flash embed. Each test runs in its own
+ * also for posts saved with the old Flash embed, and shows other links and
+ * old Flash embeds as a link. Each test runs in its own
  * process with the Attachments stand-ins (attachment_stubs.php).
  */
 #[RunTestsInSeparateProcesses]
@@ -75,6 +76,48 @@ final class VideoEmbedTest extends UnitTestCase {
 
     public function testOtherAddressesAreLeftAsTheyWere(): void {
         $this->assertSame('https://example.test/clip', self::video()->embed_tag('https://example.test/clip'));
+    }
+
+    public function testOldFlashEmbedsBecomeALinkToTheVideo(): void {
+        $post = new \stdClass;
+        $post->video = 'http://www.dailymotion.com/video/x7tgad0';
+        $post->embed = '<object type="application/x-shockwave-flash" data="http://www.dailymotion.com/swf/x7tgad0" width="420" height="339">'.
+                       '<param name="movie" value="http://www.dailymotion.com/swf/x7tgad0" /></object>';
+
+        $this->assertSame('<a href="http://www.dailymotion.com/video/x7tgad0">http://www.dailymotion.com/video/x7tgad0</a>',
+                          self::video()->embed_tag_for($post));
+    }
+
+    public function testOtherLinksAreKeptAndShownAsALink(): void {
+        $url = 'https://www.dailymotion.com/video/x7tgad0?a="<b>"';
+        $this->assertSame($url, self::video()->embed_tag($url));
+
+        $post = new \stdClass;
+        $post->video = $url;
+        $post->embed = $url;
+        $this->assertSame('<a href="https://www.dailymotion.com/video/x7tgad0?a=&quot;&lt;b&gt;&quot;">'.
+                          'https://www.dailymotion.com/video/x7tgad0?a="&lt;b&gt;"</a>', self::video()->embed_tag_for($post));
+    }
+
+    public function testPastedEmbedCodeIsShownAsBefore(): void {
+        $code = '<iframe src="https://www.dailymotion.com/embed/video/x7tgad0" width="480" height="270" allowfullscreen></iframe>';
+        $this->assertSame($code, self::video()->embed_tag($code));
+
+        $post = new \stdClass;
+        $post->video = $code;
+        $post->embed = $code;
+        $this->assertSame('<iframe src="https://www.dailymotion.com/embed/video/x7tgad0" width="440" height="247" allowfullscreen></iframe>',
+                          self::video()->embed_tag_for($post, 440));
+    }
+
+    public function testTheBookmarkletIgnoresOtherLinks(): void {
+        $_GET['url'] = 'https://www.dailymotion.com/video/x7tgad0';
+        $this->assertFalse(self::video()->isVideo());
+    }
+
+    public function testAutoEmbedIsGone(): void {
+        $this->assertDirectoryDoesNotExist(self::ROOT.'/feathers/video/lib');
+        $this->assertFalse(class_exists('AutoEmbed', false));
     }
 
     public function testLookAlikeHostsAreNotEmbedded(): void {
