@@ -1306,6 +1306,39 @@
     }
 
     /**
+     * Function: unique_urls
+     * Adds the indexes that keep the URLs of posts and pages unique, unless some share one; those are listed for the
+     * admin to change.
+     */
+    function unique_urls() {
+        $tables = array('posts' => array(__('Adding an index that keeps the URLs of posts unique...'),
+                                         __('These URLs belong to more than one post (by ID). Change the slugs of all but one under Manage &rarr; Posts, then run upgrade.php again.')),
+                        'pages' => array(__('Adding an index that keeps the URLs of pages unique...'),
+                                         __('These URLs belong to more than one page (by ID). Change the slugs of all but one under Manage &rarr; Pages, then run upgrade.php again.')));
+
+        foreach ($tables as $table => $messages) {
+            if (!SQL::current()->query('SELECT url FROM __'.$table.' LIMIT 1'))
+                continue;
+
+            $shared = shared_urls($table);
+
+            if (empty($shared)) {
+                $added = add_url_index($table);
+                if ($added !== null)
+                    echo $messages[0].test($added);
+
+                continue;
+            }
+
+            $list = '';
+            foreach ($shared as $url => $ids)
+                $list.= '    '.fix($url).': '.fix(implode(', ', $ids))."\n";
+
+            echo $messages[0].test(false, $messages[1]."\n".$list);
+        }
+    }
+
+    /**
      * Function: convert_tables_to_utf8mb4
      * Converts Chyrp's MySQL tables to utf8mb4, so that they can store every character.
      */
@@ -1642,6 +1675,8 @@
         add_posts_index();
 
         unique_user_emails();
+
+        unique_urls();
 
         convert_tables_to_utf8mb4();
 

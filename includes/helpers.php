@@ -703,6 +703,21 @@
     }
 
     /**
+     * Function: add_url_index
+     * Adds the index that keeps the URLs of posts or pages unique, unless it's there already.
+     *
+     * Parameters:
+     *     $table - The table, "posts" or "pages".
+     *     $sql - The <SQL> connection to use, if not the current one (the installer's).
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
+     */
+    function add_url_index($table, $sql = null) {
+        return add_index($table, $table.'_url', 'url', true, $sql);
+    }
+
+    /**
      * Function: shared_user_emails
      * Finds the e-mail addresses that more than one user has, in any letter case.
      *
@@ -741,6 +756,28 @@
             $unused = $url.'-'.$number;
 
         return $unused;
+    }
+
+    /**
+     * Function: shared_urls
+     * Finds the URLs that more than one row of a table has.
+     *
+     * Parameters:
+     *     $table - The table, "posts" or "pages".
+     *
+     * Returns:
+     *     An array of the URLs, each with the IDs of its rows.
+     */
+    function shared_urls($table) {
+        $sql = SQL::current();
+        $shared = array();
+
+        $query = $sql->query('SELECT url FROM __'.$table.' WHERE url IS NOT NULL GROUP BY url HAVING COUNT(*) > 1');
+
+        foreach ($query ? $query->grab('url') : array() as $url)
+            $shared[$url] = $sql->select($table, 'id', array('url' => $url), 'id ASC')->grab('id');
+
+        return $shared;
     }
 
     /**
