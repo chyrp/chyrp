@@ -50,7 +50,8 @@
                     $has_status = true;
 
             if (!XML_RPC) {
-                $options["where"][] = self::feathers();
+                if (empty($options['all_feathers']))
+                    $options['where'][] = self::feathers();
 
                 if (!$has_status) {
                     $visitor = Visitor::current();
@@ -425,7 +426,8 @@
          *     <Model::destroy>
          */
         static function delete($id) {
-            parent::destroy(self::class, $id, new self($id, array('where' => array('status IS NOT NULL'), 'filter' => false)));
+            parent::destroy(self::class, $id, new self($id, array('where' => array('status IS NOT NULL'), 'all_feathers' => true,
+                                                                  'filter' => false)));
             SQL::current()->delete("post_attributes", array("post_id" => $id));
         }
 
