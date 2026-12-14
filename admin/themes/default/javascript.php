@@ -136,7 +136,7 @@ var Manage = {
                 done: function(){
                     $("#content > form > ul.sort_pages").loader()
                     $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
-                           "action=organize_pages&"+ $("ul.sort_pages").sortable("serialize") + Manage.pages.parent_hash(),
+                           "action=organize_pages&hash="+ encodeURIComponent($("meta[name=chyrp-hash]").attr("content")) +"&"+ $("ul.sort_pages").sortable("serialize") + Manage.pages.parent_hash(),
                            function(){ $("#content > form > ul.sort_pages").loader(true) })
                 }
             })

@@ -705,6 +705,7 @@
                             url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
                             data: {
                                 action: "tag_post",
+                                hash: $("meta[name=chyrp-hash]").attr("content"),
                                 post: post_id,
                                 name: $(ui.draggable).text()
                             },
@@ -752,6 +753,9 @@
         public function ajax_tag_post() {
             if (empty($_POST['name']) or empty($_POST['post']))
                 exit("{}");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
 
             $sql = SQL::current();
 

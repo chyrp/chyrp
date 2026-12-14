@@ -114,6 +114,9 @@
             if (!$visitor->group->can('edit_page'))
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
 
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             foreach ((array) @$_POST['parent'] as $id => $parent)
                 $sql->update('pages', array('id' => (int) $id), array('parent_id' => (int) $parent));
 
