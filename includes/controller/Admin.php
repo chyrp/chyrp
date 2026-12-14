@@ -763,7 +763,7 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            Group::add($_POST['name'], array_keys($_POST['permissions']));
+            Group::add($_POST['name'], array_keys((array) ($_POST['permissions'] ?? array())));
 
             Flash::notice(__("Group added."), "/admin/?action=manage_groups");
         }
@@ -795,7 +795,7 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $permissions = array_keys($_POST['permissions']);
+            $permissions = array_keys((array) ($_POST['permissions'] ?? array()));
 
             $check_name = new Group(null, array("where" => array("name" => $_POST['name'],
                                                                  "id not" => $_POST['id'])));

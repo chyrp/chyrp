@@ -627,4 +627,16 @@ final class UsersTest extends TestCase {
             $this->deleteUser($moved_id);
         }
     }
+
+    public function testGroupsCanHaveNoPermissions(): void {
+        $name = self::marker('no permissions');
+        $group = $this->createGroup($name, []);
+        $response = $this->admin()->post('/admin/?action=update_group', [
+            'id' => (string) $group, 'hash' => $this->hash(), 'name' => $name,
+        ]);
+        $this->assertSame(302, $response->status, "Saving \"$name\" with no permissions didn't redirect.");
+        $this->assertDoesNotMatchRegularExpression('~<input[^>]*name="permissions\[[a-z_]+\]"[^>]*checked~',
+                                                   $this->page($this->admin(), "/admin/?action=edit_group&id=$group")->body);
+        $this->deleteGroup($group);
+    }
 }
