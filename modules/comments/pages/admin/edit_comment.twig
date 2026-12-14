@@ -33,6 +33,11 @@
                             <label for="author_url">${ "Author Website" | translate }</label>
                             <input class="text" type="text" name="author_url" value="${ comment.author_url | escape }" id="author_url" />
                         </p>
+                        <p>
+                            <label for="notify">${ "Notify the Author of Replies" | translate("comments") }</label>
+                            <input type="hidden" name="notify" value="0" />
+                            <input class="checkbox" type="checkbox" name="notify" value="1" id="notify"${ notify | checked } />
+                        </p>
                         {% if visitor.group.can("edit_comment") %} {# If they can edit all comments, not just this one. #}
                         <p>
                             <label for="status">${ "Status" | translate }</label>

@@ -97,6 +97,9 @@
         }
 
         public function admin_manage_aggregates($admin) {
+            if (!Visitor::current()->group->can('add_aggregate', 'edit_aggregate', 'delete_aggregate'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to manage aggregates.', 'aggregator'));
+
             $aggregates = array();
 
             foreach ((array) Config::current()->aggregates as $name => $aggregate)

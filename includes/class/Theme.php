@@ -266,6 +266,9 @@
                            implode('" type="text/javascript" charset="utf-8"></script>'."\n\t".'<script src="', $javascripts).
                            '" type="text/javascript" charset="utf-8"></script>';
 
+            if (logged_in())
+                $javascripts = '<meta name="chyrp-hash" content="'.fix($config->secure_hashkey, true).'" />'."\n\t".$javascripts;
+
             if (file_exists(THEME_DIR."/javascripts/") or file_exists(THEME_DIR."/js/")) {
                 $long  = (array) glob(THEME_DIR."/javascripts/*.js");
                 $short = (array) glob(THEME_DIR."/js/*.js");

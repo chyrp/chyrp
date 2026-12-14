@@ -111,7 +111,7 @@ var Comment = {
                         $("#comment_"+id).loader(true).replaceWith(data)
                     })
                 })
-                $("#comment_edit_"+id).ajaxForm({ beforeSubmit: function(){
+                $("#comment_edit_"+id).ajaxForm({ data: { hash: $("meta[name=chyrp-hash]").attr("content") }, beforeSubmit: function(){
                     $("#comment_"+id).loader()
                 }, success: function(response){
                     editing--
@@ -130,7 +130,7 @@ var Comment = {
     destroy: function(id) {
         notice--
         $("#comment_"+id).loader()
-        $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "delete_comment", id: id }, function(response){
+        $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "delete_comment", id: id, hash: $("meta[name=chyrp-hash]").attr("content") }, function(response){
             $("#comment_"+id).loader(true)
             if (isError(response)) return
 

@@ -7,6 +7,8 @@
      *     <Model>
      */
     class Group extends Model {
+        protected static $lookup = 'name';
+
         public $has_many = "users";
 
         /**
@@ -204,7 +206,7 @@
 
         /**
          * Function: add_permission
-         * Adds a permission to the Groups table.
+         * Registers a permission and, if it's new, gives it to every group that can both enable extensions and edit groups.
          *
          * Parameters:
          *     $id - The ID for the permission, like "can_do_something".
@@ -218,6 +220,11 @@
 
             fallback($name, camelize($id, true));
             $sql->insert("permissions", array("id" => $id, "name" => $name, "group_id" => 0));
+
+            $managers = array_column($sql->select('permissions', 'group_id', array('id' => 'toggle_extensions', 'group_id not' => 0))->fetchAll(), 'group_id');
+            $editors = array_column($sql->select('permissions', 'group_id', array('id' => 'edit_group', 'group_id not' => 0))->fetchAll(), 'group_id');
+            foreach (array_intersect($managers, $editors) as $group_id)
+                $sql->insert('permissions', array('id' => $id, 'name' => $name, 'group_id' => $group_id));
         }
 
         /**

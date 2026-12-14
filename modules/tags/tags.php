@@ -356,13 +356,13 @@
             foreach (array_map("trim", explode(",", $_POST['name'])) as $tag)
                 foreach ($_POST['post'] as $post_id) {
                     $post = new Post($post_id);
-                    if (!$post->editable())
+                    if ($post->no_results or !$post->editable())
                         continue;
 
                     $tags = $sql->select("post_attributes",
                                          "value",
                                          array("name" => "tags",
-                                               "post_id" => $post_id));
+                                               'post_id' => $post->id));
                     if ($tags and $value = $tags->fetchColumn())
                         $tags = YAML::load($value);
                     else
@@ -374,7 +374,7 @@
                                   array("post_id", "name"),
                                   array("name" => "tags",
                                         "value" => YAML::dump($tags),
-                                        "post_id" => $post_id));
+                                        'post_id' => $post->id));
                 }
 
             Flash::notice(__("Posts tagged.", "tags"), "/admin/?action=manage_tags");
@@ -705,6 +705,7 @@
                             url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
                             data: {
                                 action: "tag_post",
+                                hash: $("meta[name=chyrp-hash]").attr("content"),
                                 post: post_id,
                                 name: $(ui.draggable).text()
                             },
@@ -752,6 +753,9 @@
         public function ajax_tag_post() {
             if (empty($_POST['name']) or empty($_POST['post']))
                 exit("{}");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
 
             $sql = SQL::current();
 

@@ -64,6 +64,7 @@
             <br />
             <h2>${ "Reorder Pages" | translate }</h2>
             <form id="reorder_pages" action="{% admin "reorder_pages" %}" method="post">
+                <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
                 <ul class="sort_pages">
                 {% for item in theme.pages_list %}
                     <li class="page-item" id="page_list_$item.page.id">

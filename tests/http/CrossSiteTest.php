@@ -49,13 +49,24 @@ final class CrossSiteTest extends TestCase {
 
     public function testAdminLinksWorkWithTheSecurityKey(): void {
         $admin = $this->admin();
-        $this->assertSame(1, preg_match('/action=change_theme&amp;theme=([a-z0-9_-]+)&amp;hash=([0-9a-f]+)/', $admin->get('/admin/?action=themes')->body, $link),
+        $themes = $admin->get('/admin/?action=themes')->body;
+        $this->assertSame(1, preg_match('/class="theme current[^"]*"[^>]*>\s*<a href="[^"]*action=change_theme&amp;theme=([a-z0-9_-]+)&amp;/', $themes, $current),
+                          'The Themes page marks no theme as the current one.');
+        $this->assertSame(1, preg_match('/action=change_theme&amp;theme=([a-z0-9_-]+)&amp;hash=([0-9a-f]+)/', $themes, $link),
                           'The Themes page has no link with the security key.');
         [, $theme, $hash] = $link;
 
-        $this->assertSame(302, $admin->get("/admin/?action=change_theme&theme=$theme&hash=$hash")->status, 'A link with the security key was refused.');
-        foreach (['%2e%2e', 'no-such-theme', 'x/../'.$theme] as $name)
-            $this->assertNotSame(302, $admin->get("/admin/?action=change_theme&theme=$name&hash=$hash")->status, "Switched to the theme $name.");
+        try {
+            $this->assertSame(302, $admin->get("/admin/?action=change_theme&theme=$theme&hash=$hash")->status, 'A link with the security key was refused.');
+            foreach (['%2e%2e', 'no-such-theme', 'x/../'.$theme] as $name)
+                $this->assertNotSame(302, $admin->get("/admin/?action=change_theme&theme=$name&hash=$hash")->status, "Switched to the theme $name.");
+        } finally {
+            $this->assertSame(302, $admin->get("/admin/?action=change_theme&theme=$current[1]&hash=$hash")->status,
+                              "Couldn't switch back to the theme $current[1].");
+        }
+
+        $this->assertMatchesRegularExpression('/class="theme current[^"]*"[^>]*>\s*<a href="[^"]*action=change_theme&amp;theme='.$current[1].'&amp;/',
+                                              $admin->get('/admin/?action=themes')->body, "The site isn't back on the theme $current[1].");
     }
 
     public function testSecurityKeysBelongToTheSession(): void {

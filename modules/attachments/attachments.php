@@ -80,7 +80,8 @@
             Group::add_permission('manage_attachments', 'Manage Attachments');
 
             foreach ($sql->select('permissions', 'group_id', array('id' => 'change_settings', 'group_id not' => 0))->fetchAll() as $row)
-                $sql->insert('permissions', array('id' => 'manage_attachments', 'name' => 'Manage Attachments', 'group_id' => $row['group_id']));
+                if (!$sql->count('permissions', array('id' => 'manage_attachments', 'group_id' => $row['group_id'])))
+                    $sql->insert('permissions', array('id' => 'manage_attachments', 'name' => 'Manage Attachments', 'group_id' => $row['group_id']));
         }
 
         static function __uninstall($confirm) {

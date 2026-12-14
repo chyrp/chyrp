@@ -59,7 +59,7 @@
             if (!$post->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this post."));
 
-            Post::delete($_POST['id']);
+            Post::delete($post->id);
             break;
 
         case "view_post":
@@ -81,6 +81,10 @@
             break;
 
         case "preview":
+            if (!$visitor->group->can('add_post', 'add_draft', 'edit_post', 'edit_draft', 'edit_own_post',
+                                      'edit_own_draft', 'add_page', 'edit_page', 'edit_comment', 'edit_own_comment'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to preview.'));
+
             if (empty($_POST['content']))
                 break;
 
@@ -98,6 +102,10 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable extensions."));
 
             $dir = ($_POST['type'] == "module") ? MODULES_DIR : FEATHERS_DIR ;
+            if (!isset($_POST['check']) or !is_string($_POST['check']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['check']) or
+                !is_file($dir.'/'.$_POST['check'].'/info.yaml'))
+                break;
+
             $info = YAML::load($dir."/".$_POST['check']."/info.yaml");
             fallback($info["confirm"], "");
 
@@ -107,22 +115,31 @@
             break;
 
         case "organize_pages":
-            foreach ($_POST['parent'] as $id => $parent)
-                $sql->update("pages", array("id" => $id), array("parent_id" => $parent));
+            if (!$visitor->group->can('edit_page'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
 
-            foreach ($_POST['page_list'] as $index => $page)
-                $sql->update("pages", array("id" => $page), array("list_order" => $index));
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            foreach ((array) @$_POST['parent'] as $id => $parent)
+                $sql->update('pages', array('id' => (int) $id), array('parent_id' => (int) $parent));
+
+            foreach ((array) @$_POST['page_list'] as $index => $page)
+                $sql->update('pages', array('id' => (int) $page), array('list_order' => (int) $index));
 
             break;
 
         case "enable_module": case "enable_feather":
             $type = ($_POST['action'] == "enable_module") ? "module" : "feather" ;
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('toggle_extensions'))
                 if ($type == "module")
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable modules.")."\"] }");
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (!isset($_POST['extension']) or !is_string($_POST['extension']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['extension']) or
                 !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_POST['extension']))
@@ -177,11 +194,14 @@
         case "disable_module": case "disable_feather":
             $type = ($_POST['action'] == "disable_module") ? "module" : "feather" ;
 
-            if (!$visitor->group->can("change_settings"))
+            if (!$visitor->group->can('toggle_extensions'))
                 if ($type == "module")
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable modules.")."\"] }");
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (($type == "module" and !module_enabled($_POST['extension'])) or
                 ($type == "feather" and !feather_enabled($_POST['extension'])))
@@ -200,11 +220,21 @@
             break;
 
         case "reorder_feathers":
-            $reorder = oneof(@$_POST['list'], $config->enabled_feathers);
-            foreach ($reorder as &$value)
-                $value = preg_replace("/feathers\[([^\]]+)\]/", "\\1", $value);
+            if (!$visitor->group->can('add_post', 'add_draft'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to reorder feathers.'));
 
-            $config->set("enabled_feathers", $reorder);
+            $reorder = array();
+            foreach ((array) @$_POST['list'] as $value)
+                $reorder[] = is_string($value) ? preg_replace('/feathers\[([^\]]+)\]/', '\\1', $value) : '';
+
+            $proposed = $reorder;
+            $enabled = $config->enabled_feathers;
+            sort($proposed);
+            sort($enabled);
+
+            if ($proposed === $enabled)
+                $config->set('enabled_feathers', $reorder);
+
             break;
     }
 
