@@ -16,6 +16,8 @@
 - On PostgreSQL and SQLite, a new site gets the index that finds due
   scheduled posts right away, and `upgrade.php` no longer reports adding it
   on every run (#428).
+- Stardust shows a Reply link on comments when nested comments are on, so
+  visitors can reply to a comment (#309).
 - Fetching a remote address no longer raises a deprecation notice on
   PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
 - The last account that can manage users can no longer be deleted (#298).
