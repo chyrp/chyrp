@@ -356,13 +356,13 @@
             foreach (array_map("trim", explode(",", $_POST['name'])) as $tag)
                 foreach ($_POST['post'] as $post_id) {
                     $post = new Post($post_id);
-                    if (!$post->editable())
+                    if ($post->no_results or !$post->editable())
                         continue;
 
                     $tags = $sql->select("post_attributes",
                                          "value",
                                          array("name" => "tags",
-                                               "post_id" => $post_id));
+                                               'post_id' => $post->id));
                     if ($tags and $value = $tags->fetchColumn())
                         $tags = YAML::load($value);
                     else
@@ -374,7 +374,7 @@
                                   array("post_id", "name"),
                                   array("name" => "tags",
                                         "value" => YAML::dump($tags),
-                                        "post_id" => $post_id));
+                                        'post_id' => $post->id));
                 }
 
             Flash::notice(__("Posts tagged.", "tags"), "/admin/?action=manage_tags");
