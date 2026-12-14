@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- Enabling a module or feather gives the permissions it adds to the groups
+  that may both enable extensions and edit groups, such as Admin, so the
+  administrator can use it straight away instead of ticking them in
+  Manage → Groups first (#439).
+  Permissions of extensions you enabled earlier are left as they are;
+  check them in Manage → Groups.
 - Editing a comment no longer fails on MySQL and MariaDB in strict mode,
   and no longer turns off its author's notifications of replies. Edit
   Comment has a checkbox for them (#441).
