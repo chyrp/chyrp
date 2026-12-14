@@ -152,7 +152,7 @@
 
         /**
          * Function: delete
-         * Deletes an attachment and, unless told otherwise, its file.
+         * Deletes an attachment and, unless told otherwise or another attachment uses it, its file.
          *
          * Parameters:
          *     $attachment_id - The attachment's ID.
@@ -163,7 +163,9 @@
             if ($attachment->no_results)
                 return false;
 
-            if ($file and ($path = self::file($attachment->path)))
+            $shared = SQL::current()->count('attachments', array('path' => $attachment->path, 'id not' => $attachment->id));
+
+            if ($file and !$shared and ($path = self::file($attachment->path)))
                 @unlink($path);
 
             parent::destroy(self::class, $attachment->id);
