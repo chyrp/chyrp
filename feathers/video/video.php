@@ -66,12 +66,15 @@
         }
 
         public function feed_content($post) {
-            return $post->embed."<br /><br />".$post->caption;
+            return $this->embed_tag_for($post).'<br /><br />'.$post->caption;
         }
 
         public function embed_tag($video, $field = null) { # We use this for previewing too
             if (isset($field) and $field != "embed")
                 return $video; # If they're previewing and the field argument isn't the embed, return the original.
+
+            if ($player = $this->player_url($video))
+                return $this->player_tag($player);
 
             $AE = new AutoEmbed();
             if ($AE->parseUrl($video)) {
@@ -82,6 +85,9 @@
         }
 
         public function embed_tag_for($post, $max_width = 500) {
+            if (isset($post->video) and $player = $this->player_url($post->video))
+                return $this->player_tag($player);
+
             $post->embed = preg_replace("/&([[:alnum:]_]+)=/", "&amp;\\1=", $post->embed);
 
             if (preg_match("/width(=\"|='|:\s*)([0-9]+)/", $post->embed, $width)) {
@@ -108,8 +114,28 @@
             if (!isset($_GET['url']))
                 return false;
 
+            if ($this->player_url($_GET['url']))
+                return true;
+
             $AE = new AutoEmbed();
             return $AE->parseUrl($_GET['url']) ? true : false ;
+        }
+
+        private function player_url($video) {
+            $video = trim((string) $video);
+
+            if (preg_match('~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $video, $match))
+                return 'https://www.youtube-nocookie.com/embed/'.$match[1];
+
+            if (preg_match('~^https?://(?:www\.)?vimeo\.com/(\d+)(?!\w)~i', $video, $match))
+                return 'https://player.vimeo.com/video/'.$match[1];
+
+            return false;
+        }
+
+        private function player_tag($url) {
+            return '<iframe src="'.$url.'" style="display: block; width: 100%; aspect-ratio: 16 / 9; border: 0;" '.
+                   'allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>';
         }
 
         public function help() {
@@ -117,7 +143,7 @@
 
             $body = "<p>".__("Chyrp will automatically parse a video URL and create the right embed code for you. ", "video");
             $body.= __("You can simply enter the URL to a video:", "video")."</p>\n";
-            $body.= "<p><code>http://www.youtube.com/watch?v=SomeVideo</code></p>";
+            $body.= '<p><code>https://www.youtube.com/watch?v=SomeVideo</code></p>';
 
             $body.= "<p>".__("Although AutoEmbed supports most of the major video hosting sites, i.e. YouTube, Vimeo, DailyMotion, Blip.tv, etc.", "video");
             $body.= __("you may still paste the respective video embed code accordingly.", "video")."</p>";
