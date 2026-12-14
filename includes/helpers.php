@@ -722,6 +722,28 @@
     }
 
     /**
+     * Function: unused_url
+     * Returns a URL that no other row of a table has: the given one, or the first of it with -2, -3, ... appended.
+     *
+     * Parameters:
+     *     $table - The table, "posts" or "pages".
+     *     $url - The URL wanted.
+     *     $id - The ID of the row to leave out.
+     */
+    function unused_url($table, $url, $id = 0) {
+        if (empty($url))
+            return $url;
+
+        $sql = SQL::current();
+        $unused = $url;
+
+        for ($number = 2; $sql->count($table, array('url' => $unused, 'id not' => (int) $id)); $number++)
+            $unused = $url.'-'.$number;
+
+        return $unused;
+    }
+
+    /**
      * Function: add_index
      * Adds an index to one of Chyrp's tables, unless it's there already.
      *
