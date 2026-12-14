@@ -33,6 +33,9 @@
   A module that calls it and then loads the user by login should call
   `User::check()` instead, which returns the account the password matched
   (#462).
+- On MySQL, a `null` value in a query's parameters is stored as `NULL`,
+  as on PostgreSQL and SQLite. Before, it was stored as an empty string
+  (#464).
 
 ## 2.8.0 — 2026-12-14
 
