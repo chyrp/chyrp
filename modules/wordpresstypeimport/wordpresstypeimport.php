@@ -123,7 +123,7 @@
             $urls = array();
             if (preg_match('$https?\://{1}\S+$', $body, $urls) && count($urls) > 0) {
                 $videodata['video'] = $urls[0];
-                $videodata['embed'] = Video::embed_tag($videodata['video']);
+                $videodata['embed'] = Feathers::$instances['video']->embed_tag($videodata['video']);
             }
             
             // everything else is the video caption
