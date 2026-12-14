@@ -28,8 +28,8 @@ final class EmailLoginTest extends TestCase {
         $owner_password = bin2hex(random_bytes(8));
         $other = "chyrptest$token@example.test";
         $other_password = bin2hex(random_bytes(8));
-        $this->createUser($owner, 'Friend', true, $owner_password);
         $this->createUser($other, 'Friend', true, $other_password, "chyrptest{$token}x@example.test");
+        $this->createUser($owner, 'Friend', true, $owner_password);
 
         $this->assertTrue($this->logsIn($other, $other_password), "The username with an @ didn't log in.");
         $this->assertTrue($this->logsIn($other, $owner_password), "The e-mail address that is also a username didn't log in.");
@@ -90,5 +90,32 @@ final class EmailLoginTest extends TestCase {
         $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
         $this->deleteUser((int) $row[1]);
         $this->assertSame('', $row[2], 'The imported user kept the taken address.');
+    }
+
+    public function testXmlRpcTakesTheAddress(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $this->createUser($login, 'Admin', true, $password);
+
+        $xml = '<?xml version="1.0"?><methodCall><methodName>blogger.getUserInfo</methodName><params>'.
+               '<param><value><string></string></value></param>'.
+               '<param><value><string>'.strtoupper("$login@example.test").'</string></value></param>'.
+               '<param><value><string>'.$password.'</string></value></param></params></methodCall>';
+        $body = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml')->body;
+        $this->assertStringNotContainsString('<fault>', $body, 'XML-RPC refused the e-mail address: '.$body);
+        $this->assertStringContainsString($login, $body);
+    }
+
+    public function testAUsernameThatIsAnotherUsersAddressIsRefused(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $this->createUser($login, 'Friend', true);
+        preg_match('~<option value="(\d+)">Friend</option>~', $this->page($this->admin(), '/admin/?action=new_user')->body, $group);
+
+        $response = $this->admin()->post('/admin/?action=add_user', [
+            'hash' => $this->hash(), 'login' => strtoupper("$login@example.test"), 'password1' => $password, 'password2' => $password,
+            'email' => "other-$login@example.test", 'full_name' => '', 'bio' => '', 'website' => '', 'group' => $group[1], 'approved' => 'on',
+        ]);
+        $this->assertStringContainsString('That username is already in use.', $response->body, "Add User took another user's address as a username.");
     }
 }
