@@ -166,6 +166,8 @@ Add what changed under an `## Unreleased` heading in [CHANGELOG.md](CHANGELOG.md
 
 This bumps the version (`major`, `minor`, `patch` or an exact version like `2.7.0`), dates the changelog section, regenerates the translation templates, commits "Chyrp X.Y.Z", builds and verifies the archives, pushes the commit and the tag `vX.Y.Z`, and creates the GitHub release with the changelog section as its notes. It then brings the release into `main`: it opens a pull request from `develop` (or reuses an open one), waits for the required CI checks, merges it with a merge commit, and fast-forwards `develop` to `main`.
 
+Once the release is on `main`, it sends a `chyrp-release` [repository dispatch](https://docs.github.com/rest/repos/repos#create-a-repository-dispatch-event), with the tag as `client_payload.tag`, to each repository you list in the `chyrp.notify` git setting (`git config --add chyrp.notify OWNER/REPO`), so a site or fork built on Chyrp can bring the release in.
+
 It asks you to type the version before publishing; `--yes` skips that. `--no-merge` stops after the release, `--draft` creates a draft release you publish on GitHub yourself (and doesn't merge), and `--merge-only` finishes the merge for an existing release, for example after fixing a failed check. See `tools/publish.sh --help` for all options.
 
 Contributing
