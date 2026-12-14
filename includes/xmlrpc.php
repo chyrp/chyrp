@@ -225,8 +225,14 @@
         #
         public function metaWeblog_getPost($args) {
             $this->auth($args[1], $args[2]);
+            global $user;
 
             $post = new Post($args[0], array('filter' => false));
+            if ($post->no_results)
+                return new IXR_Error(500, __('Post not found.'));
+
+            if (!$post->editable($user))
+                return new IXR_Error(500, __("You don't have permission to edit this post."));
             $struct = array(
                             'postid'            => $post->id,
                             'userid'            => $post->user_id,
