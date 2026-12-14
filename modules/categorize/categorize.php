@@ -292,7 +292,7 @@
                     Flash::notice(__('Category updated.', 'categorize'), '/admin/?action=manage_category');
                 else {
                     Flash::warning(__('A category with that URL already exists.', 'categorize'));
-                    $fields['categorize'] = array('id' => $_POST['id'],
+                    $fields['categorize'] = array('id' => (int) $_POST['id'],
                                                   'name' => $_POST['name'],
                                                   'clean' => @$_POST['clean'],
                                                   'show_on_home' => isset($_POST['show_on_home']));
