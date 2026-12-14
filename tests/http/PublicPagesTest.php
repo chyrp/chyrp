@@ -38,6 +38,12 @@ final class PublicPagesTest extends TestCase {
         $this->assertSame(404, $this->guest()->get('/?action=rghtueighntrwiu5ytn5ueygn')->status);
     }
 
+    public function testPrivateControllerMethodIs404(): void {
+        $response = $this->guest()->get('/?action=key_regexp');
+        $this->assertSame(404, $response->status);
+        $this->assertStringNotContainsString('Fatal error', $response->body);
+    }
+
     public function testUnknownPathIs404(): void {
         $this->assertSame(404, $this->guest()->get('/rghtueighntrwiu5ytn5ueygn/')->status);
     }
