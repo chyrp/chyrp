@@ -144,6 +144,23 @@
         }
 
         /**
+         * Function: plain_conditions
+         * Checks that an array ID is a plain lookup: column names as keys,
+         * single values as values.
+         *
+         * Parameters:
+         *     $conditions - The array to check.
+         */
+        private static function plain_conditions($conditions) {
+            foreach ($conditions as $column => $value)
+                if (!is_string($column) or !preg_match('/^[a-z_][a-z0-9_]*$/i', $column) or
+                    !(is_scalar($value) or $value === null))
+                    return false;
+
+            return true;
+        }
+
+        /**
          * Function: grab
          * Grabs a single model from the database.
          *
@@ -205,8 +222,10 @@
 
             if (is_numeric($id))
                 $options["where"]["id"] = $id;
-            elseif (is_array($id))
+            elseif (is_array($id) and self::plain_conditions($id))
                 $options["where"] = array_merge($options["where"], $id);
+            elseif (is_array($id))
+                $options['where']['id'] = 0;
 
             $trigger = Trigger::current();
             $trigger->filter($options, $model_name."_grab");
