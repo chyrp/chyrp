@@ -167,6 +167,20 @@ jobs:
             exit 1
           fi
 
+      - name: Upgrade Chyrp
+        run: |
+          key="$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
+          echo "::add-mask::$key"
+          for run in 1 2; do
+            curl -sf -o "$RUNNER_TEMP/upgrade.html" http://localhost:8000/upgrade.php \
+              --data-urlencode "key=$key" --data-urlencode upgrade=yes
+            if grep -q 'class="boo"' "$RUNNER_TEMP/upgrade.html" || ! grep -q 'Look through the results' "$RUNNER_TEMP/upgrade.html"; then
+              sed -e 's/<[^>]*>//g' "$RUNNER_TEMP/upgrade.html" | grep -v '^\s*$' | tail -30
+              echo "::error::upgrade.php didn't finish cleanly (run $run)."
+              exit 1
+            fi
+          done
+
       - name: HTTP tests
         run: composer test -- --testsuite http
 
