@@ -558,8 +558,7 @@
             if (empty($_POST['login']))
                 error(__("Error"), __("Please enter a username for your account."));
 
-            $check = new User(array("login" => $_POST['login']));
-            if (!$check->no_results or User::email_used($_POST['login']))
+            if (User::login_used($_POST['login']) or User::email_used($_POST['login']))
                 error(__("Error"), __("That username is already in use."));
 
             if (empty($_POST['password1']) or empty($_POST['password2']))
@@ -629,10 +628,7 @@
             if (!$visitor->group->can("edit_user"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit users."));
 
-            $check_name = new User(null, array("where" => array("login" => $_POST['login'],
-                                                                "id not" => $_POST['id'])));
-
-            if (!$check_name->no_results or User::email_used($_POST['login'], $_POST['id']))
+            if (User::login_used($_POST['login'], $_POST['id']) or User::email_used($_POST['login'], $_POST['id']))
                 Flash::notice(_f("Login &#8220;%s&#8221; is already in use.", array($_POST['login'])),
                               "/admin/?action=edit_user&id=".$_POST['id']);
 
