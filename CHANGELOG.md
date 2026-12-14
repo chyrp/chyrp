@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixes
+
+- Two posts, or two pages, never get the same slug. Before, a title such
+  as "Foo 2" could get the slug of the second "Foo", and editing a slug to
+  one already in use was accepted, which left one of them unreachable.
+  A taken slug now gets the first free number (`-2`, `-3`, …), also when
+  it's edited. `upgrade.php` adds unique indexes on the URLs of posts and
+  pages; if some already share one, it lists them by ID instead, so that
+  you can change their slugs and run it again (#464).
+
 ### Features
 
 - Logging in and Lost Password take the e-mail address as well as the
