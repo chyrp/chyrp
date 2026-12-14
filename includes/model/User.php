@@ -41,31 +41,88 @@
          * Checks to see if a given Login and Password match a user in the database.
          *
          * Parameters:
-         *     $login - The Login to check.
+         *     $login - The Login or e-mail address to check.
          *     $password - The matching Password to check.
          *
          * Returns:
          *     @true@ or @false@
          */
         static function authenticate($login, $password) {
-            $check = new self(array("login" => $login));
+            return (bool) self::check($login, $password);
+        }
 
-            if ($check->no_results)
-                return false;
-            else {
+        /**
+         * Function: check
+         * Finds the user that a Login or e-mail address and Password belong to.
+         *
+         * Parameters:
+         *     $login - The Login or e-mail address to check.
+         *     $password - The matching Password to check.
+         *
+         * Returns:
+         *     The <User>, or @false@ if the password doesn't match.
+         */
+        static function check($login, $password) {
+            foreach (self::candidates($login) as $check)
                 if (self::checkPassword($password, $check->password))
-                    return true;
+                    return $check;
                 elseif (is_string($check->password) and preg_match('/^[0-9a-f]{32}$/i', $check->password) and
-                        hash_equals(strtolower($check->password), md5($password))) {
+                        hash_equals(strtolower($check->password), md5((string) $password))) {
                     # Backwards-compatibility:
                     # if their old password is stored as MD5, update
                     # it on authentication to the new hashing scheme.
                     SQL::current()->update('users', array('id' => $check->id), array('password' => self::hashPassword($password)));
-                    return true;
+                    return $check;
                 }
-            }
 
             return false;
+        }
+
+        /**
+         * Function: identify
+         * Finds the user with the given Login or, if there's none, e-mail address.
+         *
+         * Parameters:
+         *     $login - The Login or e-mail address.
+         *
+         * Returns:
+         *     The <User>, or @false@ if there's none.
+         */
+        static function identify($login) {
+            $candidates = self::candidates($login);
+            return $candidates ? $candidates[0] : false ;
+        }
+
+        /**
+         * Function: candidates
+         * Returns the user with the given Login, then the one with the given e-mail address, if it's another user and no
+         * other user has it.
+         *
+         * Parameters:
+         *     $login - The Login or e-mail address.
+         */
+        private static function candidates($login) {
+            $login = (string) $login;
+            $candidates = array();
+
+            if ($login === '')
+                return $candidates;
+
+            $user = new self(array('login' => $login));
+            if (!$user->no_results)
+                $candidates[] = $user;
+
+            $ids = SQL::current()->select('users',
+                                          'id',
+                                          array('LOWER(email)' => strtolower(trim($login))),
+                                          'id ASC',
+                                          array(),
+                                          2)->grab('id');
+
+            if (count($ids) == 1 and ($user->no_results or $user->id != $ids[0]))
+                $candidates[] = new self($ids[0]);
+
+            return $candidates;
         }
 
         /**

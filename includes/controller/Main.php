@@ -639,14 +639,12 @@
                 if ($trigger->exists("authenticate"))
                     return $trigger->call("authenticate");
 
-                if (!User::authenticate($_POST['login'], $_POST['password']))
-                    Flash::warning(__("Incorrect username and/or password, please try again."));
-                else {
-                    $user = new User(array('login' => $_POST['login']));
+                $user = User::check($_POST['login'], $_POST['password']);
 
-                    if (!$user->approved)
-                        Flash::warning(__("Your account isn't active yet."));
-                }
+                if (!$user)
+                    Flash::warning(__('Incorrect username and/or password, please try again.'));
+                elseif (!$user->approved)
+                    Flash::warning(__("Your account isn't active yet."));
 
                 if (!Flash::exists("warning")) {
                     session_regenerate_id(true);
@@ -731,8 +729,8 @@
          */
         public function lost_password() {
             if (!empty($_POST)) {
-                $user = new User(array('login' => (string) $_POST['login']));
-                if ($user->no_results or !$user->approved) {
+                $user = User::identify((string) $_POST['login']);
+                if (!$user or !$user->approved) {
                     Flash::warning(__("Invalid user specified."));
                     return $this->display("forms/user/lost_password", array(), __("Lost Password"));
                 }
