@@ -222,7 +222,7 @@
                              id INTEGER PRIMARY KEY AUTO_INCREMENT,
                              login VARCHAR(64) DEFAULT '',
                              password VARCHAR(60) DEFAULT '',
-                             email VARCHAR(128) DEFAULT '',
+                             email VARCHAR(128) DEFAULT NULL,
                              full_name VARCHAR(250) DEFAULT '',
                              bio VARCHAR(250) DEFAULT '',
                              website VARCHAR(128) DEFAULT '',
@@ -233,6 +233,8 @@
                              joined_at DATETIME DEFAULT NULL,
                              UNIQUE (login)
                          ) DEFAULT CHARSET=utf8");
+
+            add_users_email_index($sql);
 
             # Groups table
             $sql->query("CREATE TABLE IF NOT EXISTS __groups (

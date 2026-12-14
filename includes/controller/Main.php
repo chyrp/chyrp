@@ -532,6 +532,8 @@
                     Flash::warning(__("E-mail address cannot be blank."));
                 elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
+                elseif (User::email_used($_POST['email']))
+                    Flash::warning(__('That e-mail address is already in use.'));
 
                 if ($config->enable_recaptcha and !check_captcha())
                     Flash::warning(__("Incorrect captcha code. Please try again."));
@@ -695,6 +697,8 @@
                     Flash::warning(__("E-mail address cannot be blank."));
                 elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
+                elseif (User::email_used($_POST['email'], $visitor->id))
+                    Flash::warning(__('That e-mail address is already in use.'));
 
                 if (!Flash::exists("warning")) {
                     $password = (!empty($_POST['new_password1']) and $_POST['new_password1'] == $_POST['new_password2']) ?

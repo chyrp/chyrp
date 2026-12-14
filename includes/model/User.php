@@ -126,6 +126,32 @@
         }
 
         /**
+         * Function: email_used
+         * Checks whether a user other than the given one has an e-mail address, in any letter case.
+         *
+         * Parameters:
+         *     $email - The e-mail address.
+         *     $id - The ID of the user to leave out.
+         */
+        static function email_used($email, $id = 0) {
+            $email = strtolower(trim((string) $email));
+
+            return ($email !== '' and SQL::current()->count('users', array('LOWER(email)' => $email, 'id not' => (int) $id)) > 0);
+        }
+
+        /**
+         * Function: address
+         * Returns an e-mail address to store, or @null@ for none.
+         *
+         * Parameters:
+         *     $email - The e-mail address.
+         */
+        private static function address($email) {
+            $email = trim(strip_tags((string) $email));
+            return ($email === '') ? null : $email ;
+        }
+
+        /**
          * Function: add
          * Adds a user to the database with the passed username, password, and e-mail.
          *
@@ -172,7 +198,7 @@
 
             $new_values = array("login"     => strip_tags($login),
                                 "password"  => ($hash_password ? self::hashPassword($password) : $password),
-                                "email"     => strip_tags($email),
+                                'email'     => self::address($email),
                                 "full_name" => strip_tags($full_name),
                                 "bio"       => strip_tags($bio),
                                 'website'   => web_address($website),
@@ -235,7 +261,7 @@
 
             $new_values = array("login"     => strip_tags($login),
                                 "password"  => $password,
-                                "email"     => strip_tags($email),
+                                'email'     => self::address($email),
                                 "full_name" => strip_tags($full_name),
                                 "bio"       => strip_tags($bio),
                                 'website'   => web_address($website),
@@ -249,9 +275,15 @@
 
             $trigger->filter($new_values, "before_update_user");
 
+            $values = $new_values;
+            if (array_key_exists('email', $values) and $values['email'] === null) {
+                unset($values['email']);
+                $values[] = 'email = NULL';
+            }
+
             $sql->update("users",
                          array("id" => $this->id),
-                         $new_values);
+                         $values);
 
             if ($new_values['password'] !== $old->password) {
                 $sessions = array('user_id' => $this->id);

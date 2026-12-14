@@ -1274,6 +1274,41 @@
     }
 
     /**
+     * Function: unique_user_emails
+     * Stores an empty e-mail address as none, then adds the index that keeps e-mail addresses unique, unless some
+     * users share one; those are listed for the admin to change.
+     */
+    function unique_user_emails() {
+        $sql = SQL::current();
+
+        if (!$sql->query('SELECT email FROM __users LIMIT 1'))
+            return;
+
+        if ($sql->count('users', array('email' => '')))
+            echo __('Removing empty e-mail addresses...').test($sql->query("UPDATE __users SET email = NULL WHERE email = ''"));
+
+        $shared = $sql->query('SELECT LOWER(email) AS address FROM __users WHERE email IS NOT NULL GROUP BY LOWER(email) HAVING COUNT(*) > 1');
+        $addresses = $shared ? $shared->grab('address') : array();
+
+        if (empty($addresses)) {
+            $added = add_users_email_index();
+            if ($added !== null)
+                echo __('Adding an index that keeps e-mail addresses unique...').test($added);
+
+            return;
+        }
+
+        $list = '';
+        foreach ($addresses as $address) {
+            $logins = $sql->select('users', 'login', array('LOWER(email)' => $address), 'id ASC')->grab('login');
+            $list.= '    '.fix($address).': '.fix(implode(', ', $logins))."\n";
+        }
+
+        echo __('Adding an index that keeps e-mail addresses unique...').
+             test(false, __('These e-mail addresses belong to more than one user. Change or delete those users under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);
+    }
+
+    /**
      * Function: convert_tables_to_utf8mb4
      * Converts Chyrp's MySQL tables to utf8mb4, so that they can store every character.
      */
@@ -1608,6 +1643,8 @@
         clean_user_websites();
 
         add_posts_index();
+
+        unique_user_emails();
 
         convert_tables_to_utf8mb4();
 
