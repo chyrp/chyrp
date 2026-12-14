@@ -13,6 +13,9 @@
 - **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
   users tables (#427). If you ran it on a PostgreSQL site before, restore
   those tables from a backup.
+- On PostgreSQL and SQLite, a new site gets the index that finds due
+  scheduled posts right away, and `upgrade.php` no longer reports adding it
+  on every run (#428).
 - Fetching a remote address no longer raises a deprecation notice on
   PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
 - The last account that can manage users can no longer be deleted (#298).
