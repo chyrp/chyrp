@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Editing a comment no longer fails on MySQL and MariaDB in strict mode,
+  and no longer turns off its author's notifications of replies. Edit
+  Comment has a checkbox for them (#441).
+
 ## 2.7.9 — 2026-12-14
 
 ### Removed

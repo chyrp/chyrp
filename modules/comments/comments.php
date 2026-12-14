@@ -100,12 +100,13 @@
             $visitor = Visitor::current();
             $status = ($visitor->group->can("edit_comment")) ? $_POST['status'] : $comment->status ;
             $created_at = ($visitor->group->can("edit_comment")) ? datetime($_POST['created_at']) : $comment->created_at ;
+            $notify = isset($_POST['notify']) ? (int) !empty($_POST['notify']) : (int) $comment->notify;
             $comment->update($_POST['body'],
                              $_POST['author'],
                              $_POST['author_url'],
                              $_POST['author_email'],
                              $status,
-                             $_POST['notify'],
+                             $notify,
                              $created_at);
 
             Comment::notify_approved($comment, $comment->status, $status);
@@ -338,7 +339,7 @@
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
 
-            $admin->display("edit_comment", array("comment" => $comment));
+            $admin->display('edit_comment', array('comment' => $comment, 'notify' => (bool) $comment->notify));
         }
 
         static function admin_manage_comments($admin) {
