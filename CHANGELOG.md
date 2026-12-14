@@ -14,6 +14,9 @@
 - Categorize: adding or editing a category whose URL another category
   already has (such as "Foo" next to "foo") shows a warning on the form
   instead of a database error (#465).
+- Attachments: deleting an attachment, or a post or page with Clean Up on,
+  keeps the file when another attachment still uses it. Before, the other
+  attachment was left pointing to a missing file (#466).
 
 ### Features
 
