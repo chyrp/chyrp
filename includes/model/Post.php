@@ -210,7 +210,7 @@
             fallback($options,    oneof(@$_POST['option'], array()));
             $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
-            $url = self::check_url($url);
+            $url = self::check_url(isset($url) ? $url : $clean);
 
             if (isset($_POST['bookmarklet'])) {
                 $trigger->filter($values, "bookmarklet_submit_values");
@@ -309,7 +309,7 @@
             fallback($options,    oneof(@$_POST['option'], array()));
             $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
-            if ($url != $this->url) { # If they edited the slug, the clean URL should change too.
+            if ((string) $url !== (string) $this->url) { # If they edited the slug, the clean URL should change too.
                 $clean = $url;
                 $url = self::check_url($url, $this->id);
             }

@@ -772,7 +772,7 @@
         $sql = SQL::current();
         $shared = array();
 
-        $query = $sql->query('SELECT url FROM __'.$table.' WHERE url IS NOT NULL GROUP BY url HAVING COUNT(*) > 1');
+        $query = $sql->query('SELECT url FROM __'.$table.' WHERE url IS NOT NULL GROUP BY url HAVING COUNT(*) > 1 ORDER BY url');
 
         foreach ($query ? $query->grab('url') : array() as $url)
             $shared[$url] = $sql->select($table, 'id', array('url' => $url), 'id ASC')->grab('id');

@@ -1320,6 +1320,9 @@
             if (!SQL::current()->query('SELECT url FROM __'.$table.' LIMIT 1'))
                 continue;
 
+            if (SQL::current()->count($table, array('url' => '')))
+                echo __('Removing empty URLs...').test(SQL::current()->query('UPDATE __'.$table." SET url = NULL WHERE url = ''"));
+
             $shared = shared_urls($table);
 
             if (empty($shared)) {

@@ -96,6 +96,8 @@
             $trigger = Trigger::current();
 
             $created_at = oneof($created_at, datetime());
+            $clean = oneof($clean, sanitize($title));
+            $url = self::check_url(oneof($url, $clean));
 
             $new_values = array("title" =>        $title,
                                 "body" =>         $body,
@@ -104,8 +106,8 @@
                                 "public" =>       oneof($public,       true),
                                 "show_in_list" => oneof($show_in_list, true),
                                 "list_order" =>   oneof($list_order,   0),
-                                "clean" =>        oneof($clean,        sanitize($title)),
-                                'url' =>          self::check_url(oneof($url, $clean)),
+                                'clean' =>        $clean,
+                                'url' =>          ((string) $url === '') ? null : $url,
                                 'created_at' =>   $created_at,
                                 'updated_at' =>   oneof($updated_at,   $created_at));
 
@@ -163,7 +165,7 @@
                            "list_order", "clean", "url", "created_at", "updated_at") as $attr)
                 if ($attr == "updated_at" and $$attr === null)
                     $this->$attr = $$attr = datetime();
-                elseif ($attr == 'url' and $$attr !== null and $$attr != $this->url)
+                elseif ($attr == 'url' and $$attr !== null and (string) $$attr !== (string) $this->url)
                     $this->$attr = $$attr = self::check_url($$attr, $this->id);
                 else
                     $this->$attr = $$attr = ($$attr !== null ? $$attr : $this->$attr);
