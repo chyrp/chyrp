@@ -509,7 +509,7 @@
                     if ($post->latest_comment > $last_comment) {
                         $new_comments = $sql->select("comments",
                                                      "id, created_at",
-                                                     array("post_id" => $_POST['post_id'],
+                                                     array('post_id' => $post->id,
                                                            "created_at >" => $_POST['last_comment'],
                                                            "status not" => "spam", "status != 'denied' OR (
                                                               (user_id != 0 AND user_id = :visitor_id) OR (
