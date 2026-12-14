@@ -455,4 +455,188 @@ final class UsersTest extends TestCase {
             $this->deleteUser($id);
         }
     }
+
+    /** @return string[] The logins of the accounts whose group can edit users, from the groups and users export. */
+    private function userManagers(): array {
+        $zip = tempnam(sys_get_temp_dir(), 'chyrp');
+        file_put_contents($zip, $this->admin()->post('/admin/?action=export', [
+            'groups' => 'on', 'filter_groups' => '', 'users' => 'on', 'filter_users' => '',
+        ])->body);
+        $archive = new \ZipArchive();
+        $this->assertTrue($archive->open($zip) === true, "The export isn't a zip.");
+        $groups = (string) $archive->getFromName('groups.yaml');
+        $users = (string) $archive->getFromName('users.yaml');
+        $archive->close();
+        unlink($zip);
+
+        $managing = [];
+        $group = null;
+        foreach (explode("\n", $groups) as $line)
+            if (preg_match('~^  ("?)([^\s"-].*?)\1:\s*$~', $line, $m))
+                $group = $m[2];
+            elseif ($group !== null and preg_match('~^    - "?edit_user"?\s*$~', $line))
+                $managing[$group] = true;
+
+        $managers = [];
+        $login = null;
+        foreach (explode("\n", $users) as $line)
+            if (preg_match('~^("?)([^\s"-].*?)\1:\s*$~', $line, $m))
+                $login = $m[2];
+            elseif ($login !== null and preg_match('~^  group: "?(.+?)"?\s*$~', $line, $m) and isset($managing[$m[1]]))
+                $managers[] = $login;
+
+        sort($managers);
+        return $managers;
+    }
+
+    private function userId(string $login): int {
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+                   $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
+        $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
+        return (int) $m[1];
+    }
+
+    public function testTheLastAccountThatCanManageUsersCantBeDeleted(): void {
+        $login = (string) getenv('CHYRP_TEST_LOGIN');
+        $admin = $this->admin();
+        if ($this->userManagers() !== [$login])
+            $this->markTestSkipped("Needs $login to be the only account that can manage users.");
+
+        $id = $this->userId($login);
+        $post = $this->createPost(self::marker('kept post'), 'Kept.');
+        $page = $this->createPage(self::marker('kept page'), 'Kept.');
+        try {
+            $response = $admin->post('/admin/?action=destroy_user', [
+                'id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertStringContainsString("You can't delete the last account that can manage users.",
+                                              $admin->follow($response)->body);
+
+            $this->assertSame([$login], $this->userManagers(), "$login was deleted.");
+            $this->assertSame(302, $this->guest()->get("/?action=id&id=$post")->status, "$login's post was deleted.");
+            $this->assertStringContainsString("id=\"page_$page\"", $this->page($admin, '/admin/?action=manage_pages')->body,
+                                              "$login's page was deleted.");
+        } finally {
+            $this->deletePost($post);
+            $this->deletePage($page);
+        }
+    }
+
+    public function testAnAccountCanDeleteItselfWhileAnotherCanManageUsers(): void {
+        $group_name = self::marker('user managers');
+        $group = $this->createGroup($group_name, ['view_site', 'edit_user', 'delete_user']);
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        try {
+            $id = $this->createUser($login, $group_name, true, $password);
+
+            $client = $this->login($login, $password);
+            $response = $client->post('/admin/?action=destroy_user', [
+                'id' => (string) $id, 'hash' => $this->hash($client, "/admin/?action=delete_user&id=$id"),
+                'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertStringNotContainsString(">$login</a>", $this->page($this->admin(), '/admin/?action=manage_users')->body,
+                                                 "$login couldn't delete their own account.");
+        } finally {
+            $this->deleteGroup($group);
+        }
+    }
+
+    private function onlyManager(): string {
+        $login = (string) getenv('CHYRP_TEST_LOGIN');
+        $this->admin();
+        if ($this->userManagers() !== [$login])
+            $this->markTestSkipped("Needs $login to be the only account that can manage users.");
+        return $login;
+    }
+
+    public function testTheLastUserManagerCantLeaveTheManagingGroup(): void {
+        $login = $this->onlyManager();
+        $before = $this->exportedUser($login);
+        $response = $this->admin()->post('/admin/?action=update_user', [
+            'id' => (string) $this->userId($login), 'hash' => $this->hash(), 'login' => $login,
+            'email' => $this->field($before, 'email'), 'full_name' => $this->field($before, 'full_name'),
+            'bio' => $this->field($before, 'bio'), 'website' => $this->field($before, 'website'),
+            'group' => $this->groupId('Friend'), 'approved' => 'on',
+        ]);
+        $this->assertSame(302, $response->status);
+        $this->assertStringContainsString("You can't take the last account that can manage users out of a group that can.",
+                                          $this->admin()->follow($response)->body);
+        $this->assertSame([$login], $this->userManagers(), "$login was moved out of the managing group.");
+    }
+
+    public function testTheOnlyManagingGroupKeepsEditUsers(): void {
+        $login = $this->onlyManager();
+        $group = $this->field($this->exportedUser($login), 'group');
+        $response = $this->admin()->post('/admin/?action=update_group', [
+            'id' => $this->groupId($group), 'hash' => $this->hash(), 'name' => $group, 'permissions[view_site]' => 'on',
+        ]);
+        $this->assertSame(302, $response->status);
+        $this->assertStringContainsString("You can't take Edit Users away from the only group whose members can manage users.",
+                                          $this->admin()->follow($response)->body);
+        $this->assertSame([$login], $this->userManagers(), "$group lost Edit Users.");
+    }
+
+    public function testTheOnlyManagingGroupCantBeDeleted(): void {
+        $login = $this->onlyManager();
+        $group = $this->field($this->exportedUser($login), 'group');
+        $response = $this->admin()->post('/admin/?action=destroy_group', [
+            'id' => $this->groupId($group), 'hash' => $this->hash(), 'destroy' => 'indubitably',
+            'move_group' => $this->groupId('Friend'), 'default_group' => $this->groupId('Friend'),
+            'guest_group' => $this->groupId('Friend'),
+        ]);
+        $this->assertSame(302, $response->status);
+        $this->assertStringContainsString("You can't delete the only group whose members can manage users.",
+                                          $this->admin()->follow($response)->body);
+        $this->assertSame([$login], $this->userManagers(), "$group was deleted.");
+    }
+
+    public function testOtherManagersCanLoseTheirRights(): void {
+        $group_name = self::marker('extra managers');
+        $group = $this->createGroup($group_name, ['view_site', 'edit_user']);
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $id = $this->createUser($login, $group_name, true);
+        $moved = 'chyrptest'.bin2hex(random_bytes(4));
+        $moved_id = $this->createUser($moved, $group_name, true);
+        try {
+            $this->assertContains($login, $this->userManagers());
+
+            $response = $this->admin()->post('/admin/?action=update_user', [
+                'id' => (string) $moved_id, 'hash' => $this->hash(), 'login' => $moved, 'email' => "$moved@example.test",
+                'full_name' => '', 'bio' => '', 'website' => '', 'group' => $this->groupId('Friend'), 'approved' => 'on',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertNotContains($moved, $this->userManagers(), "$moved couldn't be moved out of $group_name.");
+
+            $response = $this->admin()->post('/admin/?action=update_group', [
+                'id' => (string) $group, 'hash' => $this->hash(), 'name' => $group_name, 'permissions[view_site]' => 'on',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertNotContains($login, $this->userManagers(), "Edit Users couldn't be taken from $group_name.");
+
+            $response = $this->admin()->post('/admin/?action=destroy_group', [
+                'id' => (string) $group, 'hash' => $this->hash(), 'destroy' => 'indubitably',
+                'move_group' => $this->groupId('Friend'),
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame('Friend', $this->field($this->exportedUser($login), 'group'), "$group_name couldn't be deleted.");
+        } finally {
+            $this->deleteUser($id);
+            $this->deleteUser($moved_id);
+        }
+    }
+
+    public function testGroupsCanHaveNoPermissions(): void {
+        $name = self::marker('no permissions');
+        $group = $this->createGroup($name, []);
+        $response = $this->admin()->post('/admin/?action=update_group', [
+            'id' => (string) $group, 'hash' => $this->hash(), 'name' => $name,
+        ]);
+        $this->assertSame(302, $response->status, "Saving \"$name\" with no permissions didn't redirect.");
+        $this->assertDoesNotMatchRegularExpression('~<input[^>]*name="permissions\[[a-z_]+\]"[^>]*checked~',
+                                                   $this->page($this->admin(), "/admin/?action=edit_group&id=$group")->body);
+        $this->deleteGroup($group);
+    }
 }

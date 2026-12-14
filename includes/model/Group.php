@@ -41,7 +41,32 @@
             $options["select"][] = "groups.*";
             $options["select"][] = "permissions.id AS permissions";
 
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
+        }
+
+        /**
+         * Function: user_managers
+         * Counts the approved users whose group can edit users.
+         *
+         * Parameters:
+         *     $except_user - The ID of a user to leave out.
+         *     $except_group - The ID of a group to leave out.
+         *
+         * Returns:
+         *     The number of approved users who can manage users.
+         */
+        static function user_managers($except_user = 0, $except_group = 0) {
+            $sql = SQL::current();
+            $groups = array_diff(array_column($sql->select('permissions', 'group_id', array('id' => 'edit_user'))->fetchAll(),
+                                              'group_id'),
+                                 array(0, $except_group));
+
+            if (empty($groups))
+                return 0;
+
+            return (int) $sql->count('users', array('group_id' => array_values($groups),
+                                                    'approved' => true,
+                                                    'id not'   => $except_user));
         }
 
         /**
@@ -173,7 +198,8 @@
          *     $id - The group to delete.
          */
         static function delete($id) {
-            parent::destroy(get_class(), $id);
+            parent::destroy(self::class, $id);
+            SQL::current()->delete('permissions', array('group_id' => $id));
         }
 
         /**

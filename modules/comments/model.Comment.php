@@ -56,7 +56,7 @@
          *     <Model::search>
          */
         static function find($options = array(), $options_for_object = array()) {
-            $comments = parent::search(get_class(), $options, $options_for_object);
+            $comments = parent::search(self::class, $options, $options_for_object);
 
             $trigger = Trigger::current();
             $trigger->filter($comments, "comments_process");
@@ -244,12 +244,12 @@
             SQL::current()->delete("comments", array("id" => $comment_id));
         }
 
-        public function editable(User $user = null) {
+        public function editable(?User $user = null) {
             fallback($user, Visitor::current());
             return ($user->group->can("edit_comment") or ($user->group->can("edit_own_comment") and $user->id == $this->user_id));
         }
 
-        public function deletable(User $user = null) {
+        public function deletable(?User $user = null) {
             fallback($user, Visitor::current());
             return ($user->group->can("delete_comment") or ($user->group->can("delete_own_comment") and $user->id == $this->user_id));
         }

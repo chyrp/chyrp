@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-13 23:14+0000\n"
+"POT-Creation-Date: 2026-12-14 00:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -42,93 +42,93 @@ msgstr ""
 msgid "Aggregation"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:286
+#: modules/aggregator/aggregator.php:287
 msgid "You do not have sufficient privileges to add aggregates."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:316
+#: modules/aggregator/aggregator.php:317
 msgid "Aggregate created."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:321
+#: modules/aggregator/aggregator.php:322
 msgid "An ID is required to edit an aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:324
+#: modules/aggregator/aggregator.php:325
 msgid "You do not have sufficient privileges to edit this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:361
+#: modules/aggregator/aggregator.php:362
 msgid "Aggregate updated."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:366
-#: modules/aggregator/aggregator.php:383
+#: modules/aggregator/aggregator.php:367
+#: modules/aggregator/aggregator.php:384
 msgid "An ID is required to delete an aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:369
-#: modules/aggregator/aggregator.php:392
+#: modules/aggregator/aggregator.php:370
+#: modules/aggregator/aggregator.php:393
 msgid "You do not have sufficient privileges to delete this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:397
+#: modules/aggregator/aggregator.php:398
 msgid "Aggregate and its posts deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:399
+#: modules/aggregator/aggregator.php:400
 msgid "Aggregate deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:417
+#: modules/aggregator/aggregator.php:418
 msgid "Post Values"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:419
+#: modules/aggregator/aggregator.php:420
 msgid "Use <a href=\"http://yaml.org/\">YAML</a> to specify what post attribute holds what value of the feed entry."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:421
+#: modules/aggregator/aggregator.php:422
 msgid "XPath"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:423
+#: modules/aggregator/aggregator.php:424
 msgid "You can use XPath to navigate the feed and find the correct attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:425
+#: modules/aggregator/aggregator.php:426
 msgid "Attributes"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:427
+#: modules/aggregator/aggregator.php:428
 msgid "To get the attribute of an element, use XPath to find it and the <code>.attr[]</code> syntax to grab an attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:429
+#: modules/aggregator/aggregator.php:430
 msgid "Functions"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:431
+#: modules/aggregator/aggregator.php:432
 msgid "To call a function and use its return value for the post's value, use <code>call:</code>. Separate arguments with <code> || </code>."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:432
+#: modules/aggregator/aggregator.php:433
 msgid "The Aggregator module provides a couple helper functions:"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:433
+#: modules/aggregator/aggregator.php:434
 msgid "To upload an image from the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:434
+#: modules/aggregator/aggregator.php:435
 msgid "To get the URL of an image in the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:436
+#: modules/aggregator/aggregator.php:437
 msgid "Example"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:437
+#: modules/aggregator/aggregator.php:438
 msgid "From the Photo feather:"
 msgstr ""
 

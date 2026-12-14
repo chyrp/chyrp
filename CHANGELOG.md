@@ -1,5 +1,63 @@
 # Changelog
 
+## 2.7.9 — 2026-12-14
+
+### Removed
+
+- The Dropbox module (#410). Dropbox retired the API it used in 2017, so it
+  couldn't connect or import posts. Run `upgrade.php`: it disables the
+  module, removes its setting and deletes its folder.
+
+### Fixes
+
+- Video posts play YouTube and Vimeo links again, including `https://` and
+  `youtu.be` ones, through the services' current players, which fill the
+  content width at 16:9. Existing posts get the new player without being
+  edited (#264).
+- Video posts no longer embed Flash players for other sites, which no browser
+  plays: a link to another site shows as a link, and older posts with such an
+  embed link to their video instead of showing an empty box. To embed a video
+  from another site, paste the embed code from its Share or Embed button. The
+  bundled AutoEmbed library is removed (#432).
+- The WordPress Post Types Importer no longer stops with a fatal error at a
+  video post; it imports it as a Video post (#435).
+- **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
+  users tables (#427). If you ran it on a PostgreSQL site before, restore
+  those tables from a backup.
+- On PostgreSQL and SQLite, a new site gets the index that finds due
+  scheduled posts right away, and `upgrade.php` no longer reports adding it
+  on every run (#428).
+- Stardust shows a Reply link on comments when nested comments are on, so
+  visitors can reply to a comment (#309).
+- Fetching a remote address no longer raises a deprecation notice on
+  PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
+- The last account that can manage users can no longer be deleted (#298).
+  Before, an admin could delete their own account and leave the site with
+  nobody able to manage users.
+- The site also can't lose its last user manager by moving that account to
+  another group, by taking Edit Users away from its group, or by deleting
+  that group (#405).
+- A group can be created or saved with no permissions ticked; before, that
+  was an error (#423).
+- Deleting a group removes its permissions too (#422). Run `upgrade.php` to
+  clear those left by groups deleted before.
+- Loading posts, pages, users, groups and attachments no longer raises
+  "dynamic property" deprecation notices on PHP 8.2 and later (#336).
+- Posts, pages and comments no longer raise "implicitly nullable"
+  deprecation notices on PHP 8.4 and later (#409).
+- Listing or deleting posts, pages, users, groups, comments and attachments
+  no longer raises a `get_class()` deprecation notice on PHP 8.3 and later
+  (#411).
+- Pages no longer raise hundreds of "dynamic property" deprecation notices
+  from settings, modules, feathers and the theme on PHP 8.2 and later (#407).
+- Dates are formatted without `strftime()`, which PHP 8.1 deprecated
+  (#414). They look the same; month and day names follow the site's
+  language when PHP's intl extension is installed, and are in English
+  otherwise.
+- No more deprecation notices on PHP 8.1–8.6 from sessions (#415), the
+  bundled php-gettext (#416), empty values in a few places (#417) and the
+  Tags module's sorting (#418). The site's pages and the admin raise none.
+
 ## 2.7.8 — 2026-12-14
 
 ### Requirements

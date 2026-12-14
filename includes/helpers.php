@@ -480,9 +480,89 @@
         $time = (is_numeric($when)) ? $when : strtotime($when) ;
 
         if ($strftime)
-            return strftime($formatting, $time);
+            return strftime_format($formatting, $time);
         else
             return date($formatting, $time);
+    }
+
+    /**
+     * Function: strftime_format
+     * Formats a timestamp with the conversion codes of @strftime@, which PHP deprecates.
+     * Names follow the LC_TIME locale when the intl extension is loaded, and are in English otherwise.
+     * In English, %c, %x and %X give the C locale's forms; glibc flags such as %-d aren't supported.
+     *
+     * Parameters:
+     *     $format - The format, with @strftime@ codes such as @%B %d, %Y@.
+     *     $time - A Unix timestamp.
+     *
+     * Returns:
+     *     The formatted date.
+     */
+    function strftime_format($format, $time) {
+        $format = strtr($format, array('%D' => '%m/%d/%y', '%F' => '%Y-%m-%d', '%h' => '%b', '%r' => '%I:%M:%S %p',
+                                       '%R' => '%H:%M', '%T' => '%H:%M:%S'));
+        $locale = preg_replace('/[.@].*$/', '', (string) setlocale(LC_TIME, 0));
+        if (in_array($locale, array('', 'C', 'POSIX')))
+            $locale = 'en_US';
+
+        $intl = (extension_loaded('intl') and strpos($locale, 'en') !== 0);
+        if (!$intl)
+            $format = strtr($format, array('%c' => '%a %b %e %H:%M:%S %Y', '%x' => '%m/%d/%y', '%X' => '%H:%M:%S'));
+
+        $context = preg_match('/%[de]/', $format) ? 'M' : 'L';
+        $named = function ($pattern, $english) use ($intl, $locale, $time) {
+            if (!$intl)
+                return date($english, $time);
+
+            $formatter = new IntlDateFormatter($locale, IntlDateFormatter::NONE, IntlDateFormatter::NONE,
+                                               date_default_timezone_get(), null, $pattern);
+            return $formatter->format($time);
+        };
+        $styled = function ($date, $clock) use ($locale, $time) {
+            return (new IntlDateFormatter($locale, $date, $clock, date_default_timezone_get()))->format($time);
+        };
+
+        return preg_replace_callback('/%([a-zA-Z%])/', function ($match) use ($time, $named, $styled, $context) {
+            switch ($match[1]) {
+                case 'a': return $named('EEE', 'D');
+                case 'A': return $named('EEEE', 'l');
+                case 'b': return $named($context == 'M' ? 'MMM' : 'LLL', 'M');
+                case 'B': return $named($context == 'M' ? 'MMMM' : 'LLLL', 'F');
+                case 'p': return $named('a', 'A');
+                case 'P': return strtolower($named('a', 'A'));
+                case 'c': return $styled(IntlDateFormatter::MEDIUM, IntlDateFormatter::MEDIUM);
+                case 'x': return $styled(IntlDateFormatter::SHORT, IntlDateFormatter::NONE);
+                case 'X': return $styled(IntlDateFormatter::NONE, IntlDateFormatter::MEDIUM);
+                case 'C': return sprintf('%02d', intdiv((int) date('Y', $time), 100));
+                case 'd': return date('d', $time);
+                case 'e': return sprintf('%2d', date('j', $time));
+                case 'g': return sprintf('%02d', date('o', $time) % 100);
+                case 'G': return date('o', $time);
+                case 'H': return date('H', $time);
+                case 'I': return date('h', $time);
+                case 'j': return sprintf('%03d', date('z', $time) + 1);
+                case 'k': return sprintf('%2d', date('G', $time));
+                case 'l': return sprintf('%2d', date('g', $time));
+                case 'm': return date('m', $time);
+                case 'M': return date('i', $time);
+                case 'n': return "\n";
+                case 's': return (string) $time;
+                case 'S': return date('s', $time);
+                case 't': return "\t";
+                case 'u': return date('N', $time);
+                case 'U': return sprintf('%02d', intdiv(date('z', $time) + 7 - date('w', $time), 7));
+                case 'V': return date('W', $time);
+                case 'w': return date('w', $time);
+                case 'W': return sprintf('%02d', intdiv(date('z', $time) + 7 - ((date('w', $time) + 6) % 7), 7));
+                case 'y': return date('y', $time);
+                case 'Y': return date('Y', $time);
+                case 'z': return date('O', $time);
+                case 'Z': return date('T', $time);
+                case '%': return '%';
+            }
+
+            return $match[0];
+        }, $format);
     }
 
     /**
@@ -511,7 +591,7 @@
      */
     function fix($string, $quotes = false, $double = false) {
         $quotes = ($quotes) ? ENT_QUOTES : ENT_NOQUOTES ;
-        return htmlspecialchars($string, $quotes, "utf-8", $double);
+        return htmlspecialchars((string) $string, $quotes, 'utf-8', $double);
     }
 
     /**
@@ -583,22 +663,28 @@
      * Function: add_posts_status_index
      * Adds the index that finds scheduled posts that are due, unless it's there already.
      *
+     * Parameters:
+     *     $sql - The <SQL> connection to use, if not the current one (the installer's).
+     *
      * Returns:
      *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
      */
-    function add_posts_status_index() {
-        $sql = SQL::current();
+    function add_posts_status_index($sql = null) {
+        $sql = $sql ?? SQL::current();
         $name = $sql->prefix.'posts_status_created_at';
 
-        if ($sql->adapter == 'mysql') {
+        if ($sql->adapter == 'mysql')
             $found = $sql->query('SHOW INDEX FROM __posts WHERE Key_name = :name', array(':name' => $name));
-            if ($found and $found->fetch())
-                return null;
+        elseif ($sql->adapter == 'sqlite')
+            $found = $sql->query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = :name", array(':name' => $name));
+        else
+            $found = $sql->query('SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND indexname = :name',
+                                 array(':name' => $name));
 
-            return (bool) $sql->query('CREATE INDEX '.$name.' ON __posts (status, created_at)');
-        }
+        if ($found and $found->fetch())
+            return null;
 
-        return (bool) $sql->query('CREATE INDEX IF NOT EXISTS '.$name.' ON __posts (status, created_at)');
+        return (bool) $sql->query('CREATE INDEX '.$name.' ON __posts (status, created_at)');
     }
 
     /**
@@ -1010,9 +1096,10 @@
         extract(parse_url($url), EXTR_SKIP);
 
         if (ini_get("allow_url_fopen")) {
-            $content = @file_get_contents($url);
-            if (!$content or !strpos($http_response_header[0], " 200 OK"))
-                $content = "Server returned a message: $http_response_header[0]";
+            list($content, $headers) = fetch_url($url, stream_context_create(array('http' => array('ignore_errors' => true))));
+            $status = $headers[0] ?? '';
+            if (!$content or !strpos($status, ' 200 OK'))
+                $content = 'Server returned a message: '.$status;
         } elseif (function_exists("curl_init")) {
             $handle = curl_init();
             curl_setopt($handle, CURLOPT_URL, $url);
@@ -1052,6 +1139,29 @@
     }
 
     /**
+     * Function: fetch_url
+     * Reads a URL through PHP's stream wrappers.
+     *
+     * Parameters:
+     *     $url - The URL to read.
+     *     $context - A stream context, or @null@.
+     *
+     * Returns:
+     *     An array of the body (@false@ if the URL couldn't be opened) and the response headers.
+     */
+    function fetch_url($url, $context = null) {
+        $stream = @fopen($url, 'r', false, $context ?? stream_context_create());
+        if (!$stream)
+            return array(false, array());
+
+        $meta = stream_get_meta_data($stream);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+
+        return array($content, (isset($meta['wrapper_data']) and is_array($meta['wrapper_data'])) ? $meta['wrapper_data'] : array());
+    }
+
+    /**
      * Function: get_public_remote
      * Grabs the contents of a public http or https URL, following up to five redirects.
      * Every address must pass <public_address>, and each request goes to the address that was checked.
@@ -1083,11 +1193,10 @@
                                                                        'timeout' => 60,
                                                                        'header' => 'Host: '.$authority),
                                                        'ssl' => array('peer_name' => $host)));
-                $http_response_header = array();
-                $content = @file_get_contents($scheme.'://'.$ip.':'.$port.$path.
-                                              (isset($parts['query']) ? '?'.$parts['query'] : ''), false, $context);
-                $status = preg_match('~^HTTP/\S+\s+(\d+)~', (string) reset($http_response_header), $match) ? (int) $match[1] : 0;
-                foreach ($http_response_header as $header)
+                list($content, $headers) = fetch_url($scheme.'://'.$ip.':'.$port.$path.
+                                                     (isset($parts['query']) ? '?'.$parts['query'] : ''), $context);
+                $status = preg_match('~^HTTP/\S+\s+(\d+)~', (string) reset($headers), $match) ? (int) $match[1] : 0;
+                foreach ($headers as $header)
                     if (preg_match('/^Location:\s*(\S+)/i', $header, $match))
                         $location = $match[1];
             } elseif (function_exists('curl_init')) {

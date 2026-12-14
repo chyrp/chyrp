@@ -3,6 +3,7 @@
      * Class: Admin Controller
      * The logic behind the Admin area.
      */
+    #[\AllowDynamicProperties]
     class AdminController {
         # Boolean: $displayed
         # Has anything been displayed?
@@ -642,6 +643,12 @@
                 Flash::warning(__("You can't deactivate your own account."),
                                '/admin/?action=edit_user&id='.$user->id);
 
+            $new_group = new Group((int) $_POST['group']);
+            if ($user->group->can('edit_user') and $user->approved and (!$approved or !$new_group->can('edit_user')) and
+                !Group::user_managers($user->id))
+                Flash::warning(__("You can't take the last account that can manage users out of a group that can."),
+                               '/admin/?action=edit_user&id='.$user->id);
+
             $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
 
             if ($_POST['id'] == $visitor->id)
@@ -685,6 +692,9 @@
 
             $sql = SQL::current();
             $user = new User($_POST['id']);
+
+            if ($user->group->can('edit_user') and !Group::user_managers($user->id))
+                Flash::warning(__("You can't delete the last account that can manage users."), '/admin/?action=manage_users');
 
             if (isset($_POST['posts'])) {
                 if ($_POST['posts'] == "delete")
@@ -753,7 +763,7 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            Group::add($_POST['name'], array_keys($_POST['permissions']));
+            Group::add($_POST['name'], array_keys((array) ($_POST['permissions'] ?? array())));
 
             Flash::notice(__("Group added."), "/admin/?action=manage_groups");
         }
@@ -785,7 +795,7 @@
             if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $permissions = array_keys($_POST['permissions']);
+            $permissions = array_keys((array) ($_POST['permissions'] ?? array()));
 
             $check_name = new Group(null, array("where" => array("name" => $_POST['name'],
                                                                  "id not" => $_POST['id'])));
@@ -798,6 +808,10 @@
 
             if ($group->no_results)
                 Flash::warning(__("Group not found."), "/admin/?action=manage_groups");
+
+            if ($group->can('edit_user') and !in_array('edit_user', $permissions) and !Group::user_managers(0, $group->id))
+                Flash::warning(__("You can't take Edit Users away from the only group whose members can manage users."),
+                               '/admin/?action=edit_group&id='.$group->id);
 
             $group->update($_POST['name'], $permissions);
 
@@ -871,6 +885,9 @@
                     show_403(__('Access Denied'), __('You do not have sufficient privileges to edit users.'));
 
                 $move = $replacement('move_group');
+                if ($group->can('edit_user') and !$move->can('edit_user') and !Group::user_managers(0, $group->id))
+                    Flash::warning(__("You can't delete the only group whose members can manage users."),
+                                   '/admin/?action=manage_groups');
                 foreach ($users as $user)
                     $user->update(null, null, null, null, null, null, null, null, $move->id);
             }
@@ -1843,7 +1860,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";
@@ -1911,7 +1928,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";
@@ -1974,7 +1991,7 @@
                                                              function ($matches) {
                                                                  return "<code>".fix($matches[1])."</code>";
                                                              },
-                                                             $info["description"]);
+                                                             (string) $info['description']);
                 $info["description"] = preg_replace_callback("/<pre>(.+)<\/pre>/s",
                                                              function ($matches) {
                                                                  return "<pre>".fix($matches[1])."</pre>";

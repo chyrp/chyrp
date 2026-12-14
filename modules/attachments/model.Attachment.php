@@ -38,7 +38,7 @@
          *     <Model::search>
          */
         static function find($options = array(), $options_for_object = array()) {
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -166,7 +166,7 @@
             if ($file and ($path = self::file($attachment->path)))
                 @unlink($path);
 
-            parent::destroy(get_class(), $attachment->id);
+            parent::destroy(self::class, $attachment->id);
             unset(Model::$caches['attachment'][$attachment->id]);
         }
 

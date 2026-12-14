@@ -1,4 +1,5 @@
 <?php
+    #[\AllowDynamicProperties]
     class MemCacher{
         public function __construct($url, Config $config){
             $raw_hosts = (array)$config->cache_memcached_hosts;

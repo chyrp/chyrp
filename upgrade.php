@@ -1214,6 +1214,39 @@
     }
 
     /**
+     * Function: remove_dropbox
+     * Disables and deletes the Dropbox module, whose API was shut down.
+     */
+    function remove_dropbox() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('dropbox', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('dropbox'))),
+                        __('Disabling the Dropbox module...'));
+
+        Config::remove('module_dropbox');
+
+        if (is_dir(MAIN_DIR.'/modules/dropbox'))
+            echo __('Deleting the <code>modules/dropbox</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/dropbox'));
+    }
+
+    /**
+     * Function: remove_orphaned_permissions
+     * Removes the permissions of groups that no longer exist.
+     */
+    function remove_orphaned_permissions() {
+        $sql = SQL::current();
+        if (!$orphans = $sql->query('SELECT COUNT(*) FROM __permissions
+                                     WHERE group_id <> 0 AND group_id NOT IN (SELECT id FROM __groups)'))
+            return;
+
+        if ($orphans->fetchColumn())
+            echo __('Removing the permissions of deleted groups...').
+                 test($sql->query('DELETE FROM __permissions
+                                   WHERE group_id <> 0 AND group_id NOT IN (SELECT id FROM __groups)'));
+    }
+
+    /**
      * Function: clean_user_websites
      * Empties users' websites that aren't http or https addresses, and adds http:// to those without a scheme.
      */
@@ -1548,6 +1581,10 @@
         remove_unsafe_thumbnails();
 
         remove_extension_manager();
+
+        remove_dropbox();
+
+        remove_orphaned_permissions();
 
         fix_session_owners();
 

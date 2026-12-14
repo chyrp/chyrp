@@ -299,7 +299,7 @@ class Horde_Yaml_Loader
             // if this node has a YAML reference in it.
             $is_array = is_array($node->data);
             $key = key($node->data);
-            $isset = isset($node->data[$key]);
+            $isset = ($key !== null and isset($node->data[$key]));
             if ($isset) {
                 $nodeval = $node->data[$key];
                 if ($is_array) {

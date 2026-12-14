@@ -3,6 +3,7 @@
      * Class: Model
      * The basis for the Models system.
      */
+    #[\AllowDynamicProperties]
     class Model {
         # Array: $caches
         # Caches every loaded module into a clone of the object.
@@ -394,7 +395,7 @@
          * Function: deletable
          * Checks if the <User> can delete the post.
          */
-        public function deletable(User $user = null) {
+        public function deletable(?User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -408,7 +409,7 @@
          * Function: editable
          * Checks if the <User> can edit the post.
          */
-        public function editable(User $user = null) {
+        public function editable(?User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -436,7 +437,7 @@
 
             $name = strtolower(get_class($this));
 
-            if (@Feathers::$instances[$this->feather]->disable_ajax_edit)
+            if (isset($this->feather) and !empty(Feathers::$instances[$this->feather]->disable_ajax_edit))
                 $classes = empty($classes) ? "no_ajax" : $classes." no_ajax" ;
 
             echo $before.'<a href="'.Config::current()->chyrp_url.'/admin/?action=edit_'.$name.'&amp;id='.$this->id.'" title="Edit" class="'.($classes ? $classes." " : '').$name.'_edit_link edit_link" id="'.$name.'_edit_'.$this->id.'">'.$text.'</a>'.$after;

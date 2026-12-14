@@ -144,7 +144,7 @@
 
             fallback($options["order"], "pinned DESC, created_at DESC, id DESC");
 
-            return parent::search(get_class(), $options, $options_for_object);
+            return parent::search(self::class, $options, $options_for_object);
         }
 
         /**
@@ -423,7 +423,7 @@
          *     <Model::destroy>
          */
         static function delete($id) {
-            parent::destroy(get_class(), $id);
+            parent::destroy(self::class, $id);
             SQL::current()->delete("post_attributes", array("post_id" => $id));
         }
 
@@ -431,7 +431,7 @@
          * Function: deletable
          * Checks if the <User> can delete the post.
          */
-        public function deletable(User $user = null) {
+        public function deletable(?User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -448,7 +448,7 @@
          * Function: editable
          * Checks if the <User> can edit the post.
          */
-        public function editable(User $user = null) {
+        public function editable(?User $user = null) {
             if ($this->no_results)
                 return false;
 
@@ -599,7 +599,7 @@
             $excerpt = $post->excerpt();
             Trigger::current()->filter($excerpt, "title_from_excerpt");
 
-            $split_lines = explode("\n", $excerpt);
+            $split_lines = explode("\n", (string) $excerpt);
             $first_line = $split_lines[0];
 
             $stripped = strip_tags($first_line); # Strip all HTML

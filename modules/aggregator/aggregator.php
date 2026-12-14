@@ -144,10 +144,11 @@
             extract(parse_url($url), EXTR_SKIP);
 
             if (ini_get("allow_url_fopen")) {
-                $context = stream_context_create(array('http'=>array('user_agent'=>"Chyrp/".CHYRP_VERSION)));
-                $content = @file_get_contents($url,false,$context);
-                if (!((strpos($http_response_header[0], " 200 ")) || (strpos($http_response_header[0], " 301 ")) || (strpos($http_response_header[0], " 302 ")) || (strpos($http_response_header[0], " 303 ")) || (strpos($http_response_header[0], " 307 "))))
-                    $content = "Server returned a message: $http_response_header[0]";
+                $context = stream_context_create(array('http' => array('user_agent' => 'Chyrp/'.CHYRP_VERSION, 'ignore_errors' => true)));
+                list($content, $headers) = fetch_url($url, $context);
+                $status = $headers[0] ?? '';
+                if (!preg_match('/ (200|301|302|303|307) /', $status))
+                    $content = 'Server returned a message: '.$status;
             } elseif (function_exists("curl_init")) {
                 $handle = curl_init();
                 curl_setopt($handle, CURLOPT_URL, $url);
