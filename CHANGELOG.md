@@ -10,6 +10,10 @@
 
 ### Fixes
 
+- Video posts play YouTube and Vimeo links again, including `https://` and
+  `youtu.be` ones, through the services' current players, which fill the
+  content width at 16:9. Existing posts get the new player without being
+  edited (#264).
 - **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
   users tables (#427). If you ran it on a PostgreSQL site before, restore
   those tables from a backup.
