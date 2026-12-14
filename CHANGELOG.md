@@ -9,6 +9,12 @@
 - Deleting a user with their posts deletes all of them, including their
   drafts and their posts of feathers that are now disabled, with their
   comments and likes (#448).
+- A theme's links into a module (`{% url "..." in Module %}`) follow the
+  module when it's enabled or disabled. Before, they kept pointing where
+  they did when the template was cached, and disabling the module broke
+  the page until the cache in `includes/caches/` was cleared. `upgrade.php`
+  clears that cache, so templates cached by an older version are compiled
+  again (#450).
 
 ## 2.7.10 — 2026-12-14
 
