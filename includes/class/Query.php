@@ -99,8 +99,10 @@
                     } catch (PDOException $error) {
                         if (!empty($error->errorInfo[1]) and $error->errorInfo[1] == 17)
                             new self($sql, $query, $params, $throw_exceptions);
-                        else
+                        else {
+                            $this->query = false;
                             $this->handle($error);
+                        }
                     }
                     break;
                 case "mysqli":
