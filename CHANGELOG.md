@@ -18,6 +18,8 @@
 - The site also can't lose its last user manager by moving that account to
   another group, by taking Edit Users away from its group, or by deleting
   that group (#405).
+- A group can be created or saved with no permissions ticked; before, that
+  was an error (#423).
 - Loading posts, pages, users, groups and attachments no longer raises
   "dynamic property" deprecation notices on PHP 8.2 and later (#336).
 - Posts, pages and comments no longer raise "implicitly nullable"
