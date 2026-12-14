@@ -397,11 +397,12 @@
          * Parameters:
          *     $model - The model name.
          *     $id - The ID of the object to delete.
+         *     $object - The object to pass to the trigger, if it's already loaded.
          */
-        protected static function destroy($model, $id) {
+        protected static function destroy($model, $id, $object = null) {
             $model = strtolower($model);
             if (Trigger::current()->exists("delete_".$model))
-                Trigger::current()->call("delete_".$model, new $model($id));
+                Trigger::current()->call('delete_'.$model, isset($object) ? $object : new $model($id));
 
             SQL::current()->delete(pluralize($model), array("id" => $id));
         }
