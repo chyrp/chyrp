@@ -713,8 +713,8 @@
 
             if (isset($_POST['posts'])) {
                 if ($_POST['posts'] == "delete")
-                    foreach ($user->post as $post)
-                        Post::delete($post->id);
+                    foreach ($sql->select('posts', 'id', array('user_id' => $user->id))->fetchAll() as $post)
+                        Post::delete($post['id']);
                 elseif ($_POST['posts'] == "move")
                     $sql->update("posts",
                                  array("user_id" => $user->id),
