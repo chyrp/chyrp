@@ -3,9 +3,9 @@
 /*
  * Stand-ins for the Attachments module's unit tests, which run in their own
  * processes with the real SQL class on an in-memory SQLite database. Config
- * keeps settings in memory, Trigger records the calls it gets,
- * AttachmentOwner is an entity whose editable() answer the test sets, and the
- * visitor's Group has the permissions the test lists.
+ * keeps settings in memory (with upgrade.php's static get()), Trigger records
+ * the calls it gets, AttachmentOwner is an entity whose editable() answer the
+ * test sets, and the visitor's Group has the permissions the test lists.
  */
 
 foreach (['DEBUG', 'UPGRADING', 'INSTALLING', 'XML_RPC', 'ADMIN', 'AJAX'] as $constant)
@@ -30,6 +30,10 @@ if (!class_exists('Config', false)) {
         public function set($setting, $value) {
             $this->$setting = $value;
             return true;
+        }
+
+        public static function get($setting) {
+            return self::current()->$setting ?? null;
         }
 
         public function remove($setting) {
