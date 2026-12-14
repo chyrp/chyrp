@@ -10,7 +10,7 @@
         protected static $lookup = null;
 
         # Array: $caches
-        # Caches every loaded module into a clone of the object.
+        # Clones of the loaded models, by model name, then ID, then the query that loaded them.
         static $caches = array();
 
         # Array: $belongs_to
@@ -193,22 +193,6 @@
             if (!isset($id) and isset($options["where"]["id"]))
                 $id = $options["where"]["id"];
 
-            $cache = (is_numeric($id) and isset(self::$caches[$model_name][$id])) ?
-                         self::$caches[$model_name][$id] :
-                         ((isset($options["read_from"]["id"]) and isset(self::$caches[$model_name][$options["read_from"]["id"]])) ?
-                             self::$caches[$model_name][$options["read_from"]["id"]] :
-                             (isset(self::$caches[$model_name][serialize($id)]) ?
-                                 self::$caches[$model_name][serialize($id)] :
-                                 array())) ;
-
-            # Is this model already in the cache?
-            if (!empty($cache)) {
-                foreach ($cache as $attr => $val)
-                    $model->$attr = $val;
-
-                return;
-            }
-
             fallback($options["select"], "*");
             fallback($options["from"], ($model_name == "visitor" ? "users" : pluralize($model_name)));
             fallback($options["left_join"], array());
@@ -233,6 +217,19 @@
 
             $trigger = Trigger::current();
             $trigger->filter($options, $model_name."_grab");
+
+            $query_options = $options;
+            unset($query_options['read_from']);
+            $cache_key = serialize($query_options);
+            $cache_id = isset($options['read_from']['id']) ? $options['read_from']['id'] :
+                        ((isset($options['where']['id']) and is_numeric($options['where']['id'])) ? $options['where']['id'] : null);
+
+            if (isset($cache_id) and isset(self::$caches[$model_name][$cache_id][$cache_key])) {
+                foreach (self::$caches[$model_name][$cache_id][$cache_key] as $attr => $val)
+                    $model->$attr = $val;
+
+                return;
+            }
 
             $sql = SQL::current();
             if (!empty($options["read_from"]))
@@ -292,12 +289,7 @@
             if (isset($model->updated_at))
                 $model->updated = (!empty($model->updated_at) and $model->updated_at != "0000-00-00 00:00:00");
 
-            $clone = clone $model;
-
-            self::$caches[$model_name][$read["id"]] = $clone;
-
-            if (!is_numeric($id) and !isset($options["read_from"]["id"]) and $id !== null)
-                self::$caches[$model_name][serialize($id)] = $clone;
+            self::$caches[$model_name][$read['id']][$cache_key] = clone $model;
         }
 
         /**
