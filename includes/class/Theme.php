@@ -288,25 +288,57 @@
         }
 
         /**
+         * Function: feed_request
+         * Returns the current request as a path from the site's URL, escaped for HTML.
+         *
+         * Parameters:
+         *     $request - The request, as <Route> holds it (relative to the controller's base).
+         *     $base - The controller's base path, if it has one.
+         *     $clean_urls - Are clean URLs enabled?
+         */
+        public static function feed_request($request, $base, $clean_urls) {
+            if (isset($base))
+                $request = '/'.trim($base, '/').'/'.$request;
+
+            return fix($clean_urls ? rtrim($request, '/') : $request, true);
+        }
+
+        /**
+         * Function: page_feed
+         * Returns the URL of the current page's feed.
+         *
+         * Parameters:
+         *     $url - The site's URL.
+         *     $request - The request, as <Route> holds it (relative to the controller's base).
+         *     $base - The controller's base path, if it has one.
+         *     $title - The page's title.
+         *     $clean_urls - Are clean URLs enabled?
+         *     $index - Is this the index page with one query parameter?
+         */
+        public static function page_feed($url, $request, $base, $title, $clean_urls, $index = false) {
+            if ($clean_urls)
+                $append = '/feed/'.urlencode($title);
+            else
+                $append = ($index ? '/?feed' : '&amp;feed').'&amp;title='.urlencode($title);
+
+            return $url.self::feed_request($request, $base, $clean_urls).$append;
+        }
+
+        /**
          * Function: feeds
          * Outputs the Feed references.
          */
         public function feeds() {
             # Compute the URL of the per-page feed (if any):
             $config = Config::current();
-            $request = fix(($config->clean_urls) ? rtrim(Route::current()->request, '/') : Route::current()->request, true);
-            $append = $config->clean_urls ?
-                          "/feed" :
-                          ((count($_GET) == 1 and Route::current()->action == "index") ?
-                               "/?feed" :
-                               "&amp;feed") ;
-            $append.= $config->clean_urls ?
-                          "/".urlencode($this->title) :
-                          "&amp;title=".urlencode($this->title) ;
+            $route = Route::current();
+            $base = isset($route->controller->base) ? $route->controller->base : null ;
+            $index = (count($_GET) == 1 and $route->action == 'index');
+            $request = self::feed_request($route->request, $base, $config->clean_urls);
 
             # Create basic list of links (site and page Atom feeds):
             $feedurl = oneof(@$config->feed_url, url("feed"));
-            $pagefeedurl = $config->url.$request.$append;
+            $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls, $index);
             $links = array(array("href" => $feedurl, "type" => "application/atom+xml", "title" => $config->name));
 
             if ($request !== "/")
