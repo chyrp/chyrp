@@ -93,7 +93,7 @@
             if (empty($_POST))
                 redirect("/admin/?action=manage_comments");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $comment = new Comment($_POST['id']);
@@ -142,7 +142,7 @@
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_comments");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $comment = new Comment($_POST['id']);
@@ -182,7 +182,7 @@
             if (!Visitor::current()->group->can("delete_comment"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete comments.", "comments"));
 
-            if (!isset($_GET['hash']) or $_GET['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_GET))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             SQL::current()->delete("comments", "status = 'spam'");
@@ -280,7 +280,7 @@
             if (empty($_POST))
                 return $admin->display("comment_settings");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
@@ -368,7 +368,7 @@
         static function admin_bulk_comments() {
             $from = (!isset($_GET['from'])) ? "manage_comments" : "manage_spam" ;
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (!isset($_POST['comment']))
@@ -550,7 +550,7 @@
                     $main->display("content/comment", array("comment" => $comment));
                     break;
                 case "delete_comment":
-                    if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                    if (!valid_key($_POST))
                         show_403(__('Access Denied'), __('Invalid security key.'));
 
                     $comment = new Comment($_POST['id']);

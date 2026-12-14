@@ -26,7 +26,7 @@
             if (empty($_POST))
                 return $admin->display("theme_editor", array("editor" => self::admin_context($admin->context)), __("Theme Editor", "theme_editor"));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (isset($_POST['file']) and isset($_POST['newcontent'])) {

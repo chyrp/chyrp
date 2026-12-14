@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.7.11 — 2026-12-14
+
+### Fixes
+
+- Deleting a draft also deletes its comments, likes and uploaded files, as
+  deleting a published post does (#445).
+- Deleting a user with their posts deletes all of them, including their
+  drafts and their posts of feathers that are now disabled, with their
+  comments and likes (#448).
+- A theme's links into a module (`{% url "..." in Module %}`) follow the
+  module when it's enabled or disabled. Before, they kept pointing where
+  they did when the template was cached, and disabling the module broke
+  the page until the cache in `includes/caches/` was cleared. `upgrade.php`
+  clears that cache, so templates cached by an older version are compiled
+  again (#450).
+- On a page of a module's own section of the site (a controller with a
+  base path), the theme's link to the page's feed has the full address.
+  Before, the section's path and a slash were missing from it (#452).
+- An address that names an internal part of Chyrp's code instead of a page
+  (such as `/key_regexp/`) shows the "Not Found" page. Before, it ended in
+  a PHP error with status 200. Modules with their own section of the site
+  get the same protection without keeping a list of their own (#453).
+
+### For developers
+
+- `valid_key($_POST)` (or `$_GET`) checks a request for the visitor's
+  security key. Core and the bundled modules use it in place of comparing
+  `$_POST['hash']` with `$config->secure_hashkey` themselves; modules that
+  still do that keep working (#454).
+
 ## 2.7.10 — 2026-12-14
 
 ### Security

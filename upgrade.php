@@ -1325,6 +1325,23 @@
                      test(@unlink($file));
     }
 
+    /**
+     * Function: clear_template_caches
+     * Removes compiled templates, so that they're compiled again by this version.
+     */
+    function clear_template_caches() {
+        if (!$caches = glob(INCLUDES_DIR.'/caches/*.cache'))
+            return;
+
+        $removed = true;
+
+        foreach ($caches as $cache)
+            if (!@unlink($cache))
+                $removed = false;
+
+        echo __('Clearing the template cache...').test($removed);
+    }
+
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -1593,6 +1610,8 @@
         add_posts_index();
 
         convert_tables_to_utf8mb4();
+
+        clear_template_caches();
 
         Config::fallback('locale', 'en_US');
         Config::fallback('theme', 'stardust');

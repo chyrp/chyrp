@@ -114,7 +114,7 @@ The repository includes a [DDEV](https://ddev.com) configuration (PHP 8.6, nginx
     ddev start
     composer install && npm ci --ignore-scripts
 
-Then open the site DDEV shows (for example `https://chyrp-relaunch.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
+Then open the site DDEV shows (for example `https://chyrp-legacy.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
 
 To fill the site with sample content for development, run:
 

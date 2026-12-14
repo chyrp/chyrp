@@ -381,8 +381,12 @@ class Twig_URL extends Twig_Node
         $compiler->raw('echo url(');
         $this->expr->compile($compiler);
 
-        if (!empty($this->cont) and class_exists($this->cont->name."Controller") and is_callable(array($this->cont->name."Controller", "current")))
-            $compiler->raw(", ".$this->cont->name."Controller::current()");
+        if ($this->cont instanceof Twig_NameExpression) {
+            $class = $this->cont->name.'Controller';
+            $quoted = var_export($class, true);
+            $compiler->raw(', ((class_exists('.$quoted.') and is_callable(array('.$quoted.', \'current\'))) ? '.
+                           $class.'::current() : null)');
+        }
 
         $compiler->raw(');'."\n");
     }

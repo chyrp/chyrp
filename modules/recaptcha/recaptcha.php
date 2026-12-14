@@ -50,7 +50,7 @@
                                        array('recaptcha_configured' => ReCaptchaCaptcha::configured(),
                                              'recaptcha_has_secret' => (string) Config::current()->recaptcha_secret_key !== ''));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $config = Config::current();

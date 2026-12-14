@@ -30,6 +30,6 @@
         </testsuite>
     </testsuites>
     <php>
-        <env name="CHYRP_TEST_URL" value="https://chyrp-relaunch.ddev.site" force="false"/>
+        <env name="CHYRP_TEST_URL" value="https://chyrp-legacy.ddev.site" force="false"/>
     </php>
 </phpunit>

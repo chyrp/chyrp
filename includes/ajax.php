@@ -118,7 +118,7 @@
             if (!$visitor->group->can('edit_page'))
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             foreach ((array) @$_POST['parent'] as $id => $parent)
@@ -138,7 +138,7 @@
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (!isset($_POST['extension']) or !is_string($_POST['extension']) or !preg_match('/^[a-z0-9_-]+$/i', $_POST['extension']) or
@@ -200,7 +200,7 @@
                 else
                     exit("{ \"notifications\": [\"".__("You do not have sufficient privileges to enable/disable feathers.")."\"] }");
 
-            if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+            if (!valid_key($_POST))
                 exit('{ "notifications": ["'.__('Invalid security key.').'"] }');
 
             if (($type == "module" and !module_enabled($_POST['extension'])) or

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.7\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-14 02:19+0000\n"
+"POT-Creation-Date: 2026-12-14 16:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -230,7 +230,7 @@ msgstr ""
 
 #: admin/themes/default/pages/bookmarklet.twig:274
 #: install.php:655
-#: upgrade.php:1637
+#: upgrade.php:1656
 msgid "Done!"
 msgstr ""
 
@@ -486,7 +486,7 @@ msgstr ""
 #: admin/themes/default/pages/edit_page.twig:6
 #: admin/themes/default/pages/edit_post.twig:6
 #: admin/themes/default/pages/edit_user.twig:6
-#: includes/class/Model.php:475
+#: includes/class/Model.php:476
 msgid "Delete"
 msgstr ""
 
@@ -1474,7 +1474,7 @@ msgstr ""
 msgid "You do not have sufficient privileges to reorder feathers."
 msgstr ""
 
-#: includes/class/Model.php:451
+#: includes/class/Model.php:452
 msgid "Edit"
 msgstr ""
 
@@ -1526,9 +1526,9 @@ msgstr ""
 #: includes/controller/Main.php:770
 #: includes/controller/Main.php:775
 #: includes/controller/Main.php:933
-#: includes/helpers.php:1695
-#: includes/helpers.php:1697
-#: includes/helpers.php:2034
+#: includes/helpers.php:1710
+#: includes/helpers.php:1712
+#: includes/helpers.php:2049
 msgid "Error"
 msgstr ""
 
@@ -2317,28 +2317,28 @@ msgstr ""
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""
 
-#: includes/helpers.php:1666
-#: includes/helpers.php:1677
-#: includes/helpers.php:1682
+#: includes/helpers.php:1681
+#: includes/helpers.php:1692
+#: includes/helpers.php:1697
 msgid "Invalid Extension"
 msgstr ""
 
-#: includes/helpers.php:1666
+#: includes/helpers.php:1681
 #: includes/xmlrpc.php:199
 msgid "Files of this type can't be uploaded."
 msgstr ""
 
-#: includes/helpers.php:1677
+#: includes/helpers.php:1692
 #, php-format
 msgid "Only %s files are accepted."
 msgstr ""
 
-#: includes/helpers.php:1682
+#: includes/helpers.php:1697
 #, php-format
 msgid "Only %s files are supported."
 msgstr ""
 
-#: includes/helpers.php:2182
+#: includes/helpers.php:2197
 msgid "and "
 msgstr ""
 
@@ -2999,89 +2999,93 @@ msgstr ""
 msgid "Removing <code>%s</code>..."
 msgstr ""
 
-#: upgrade.php:1335
+#: upgrade.php:1342
+msgid "Clearing the template cache..."
+msgstr ""
+
+#: upgrade.php:1352
 msgid "Chyrp Upgrader"
 msgstr ""
 
-#: upgrade.php:1615
+#: upgrade.php:1634
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Module's upgrader..."
 msgstr ""
 
-#: upgrade.php:1627
+#: upgrade.php:1646
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Feather's upgrader..."
 msgstr ""
 
-#: upgrade.php:1640
+#: upgrade.php:1659
 msgid "What now?"
 msgstr ""
 
-#: upgrade.php:1642
+#: upgrade.php:1661
 msgid "Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1643
+#: upgrade.php:1662
 msgid "If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."
 msgstr ""
 
-#: upgrade.php:1644
+#: upgrade.php:1663
 msgid "When you are done, you can delete this file. It doesn't pose any real threat on its own, but you should delete it anyway, just to be sure."
 msgstr ""
 
-#: upgrade.php:1646
+#: upgrade.php:1665
 msgid "Tips"
 msgstr ""
 
-#: upgrade.php:1648
+#: upgrade.php:1667
 msgid "If the admin area looks weird, try clearing your cache."
 msgstr ""
 
-#: upgrade.php:1649
+#: upgrade.php:1668
 msgid "As of v2.0, Chyrp uses time zones to determine timestamps. Please set your installation to the correct timezone at <a href=\"admin/index.php?action=general_settings\">General Settings</a>."
 msgstr ""
 
-#: upgrade.php:1650
+#: upgrade.php:1669
 msgid "Check the group permissions &ndash; they might have changed, and certain Admin functionality would be disabled until you enabled the permissions for the particular groups. <a href=\"admin/index.php?action=manage_groups\">Manage Groups &rarr;</a>"
 msgstr ""
 
-#: upgrade.php:1652
+#: upgrade.php:1671
 msgid "All done!"
 msgstr ""
 
-#: upgrade.php:1654
+#: upgrade.php:1673
 msgid "Halt!"
 msgstr ""
 
-#: upgrade.php:1655
+#: upgrade.php:1674
 msgid "That button may look ready for a-clickin&rsquo;, but please take these preemptive measures before indulging:"
 msgstr ""
 
-#: upgrade.php:1657
+#: upgrade.php:1676
 msgid "<strong>Make a backup of your installation.</strong> You never know."
 msgstr ""
 
-#: upgrade.php:1658
+#: upgrade.php:1677
 msgid "Disable any third-party Modules and Feathers."
 msgstr ""
 
-#: upgrade.php:1659
+#: upgrade.php:1678
 msgid "Ensure that the Chyrp installation directory is writable by the server."
 msgstr ""
 
-#: upgrade.php:1661
+#: upgrade.php:1680
 msgid "If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1664
+#: upgrade.php:1683
 msgid "To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:"
 msgstr ""
 
-#: upgrade.php:1666
+#: upgrade.php:1685
 msgid "That is not this site&rsquo;s security key."
 msgstr ""
 
-#: upgrade.php:1670
+#: upgrade.php:1689
 msgid "Upgrade me!"
 msgstr ""
 

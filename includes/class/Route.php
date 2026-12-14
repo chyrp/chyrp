@@ -112,7 +112,7 @@
                 else
                     $call = false;
 
-                if ($call !== true and method_exists($this->controller, $method))
+                if ($call !== true and is_callable(array($this->controller, $method)))
                     $response = call_user_func_array(array($this->controller, $method), $args);
                 else
                     $response = false;
@@ -122,7 +122,7 @@
                     break;
                 }
 
-                if (++$count == count($try) and isset($this->controller->fallback) and method_exists($this->controller, "display"))
+                if (++$count == count($try) and isset($this->controller->fallback) and is_callable(array($this->controller, 'display')))
                     call_user_func_array(array($this->controller, "display"), $this->controller->fallback);
             }
 
