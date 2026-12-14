@@ -5,6 +5,10 @@
      */
     #[\AllowDynamicProperties]
     class Model {
+        # String: $lookup
+        # The column a model can also be loaded by, with an array ID such as array("url" => $url).
+        protected static $lookup = null;
+
         # Array: $caches
         # Caches every loaded module into a clone of the object.
         static $caches = array();
@@ -145,21 +149,19 @@
 
         /**
          * Function: plain_conditions
-         * Checks that an array ID is a plain lookup: one column name as its
-         * key and a single value.
+         * Checks that an array ID is a lookup by the model's <$lookup> column
+         * with a single value.
          *
          * Parameters:
          *     $conditions - The array to check.
+         *     $lookup - The model's lookup column.
          */
-        private static function plain_conditions($conditions) {
-            if (count($conditions) != 1)
+        private static function plain_conditions($conditions, $lookup) {
+            $value = reset($conditions);
+            if (!isset($lookup) or count($conditions) != 1 or key($conditions) !== $lookup)
                 return false;
 
-            $value = reset($conditions);
-            $column = key($conditions);
-
-            return is_string($column) and preg_match('/^[a-z_][a-z0-9_]*\z/i', $column) and
-                   (is_scalar($value) or $value === null) and !(is_string($value) and strpos($value, ':') === 0);
+            return (is_scalar($value) or $value === null) and !(is_string($value) and strpos($value, ':') === 0);
         }
 
         /**
@@ -224,7 +226,7 @@
 
             if (is_numeric($id))
                 $options["where"]["id"] = $id;
-            elseif (is_array($id) and self::plain_conditions($id))
+            elseif (is_array($id) and self::plain_conditions($id, $model::$lookup))
                 $options["where"] = array_merge($options["where"], $id);
             elseif (is_array($id))
                 $options['where']['id'] = 0;

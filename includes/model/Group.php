@@ -7,6 +7,8 @@
      *     <Model>
      */
     class Group extends Model {
+        protected static $lookup = 'name';
+
         public $has_many = "users";
 
         /**

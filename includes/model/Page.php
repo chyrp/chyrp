@@ -7,6 +7,8 @@
      *     <Model>
      */
     class Page extends Model {
+        protected static $lookup = 'url';
+
         public $belongs_to = array("user", "parent" => array("model" => "page"));
 
         public $has_many = array("children" => array("model" => "page", "by" => "parent"));

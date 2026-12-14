@@ -61,6 +61,20 @@ final class ArrayIdTest extends TestCase {
         }
     }
 
+    public function testArrayIdsOnlyLookUpTheModelsOwnColumn(): void {
+        $title = self::marker('array id column');
+        $id = $this->createPost($title, 'A post for the lookup column test.');
+        try {
+            $this->assertStringNotContainsString('chyrp-test-', $this->permalink("id[id]=$id"), 'An array ID looked a post up by its id.');
+            $this->assertStringNotContainsString('chyrp-test-', $this->permalink('id[status]=public'), 'An array ID looked a post up by its status.');
+
+            $response = $this->guest()->post('/includes/ajax.php', ['action' => 'show_comment', 'comment_id[author_ip]' => '127.0.0.1']);
+            $this->assertStringNotContainsString('<li id="comment_', $response->body, 'An array ID looked a comment up by its IP address.');
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testCommentsOnAnArrayPostIdAreRefused(): void {
         $title = self::marker('array post_id');
         $id = $this->createPost($title, 'A post for the array post_id test.');
