@@ -81,6 +81,10 @@
             break;
 
         case "preview":
+            if (!$visitor->group->can('add_post', 'add_draft', 'edit_post', 'edit_draft', 'edit_own_post',
+                                      'edit_own_draft', 'add_page', 'edit_page'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to preview posts or pages.'));
+
             if (empty($_POST['content']))
                 break;
 
