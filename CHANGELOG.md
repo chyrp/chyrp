@@ -6,6 +6,9 @@
 
 - Deleting a draft also deletes its comments, likes and uploaded files, as
   deleting a published post does (#445).
+- Deleting a user with their posts deletes all of them, including their
+  drafts and their posts of feathers that are now disabled, with their
+  comments and likes (#448).
 
 ## 2.7.10 — 2026-12-14
 
