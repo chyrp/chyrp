@@ -643,7 +643,7 @@
                 Flash::warning(__("You can't deactivate your own account."),
                                '/admin/?action=edit_user&id='.$user->id);
 
-            $new_group = new Group($_POST['group']);
+            $new_group = new Group((int) $_POST['group']);
             if ($user->group->can('edit_user') and $user->approved and (!$approved or !$new_group->can('edit_user')) and
                 !Group::user_managers($user->id))
                 Flash::warning(__("You can't take the last account that can manage users out of a group that can."),
