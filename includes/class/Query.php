@@ -113,7 +113,9 @@
                         $sql = $this->sql;
                         $query = preg_replace_callback('/(?:'.implode('|', array_map(function ($name) { return preg_quote($name, '/'); }, $names)).
                                                        ')(?![a-zA-Z0-9_])/',
-                                                       function ($match) use ($params, $sql) { return $sql->escape($params[$match[0]]); },
+                                                       function ($match) use ($params, $sql) {
+                                                           return isset($params[$match[0]]) ? $sql->escape($params[$match[0]]) : 'NULL';
+                                                       },
                                                        $query);
                     }
 

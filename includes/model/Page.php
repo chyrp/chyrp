@@ -96,6 +96,8 @@
             $trigger = Trigger::current();
 
             $created_at = oneof($created_at, datetime());
+            $clean = oneof($clean, sanitize($title));
+            $url = self::check_url(oneof($url, $clean));
 
             $new_values = array("title" =>        $title,
                                 "body" =>         $body,
@@ -104,8 +106,8 @@
                                 "public" =>       oneof($public,       true),
                                 "show_in_list" => oneof($show_in_list, true),
                                 "list_order" =>   oneof($list_order,   0),
-                                "clean" =>        oneof($clean,        sanitize($title)),
-                                "url" =>          oneof($url,          self::check_url($clean)),
+                                'clean' =>        $clean,
+                                'url' =>          ((string) $url === '') ? null : $url,
                                 'created_at' =>   $created_at,
                                 'updated_at' =>   oneof($updated_at,   $created_at));
 
@@ -163,6 +165,8 @@
                            "list_order", "clean", "url", "created_at", "updated_at") as $attr)
                 if ($attr == "updated_at" and $$attr === null)
                     $this->$attr = $$attr = datetime();
+                elseif ($attr == 'url' and $$attr !== null and (string) $$attr !== (string) $this->url)
+                    $this->$attr = $$attr = self::check_url($$attr, $this->id);
                 else
                     $this->$attr = $$attr = ($$attr !== null ? $$attr : $this->$attr);
 
@@ -224,13 +228,13 @@
          *
          * Parameters:
          *     $clean - The clean URL to check.
+         *     $id - The ID of the page to leave out, if it's being edited.
          *
          * Returns:
          *     The unique version of the passed clean URL. If it's not used, it's the same as $clean. If it is, a number is appended.
          */
-        static function check_url($clean) {
-            $count = SQL::current()->count("pages", array("clean" => $clean));
-            return (!$count or empty($clean)) ? $clean : $clean."-".($count + 1) ;
+        static function check_url($clean, $id = 0) {
+            return unused_url('pages', $clean, $id);
         }
 
         /**

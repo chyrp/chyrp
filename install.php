@@ -192,6 +192,7 @@
                          ) DEFAULT CHARSET=utf8");
 
             add_posts_status_index($sql);
+            add_url_index('posts', $sql);
 
             # Post attributes table.
             $sql->query("CREATE TABLE IF NOT EXISTS __post_attributes (
@@ -216,6 +217,8 @@
                              created_at DATETIME DEFAULT NULL,
                              updated_at DATETIME DEFAULT NULL
                          ) DEFAULT CHARSET=utf8");
+
+            add_url_index('pages', $sql);
 
             # Users table
             $sql->query("CREATE TABLE IF NOT EXISTS __users (
