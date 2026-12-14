@@ -10,6 +10,9 @@
 
 ### Fixes
 
+- **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
+  users tables (#427). If you ran it on a PostgreSQL site before, restore
+  those tables from a backup.
 - Fetching a remote address no longer raises a deprecation notice on
   PHP 8.5 and later, which `upgrade.php` showed while upgrading (#386).
 - The last account that can manage users can no longer be deleted (#298).
