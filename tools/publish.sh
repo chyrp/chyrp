@@ -26,6 +26,10 @@
 #      a merge commit.
 #   8. Fast-forward your branch to main (locally and on the remote), so both
 #      point at the same commit and the next pull request starts clean.
+#   9. Send a "chyrp-release" repository dispatch, with the tag as
+#      client_payload.tag, to each repository in the git config setting
+#      chyrp.notify (git config --add chyrp.notify OWNER/REPO), so a site or
+#      fork built on Chyrp can bring the release in. A failure here only warns.
 #
 # Options:
 #   --branch NAME  Remote branch to push the release commit to
@@ -36,7 +40,7 @@
 #   --notes FILE   Use FILE (Markdown) as the release notes instead.
 #   --main NAME    Branch the release is merged into (default: main).
 #   --no-merge     Stop after step 6 (also the default with --draft).
-#   --merge-only   Only do steps 7-8, for a release that already exists (e.g.
+#   --merge-only   Only do steps 7-9, for a release that already exists (e.g.
 #                  after its CI checks failed and were fixed).
 #   --dry-run      Do steps 1-4 and show the summary, then discard everything.
 #   --yes          Don't ask for confirmation (for CI).
@@ -60,7 +64,7 @@ MAIN="main"
 MERGE=1
 MERGE_ONLY=0
 
-usage() { sed -n '2,48p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,50p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -153,9 +157,29 @@ merge_into_main() {
         git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
         ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
     fi
+
+    notify_downstream
+}
+
+# Step 9: tell the repositories in chyrp.notify that $TAG is on $MAIN.
+notify_downstream() {
+    local target
+    [ -n "$NOTIFY" ] || return 0
+    step "Notifying"
+    while IFS= read -r target; do
+        [ -n "$target" ] || continue
+        if gh api --method POST "repos/$target/dispatches" -f event_type=chyrp-release \
+               -f "client_payload[tag]=$TAG" --silent 2>/dev/null; then
+            ok "sent chyrp-release to $target"
+        else
+            printf '    warning: couldn'"'"'t notify %s; send it by hand: gh api --method POST repos/%s/dispatches -f event_type=chyrp-release -f "client_payload[tag]=%s"\n' \
+                   "$target" "$target" "$TAG" >&2
+        fi
+    done <<< "$NOTIFY"
 }
 
 cd "$ROOT"
+NOTIFY="$(git config --get-all chyrp.notify || true)"
 
 # --- 1. Preconditions --------------------------------------------------------
 step "Checking prerequisites"
@@ -348,6 +372,7 @@ cat <<EOF
     Tag:         $TAG
     Notes:       ${NOTES#"$ROOT"/}
     Then:        $([ "$MERGE" -eq 1 ] && echo "open or reuse a $BRANCH -> $MAIN pull request, wait for CI, merge it, fast-forward $BRANCH" || echo "no merge into $MAIN ($([ "$DRAFT" -eq 1 ] && echo "draft release" || echo "--no-merge"))")
+    Notify:      $([ "$MERGE" -eq 1 ] && [ -n "$NOTIFY" ] && echo $NOTIFY || echo "nobody")
     Assets:
 EOF
 for asset in "${ASSETS[@]}"; do
