@@ -598,8 +598,17 @@ final class UsersTest extends TestCase {
         $group = $this->createGroup($group_name, ['view_site', 'edit_user']);
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $id = $this->createUser($login, $group_name, true);
+        $moved = 'chyrptest'.bin2hex(random_bytes(4));
+        $moved_id = $this->createUser($moved, $group_name, true);
         try {
             $this->assertContains($login, $this->userManagers());
+
+            $response = $this->admin()->post('/admin/?action=update_user', [
+                'id' => (string) $moved_id, 'hash' => $this->hash(), 'login' => $moved, 'email' => "$moved@example.test",
+                'full_name' => '', 'bio' => '', 'website' => '', 'group' => $this->groupId('Friend'), 'approved' => 'on',
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertNotContains($moved, $this->userManagers(), "$moved couldn't be moved out of $group_name.");
 
             $response = $this->admin()->post('/admin/?action=update_group', [
                 'id' => (string) $group, 'hash' => $this->hash(), 'name' => $group_name, 'permissions[view_site]' => 'on',
@@ -615,6 +624,7 @@ final class UsersTest extends TestCase {
             $this->assertSame('Friend', $this->field($this->exportedUser($login), 'group'), "$group_name couldn't be deleted.");
         } finally {
             $this->deleteUser($id);
+            $this->deleteUser($moved_id);
         }
     }
 }
