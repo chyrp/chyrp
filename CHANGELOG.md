@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Deleting a draft also deletes its comments, likes and uploaded files, as
+  deleting a published post does (#445).
+
 ## 2.7.10 — 2026-12-14
 
 ### Security

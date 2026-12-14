@@ -425,7 +425,7 @@
          *     <Model::destroy>
          */
         static function delete($id) {
-            parent::destroy(self::class, $id);
+            parent::destroy(self::class, $id, new self($id, array('where' => array('status IS NOT NULL'), 'filter' => false)));
             SQL::current()->delete("post_attributes", array("post_id" => $id));
         }
 
