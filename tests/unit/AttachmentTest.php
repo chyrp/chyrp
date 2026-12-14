@@ -364,4 +364,32 @@ final class AttachmentTest extends UnitTestCase {
         $this->assertFileExists($other, "Another entity's attachment was deleted.");
         $this->assertSame(1, \SQL::current()->count('attachments'));
     }
+
+    public function testDeletingAnAttachmentKeepsAFileAnotherOneUses(): void {
+        $file = self::upload('attachments/shared.txt');
+        $first = self::row('attachments/shared.txt', 'attachmentowner', 1);
+        $second = self::row('attachments/shared.txt', 'attachmentowner', 2);
+
+        \Attachment::delete($first);
+        $this->assertFalse(\Attachment::exists($first));
+        $this->assertFileExists($file, 'A file another attachment uses was deleted.');
+
+        \Attachment::delete($second);
+        $this->assertFalse(\Attachment::exists($second));
+        $this->assertFileDoesNotExist($file, "The last attachment's file was kept.");
+    }
+
+    public function testDeletingAnEntityKeepsAFileAnotherEntityUses(): void {
+        $file = self::upload('attachments/both.txt');
+        self::row('attachments/both.txt', 'attachmentowner', 1);
+        self::row('attachments/both.txt', 'attachmentowner', 2);
+        \AttachmentOwner::$ids = [1, 2];
+
+        $owner = new \AttachmentOwner(1);
+        $owner->id = 1;
+        \Attachments::entity_deleted($owner);
+
+        $this->assertFileExists($file, "A file another entity's attachment uses was deleted.");
+        $this->assertSame(1, \SQL::current()->count('attachments'));
+    }
 }
