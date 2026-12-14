@@ -145,19 +145,21 @@
 
         /**
          * Function: plain_conditions
-         * Checks that an array ID is a plain lookup: column names as keys,
-         * single values as values.
+         * Checks that an array ID is a plain lookup: one column name as its
+         * key and a single value.
          *
          * Parameters:
          *     $conditions - The array to check.
          */
         private static function plain_conditions($conditions) {
-            foreach ($conditions as $column => $value)
-                if (!is_string($column) or !preg_match('/^[a-z_][a-z0-9_]*$/i', $column) or
-                    !(is_scalar($value) or $value === null))
-                    return false;
+            if (count($conditions) != 1)
+                return false;
 
-            return true;
+            $value = reset($conditions);
+            $column = key($conditions);
+
+            return is_string($column) and preg_match('/^[a-z_][a-z0-9_]*\z/i', $column) and
+                   (is_scalar($value) or $value === null) and !(is_string($value) and strpos($value, ':') === 0);
         }
 
         /**
