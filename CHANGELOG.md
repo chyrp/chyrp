@@ -15,6 +15,9 @@
   the page until the cache in `includes/caches/` was cleared. `upgrade.php`
   clears that cache, so templates cached by an older version are compiled
   again (#450).
+- On a page of a module's own section of the site (a controller with a
+  base path), the theme's link to the page's feed has the full address.
+  Before, the section's path and a slash were missing from it (#452).
 
 ## 2.7.10 — 2026-12-14
 
