@@ -529,10 +529,9 @@
                 throw new Exception(__("XML-RPC support is disabled for this site."));
 
             global $user;
-            if (!User::authenticate($login, $password))
+            $user = User::check($login, $password);
+            if (!$user)
                 throw new Exception(__("Login incorrect."));
-            else
-                $user = new User(null, array('where' => array('login' => $login)));
 
             if (!$user->approved)
                 throw new Exception(__("Your account isn't active yet."));

@@ -4,7 +4,7 @@
     <h2>${ "Log In" | translate }</h2>
     <form action="{% url "login" %}" method="post">
         <p>
-            <label for="login">${ "Username" | translate }</label>
+            <label for="login">${ "Username or e-mail address" | translate }</label>
             <input type="text" name="login" value="${ POST.login | escape }" id="login" tabindex="1" />
         </p>
         <p>

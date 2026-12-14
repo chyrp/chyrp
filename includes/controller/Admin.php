@@ -559,7 +559,7 @@
                 error(__("Error"), __("Please enter a username for your account."));
 
             $check = new User(array("login" => $_POST['login']));
-            if (!$check->no_results)
+            if (!$check->no_results or User::email_used($_POST['login']))
                 error(__("Error"), __("That username is already in use."));
 
             if (empty($_POST['password1']) or empty($_POST['password2']))
@@ -571,6 +571,8 @@
                 error(__("Error"), __("E-mail address cannot be blank."));
             elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                 error(__("Error"), __("Invalid e-mail address."));
+            elseif (User::email_used($_POST['email']))
+                error(__('Error'), __('That e-mail address is already in use.'));
 
             if (!empty($_POST['website']) and strpos($_POST['website'], '://') === false) {
                 $_POST['website'] = 'http://' . $_POST['website'];
@@ -630,7 +632,7 @@
             $check_name = new User(null, array("where" => array("login" => $_POST['login'],
                                                                 "id not" => $_POST['id'])));
 
-            if (!$check_name->no_results)
+            if (!$check_name->no_results or User::email_used($_POST['login'], $_POST['id']))
                 Flash::notice(_f("Login &#8220;%s&#8221; is already in use.", array($_POST['login'])),
                               "/admin/?action=edit_user&id=".$_POST['id']);
 
@@ -638,6 +640,10 @@
 
             if ($user->no_results)
                 Flash::warning(__("User not found."), "/admin/?action=manage_users");
+
+            if (User::email_used($_POST['email'], $user->id))
+                Flash::warning(__('That e-mail address is already in use.'),
+                               '/admin/?action=edit_user&id='.$user->id);
 
             if (!empty($_POST['new_password1']) and $_POST['new_password1'] != $_POST['new_password2'])
                 Flash::warning(__("Passwords do not match."), "/admin/?action=manage_users");
@@ -1232,7 +1238,7 @@
                     if (!$sql->count("users", array("login" => $login)))
                         $user = User::add($login,
                                           $user['password'],
-                                          $user['email'],
+                                          (User::email_used($user['email']) ? '' : $user['email']),
                                           $user['full_name'],
                                           $user['bio'],
                                           $user['website'],
@@ -1722,6 +1728,8 @@
                     || $author["author_url"]      == $visitor->website
                     || $author["author_email"]    == $visitor->email) {
                     $users[$author["author_id"]] = $visitor;
+                } elseif (User::email_used($author['author_email'])) {
+                    $users[$author['author_id']] = new User(null, array('where' => array('LOWER(email)' => strtolower(trim($author['author_email'])))));
                 } else {
                     $password = $author['author_password'];
 

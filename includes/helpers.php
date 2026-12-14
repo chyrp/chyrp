@@ -685,11 +685,62 @@
      *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
      */
     function add_posts_status_index($sql = null) {
+        return add_index('posts', 'posts_status_created_at', 'status, created_at', false, $sql);
+    }
+
+    /**
+     * Function: add_users_email_index
+     * Adds the index that keeps users' e-mail addresses unique, unless it's there already.
+     *
+     * Parameters:
+     *     $sql - The <SQL> connection to use, if not the current one (the installer's).
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
+     */
+    function add_users_email_index($sql = null) {
+        return add_index('users', 'users_email', 'email', true, $sql);
+    }
+
+    /**
+     * Function: shared_user_emails
+     * Finds the e-mail addresses that more than one user has, in any letter case.
+     *
+     * Returns:
+     *     An array of the lowercase addresses, each with the logins of its users.
+     */
+    function shared_user_emails() {
+        $sql = SQL::current();
+        $shared = array();
+
+        $query = $sql->query('SELECT LOWER(email) AS address FROM __users WHERE email IS NOT NULL GROUP BY LOWER(email) HAVING COUNT(*) > 1');
+
+        foreach ($query ? $query->grab('address') : array() as $address)
+            $shared[$address] = $sql->select('users', 'login', array('LOWER(email)' => $address), 'id ASC')->grab('login');
+
+        return $shared;
+    }
+
+    /**
+     * Function: add_index
+     * Adds an index to one of Chyrp's tables, unless it's there already.
+     *
+     * Parameters:
+     *     $table - The table, without the prefix.
+     *     $name - The index's name, without the prefix.
+     *     $columns - The indexed columns.
+     *     $unique - Is it a unique index?
+     *     $sql - The <SQL> connection to use, if not the current one.
+     *
+     * Returns:
+     *     @true@ if the index was added, @false@ if adding it failed, @null@ if it was there already.
+     */
+    function add_index($table, $name, $columns, $unique = false, $sql = null) {
         $sql = $sql ?? SQL::current();
-        $name = $sql->prefix.'posts_status_created_at';
+        $name = $sql->prefix.$name;
 
         if ($sql->adapter == 'mysql')
-            $found = $sql->query('SHOW INDEX FROM __posts WHERE Key_name = :name', array(':name' => $name));
+            $found = $sql->query('SHOW INDEX FROM __'.$table.' WHERE Key_name = :name', array(':name' => $name));
         elseif ($sql->adapter == 'sqlite')
             $found = $sql->query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = :name", array(':name' => $name));
         else
@@ -699,7 +750,7 @@
         if ($found and $found->fetch())
             return null;
 
-        return (bool) $sql->query('CREATE INDEX '.$name.' ON __posts (status, created_at)');
+        return (bool) $sql->query('CREATE '.($unique ? 'UNIQUE ' : '').'INDEX '.$name.' ON __'.$table.' ('.$columns.')');
     }
 
     /**

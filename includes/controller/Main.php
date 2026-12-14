@@ -520,7 +520,7 @@
             if (!empty($_POST)) {
                 if (empty($_POST['login']))
                     Flash::warning(__("Please enter a username for your account."));
-                elseif (count(User::find(array("where" => array("login" => $_POST['login'])))))
+                elseif (count(User::find(array('where' => array('login' => $_POST['login'])))) or User::email_used($_POST['login']))
                     Flash::warning(__("That username is already in use."));
 
                 if (empty($_POST['password1']))
@@ -532,6 +532,8 @@
                     Flash::warning(__("E-mail address cannot be blank."));
                 elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
+                elseif (User::email_used($_POST['email']))
+                    Flash::warning(__('That e-mail address is already in use.'));
 
                 if ($config->enable_recaptcha and !check_captcha())
                     Flash::warning(__("Incorrect captcha code. Please try again."));
@@ -639,14 +641,12 @@
                 if ($trigger->exists("authenticate"))
                     return $trigger->call("authenticate");
 
-                if (!User::authenticate($_POST['login'], $_POST['password']))
-                    Flash::warning(__("Incorrect username and/or password, please try again."));
-                else {
-                    $user = new User(array('login' => $_POST['login']));
+                $user = User::check($_POST['login'], $_POST['password']);
 
-                    if (!$user->approved)
-                        Flash::warning(__("Your account isn't active yet."));
-                }
+                if (!$user)
+                    Flash::warning(__('Incorrect username and/or password, please try again.'));
+                elseif (!$user->approved)
+                    Flash::warning(__("Your account isn't active yet."));
 
                 if (!Flash::exists("warning")) {
                     session_regenerate_id(true);
@@ -697,6 +697,8 @@
                     Flash::warning(__("E-mail address cannot be blank."));
                 elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
+                elseif (User::email_used($_POST['email'], $visitor->id))
+                    Flash::warning(__('That e-mail address is already in use.'));
 
                 if (!Flash::exists("warning")) {
                     $password = (!empty($_POST['new_password1']) and $_POST['new_password1'] == $_POST['new_password2']) ?
@@ -731,8 +733,8 @@
          */
         public function lost_password() {
             if (!empty($_POST)) {
-                $user = new User(array('login' => (string) $_POST['login']));
-                if ($user->no_results or !$user->approved) {
+                $user = User::identify((string) $_POST['login']);
+                if (!$user or !$user->approved) {
                     Flash::warning(__("Invalid user specified."));
                     return $this->display("forms/user/lost_password", array(), __("Lost Password"));
                 }
