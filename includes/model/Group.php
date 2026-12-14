@@ -45,6 +45,31 @@
         }
 
         /**
+         * Function: user_managers
+         * Counts the approved users whose group can edit users.
+         *
+         * Parameters:
+         *     $except_user - The ID of a user to leave out.
+         *     $except_group - The ID of a group to leave out.
+         *
+         * Returns:
+         *     The number of approved users who can manage users.
+         */
+        static function user_managers($except_user = 0, $except_group = 0) {
+            $sql = SQL::current();
+            $groups = array_diff(array_column($sql->select('permissions', 'group_id', array('id' => 'edit_user'))->fetchAll(),
+                                              'group_id'),
+                                 array(0, $except_group));
+
+            if (empty($groups))
+                return 0;
+
+            return (int) $sql->count('users', array('group_id' => array_values($groups),
+                                                    'approved' => true,
+                                                    'id not'   => $except_user));
+        }
+
+        /**
          * Function: can
          * Checks if the group can perform the specified actions.
          *

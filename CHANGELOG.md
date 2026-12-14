@@ -15,6 +15,9 @@
 - The last account that can manage users can no longer be deleted (#298).
   Before, an admin could delete their own account and leave the site with
   nobody able to manage users.
+- The site also can't lose its last user manager by moving that account to
+  another group, by taking Edit Users away from its group, or by deleting
+  that group (#405).
 - Loading posts, pages, users, groups and attachments no longer raises
   "dynamic property" deprecation notices on PHP 8.2 and later (#336).
 - Posts, pages and comments no longer raise "implicitly nullable"
