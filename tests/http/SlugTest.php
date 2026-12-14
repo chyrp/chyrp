@@ -69,7 +69,7 @@ final class SlugTest extends TestCase {
 
             $this->assertSame(302, $edit($edited)->status);
             $this->assertSame($edited, $this->page($this->admin(), "/admin/?action=edit_post&id=$id")->inputValue('slug'),
-                              "Saving a post with its own slug changed it.");
+                              'Saving a post with its own slug changed it.');
         } finally {
             foreach ($this->ids('post', $token) as $id)
                 $this->deletePost($id);
@@ -99,9 +99,22 @@ final class SlugTest extends TestCase {
 
             $this->assertSame(302, $edit($edited)->status);
             $this->assertSame($edited, $this->page($this->admin(), "/admin/?action=edit_page&id=$id")->inputValue('slug'),
-                              "Saving a page with its own slug changed it.");
+                              'Saving a page with its own slug changed it.');
         } finally {
             foreach ($this->ids('page', $token) as $id)
+                $this->deletePage($id);
+        }
+    }
+
+    public function testPagesWhoseTitlesGiveNoSlugCanBeAdded(): void {
+        $before = $this->ids('page', '!!!');
+        try {
+            foreach ([1, 2] as $page)
+                $this->writePage('!!!', '');
+
+            $this->assertCount(count($before) + 2, $this->ids('page', '!!!'), 'A second page without a slug could not be added.');
+        } finally {
+            foreach (array_diff($this->ids('page', '!!!'), $before) as $id)
                 $this->deletePage($id);
         }
     }

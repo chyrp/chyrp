@@ -72,24 +72,28 @@ final class EmailLoginTest extends TestCase {
         $this->assertSame(302, $own->status, "Controls refused the user's own address.");
     }
 
-    public function testAnImportedUserWithATakenAddressIsImportedWithoutIt(): void {
+    public function testUsersImportedWithATakenAddressAreImportedWithoutIt(): void {
         $owner = 'chyrptest'.bin2hex(random_bytes(4));
-        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $logins = ['chyrptest'.bin2hex(random_bytes(4)), 'chyrptest'.bin2hex(random_bytes(4))];
         $this->createUser($owner, 'Friend', true);
 
-        $yaml = "---\n$login:\n  password: ''\n  email: \"".strtoupper($owner)."@example.test\"\n  full_name: \"\"\n  bio: \"\"\n  website: \"\"\n".
-                "  avatar: \"\"\n  approved: 1\n  joined_at: 2015-03-04 05:06:07\n  group: Friend\n";
+        $yaml = "---\n";
+        foreach ($logins as $login)
+            $yaml .= "$login:\n  password: ''\n  email: \"".strtoupper($owner)."@example.test\"\n  full_name: \"\"\n  bio: \"\"\n".
+                     "  website: \"\"\n  avatar: \"\"\n  approved: 1\n  joined_at: 2015-03-04 05:06:07\n  group: Friend\n";
         $response = $this->admin()->post('/admin/?action=import_chyrp', [
             'hash' => $this->hash(), 'media_url' => '',
             'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
         ]);
-        $this->assertSame(302, $response->status, "The user couldn't be imported.");
+        $this->assertSame(302, $response->status, "The users couldn't be imported.");
 
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:([^"]*)">'.$login.'</a>~',
-                   $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
-        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
-        $this->deleteUser((int) $row[1]);
-        $this->assertSame('', $row[2], 'The imported user kept the taken address.');
+        foreach ($logins as $login) {
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:([^"]*)">'.$login.'</a>~',
+                       $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
+            $this->assertNotEmpty($row, "The imported user $login isn't in Manage Users.");
+            $this->deleteUser((int) $row[1]);
+            $this->assertSame('', $row[2], "The imported user $login kept the taken address.");
+        }
     }
 
     public function testXmlRpcTakesTheAddress(): void {
