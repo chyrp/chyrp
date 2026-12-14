@@ -108,4 +108,18 @@ final class UserEmailTest extends UnitTestCase {
         $this->expectExceptionMessage('UNIQUE');
         \SQL::current()->query('INSERT INTO users (login, email) VALUES (\'mallory\', \'ivan@example.test\')', [], true);
     }
+
+    public function testSharedAddressesAreFoundWithTheirUsers(): void {
+        self::user('kim', 'kim@example.test');
+        self::user('lee', 'Shared@example.test');
+        self::user('max', 'shared@EXAMPLE.test');
+        self::user('ned', null);
+        self::user('oli', null);
+
+        $this->assertSame(['shared@example.test' => ['lee', 'max']], shared_user_emails());
+
+        \SQL::current()->update('users', ['login' => 'max'], ['email' => 'max@example.test']);
+        $this->assertSame([], shared_user_emails());
+        $this->assertTrue(add_users_email_index());
+    }
 }

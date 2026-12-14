@@ -1287,10 +1287,9 @@
         if ($sql->count('users', array('email' => '')))
             echo __('Removing empty e-mail addresses...').test($sql->query("UPDATE __users SET email = NULL WHERE email = ''"));
 
-        $shared = $sql->query('SELECT LOWER(email) AS address FROM __users WHERE email IS NOT NULL GROUP BY LOWER(email) HAVING COUNT(*) > 1');
-        $addresses = $shared ? $shared->grab('address') : array();
+        $shared = shared_user_emails();
 
-        if (empty($addresses)) {
+        if (empty($shared)) {
             $added = add_users_email_index();
             if ($added !== null)
                 echo __('Adding an index that keeps e-mail addresses unique...').test($added);
@@ -1299,10 +1298,8 @@
         }
 
         $list = '';
-        foreach ($addresses as $address) {
-            $logins = $sql->select('users', 'login', array('LOWER(email)' => $address), 'id ASC')->grab('login');
+        foreach ($shared as $address => $logins)
             $list.= '    '.fix($address).': '.fix(implode(', ', $logins))."\n";
-        }
 
         echo __('Adding an index that keeps e-mail addresses unique...').
              test(false, __('These e-mail addresses belong to more than one user. Change or delete those users under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);

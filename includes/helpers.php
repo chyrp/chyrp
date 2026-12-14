@@ -703,6 +703,25 @@
     }
 
     /**
+     * Function: shared_user_emails
+     * Finds the e-mail addresses that more than one user has, in any letter case.
+     *
+     * Returns:
+     *     An array of the lowercase addresses, each with the logins of its users.
+     */
+    function shared_user_emails() {
+        $sql = SQL::current();
+        $shared = array();
+
+        $query = $sql->query('SELECT LOWER(email) AS address FROM __users WHERE email IS NOT NULL GROUP BY LOWER(email) HAVING COUNT(*) > 1');
+
+        foreach ($query ? $query->grab('address') : array() as $address)
+            $shared[$address] = $sql->select('users', 'login', array('LOWER(email)' => $address), 'id ASC')->grab('login');
+
+        return $shared;
+    }
+
+    /**
      * Function: add_index
      * Adds an index to one of Chyrp's tables, unless it's there already.
      *
