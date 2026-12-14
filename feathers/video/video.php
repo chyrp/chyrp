@@ -1,6 +1,4 @@
 <?php
-    require_once "lib/AutoEmbed.class.php";
-
     class Video extends Feathers implements Feather {
         public function __init() {
             $this->setField(array("attr" => "title",
@@ -76,17 +74,21 @@
             if ($player = $this->player_url($video))
                 return $this->player_tag($player);
 
-            $AE = new AutoEmbed();
-            if ($AE->parseUrl($video)) {
-                $AE->setParam("wmode", "transparent");
-                return $AE->getEmbedCode();
-            } else
-                return $video;
+            return $video;
         }
 
         public function embed_tag_for($post, $max_width = 500) {
             if (isset($post->video) and $player = $this->player_url($post->video))
                 return $this->player_tag($player);
+
+            $url = isset($post->video) ? trim((string) $post->video) : '';
+            $embed = (string) $post->embed;
+
+            if (preg_match('~^https?://\S+$~i', $url) and
+                (stripos($embed, 'x-shockwave-flash') !== false or trim($embed) == $url))
+                return '<a href="'.fix($url, true).'">'.fix($url).'</a>';
+
+            $post->embed = $embed;
 
             $post->embed = preg_replace("/&([[:alnum:]_]+)=/", "&amp;\\1=", $post->embed);
 
@@ -114,11 +116,7 @@
             if (!isset($_GET['url']))
                 return false;
 
-            if ($this->player_url($_GET['url']))
-                return true;
-
-            $AE = new AutoEmbed();
-            return $AE->parseUrl($_GET['url']) ? true : false ;
+            return $this->player_url($_GET['url']) !== false;
         }
 
         private function player_url($video) {
@@ -141,12 +139,9 @@
         public function help() {
             $title = __("Video Embeds", "video");
 
-            $body = "<p>".__("Chyrp will automatically parse a video URL and create the right embed code for you. ", "video");
-            $body.= __("You can simply enter the URL to a video:", "video")."</p>\n";
+            $body = '<p>'.__('Enter a YouTube or Vimeo link and Chyrp embeds its player for you, for example:', 'video')."</p>\n";
             $body.= '<p><code>https://www.youtube.com/watch?v=SomeVideo</code></p>';
-
-            $body.= "<p>".__("Although AutoEmbed supports most of the major video hosting sites, i.e. YouTube, Vimeo, DailyMotion, Blip.tv, etc.", "video");
-            $body.= __("you may still paste the respective video embed code accordingly.", "video")."</p>";
+            $body.= '<p>'.__('For a video on another site, paste the embed code from its Share or Embed button.', 'video').'</p>';
 
             return array($title, $body);
         }

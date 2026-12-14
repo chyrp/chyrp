@@ -14,6 +14,11 @@
   `youtu.be` ones, through the services' current players, which fill the
   content width at 16:9. Existing posts get the new player without being
   edited (#264).
+- Video posts no longer embed Flash players for other sites, which no browser
+  plays: a link to another site shows as a link, and older posts with such an
+  embed link to their video instead of showing an empty box. To embed a video
+  from another site, paste the embed code from its Share or Embed button. The
+  bundled AutoEmbed library is removed (#432).
 - **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
   users tables (#427). If you ran it on a PostgreSQL site before, restore
   those tables from a backup.
