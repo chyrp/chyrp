@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * Stand-ins for running Route::init() in unit tests: a Trigger with nothing
+ * registered, and controllers with public, protected and private methods.
+ */
+
+if (!defined('AJAX'))
+    define('AJAX', false);
+
+class Trigger {
+    public static function & current() {
+        static $instance = null;
+        $instance = (empty($instance)) ? new self() : $instance ;
+        return $instance;
+    }
+
+    public function exists($name) {
+        return false;
+    }
+
+    public function call($name) {
+        return false;
+    }
+}
+
+class RouteTestController {
+    public $called = array();
+
+    public function index() {
+        $this->called[] = 'index';
+    }
+
+    public function nothing() {
+        $this->called[] = 'nothing';
+        return false;
+    }
+
+    protected function helper() {
+        $this->called[] = 'helper';
+    }
+
+    private function secret() {
+        $this->called[] = 'secret';
+    }
+}
+
+class RouteTestBaseController extends RouteTestController {
+    public $base = 'forum';
+    public $fallback = array('missing');
+
+    private function display($page) {
+        $this->called[] = 'display';
+    }
+}
+
+class RouteTestFallbackController extends RouteTestController {
+    public $fallback = array('missing');
+
+    public function display($page) {
+        $this->called[] = 'display '.$page;
+    }
+}

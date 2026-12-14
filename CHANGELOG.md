@@ -18,6 +18,10 @@
 - On a page of a module's own section of the site (a controller with a
   base path), the theme's link to the page's feed has the full address.
   Before, the section's path and a slash were missing from it (#452).
+- An address that names an internal part of Chyrp's code instead of a page
+  (such as `/key_regexp/`) shows the "Not Found" page. Before, it ended in
+  a PHP error with status 200. Modules with their own section of the site
+  get the same protection without keeping a list of their own (#453).
 
 ## 2.7.10 — 2026-12-14
 
