@@ -19,6 +19,8 @@
   embed link to their video instead of showing an empty box. To embed a video
   from another site, paste the embed code from its Share or Embed button. The
   bundled AutoEmbed library is removed (#432).
+- The WordPress Post Types Importer no longer stops with a fatal error at a
+  video post; it imports it as a Video post (#435).
 - **PostgreSQL:** `upgrade.php` no longer destroys the groups, posts and
   users tables (#427). If you ran it on a PostgreSQL site before, restore
   those tables from a backup.
