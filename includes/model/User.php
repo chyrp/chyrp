@@ -7,6 +7,8 @@
      *     <Model>
      */
     class User extends Model {
+        protected static $lookup = 'login';
+
         public $belongs_to = "group";
         public $has_many = array("posts", "pages");
 

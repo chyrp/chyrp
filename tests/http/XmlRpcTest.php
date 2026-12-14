@@ -120,6 +120,47 @@ final class XmlRpcTest extends TestCase {
         $this->assertSame('Draft', trim($m[1]), "A user who can't edit published posts published someone else's draft over XML-RPC.");
     }
 
+    public function testGetPostOnlyReturnsPostsTheUserMayEdit(): void {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $id = $this->createPost(self::marker('xmlrpc private draft'), "Someone else's unpublished words $token.", 'draft');
+
+        $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.getPost</methodName><params>'.
+               "<param><value><string>$id</string></value></param>".
+               "<param><value><string>chyrp-test-$token</string></value></param>".
+               "<param><value><string>$password</string></value></param>".
+               '</params></methodCall>';
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
+
+        $this->deletePost($id);
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->assertStringNotContainsString("unpublished words $token", $response->body, "A writer read someone else's draft over XML-RPC.");
+        $this->assertStringContainsString('<fault>', $response->body);
+    }
+
+    public function testGetPostCategoriesOnlyAnswersForPostsTheUserMayEdit(): void {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $id = $this->createPost(self::marker('xmlrpc categories draft'), "Someone else's draft $token.", 'draft');
+
+        $xml = '<?xml version="1.0"?><methodCall><methodName>mt.getPostCategories</methodName><params>'.
+               "<param><value><string>$id</string></value></param>".
+               "<param><value><string>chyrp-test-$token</string></value></param>".
+               "<param><value><string>$password</string></value></param>".
+               '</params></methodCall>';
+        $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
+
+        $this->deletePost($id);
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->assertStringContainsString('<fault>', $response->body, "A writer read the categories of someone else's draft over XML-RPC.");
+    }
+
     public function testUnapprovedUsersAreRefused(): void {
         $login = 'chyrp-test-'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));

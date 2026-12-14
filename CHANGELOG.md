@@ -2,8 +2,46 @@
 
 ## Unreleased
 
+### Security
+
+- An ID sent as a list (such as `id[0]=…` in a link or a form) can no longer
+  become part of a database query. Anyone, without logging in, could run SQL
+  through a post's permalink, a comment form and many other pages, and read
+  any data in the database, including password hashes and the sessions of
+  logged-in users. A list ID now finds nothing, unless it's a lookup by a
+  single column, and deleting a post, page, user or comment deletes the one
+  whose permissions were checked; before, a writer could delete other
+  people's posts and comments that way.
+- The preview on the Write and Edit pages is only available to users who
+  may write or edit posts, pages or comments. Before, anyone who could view
+  the site could use it, and with the Video feather on that let them make
+  the server request any address (fixed in 2.7.9 by removing AutoEmbed).
+- Reordering the feathers on the Write page needs permission to write
+  posts, and only changes their order. Anyone could change which feathers
+  were enabled that way. Moving and reordering pages needs Edit Pages, and
+  Reorder Pages takes the security key and no longer saves the pages'
+  formatted text over their own.
+- XML-RPC's `metaWeblog.getPost` only returns posts the user may edit;
+  anyone who could write posts could read other users' drafts and private
+  posts with it. Showing a single comment over AJAX only shows comments the
+  visitor may see, not spam, comments awaiting moderation or comments on
+  drafts and private posts. `mt.getPostCategories` likewise only answers
+  for posts the user may edit.
+- Saving and deleting comments, the bulk comment actions, adding and
+  editing categories, tagging posts by dragging tags and organizing pages
+  by dragging them take the security key, like every other action that
+  changes content.
+- Manage Aggregates needs permission to add, edit or delete aggregates.
+- Enabling and disabling extensions by dragging them on Extend needs
+  Toggle Extensions and the security key, like the Enable and Disable
+  links; Change Settings was enough before.
+- A post loaded once with its drafts, or read from a search, is no longer
+  handed to later code in the same request that may only see public posts.
+
 ### Fixes
 
+- Comments sent for a post that doesn't exist are refused, instead of
+  being stored without a post or failing with a database error.
 - Enabling a module or feather gives the permissions it adds to the groups
   that may both enable extensions and edit groups, such as Admin, so the
   administrator can use it straight away instead of ticking them in

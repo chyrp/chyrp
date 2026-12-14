@@ -79,7 +79,7 @@
          *     $type - The type of comment. Optional, used for trackbacks/pingbacks.
          */
         static function create($body, $author, $url, $email, $post, $parent, $notify, $type = null) {
-            if (!self::user_can($post->id) and !in_array($type, array("trackback", "pingback")))
+            if (!self::user_can($post) and !in_array($type, array('trackback', 'pingback')))
                 return;
 
             $config = Config::current();
@@ -333,7 +333,7 @@
 
         static function user_can($post) {
             $visitor = Visitor::current();
-            if (!$visitor->group->can("add_comment")) return false;
+            if ($post->no_results or !$visitor->group->can('add_comment')) return false;
 
             # assume allowed comments by default
             return empty($post->comment_status) or

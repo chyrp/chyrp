@@ -7,6 +7,8 @@
      *     <Model>
      */
     class Post extends Model {
+        protected static $lookup = 'url';
+
         public $belongs_to = "user";
 
         # Array: $columns

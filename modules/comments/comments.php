@@ -93,6 +93,9 @@
             if (empty($_POST))
                 redirect("/admin/?action=manage_comments");
 
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             $comment = new Comment($_POST['id']);
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
@@ -112,7 +115,7 @@
             Comment::notify_approved($comment, $comment->status, $status);
 
             if (isset($_POST['ajax']))
-                exit("{ \"comment_id\": \"".$_POST['id']."\", \"comment_timestamp\": \"".$created_at."\" }");
+                exit('{ "comment_id": "'.$comment->id.'", "comment_timestamp": "'.$created_at.'" }');
 
             if ($_POST['status'] == "spam")
                 Flash::notice(__("Comment updated."), "/admin/?action=manage_spam");
@@ -146,7 +149,7 @@
             if (!$comment->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this comment.", "comments"));
 
-            Comment::delete($_POST['id']);
+            Comment::delete($comment->id);
 
             if (isset($_POST['ajax']))
                 exit;
@@ -365,6 +368,9 @@
         static function admin_bulk_comments() {
             $from = (!isset($_GET['from'])) ? "manage_comments" : "manage_spam" ;
 
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (!isset($_POST['comment']))
                 Flash::warning(__("No comments selected."), "/admin/?action=".$from);
 
@@ -503,7 +509,7 @@
                     if ($post->latest_comment > $last_comment) {
                         $new_comments = $sql->select("comments",
                                                      "id, created_at",
-                                                     array("post_id" => $_POST['post_id'],
+                                                     array('post_id' => $post->id,
                                                            "created_at >" => $_POST['last_comment'],
                                                            "status not" => "spam", "status != 'denied' OR (
                                                               (user_id != 0 AND user_id = :visitor_id) OR (
@@ -529,16 +535,29 @@
                     break;
                 case "show_comment":
                     $comment = new Comment($_POST['comment_id']);
+                    $own = (($comment->user_id and $comment->user_id == $visitor->id) or
+                            in_array($comment->id, (array) @$_SESSION['comments']));
+
+                    if ($comment->no_results or (new Post($comment->post_id, array('drafts' => true)))->no_results or
+                        !($comment->editable() or Comment::is_shown($comment->status) or
+                          ($own and $comment->status != 'spam'))) {
+                        header('HTTP/1.1 404 Not Found');
+                        exit;
+                    }
+
                     $trigger->call("show_comment", $comment);
 
                     $main->display("content/comment", array("comment" => $comment));
                     break;
                 case "delete_comment":
+                    if (!isset($_POST['hash']) or $_POST['hash'] != $config->secure_hashkey)
+                        show_403(__('Access Denied'), __('Invalid security key.'));
+
                     $comment = new Comment($_POST['id']);
                     if (!$comment->deletable())
                         break;
 
-                    Comment::delete($_POST['id']);
+                    Comment::delete($comment->id);
                     break;
                 case "edit_comment":
                     $comment = new Comment($_POST['comment_id'], array("filter" => false));

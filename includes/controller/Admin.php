@@ -285,10 +285,13 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $post = new Post($_POST['id'], array("drafts" => true));
+            if ($post->no_results)
+                Flash::warning(__('Post not found.'), '/admin/?action=manage_posts');
+
             if (!$post->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this post."));
 
-            Post::delete($_POST['id']);
+            Post::delete($post->id);
 
             Flash::notice(__("Post deleted."), "/admin/?action=manage_posts");
         }
@@ -436,9 +439,18 @@
          * Reorders pages.
          */
         public function reorder_pages() {
-            foreach ($_POST['list_order'] as $id => $order) {
-                $page = new Page($id);
-                $page->update($page->title, $page->body, null, $page->parent_id, $page->public, $page->show_in_list, $order, null, $page->url);
+            if (!Visitor::current()->group->can('edit_page'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
+
+            if (!isset($_POST['hash']) or $_POST['hash'] != Config::current()->secure_hashkey)
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
+            foreach ((array) @$_POST['list_order'] as $id => $order) {
+                $page = new Page((int) $id, array('filter' => false));
+                if ($page->no_results)
+                    continue;
+
+                $page->update($page->title, $page->body, null, $page->parent_id, $page->public, $page->show_in_list, (int) $order, null, $page->url);
             }
 
             Flash::notice(__("Pages reordered."), "/admin/?action=manage_pages");
@@ -476,15 +488,16 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $page = new Page($_POST['id']);
+            if ($page->no_results)
+                Flash::warning(__('Page not found.'), '/admin/?action=manage_pages');
 
-            if (!$page->no_results)
-                foreach ($page->children as $child)
-                    if (isset($_POST['destroy_children']))
-                        Page::delete($child->id, true);
-                    else
-                        $child->update($child->title, $child->body, null, 0, $child->public, $child->show_in_list, $child->list_order, null, $child->url);
+            foreach ($page->children as $child)
+                if (isset($_POST['destroy_children']))
+                    Page::delete($child->id, true);
+                else
+                    $child->update($child->title, $child->body, null, 0, $child->public, $child->show_in_list, $child->list_order, null, $child->url);
 
-            Page::delete($_POST['id']);
+            Page::delete($page->id);
 
             Flash::notice(__("Page deleted."), "/admin/?action=manage_pages");
         }
@@ -692,6 +705,8 @@
 
             $sql = SQL::current();
             $user = new User($_POST['id']);
+            if ($user->no_results)
+                Flash::warning(__('User not found.'), '/admin/?action=manage_users');
 
             if ($user->group->can('edit_user') and !Group::user_managers($user->id))
                 Flash::warning(__("You can't delete the last account that can manage users."), '/admin/?action=manage_users');
@@ -716,7 +731,7 @@
                                  array("user_id" => $_POST['move_pages']));
             }
 
-            User::delete($_POST['id']);
+            User::delete($user->id);
 
             Flash::notice(__("User deleted."), "/admin/?action=manage_users");
         }
