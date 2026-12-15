@@ -724,10 +724,15 @@
             }
 
             if (isset($_POST['pages'])) {
-                if ($_POST['pages'] == "delete")
-                    foreach ($user->page as $page)
-                        Page::delete($page->id);
-                elseif ($_POST['pages'] == "move")
+                if ($_POST['pages'] == 'delete') {
+                    $pages = $sql->select('pages', 'id', array('user_id' => $user->id))->fetchAll();
+
+                    foreach ($pages as $page)
+                        Page::delete($page['id']);
+
+                    foreach ($pages as $page)
+                        $sql->update('pages', array('parent_id' => $page['id']), array('parent_id' => 0));
+                } elseif ($_POST['pages'] == 'move')
                     $sql->update("pages",
                                  array("user_id" => $user->id),
                                  array("user_id" => $_POST['move_pages']));
