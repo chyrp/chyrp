@@ -139,7 +139,6 @@ var Comment = {
         }, "html").fail(failed)
     },
     destroy: function(id) {
-        notice--
         $("#comment_"+id).loader()
         $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "delete_comment", id: id, hash: $("meta[name=chyrp-hash]").attr("content") }, function(response){
             $("#comment_"+id).loader(true)
