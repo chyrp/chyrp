@@ -51,18 +51,10 @@ class YAML
     public static $dumpfunc = 'syck_dump';
 
     /**
-     * Whitelist of classes that can be instantiated automatically
-     * when loading YAML docs that include serialized PHP objects.
+     * Load YAML from a file, if $yaml is the path of one, or from a string.
+     * Use loadString() for text that users entered or the database holds.
      *
-     * @var array
-     */
-    public static $allowedClasses = array('ArrayObject');
-
-    /**
-     * Load a string containing YAML and parse it into a PHP array.
-     * Returns an empty array on failure.
-     *
-     * @param  string  $yaml   String containing YAML
+     * @param  string  $yaml   Path of a YAML file, or string containing YAML
      * @return array           PHP array representation of YAML content
      */
     public static function load($yaml)
@@ -70,6 +62,18 @@ class YAML
         if (@is_file($yaml))
             return self::loadFile($yaml);
 
+        return self::loadString($yaml);
+    }
+
+    /**
+     * Load a string containing YAML and parse it into a PHP array.
+     * The string is never taken for the path of a file.
+     *
+     * @param  string  $yaml   String containing YAML
+     * @return array           PHP array representation of YAML content
+     */
+    public static function loadString($yaml)
+    {
         if (!is_string($yaml) || !strlen($yaml)) {
             $msg = 'YAML to parse must be a string and cannot be empty.';
             throw new InvalidArgumentException($msg);

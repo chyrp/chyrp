@@ -84,13 +84,7 @@ class Horde_Yaml_Dumper
      */
     protected function _yamlize($key, $value, $indent, $sequence = false)
     {
-        if ($value instanceof Serializable) {
-            // Dump serializable objects as !php/object::classname
-            // serialize_data
-            $data = '!php/object::' . get_class($value)
-                . ' ' . $value->serialize();
-            $string = $this->_dumpNode($key, $data, $indent, $sequence);
-        } elseif (is_array($value)) {
+        if (is_array($value)) {
             // It has children.  Make it the right kind of item.
             $string = $this->_dumpNode($key, $value, $indent, $sequence);
 

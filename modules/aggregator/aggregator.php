@@ -311,7 +311,7 @@
                                "feather" => $_POST['feather'],
                                "author" => $_POST['author'],
                                "status" => $_POST['status'],
-                               "data" => YAML::load($_POST['data']));
+                               'data' => YAML::loadString($_POST['data']));
 
             $config->aggregates[$_POST['name']] = $aggregate;
             $config->set("aggregates", $config->aggregates);
@@ -354,7 +354,7 @@
                                "feather" => $_POST['feather'],
                                "author" => $_POST['author'],
                                "status" => $_POST['status'],
-                               "data" => YAML::load($_POST['data']));
+                               'data' => YAML::loadString($_POST['data']));
 
             unset($config->aggregates[$_GET['id']]);
             $config->aggregates[$_POST['name']] = $aggregate;
