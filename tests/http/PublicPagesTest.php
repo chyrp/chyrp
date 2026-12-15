@@ -77,6 +77,18 @@ final class PublicPagesTest extends TestCase {
         }
     }
 
+    public function testHiddenPostIdIs404(): void {
+        $title = self::marker('private post id');
+        $id = $this->createPost($title, 'A post only members see.', 'private');
+        try {
+            $response = $this->guest()->get("/?action=id&id=$id");
+            $this->assertCleanResponse($response, 404);
+            $this->assertStringNotContainsString(self::token($title), $response->body);
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testMissingPageIs404(): void {
         $guest = $this->guest();
         $this->assertSame(404, $guest->get('/?action=page&url='.urlencode(self::marker('no-such-page')))->status);
