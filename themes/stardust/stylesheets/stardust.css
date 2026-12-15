@@ -460,6 +460,8 @@ button:enabled:hover, input[type="submit"]:enabled:hover { background: var(--plu
 main > form :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"]) { width: 100%; max-width: 24em; }
 p.form_links { color: var(--text-light); }
 p.parent_page { margin: 0 0 .4em; font-size: .9em; }
+article.post div.likes { display: block; margin: .5em 0 0; color: var(--text-light); font-size: .85em; }
+article.post div.likes img { margin-inline-end: .3em; }
 p.avatar_field { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .8em; }
 p.avatar_field label { flex-basis: 100%; margin: 0; }
 p.avatar_field img.avatar { width: 64px; height: 64px; object-fit: cover; }

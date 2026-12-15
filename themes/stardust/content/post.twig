@@ -41,5 +41,8 @@
                             </span>
                             {% endif %}
                         </div>
+                        {% if enabled_modules.likes and post.get_likes %}
+                        $post.get_likes
+                        {% endif %}
                         <div class="clear"></div>
                     </article>
