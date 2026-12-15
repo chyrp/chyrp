@@ -63,7 +63,8 @@ var Post = {
                             action: "view_post",
                             context: "all",
                             id: id,
-                            reason: "cancelled"
+                            reason: "cancelled",
+                            route_action: Route.action
                         }, function(data) {
                             $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                                 $(this).replaceWith(data)
@@ -94,7 +95,8 @@ var Post = {
                 action: "view_post",
                 context: "all",
                 id: id,
-                reason: "edited"
+                reason: "edited",
+                route_action: Route.action
             }, function(data) {
                 $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                     $(this).replaceWith(data)
