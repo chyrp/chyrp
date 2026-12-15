@@ -499,7 +499,9 @@ br#after_options { display: none; }
     #header #navigation a { padding-inline: .25rem; text-align: center; letter-spacing: .06em; }
     #content { padding: 1rem; }
     .enable, .disable { width: 100%; float: none !important; }
+@media (max-width: 1023px) {
     table { display: block; overflow-x: auto; }
+}
     .theme { margin-right: 0 !important; }
     .update_chyrp { margin-left: 0; }
     .desktop { display: none !important; }
