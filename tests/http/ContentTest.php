@@ -154,7 +154,7 @@ final class ContentTest extends TestCase {
         $title = self::marker('searchable');
         $id = $this->createPost($title, 'Searchable body.');
 
-        $results = $this->page($this->guest(), '/?action=search&query='.urlencode(self::token($title)));
+        $results = $this->searchPage($this->guest(), self::token($title));
         $this->assertStringContainsString(self::token($title), $results->body);
 
         $this->deletePost($id);
