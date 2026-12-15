@@ -390,6 +390,9 @@
             if (is_bool($string))
                 $string = (int) $string;
 
+            if (is_null($string))
+                $string = '';
+
             switch($this->method) {
                 case "pdo":
                     $string = ltrim(rtrim($this->db->quote($string), "'"), "'");
