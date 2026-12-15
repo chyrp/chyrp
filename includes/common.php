@@ -203,7 +203,7 @@
 
     # File: Twig
     # Chyrp's templating engine.
-    require_once INCLUDES_DIR."/class/Twig.php";
+    require_once INCLUDES_DIR.'/lib/twig/Twig.php';
 
     # File: Route
     # See Also:

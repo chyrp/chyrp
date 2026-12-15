@@ -28,8 +28,7 @@
 $root = dirname(__DIR__);
 chdir($root);
 
-$skip = array('includes/lib/', 'includes/class/Twig/', 'includes/class/Twig.php',
-              'modules/comments/lib/', 'modules/theme_editor/lib/');
+$skip = array('includes/lib/', 'modules/comments/lib/', 'modules/theme_editor/lib/');
 
 $messages = array('quotes' => 'use single quotes',
                   'tabs' => 'indent with spaces, not tabs',
