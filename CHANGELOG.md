@@ -9,6 +9,9 @@
   renamed."; it now also says when no post has the tag (#521).
 - Tags such as `a: b`, `#1` or `- dash` are no longer lost when a post is
   saved, and tags in quotes keep their quotes (#524).
+- The file of an avatar is deleted when the avatar is removed or replaced,
+  or when its user is deleted, unless another user, a post or a page still
+  uses it. Before, the image stayed available at its old address (#532).
 
 ## 2.11.0 — 2026-12-15
 
