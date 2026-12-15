@@ -6,7 +6,8 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Deleting a user with their posts deletes all of them, drafts and posts of
- * disabled feathers included, with their comments. The Comments module and
+ * disabled feathers included, with their comments, and moving their posts
+ * gives them to the chosen user. The Comments module and
  * the Quote feather are enabled for the test if they aren't, and Quote is
  * left as it was.
  */
@@ -87,6 +88,42 @@ final class UserDeleteTest extends TestCase {
         } finally {
             if (isset($user))
                 $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
+    public function testMovingAUsersPostsGivesThemToTheChosenUser(): void {
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_post']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $heir = $this->createUser("chyrp-test-heir-$token", 'Member', true);
+        try {
+            $writer = $this->login("chyrp-test-$token", $password);
+            preg_match('~name="hash" value="([^"]+)"~', $writer->get('/admin/?action=write_post')->body, $hash);
+            $now = date('Y-m-d H:i:s');
+            $title = self::marker('user delete moved post');
+            $this->assertSame(302, $writer->post('/admin/?action=add_post', [
+                'feather' => 'text', 'hash' => $hash[1], 'title' => $title, 'body' => 'A post to hand over.', 'publish' => 'true',
+                'slug' => '', 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
+            ])->status, "The writer couldn't publish a post.");
+            $post = $this->findId('post', $title);
+
+            $response = $this->admin()->post('/admin/?action=destroy_user', [
+                'id' => (string) $user, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'posts' => 'move', 'move_posts' => (string) $heir,
+            ]);
+            $this->assertCleanResponse($response, 302);
+            $user = null;
+
+            $list = $this->page($this->admin(), '/admin/?action=manage_posts&query='.urlencode(self::token($title)))->body;
+            $this->assertMatchesRegularExpression("~<tr id=\"post_$post\".*?<td>chyrp-test-heir-$token</td>~s", $list,
+                                                  "The writer's post wasn't given to the chosen user.");
+        } finally {
+            if (isset($post))
+                $this->deletePost($post);
+            if (isset($user))
+                $this->deleteUser($user);
+            $this->deleteUser($heir);
             $this->deleteGroup($group);
         }
     }
