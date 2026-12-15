@@ -65,6 +65,15 @@
   the template engine (`includes/class/Twig.php` and `includes/class/Twig/`)
   to `includes/lib/twig/`. An extension that `require`s one of them by path
   needs the new path. No URL changed (#486).
+- `includes/helpers.php` is split by topic into `includes/helpers/`
+  (`errors.php`, `i18n.php`, `time.php`, `text.php`, `content.php`,
+  `security.php`, `http.php`, `pingbacks.php`, `uploads.php`,
+  `extensions.php`). The functions are unchanged and `helpers.php` still
+  loads them all. The database index functions (`add_index()`,
+  `add_url_index()`, `shared_urls()` and the others the installer and
+  upgrader use) are now in `includes/helpers/schema.php`, which
+  `helpers.php` doesn't load: code that calls them outside `install.php`
+  and `upgrade.php` needs to `require` it (#487).
 
 ## 2.9.0 — 2026-12-15
 
