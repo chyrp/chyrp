@@ -7,10 +7,11 @@
                         {% if post.pinned %}<span class="pinned_text">${ "!" | translate }</span>{% endif %}
                         {% block content %}{% endblock %}
                         {% if route.action == "view" and post.paginated and post.paginated.pages > 1 %}
-                        <div class="clear"></div>
-                        $post.paginated.prev_link
-                        $post.paginated.next_link
-                        <span class="pages">${ "Page %d of %d" | translate | format(post.paginated.page, post.paginated.pages) }</span>
+                        <nav class="pagination">
+                            $post.paginated.prev_link
+                            $post.paginated.next_link
+                            <span class="pages">${ "Page %d of %d" | translate | format(post.paginated.page, post.paginated.pages) }</span>
+                        </nav>
                         {% endif %}
                         <div class="clear"></div>
                         <div class="meta">

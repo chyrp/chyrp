@@ -362,7 +362,12 @@ img.smiley { margin: 0 0 -.3em; }
 .post audio.audio_player { display: block; width: 100%; max-width: 420px; margin: 0 0 1em; }
 
 /* Pagination and post navigation */
-nav.pagination { margin: 0 0 2rem; }
+nav.pagination { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .6em; margin: 0 0 2em; }
+nav.pagination a { margin: 0; }
+nav.pagination .prev_page { grid-column: 1; justify-self: start; }
+nav.pagination .pages { grid-area: 1 / 2; }
+nav.pagination .next_page { grid-area: 1 / 3; justify-self: end; }
+main > nav.pagination:last-child { margin-bottom: 0; }
 nav.post_nav { display: flex; flex-wrap: wrap; gap: .6em; margin: 0 0 2em; }
 nav.post_nav a { margin: 0; }
 nav.post_nav a.next_post { margin-inline-start: auto; }
