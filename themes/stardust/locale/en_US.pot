@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 02:37+0000\n"
+"POT-Creation-Date: 2026-12-15 02:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -26,6 +26,10 @@ msgid "%B %d, %Y, at %I:%M %p"
 msgstr ""
 
 #: themes/stardust/content/comment.twig:11
+msgid "%b %d, %Y"
+msgstr ""
+
+#: themes/stardust/content/comment.twig:11
 #, php-format
 msgid "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>"
 msgstr ""
@@ -39,7 +43,7 @@ msgid "Edit"
 msgstr ""
 
 #: themes/stardust/content/comment.twig:16
-#: themes/stardust/content/post.twig:38
+#: themes/stardust/content/post.twig:39
 msgid "Delete"
 msgstr ""
 
@@ -58,27 +62,27 @@ msgstr ""
 
 #: themes/stardust/content/post.twig:13
 #: themes/stardust/layouts/default.twig:69
-#: themes/stardust/pages/view.twig:21
+#: themes/stardust/pages/view.twig:24
 #, php-format
 msgid "Page %d of %d"
 msgstr ""
 
-#: themes/stardust/content/post.twig:18
+#: themes/stardust/content/post.twig:19
 msgid "%B %d @ %I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/post.twig:20
+#: themes/stardust/content/post.twig:21
 msgid "%I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/post.twig:28
+#: themes/stardust/content/post.twig:29
 #, php-format
 msgid "%s Comment"
 msgid_plural "%s Comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: themes/stardust/content/post.twig:32
+#: themes/stardust/content/post.twig:33
 #: themes/stardust/content/sidebar.twig:45
 msgid "Tags"
 msgstr ""
@@ -481,11 +485,11 @@ msgstr ""
 msgid "To view posts that have tag combinations, separate the tags with \"+\" in the URL (see example below), or view one and click the plus signs next to the tags in the sidebar."
 msgstr ""
 
-#: themes/stardust/pages/view.twig:10
+#: themes/stardust/pages/view.twig:13
 msgid "Comments"
 msgstr ""
 
-#: themes/stardust/pages/view.twig:27
+#: themes/stardust/pages/view.twig:30
 msgid "Comments are not accepted on this entry."
 msgstr ""
 
