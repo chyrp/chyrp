@@ -178,9 +178,8 @@ body > #controls {
     display: flex;
     flex-wrap: wrap;
     gap: .25rem 1.2rem;
-    max-width: var(--width);
-    margin: 0 auto;
-    padding: .55rem 1rem;
+    margin: 0;
+    padding: .55rem max(1rem, (100% - var(--width)) / 2);
     list-style: none;
 }
 #controls a, #controls a:visited { color: #bbb; text-decoration: none; }
