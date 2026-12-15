@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 00:41+0000\n"
+"POT-Creation-Date: 2026-12-15 01:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -52,7 +52,7 @@ msgid "!"
 msgstr ""
 
 #: themes/stardust/content/post.twig:11
-#: themes/stardust/layouts/default.twig:64
+#: themes/stardust/layouts/default.twig:69
 #: themes/stardust/pages/view.twig:21
 #, php-format
 msgid "Page %d of %d"
@@ -76,6 +76,10 @@ msgstr[1] ""
 #: themes/stardust/content/post.twig:30
 #: themes/stardust/content/sidebar.twig:45
 msgid "Tags"
+msgstr ""
+
+#: themes/stardust/content/sidebar.twig:5
+msgid "Search"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:10
@@ -304,67 +308,71 @@ msgstr ""
 msgid "Stardust"
 msgstr ""
 
-#: themes/stardust/javascripts/theme.js.php:10
+#: themes/stardust/javascripts/theme.js.php:40
 msgid "(click to hide)"
 msgstr ""
 
-#: themes/stardust/javascripts/theme.js.php:23
+#: themes/stardust/javascripts/theme.js.php:53
 msgid "Search..."
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:24
+#: themes/stardust/layouts/default.twig:30
 msgid "Write"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:26
+#: themes/stardust/layouts/default.twig:32
 msgid "Write Draft"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:29
+#: themes/stardust/layouts/default.twig:35
 msgid "Add Page"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:32
+#: themes/stardust/layouts/default.twig:38
 msgid "Your Drafts"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:35
+#: themes/stardust/layouts/default.twig:41
 msgid "Admin"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:37
+#: themes/stardust/layouts/default.twig:43
 msgid "Close"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:68
-msgid "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>"
-msgstr ""
-
-#: themes/stardust/layouts/default.twig:77
-msgid "Toggle"
+#: themes/stardust/layouts/default.twig:48
+msgid "Dark mode"
 msgstr ""
 
 #: themes/stardust/layouts/default.twig:78
+msgid "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>"
+msgstr ""
+
+#: themes/stardust/layouts/default.twig:83
+msgid "Toggle"
+msgstr ""
+
+#: themes/stardust/layouts/default.twig:84
 msgid "Stats"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:81
+#: themes/stardust/layouts/default.twig:87
 msgid "Queries:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:82
+#: themes/stardust/layouts/default.twig:88
 msgid "Load Time:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:82
+#: themes/stardust/layouts/default.twig:88
 msgid "seconds"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:85
+#: themes/stardust/layouts/default.twig:91
 msgid "Queries"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:90
+#: themes/stardust/layouts/default.twig:96
 #, php-format
 msgid "Called from <strong>%s</strong> on line <strong>%d</strong> at %ss."
 msgstr ""
