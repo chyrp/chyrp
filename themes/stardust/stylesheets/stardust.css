@@ -453,8 +453,9 @@ select { font-family: inherit; }
 #add_comment label { margin-bottom: .2em; font-size: 1.15em; }
 #add_comment input:not([type="hidden"]) { width: 100%; max-width: 24em; margin: 0; }
 #add_comment textarea { display: block; margin: 0; }
-#add_comment button, .inline_edit button, .inline_edit input[type="submit"] { background: var(--plum); border-color: var(--plum); color: var(--on-plum); font-weight: bold; }
-#add_comment button:enabled:hover, .inline_edit button:enabled:hover, .inline_edit input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
+button, input[type="submit"] { background: var(--plum); border-color: var(--plum); color: var(--on-plum); font-weight: bold; }
+button:enabled:hover, input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
+main > form :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"]) { width: 100%; max-width: 24em; }
 textarea.wide { width: 100%; }
 label { color: var(--text-light); font: bold 1.4em var(--serif); }
 span.who, span.waiting, p.replying {
