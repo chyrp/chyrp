@@ -512,6 +512,32 @@ br#after_options { display: none; }
 .mobile { display: none !important; }
 /* @end */
 
+/* @group Bookmarklet */
+.bookmarklet_window { padding: 1rem; font-size: .9375rem; }
+.bookmarklet_window .navigation {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+}
+.bookmarklet_window .navigation li { list-style: none; margin: 0; padding: 0; }
+.bookmarklet_window .navigation a {
+    display: block;
+    padding: .35rem .55rem;
+    border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0;
+    color: var(--pico-muted-color);
+    font-size: .875rem;
+    text-decoration: none;
+}
+.bookmarklet_window .navigation a:hover { color: var(--pico-color); }
+.bookmarklet_window .navigation li.selected a { background: var(--chyrp-card); color: var(--pico-color); }
+.bookmarklet_window #content { padding: 1rem; }
+.bookmarklet_window fieldset, .bookmarklet_window fieldset > p { margin-bottom: .75rem; }
+.bookmarklet_window fieldset > p > :is(input, select, textarea) { margin-bottom: 0; }
+.bookmarklet_window .buttons { margin-top: 1rem; }
+.bookmarklet_window .done { margin-top: 6rem; text-align: center; }
+/* @end */
+
 /* @group Small screens */
 @media (max-width: 1023px) {
     table { display: block; overflow-x: auto; }
