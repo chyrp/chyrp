@@ -711,9 +711,9 @@
                     $visitor->update($visitor->login,
                                      $password,
                                      $_POST['email'],
-                                     $_POST['full_name'],
-                                     $_POST['bio'],
-                                     $_POST['website'],
+                                     $_POST['full_name'] ?? null,
+                                     $_POST['bio'] ?? null,
+                                     $_POST['website'] ?? null,
                                      $avatar,
                                      $visitor->approved,
                                      $visitor->group->id);
