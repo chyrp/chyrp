@@ -54,16 +54,6 @@
   MIT-licensed Chyrp can't include. It works as before, and returns `false`
   without a warning when the folder doesn't exist (#483).
 
-### Licence and credits
-
-- `COPYING` names the copyright holders by period: Alex Suraci and
-  individual contributors for 2008–2010, Arian Xhezairi and individual
-  contributors for 2010–2026. The `AUTHORS` file is gone; the README has
-  a Credits section for Chyrp's founder and Stardust's designer.
-- The bundled feathers, modules and themes are credited to Chyrp, and the
-  admin area's and error pages' footers read "© (year) Chyrp".
-- The bundled Twig's `exceptions.php` is marked BSD, like the rest of it.
-
 ## 2.9.0 — 2026-12-15
 
 ### Fixes
