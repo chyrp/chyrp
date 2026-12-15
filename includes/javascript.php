@@ -158,37 +158,43 @@ var LoadMore = {
         if (bottom >= $(document).height() * 0.8)
             LoadMore.fetch()
     },
-    fetch: function() {
+    fetch: function(event) {
+        if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.which > 1))
+            return true
+
         var next = $("#next_page_page")
         var url = next.attr("href")
-        if (LoadMore.busy)
-            return false
-
         if (LoadMore.failed || !url || !$(".post").length)
             return true
 
+        if (LoadMore.busy)
+            return false
+
         LoadMore.busy = true
         $.get(url, function(data) {
-            var page = $($.parseHTML(data, document, true))
-            var found = page.find(".post").add(page.filter(".post"))
-            $(".post").last().after(found)
-            page.filter("script").each(function() {
-                $.globalEval(this.text || this.textContent || this.innerHTML || "")
-            })
-            $(".pages").last().replaceWith(page.find(".pages").last())
+            try {
+                var page = $($.parseHTML(data, document, true))
+                var found = page.find(".post").add(page.filter(".post"))
+                $(".post").last().after(found)
+                page.filter("script").each(function() {
+                    $.globalEval(this.text || this.textContent || this.innerHTML || "")
+                })
+                $(".pages").last().replaceWith(page.find(".pages").last())
 
-            var link = page.find("#next_page_page")
-            if (link.length)
-                next.replaceWith(link)
-            else
-                next.remove()
+                var link = page.find("#next_page_page")
+                if (link.length)
+                    next.replaceWith(link)
+                else
+                    next.remove()
 
-            if (history.replaceState)
-                history.replaceState(null, "", url)
-
-            LoadMore.busy = false
+                if (history.replaceState)
+                    history.replaceState(null, "", url)
+            } finally {
+                LoadMore.busy = false
+            }
         }).fail(function() {
             LoadMore.failed = true
+            LoadMore.busy = false
         })
 
         return false
