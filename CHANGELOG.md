@@ -14,6 +14,11 @@
   raise deprecation notices on PHP 8.1 and later (#497).
 - XML-RPC responses and the pingbacks Chyrp sends no longer raise
   deprecation notices on PHP 8.2 and later (#499).
+- Links to chyrp.net (Get More Feathers/Modules/Themes, the installer's
+  and upgrader's help links, extension pages, and the generator of feeds,
+  exports and RSD) use https. Exports keep their
+  `http://chyrp.net/export/1.0/` namespace, so older exports still import
+  (#478).
 - A post's or comment's Edit and Delete links keep working inline after
   Cancel or Save in the inline editor, instead of going to the admin
   pages (#476).
