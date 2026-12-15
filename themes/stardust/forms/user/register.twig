@@ -22,5 +22,6 @@
 ${ trigger.call("user_register") }
 
         <p><button type="submit">${ "Register" | translate }</button></p>
+        <p class="form_links"><a href="{% url "login" %}">${ "Log In" | translate }</a></p>
     </form>
 {% endblock %}
