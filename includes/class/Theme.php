@@ -50,6 +50,8 @@
             $start = ($start and !is_numeric($start)) ? $begin_page->id : $start ;
 
             $where = ADMIN ? array("id not" => $exclude) : array("show_in_list" => true) ;
+            if (!ADMIN and !Visitor::current()->group->can('view_page'))
+                $where['public'] = true;
             $pages = Page::find(array("where" => $where, "order" => "list_order ASC"));
 
             if (empty($pages))
