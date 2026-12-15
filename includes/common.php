@@ -9,9 +9,6 @@
      *
      * License:
      *     Modified MIT (See COPYING)
-     *
-     * Chyrp Copyright:
-     *     Copyright (c) 2012 Chyrp Team
      */
 
     # Constant: CHYRP_VERSION
