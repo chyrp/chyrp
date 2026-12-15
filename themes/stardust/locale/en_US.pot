@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 02:59+0000\n"
+"POT-Creation-Date: 2026-12-15 03:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -88,6 +88,8 @@ msgid "Tags"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:5
+#: themes/stardust/pages/search.twig:5
+#: themes/stardust/pages/search.twig:13
 msgid "Search"
 msgstr ""
 
@@ -444,16 +446,23 @@ msgstr ""
 msgid "Nothing here yet!"
 msgstr ""
 
-#: themes/stardust/pages/search.twig:5
+#: themes/stardust/pages/search.twig:7
 #, php-format
 msgid "Search results for &#8220;%s&#8221;"
 msgstr ""
 
-#: themes/stardust/pages/search.twig:10
+#: themes/stardust/pages/search.twig:9
 msgid "No Results"
 msgstr ""
 
-#: themes/stardust/pages/search.twig:11
+#: themes/stardust/pages/search.twig:17
+#, php-format
+msgid "%d result"
+msgid_plural "%d results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: themes/stardust/pages/search.twig:22
 msgid "Your search did not return any results."
 msgstr ""
 

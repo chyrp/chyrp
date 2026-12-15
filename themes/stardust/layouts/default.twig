@@ -62,7 +62,7 @@ ${ trigger.call("head") }
                 {% endfor %}
                 {% endfor %}
 {% block content %}{% endblock %}
-                {% if posts.paginated and posts.pages > 1 %}
+                {% if posts.paginated and posts.pages > 1 and (route.action != "search" or search) %}
                 <nav class="pagination">
                     $posts.prev_link
                     $posts.next_link
