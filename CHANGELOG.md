@@ -47,6 +47,9 @@
 - When an inline edit is saved or cancelled, the redrawn post sees the
   page's `route.action`, so a feather template can tell whether it's on the
   post's own page, as it can when the page first loads (#475).
+- `delete_dir()` is rewritten: the old version was GPLv2 code, which an
+  MIT-licensed Chyrp can't include. It works as before, and returns `false`
+  without a warning when the folder doesn't exist (#483).
 
 ## 2.9.0 — 2026-12-15
 
