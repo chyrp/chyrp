@@ -1,5 +1,58 @@
 # Changelog
 
+## 2.9.0 — 2026-12-15
+
+### Fixes
+
+- Two posts, or two pages, never get the same slug. Before, a title such
+  as "Foo 2" could get the slug of the second "Foo", and editing a slug to
+  one already in use was accepted, which left one of them unreachable.
+  A taken slug now gets the first free number (`-2`, `-3`, …), also when
+  it's edited. `upgrade.php` adds unique indexes on the URLs of posts and
+  pages; if some already share one, it lists them by ID instead, so that
+  you can change their slugs and run it again (#464).
+- Categorize: adding or editing a category whose URL another category
+  already has (such as "Foo" next to "foo") shows a warning on the form
+  instead of a database error (#465).
+- Attachments: deleting an attachment, or a post or page with Clean Up on,
+  keeps the file when another attachment still uses it. Before, the other
+  attachment was left pointing to a missing file (#466).
+- On PostgreSQL and SQLite, usernames work in any letter case, as they
+  already did on MySQL: "Admin" can't be registered or added next to
+  "admin", and logging in as "ADMIN" works. If two accounts already
+  differ only in letter case, each still logs in with its exact username,
+  and `upgrade.php` lists them so that you can rename one; it then adds
+  indexes that keep usernames and e-mail addresses unique in any letter
+  case (#467).
+- On PostgreSQL and SQLite, the author page, the `author:` search keyword,
+  the group search in the admin area and post URLs with the author's
+  username also find a username in any letter case (#472).
+
+### Features
+
+- Logging in and Lost Password take the e-mail address as well as the
+  username, in any letter case. The username is looked up first, so a
+  username that contains `@` still works. XML-RPC clients can log in with
+  the e-mail address too (#462).
+- E-mail addresses are unique: registration, Controls and Add/Edit User
+  refuse an address another account already uses, and a username that is
+  another account's address. `upgrade.php` adds a unique index on the
+  address. If accounts on your site share an address, it lists them
+  instead; change or delete those accounts under Manage → Users and run
+  `upgrade.php` again. A user imported with an address that's already
+  taken is imported without one (Chyrp), or their posts go to the account
+  that has it (MovableType) (#462).
+
+### For developers
+
+- `User::authenticate()` accepts an e-mail address as well as a username.
+  A module that calls it and then loads the user by login should call
+  `User::check()` instead, which returns the account the password matched
+  (#462).
+- On MySQL, a `null` value in a query's parameters is stored as `NULL`,
+  as on PostgreSQL and SQLite. Before, it was stored as an empty string
+  (#464).
+
 ## 2.8.0 — 2026-12-14
 
 ### Sitemap

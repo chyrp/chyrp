@@ -426,7 +426,7 @@
             if ($page->no_results)
                 Flash::warning(__("Page not found."), "/admin/?action=manage_pages");
 
-            $page->update($_POST['title'], $_POST['body'], null, $_POST['parent_id'], !empty($_POST['public']), !empty($_POST['show_in_list']), $page->list_order, null, $_POST['slug']);
+            $page->update($_POST['title'], $_POST['body'], null, $_POST['parent_id'], !empty($_POST['public']), !empty($_POST['show_in_list']), $page->list_order, null, oneof($_POST['slug'], sanitize($_POST['title'])));
 
             if (!isset($_POST['ajax']))
                 Flash::notice(_f("Page updated. <a href=\"%s\">View Page &rarr;</a>",
@@ -558,8 +558,7 @@
             if (empty($_POST['login']))
                 error(__("Error"), __("Please enter a username for your account."));
 
-            $check = new User(array("login" => $_POST['login']));
-            if (!$check->no_results)
+            if (User::login_used($_POST['login']) or User::email_used($_POST['login']))
                 error(__("Error"), __("That username is already in use."));
 
             if (empty($_POST['password1']) or empty($_POST['password2']))
@@ -571,6 +570,8 @@
                 error(__("Error"), __("E-mail address cannot be blank."));
             elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
                 error(__("Error"), __("Invalid e-mail address."));
+            elseif (User::email_used($_POST['email']))
+                error(__('Error'), __('That e-mail address is already in use.'));
 
             if (!empty($_POST['website']) and strpos($_POST['website'], '://') === false) {
                 $_POST['website'] = 'http://' . $_POST['website'];
@@ -627,10 +628,7 @@
             if (!$visitor->group->can("edit_user"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit users."));
 
-            $check_name = new User(null, array("where" => array("login" => $_POST['login'],
-                                                                "id not" => $_POST['id'])));
-
-            if (!$check_name->no_results)
+            if (User::login_used($_POST['login'], $_POST['id']) or User::email_used($_POST['login'], $_POST['id']))
                 Flash::notice(_f("Login &#8220;%s&#8221; is already in use.", array($_POST['login'])),
                               "/admin/?action=edit_user&id=".$_POST['id']);
 
@@ -638,6 +636,10 @@
 
             if ($user->no_results)
                 Flash::warning(__("User not found."), "/admin/?action=manage_users");
+
+            if (User::email_used($_POST['email'], $user->id))
+                Flash::warning(__('That e-mail address is already in use.'),
+                               '/admin/?action=edit_user&id='.$user->id);
 
             if (!empty($_POST['new_password1']) and $_POST['new_password1'] != $_POST['new_password2'])
                 Flash::warning(__("Passwords do not match."), "/admin/?action=manage_users");
@@ -925,11 +927,8 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage groups."));
 
             if (!empty($_GET['search'])) {
-                $user = new User(array("login" => $_GET['search']));
-                if (!$user->no_results)
-                    $groups = new Paginator(array($user->group), 10);
-                else
-                    $groups = new Paginator(array(), 10);
+                $user = User::named($_GET['search']);
+                $groups = new Paginator($user ? array($user->group) : array(), 10);
             } else
                 $groups = new Paginator(Group::find(array("placeholders" => true, "order" => "id ASC")), 10);
 
@@ -1229,10 +1228,10 @@
                     $group = ($group_id) ? $group_id : $config->default_group ;
                     fallback($user['bio'], '');
 
-                    if (!$sql->count("users", array("login" => $login)))
+                    if (!User::login_used($login))
                         $user = User::add($login,
                                           $user['password'],
-                                          $user['email'],
+                                          (User::email_used($user['email']) ? '' : $user['email']),
                                           $user['full_name'],
                                           $user['bio'],
                                           $user['website'],
@@ -1250,8 +1249,8 @@
                 foreach ($posts->entry as $entry) {
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $data = xml2arr($entry->content);
                     $data["imported_from"] = "chyrp";
@@ -1281,8 +1280,8 @@
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
                     $attr  = $entry->attributes("http://chyrp.net/export/1.0/");
 
-                    $login = $entry->author->children("http://chyrp.net/export/1.0/")->login;
-                    $user_id = $sql->select("users", "id", array("login" => $login), "id DESC")->fetchColumn();
+                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                    $user_id = $author ? $author->id : false ;
 
                     $page = Page::add($entry->title,
                                       $entry->content,
@@ -1722,6 +1721,8 @@
                     || $author["author_url"]      == $visitor->website
                     || $author["author_email"]    == $visitor->email) {
                     $users[$author["author_id"]] = $visitor;
+                } elseif (User::email_used($author['author_email'])) {
+                    $users[$author['author_id']] = new User(null, array('where' => array('LOWER(email)' => strtolower(trim($author['author_email'])))));
                 } else {
                     $password = $author['author_password'];
 

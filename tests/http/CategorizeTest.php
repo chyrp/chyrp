@@ -1,0 +1,75 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/**
+ * Categories can't share a URL: adding or editing one to another's URL shows a
+ * warning instead of a database error. The Categorize module is enabled for
+ * the test if it isn't.
+ */
+final class CategorizeTest extends TestCase {
+    private bool $enabled_here = false;
+
+    protected function setUp(): void {
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=categorize&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=categorize&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Categorize module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=categorize&hash='.$this->hash())->status,
+                              "The Categorize module couldn't be disabled again.");
+    }
+
+    /** @return int[] The IDs of the categories whose name contains the token. */
+    private function ids(string $token): array {
+        preg_match_all('~<td class="name">\s*[^<]*'.preg_quote($token, '~').'[^<]*</td>\s*<td class="controls"><a href="[^"]*edit_category&amp;id=(\d+)~',
+                       $this->page($this->admin(), '/admin/?action=manage_category')->body, $matches);
+        return array_map('intval', $matches[1]);
+    }
+
+    private function add(string $name, string $clean = ''): \Chyrp\Tests\Response {
+        return $this->admin()->post('/admin/?action=add_category',
+                                    ['hash' => $this->hash(), 'add' => '1', 'name' => $name, 'clean' => $clean, 'show_on_home' => 'on']);
+    }
+
+    private function edit(int $id, string $name, string $clean = ''): \Chyrp\Tests\Response {
+        return $this->admin()->post('/admin/?action=edit_category',
+                                    ['hash' => $this->hash(), 'update' => '1', 'id' => (string) $id, 'name' => $name, 'clean' => $clean]);
+    }
+
+    public function testACategoryCantTakeAnotherOnesUrl(): void {
+        $token = bin2hex(random_bytes(4));
+        try {
+            $this->assertSame(302, $this->add("Chyrp test $token")->status);
+
+            $taken = $this->add("chyrp test $token!");
+            $this->assertSame(200, $taken->status);
+            $this->assertStringContainsString('A category with that URL already exists.', $taken->body);
+            $this->assertStringNotContainsString('Database Error', $taken->body);
+            $this->assertSame("chyrp test $token!", $taken->inputValue('name'), 'The typed name was lost.');
+            $this->assertCount(1, $this->ids($token), 'A category with a taken URL was added.');
+
+            $this->assertSame(302, $this->add("Other $token")->status);
+            $other = max($this->ids($token));
+
+            $edited = $this->edit($other, "Other $token", "chyrp-test-$token");
+            $this->assertStringContainsString('A category with that URL already exists.', $edited->body);
+            $this->assertStringNotContainsString('Database Error', $edited->body);
+            $this->assertSame("other-$token", $this->page($this->admin(), "/admin/?action=edit_category&id=$other")->inputValue('clean'),
+                              'Editing a category to a taken URL changed it.');
+
+            $this->assertSame(302, $this->edit($other, "Other $token renamed", "other-$token")->status,
+                              "Saving a category with its own URL didn't work.");
+        } finally {
+            foreach ($this->ids($token) as $id)
+                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+        }
+    }
+}

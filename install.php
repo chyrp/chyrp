@@ -192,6 +192,7 @@
                          ) DEFAULT CHARSET=utf8");
 
             add_posts_status_index($sql);
+            add_url_index('posts', $sql);
 
             # Post attributes table.
             $sql->query("CREATE TABLE IF NOT EXISTS __post_attributes (
@@ -217,12 +218,14 @@
                              updated_at DATETIME DEFAULT NULL
                          ) DEFAULT CHARSET=utf8");
 
+            add_url_index('pages', $sql);
+
             # Users table
             $sql->query("CREATE TABLE IF NOT EXISTS __users (
                              id INTEGER PRIMARY KEY AUTO_INCREMENT,
                              login VARCHAR(64) DEFAULT '',
                              password VARCHAR(60) DEFAULT '',
-                             email VARCHAR(128) DEFAULT '',
+                             email VARCHAR(128) DEFAULT NULL,
                              full_name VARCHAR(250) DEFAULT '',
                              bio VARCHAR(250) DEFAULT '',
                              website VARCHAR(128) DEFAULT '',
@@ -233,6 +236,10 @@
                              joined_at DATETIME DEFAULT NULL,
                              UNIQUE (login)
                          ) DEFAULT CHARSET=utf8");
+
+            add_users_email_index($sql);
+            add_users_lower_index('login', $sql);
+            add_users_lower_index('email', $sql);
 
             # Groups table
             $sql->query("CREATE TABLE IF NOT EXISTS __groups (

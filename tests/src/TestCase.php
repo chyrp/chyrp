@@ -159,7 +159,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     }
 
     /** Creates a user as the admin, in the group with the given name, and returns the user's id. */
-    protected function createUser(string $login, string $group, bool $approved, ?string $password = null): int {
+    protected function createUser(string $login, string $group, bool $approved, ?string $password = null, ?string $email = null): int {
         preg_match('~<option value="(\d+)">'.preg_quote($group, '~').'</option>~',
                    $this->page($this->admin(), '/admin/?action=new_user')->body, $m);
         $this->assertNotEmpty($m, "There's no group \"$group\" in New User.");
@@ -167,7 +167,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $password ??= bin2hex(random_bytes(8));
         $fields = [
             'hash' => $this->hash(), 'login' => $login, 'password1' => $password, 'password2' => $password,
-            'email' => "$login@example.test", 'full_name' => '', 'bio' => '', 'website' => '',
+            'email' => $email ?? "$login@example.test", 'full_name' => '', 'bio' => '', 'website' => '',
             'group' => $m[1], 'approved' => 'on',
         ];
         if (!$approved)

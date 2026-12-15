@@ -1274,6 +1274,107 @@
     }
 
     /**
+     * Function: unique_user_emails
+     * Stores an empty e-mail address as none, then adds the index that keeps e-mail addresses unique, unless some
+     * users share one; those are listed for the admin to change.
+     */
+    function unique_user_emails() {
+        $sql = SQL::current();
+
+        if (!$sql->query('SELECT email FROM __users LIMIT 1'))
+            return;
+
+        if ($sql->count('users', array('email' => '')))
+            echo __('Removing empty e-mail addresses...').test($sql->query("UPDATE __users SET email = NULL WHERE email = ''"));
+
+        $shared = shared_user_emails();
+
+        if (empty($shared)) {
+            $added = add_users_email_index();
+            if ($added !== null)
+                echo __('Adding an index that keeps e-mail addresses unique...').test($added);
+
+            $added = add_users_lower_index('email');
+            if ($added !== null)
+                echo __('Adding an index that keeps e-mail addresses unique in any letter case...').test($added);
+
+            return;
+        }
+
+        $list = '';
+        foreach ($shared as $address => $logins)
+            $list.= '    '.fix($address).': '.fix(implode(', ', $logins))."\n";
+
+        echo __('Adding an index that keeps e-mail addresses unique...').
+             test(false, __('These e-mail addresses belong to more than one user. Change or delete those users under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);
+    }
+
+    /**
+     * Function: unique_user_logins
+     * Adds the index that keeps logins unique in any letter case, unless some users have the same login in different
+     * letter case; those are listed for the admin to change.
+     */
+    function unique_user_logins() {
+        $sql = SQL::current();
+
+        if ($sql->adapter == 'mysql' or !$sql->query('SELECT login FROM __users LIMIT 1'))
+            return;
+
+        $shared = shared_user_logins();
+
+        if (empty($shared)) {
+            $added = add_users_lower_index('login');
+            if ($added !== null)
+                echo __('Adding an index that keeps logins unique in any letter case...').test($added);
+
+            return;
+        }
+
+        $list = '';
+        foreach ($shared as $name => $logins)
+            $list.= '    '.fix(implode(', ', $logins))."\n";
+
+        echo __('Adding an index that keeps logins unique in any letter case...').
+             test(false, __('These logins differ only in letter case. Change all but one of them under Manage &rarr; Users, then run upgrade.php again.')."\n".$list);
+    }
+
+    /**
+     * Function: unique_urls
+     * Adds the indexes that keep the URLs of posts and pages unique, unless some share one; those are listed for the
+     * admin to change.
+     */
+    function unique_urls() {
+        $tables = array('posts' => array(__('Adding an index that keeps the URLs of posts unique...'),
+                                         __('These URLs belong to more than one post (by ID). Change the slugs of all but one under Manage &rarr; Posts, then run upgrade.php again.')),
+                        'pages' => array(__('Adding an index that keeps the URLs of pages unique...'),
+                                         __('These URLs belong to more than one page (by ID). Change the slugs of all but one under Manage &rarr; Pages, then run upgrade.php again.')));
+
+        foreach ($tables as $table => $messages) {
+            if (!SQL::current()->query('SELECT url FROM __'.$table.' LIMIT 1'))
+                continue;
+
+            if (SQL::current()->count($table, array('url' => '')))
+                echo __('Removing empty URLs...').test(SQL::current()->query('UPDATE __'.$table." SET url = NULL WHERE url = ''"));
+
+            $shared = shared_urls($table);
+
+            if (empty($shared)) {
+                $added = add_url_index($table);
+                if ($added !== null)
+                    echo $messages[0].test($added);
+
+                continue;
+            }
+
+            $list = '';
+            foreach ($shared as $url => $ids)
+                $list.= '    '.fix($url).': '.fix(implode(', ', $ids))."\n";
+
+            echo $messages[0].test(false, $messages[1]."\n".$list);
+        }
+    }
+
+    /**
      * Function: convert_tables_to_utf8mb4
      * Converts Chyrp's MySQL tables to utf8mb4, so that they can store every character.
      */
@@ -1608,6 +1709,12 @@
         clean_user_websites();
 
         add_posts_index();
+
+        unique_user_emails();
+
+        unique_user_logins();
+
+        unique_urls();
 
         convert_tables_to_utf8mb4();
 

@@ -210,8 +210,7 @@
             fallback($options,    oneof(@$_POST['option'], array()));
             $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
-            if (isset($clean) and !isset($url))
-                $url = self::check_url($clean);
+            $url = self::check_url(isset($url) ? $url : $clean);
 
             if (isset($_POST['bookmarklet'])) {
                 $trigger->filter($values, "bookmarklet_submit_values");
@@ -223,7 +222,7 @@
                                 "pinned"     => $pinned,
                                 "status"     => $status,
                                 "clean"      => $clean,
-                                "url"        => $url,
+                                'url'        => ((string) $url === '') ? null : $url,
                                 "created_at" => $created_at,
                                 "updated_at" => $updated_at);
 
@@ -237,7 +236,7 @@
                 $sql->update("posts",
                              array("id"    => $id),
                              array("clean" => $feather.".".$id,
-                                   "url"   => $feather.".".$id));
+                                   'url'   => self::check_url($feather.'.'.$id, $id)));
 
             # Insert the post attributes.
             foreach (array_merge($options, $values) as $name => $value)
@@ -310,8 +309,10 @@
             fallback($options,    oneof(@$_POST['option'], array()));
             $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
 
-            if ($url != $this->url) # If they edited the slug, the clean URL should change too.
+            if ((string) $url !== (string) $this->url) { # If they edited the slug, the clean URL should change too.
                 $clean = $url;
+                $url = self::check_url($url, $this->id);
+            }
 
             $old = clone $this;
 
@@ -545,13 +546,13 @@
          *
          * Parameters:
          *     $clean - The clean URL to check.
+         *     $id - The ID of the post to leave out, if it's being edited.
          *
          * Returns:
          *     The unique version of the passed clean URL. If it's not used, it's the same as $clean. If it is, a number is appended.
          */
-        static function check_url($clean) {
-            $count = SQL::current()->count("posts", array("clean" => $clean));
-            return (!$count or empty($clean)) ? $clean : $clean."-".($count + 1) ;
+        static function check_url($clean, $id = 0) {
+            return unused_url('posts', $clean, $id);
         }
 
         /**
@@ -768,8 +769,8 @@
                 if (in_array($attr, $times))
                     $where[strtoupper($attr)."(created_at)"] = $attrs[$attr];
                 elseif ($attr == "author") {
-                    $user = new User(array("login" => $attrs['author']));
-                    $where["user_id"] = $user->id;
+                    $user = User::named($attrs['author']);
+                    $where['user_id'] = $user ? $user->id : 0;
                 } elseif ($attr == "feathers")
                     $where["feather"] = depluralize($attrs['feathers']);
                 else {
