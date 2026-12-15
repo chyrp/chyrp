@@ -46,12 +46,12 @@ $(function(){
 <?php endif; ?>
     }
 <?php echo "\n"; if (!isset($config->enable_ajax) or $config->enable_ajax): ?>
-    $(".comment_edit_link").on("click", function() {
+    $(document).on("click", ".comment_edit_link", function() {
         var id = $(this).attr("id").replace(/comment_edit_/, "")
         Comment.edit(id)
         return false
     })
-    $(".comment_delete_link").on("click", function() {
+    $(document).on("click", ".comment_delete_link", function() {
         var id = $(this).attr("id").replace(/comment_delete_/, "")
 
         notice++
