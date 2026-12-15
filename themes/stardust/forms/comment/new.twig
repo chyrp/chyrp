@@ -10,15 +10,15 @@
     {% else %}
     <p>
         <label for="author">${ "Your Name" | translate }</label>
-        <input type="text" name="author" value="" id="author" />
+        <input type="text" name="author" value="" id="author" autocomplete="name" />
     </p>
     <p>
         <label for="email">${ "Your E-Mail" | translate }</label>
-        <input type="text" name="email" value="" id="email" />
+        <input type="email" name="email" value="" id="email" autocomplete="email" />
     </p>
     <p>
         <label for="url">${ "Your Website" | translate }</label>
-        <input type="text" name="url" value="" id="url" />
+        <input type="url" name="url" value="" id="url" autocomplete="url" />
     </p>
     {% endif %}
     <p>

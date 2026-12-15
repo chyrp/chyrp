@@ -417,9 +417,9 @@ input[type="text"], input[type="email"], input[type="url"], input[type="password
     font-family: var(--mono-font);
 }
 :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea):focus-visible { outline: 2px solid var(--plum); outline-offset: 0; }
-#add_comment { margin-top: 2rem; }
+#add_comment { margin-top: 3em; }
 #add_comment label { margin-bottom: .2em; font-size: 1.15em; }
-#add_comment input[type="text"] { width: 100%; max-width: 24em; margin: 0; }
+#add_comment input:not([type="hidden"]) { width: 100%; max-width: 24em; margin: 0; }
 #add_comment textarea { display: block; margin: 0; }
 #add_comment button, .inline_edit button, .inline_edit input[type="submit"] { background: var(--plum); border-color: var(--plum); color: var(--on-plum); font-weight: bold; }
 #add_comment button:enabled:hover, .inline_edit button:enabled:hover, .inline_edit input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
