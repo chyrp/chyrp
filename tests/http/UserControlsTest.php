@@ -76,18 +76,6 @@ final class UserControlsTest extends TestCase {
         ])->status);
     }
 
-    private function importUser(string $login, string $avatar): int {
-        $yaml = "---\n$login:\n  password: x\n  email: $login@example.test\n  full_name: Imported\n  bio: \"\"\n  website: \"\"\n".
-                "  avatar: $avatar\n  approved: 1\n  joined_at: 2015-03-04 05:06:07\n  group: Friend\n";
-        $this->admin()->post('/admin/?action=import_chyrp', [
-            'hash' => $this->hash(), 'media_url' => '', 'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
-        ]);
-        preg_match('~<tr id="user_(\d+)"[^>]*>(?:(?!</tr>).)*\('.$login.'\)~s',
-                   $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
-        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
-        return (int) $row[1];
-    }
-
     public function testAvatarFilesAreDeletedWithTheAvatar(): void {
         $token = bin2hex(random_bytes(4));
         $login = "chyrptest$token";
@@ -128,17 +116,18 @@ final class UserControlsTest extends TestCase {
         $id = $this->createUser($login, 'Friend', true, $password);
         $post = $page = null;
         $others = [];
+        $this->deleteUploadAfterwards("avatar-$token.png");
         try {
             $user = $this->login($login, $password);
             $this->saveProfile($user, $login, ['avatar' => new \CURLStringFile($this->image(), "avatar-$token.png", 'image/png')]);
 
-            $this->deleteUser($this->importUser("{$login}a", "avatar-$token.png"));
+            $this->deleteUser($this->importUserWithAvatar("{$login}a", "avatar-$token.png"));
             $this->page($this->guest(), $file);
 
-            $this->deleteUser($this->importUser("{$login}b", "../uploads/avatar-$token.png"));
+            $this->deleteUser($this->importUserWithAvatar("{$login}b", "../uploads/avatar-$token.png"));
             $this->page($this->guest(), $file);
 
-            $others = [$this->importUser("{$login}c", "avatar-$token.png"), $this->importUser("{$login}d", "avatar-$token.png")];
+            $others = [$this->importUserWithAvatar("{$login}c", "avatar-$token.png"), $this->importUserWithAvatar("{$login}d", "avatar-$token.png")];
             $post = $this->createPost(self::marker('avatar in a post'), "![]($file)");
             $this->saveProfile($user, $login, ['remove_avatar' => 'on']);
             $this->deleteUser(array_pop($others));
@@ -152,7 +141,7 @@ final class UserControlsTest extends TestCase {
 
             $this->deletePage($page);
             $page = null;
-            $this->deleteUser($this->importUser("{$login}e", "avatar-$token.png"));
+            $this->deleteUser($this->importUserWithAvatar("{$login}e", "avatar-$token.png"));
             $this->page($this->guest(), $file, 404);
         } finally {
             if ($post)
