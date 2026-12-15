@@ -72,6 +72,16 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         return $response;
     }
 
+    /** Searches the site, following the redirect to the search's own address when clean URLs are on. */
+    protected function searchPage(Client $client, string $query): Response {
+        $response = $client->get('/?action=search&query='.rawurlencode($query));
+        if (str_contains((string) $response->header('location'), '/search/'))
+            $response = $client->follow($response);
+
+        $this->assertCleanResponse($response);
+        return $response;
+    }
+
     protected function assertCleanResponse(Response $response, int $status = 200): void {
         $this->assertSame($status, $response->status, "Unexpected HTTP status for {$response->url}");
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
