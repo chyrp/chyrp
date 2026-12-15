@@ -113,12 +113,19 @@
         if (!$tags = $sql->select("post_attributes", array("post_id", "value"), array("name" => "tags")))
             return;
 
-        foreach ($tags->fetchAll() as $attr)
-            $sql->replace("post_attributes",
-                          array("post_id", "name"),
-                          array("post_id" => $attr["post_id"],
-                                "name" => "tags",
-                                'value' => YAML::dump(YAML::loadString($attr['value']))));
+        foreach ($tags->fetchAll() as $attr) {
+            try {
+                $value = YAML::dump(YAML::loadString($attr['value']));
+            } catch (Throwable $e) {
+                continue;
+            }
+
+            $sql->replace('post_attributes',
+                          array('post_id', 'name'),
+                          array('post_id' => $attr['post_id'],
+                                'name' => 'tags',
+                                'value' => $value));
+        }
     }
 
     update_tags_structure();

@@ -104,6 +104,12 @@ class Horde_Yaml_Loader
     protected $_lineNumber = 0;
 
     /**
+     * How deep the inline value being parsed is nested.
+     * @var integer
+     */
+    protected $_depth = 0;
+
+    /**
      * Create a new YAML parser.
      */
     public function __construct()
@@ -423,6 +429,10 @@ class Horde_Yaml_Loader
      */
     protected function _toType($value)
     {
+        if (++$this->_depth > 100) {
+            throw new Horde_Yaml_Exception("Line {$this->_lineNumber} is nested too deeply.");
+        }
+
         // Used in a lot of cases.
         $lower_value = strtolower($value);
 
@@ -492,6 +502,8 @@ class Horde_Yaml_Loader
             }
             $value = trim($value);
         }
+
+        --$this->_depth;
 
         return $value;
     }

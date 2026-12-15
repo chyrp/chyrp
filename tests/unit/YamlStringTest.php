@@ -22,8 +22,14 @@ final class YamlStringTest extends UnitTestCase {
         $this->assertSame($data, \YAML::loadString(\YAML::dump($data)));
     }
 
+    public function testNestedAndLongListsAreRead(): void {
+        $this->assertSame(['a' => [[['b']]]], \YAML::loadString('a: [[[b]]]'));
+        $this->assertCount(500, \YAML::loadString('a: ['.implode(', ', range(1, 500)).']')['a']);
+    }
+
     public static function malformed(): array {
-        return ['tab' => ["a: b\n\tc: d"], 'unknown indent' => ["a:\n    b: c\n  d: e"]];
+        return ['tab' => ["a: b\n\tc: d"], 'unknown indent' => ["a:\n    b: c\n  d: e"],
+                'too deep' => ['a: '.str_repeat('[', 200).'b'.str_repeat(']', 200)]];
     }
 
     #[DataProvider('malformed')]
