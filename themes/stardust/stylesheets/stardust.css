@@ -323,6 +323,7 @@ article.post {
     font-weight: bold;
 }
 .post .info a, .post .info a:visited { color: #bbb; text-decoration: none; white-space: nowrap; }
+.post .info a:hover { color: #fff; }
 .post .controls, .page .controls { background: var(--label-bg); color: var(--label-rule); }
 .page .controls { float: right; margin: 0; }
 a.edit_link, a.delete_link, a.comment_edit_link, a.comment_delete_link, a.comment_reply_link { font-weight: bold; text-decoration: none; }
