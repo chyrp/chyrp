@@ -459,11 +459,9 @@ class Horde_Yaml_Loader
         } elseif (strpos($value, ': ') !== false &&
                   !preg_match('/^{(.+)/', $value)) {
             // inline mapping
-            $array = explode(': ', $value);
+            $array = explode(': ', $value, 2);
             $key = trim($array[0]);
-            array_shift($array);
-            $value = trim(implode(': ', $array));
-            $value = $this->_toType($value);
+            $value = $this->_toType(trim($array[1]));
             $value = array($key => $value);
         } elseif (preg_match("/{(.+)}$/", $value, $matches)) {
             // Inline Mapping

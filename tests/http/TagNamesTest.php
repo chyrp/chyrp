@@ -97,11 +97,13 @@ final class TagNamesTest extends TestCase {
     }
 
     public function testUnreadableTagsCountAsNone(): void {
-        $id = $this->createPost(self::marker('tag malformed'), 'A post to tag.', 'public', ['option[tags]' => "a: b\n\tc: d"]);
-        $this->assertSame('', $this->storedTags($id));
-        $this->page($this->guest(), '/');
-        $this->page($this->guest(), '/?action=tags');
-        $this->deletePost($id);
+        foreach (["a: b\n\tc: d", 'a: b #'.str_repeat('c', 65536)] as $value) {
+            $id = $this->createPost(self::marker('tag malformed'), 'A post to tag.', 'public', ['option[tags]' => $value]);
+            $this->assertSame('', $this->storedTags($id));
+            $this->page($this->guest(), '/');
+            $this->page($this->guest(), '/?action=tags');
+            $this->deletePost($id);
+        }
     }
 
     public function testLineBreaksInNamesBecomeSpaces(): void {

@@ -553,6 +553,9 @@
         }
 
         static function load_tags($value) {
+            if (strlen((string) $value) > 65535)
+                return array();
+
             try {
                 $loaded = (array) YAML::loadString($value);
             } catch (Throwable $e) {
