@@ -14,6 +14,9 @@
   raise deprecation notices on PHP 8.1 and later (#497).
 - XML-RPC responses and the pingbacks Chyrp sends no longer raise
   deprecation notices on PHP 8.2 and later (#499).
+- Deleting a user and choosing to delete their pages deletes them, without
+  a PHP warning; it used to keep them all. Other users' pages that were
+  under one of them move to the top level (#489).
 - Deleting a user and choosing to move their posts or pages to another
   user moves them; they used to stay with the deleted user. The deleted
   user's comments and likes are also detached from the account, as
