@@ -43,7 +43,7 @@
                 if (file_exists(FEATHERS_DIR."/".$feather."/pages/".$route->action.".php"))
                     $displayed = require FEATHERS_DIR."/".$feather."/pages/".$route->action.".php";
 
-        if (!$displayed and $theme->file_exists("pages/".$route->action))
+        if (!$displayed and !is_callable(array($main, $route->action)) and $theme->file_exists('pages/'.$route->action))
             $main->display("pages/".$route->action);
         elseif (!$displayed)
             show_404();
