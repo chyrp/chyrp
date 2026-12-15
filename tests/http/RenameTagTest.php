@@ -4,11 +4,26 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\TestCase;
 
-/** Manage → Tags → Rename changes the tag on every post that has it, and leaves other tags alone. */
+/**
+ * Manage → Tags → Rename changes the tag on every post that has it, and leaves other tags alone.
+ * The Tags module is enabled for the test if it isn't.
+ */
 final class RenameTagTest extends TestCase {
+    private bool $enabled_here = false;
+
     protected function setUp(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
-            $this->markTestSkipped("The Tags module isn't enabled.");
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=tags&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Tags module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=tags&hash='.$this->hash())->status,
+                              "The Tags module couldn't be disabled again.");
     }
 
     private function storedTags(int $post): array {

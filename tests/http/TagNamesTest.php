@@ -4,11 +4,26 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\TestCase;
 
-/** Every way of tagging a post removes HTML from the tag's name, and pages show names escaped. */
+/**
+ * Every way of tagging a post removes HTML from the tag's name, and pages show names escaped.
+ * The Tags module is enabled for the test if it isn't.
+ */
 final class TagNamesTest extends TestCase {
+    private bool $enabled_here = false;
+
     protected function setUp(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
-            $this->markTestSkipped("The Tags module isn't enabled.");
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=tags&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Tags module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=tags&hash='.$this->hash())->status,
+                              "The Tags module couldn't be disabled again.");
     }
 
     private function storedTags(int $post): string {
