@@ -190,7 +190,10 @@ body > #controls {
 /* Header */
 body > header {
     --inset: max(1rem, (100% - var(--width)) / 2);
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
     margin-bottom: 2.5rem;
     padding: 2rem var(--inset) .9rem;
     background: var(--header-bg);
@@ -198,13 +201,15 @@ body > header {
     text-align: start;
 }
 body > header h1 {
-    margin: 0 3rem .2rem 0;
+    grid-row: 1;
+    margin: 0 0 .2rem;
     max-width: none;
     font: italic bold 2.6rem/1.15 Georgia, serif;
 }
 body > header h1 a, body > header h1 a:visited { color: var(--header-text); text-decoration: none; }
 body > header h1 a:hover { color: #fff; }
 body > header p {
+    grid-column: 1 / -1;
     max-width: none;
     margin: 0;
     color: #664761;
@@ -212,10 +217,10 @@ body > header p {
 }
 
 #theme-toggle {
-    position: absolute;
-    top: 1rem;
-    right: var(--inset);
-    margin: 0;
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+    margin: 0 0 .2rem;
     padding: .4rem;
     line-height: 0;
     color: #999;
