@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:16+0000\n"
+"POT-Creation-Date: 2026-12-15 03:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -122,12 +122,14 @@ msgstr ""
 #: themes/stardust/content/sidebar.twig:35
 #: themes/stardust/forms/user/login.twig:4
 #: themes/stardust/forms/user/login.twig:15
+#: themes/stardust/forms/user/lost_password.twig:14
 #: themes/stardust/forms/user/register.twig:25
 msgid "Log In"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:37
 #: themes/stardust/forms/user/login.twig:19
+#: themes/stardust/forms/user/lost_password.twig:16
 #: themes/stardust/forms/user/register.twig:4
 #: themes/stardust/forms/user/register.twig:24
 msgid "Register"
@@ -306,7 +308,7 @@ msgid "Lost Password"
 msgstr ""
 
 #: themes/stardust/forms/user/lost_password.twig:6
-msgid "Please enter your username or e-mail address below and we will e-mail you a new password for your account."
+msgid "Enter your username or e-mail address, and we&#8217;ll e-mail you a link that gets you a new password."
 msgstr ""
 
 #: themes/stardust/forms/user/lost_password.twig:12
