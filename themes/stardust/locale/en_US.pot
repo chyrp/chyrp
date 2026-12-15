@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:28+0000\n"
+"POT-Creation-Date: 2026-12-15 03:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -440,6 +440,7 @@ msgid "%d"
 msgstr ""
 
 #: themes/stardust/pages/archive.twig:39
+#: themes/stardust/pages/category.twig:10
 #: themes/stardust/pages/index.twig:7
 #: themes/stardust/pages/tag.twig:10
 msgid "No Posts"
@@ -447,6 +448,18 @@ msgstr ""
 
 #: themes/stardust/pages/archive.twig:40
 msgid "There aren't any posts in the timeframe you specified."
+msgstr ""
+
+#: themes/stardust/pages/category.twig:5
+msgid "Posts in category %s"
+msgstr ""
+
+#: themes/stardust/pages/category.twig:12
+msgid "No category specified."
+msgstr ""
+
+#: themes/stardust/pages/category.twig:14
+msgid "There are no posts in the category you specified."
 msgstr ""
 
 #: themes/stardust/pages/drafts.twig:10
