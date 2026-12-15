@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:12+0000\n"
+"POT-Creation-Date: 2026-12-15 03:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -122,16 +122,19 @@ msgstr ""
 #: themes/stardust/content/sidebar.twig:35
 #: themes/stardust/forms/user/login.twig:4
 #: themes/stardust/forms/user/login.twig:15
+#: themes/stardust/forms/user/register.twig:25
 msgid "Log In"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:37
+#: themes/stardust/forms/user/login.twig:19
 #: themes/stardust/forms/user/register.twig:4
 #: themes/stardust/forms/user/register.twig:24
 msgid "Register"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:39
+#: themes/stardust/forms/user/login.twig:17
 msgid "Lost Password?"
 msgstr ""
 
@@ -294,6 +297,7 @@ msgstr ""
 
 #: themes/stardust/forms/user/login.twig:11
 #: themes/stardust/forms/user/register.twig:11
+#: themes/stardust/forms/user/register.twig:15
 msgid "Password"
 msgstr ""
 
@@ -311,10 +315,6 @@ msgstr ""
 
 #: themes/stardust/forms/user/register.twig:7
 msgid "Username"
-msgstr ""
-
-#: themes/stardust/forms/user/register.twig:15
-msgid "Password "
 msgstr ""
 
 #: themes/stardust/forms/user/register.twig:15
