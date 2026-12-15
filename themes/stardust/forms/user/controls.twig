@@ -2,7 +2,7 @@
 
 {% block content %}
     <h1>${ "User Controls" | translate }</h1>
-    <form action="{% url "controls" %}" method="post">
+    <form action="{% url "controls" %}" method="post" enctype="multipart/form-data">
         <p>
             <label for="full_name">${ "Full Name" | translate }</label>
             <input type="text" name="full_name" value="${ visitor.full_name | escape }" id="full_name" tabindex="1" autocomplete="name" />
@@ -15,6 +15,17 @@
             <label for="website">${ "Website" | translate }</label>
             <input type="url" name="website" value="${ visitor.website | escape }" id="website" tabindex="1" autocomplete="url" />
         </p>
+        <p class="avatar_field">
+            <label for="avatar">${ "Avatar" | translate } <span class="sub">${ "(JPG, PNG or GIF)" | translate }</span></label>
+            ${ visitor.avatar(64, true) }
+            <input type="file" name="avatar" id="avatar" accept=".jpg,.jpeg,.png,.gif" />
+        </p>
+{% if visitor['avatar'] %}
+        <p>
+            <input type="checkbox" name="remove_avatar" id="remove_avatar" />
+            <label for="remove_avatar">${ "Remove this avatar" | translate }</label>
+        </p>
+{% endif %}
         <p>
             <label for="new_password1">${ "New Password" | translate } <span class="sub">${ "(optional)" | translate }</span></label>
             <input type="password" name="new_password1" value="" id="new_password1" autocomplete="new-password" />

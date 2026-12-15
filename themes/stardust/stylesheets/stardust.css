@@ -457,6 +457,11 @@ button, input[type="submit"] { background: var(--plum); border-color: var(--plum
 button:enabled:hover, input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
 main > form :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"]) { width: 100%; max-width: 24em; }
 p.form_links { color: var(--text-light); }
+p.avatar_field { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .8em; }
+p.avatar_field label { flex-basis: 100%; margin: 0; }
+p.avatar_field img.avatar { width: 64px; height: 64px; object-fit: cover; }
+p.avatar_field input { flex: 1; min-width: 0; margin: 0; padding: 0; }
+main > form input[type="checkbox"] + label { font: inherit; }
 textarea.wide { width: 100%; }
 label { color: var(--text-light); font: bold 1.4em var(--serif); }
 span.who, span.waiting, p.replying {

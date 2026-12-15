@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:19+0000\n"
+"POT-Creation-Date: 2026-12-15 03:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -200,7 +200,7 @@ msgid "Speak"
 msgstr ""
 
 #: themes/stardust/forms/post/edit.twig:9
-#: themes/stardust/forms/user/controls.twig:19
+#: themes/stardust/forms/user/controls.twig:30
 msgid "(optional)"
 msgstr ""
 
@@ -279,16 +279,28 @@ msgid "Website"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:19
-#: themes/stardust/forms/user/controls.twig:23
+msgid "Avatar"
+msgstr ""
+
+#: themes/stardust/forms/user/controls.twig:19
+msgid "(JPG, PNG or GIF)"
+msgstr ""
+
+#: themes/stardust/forms/user/controls.twig:26
+msgid "Remove this avatar"
+msgstr ""
+
+#: themes/stardust/forms/user/controls.twig:30
+#: themes/stardust/forms/user/controls.twig:34
 msgid "New Password"
 msgstr ""
 
-#: themes/stardust/forms/user/controls.twig:23
+#: themes/stardust/forms/user/controls.twig:34
 #: themes/stardust/forms/user/register.twig:19
 msgid "(again)"
 msgstr ""
 
-#: themes/stardust/forms/user/controls.twig:28
+#: themes/stardust/forms/user/controls.twig:39
 msgid "Update"
 msgstr ""
 
