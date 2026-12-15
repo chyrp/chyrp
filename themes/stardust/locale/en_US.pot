@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:17+0000\n"
+"POT-Creation-Date: 2026-12-15 03:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -108,6 +108,7 @@ msgid "Welcome, %s!"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:29
+#: themes/stardust/forms/user/controls.twig:4
 msgid "User Controls"
 msgstr ""
 
@@ -199,6 +200,7 @@ msgid "Speak"
 msgstr ""
 
 #: themes/stardust/forms/post/edit.twig:9
+#: themes/stardust/forms/user/controls.twig:19
 msgid "(optional)"
 msgstr ""
 
@@ -263,10 +265,6 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: themes/stardust/forms/user/controls.twig:4
-msgid "Controls"
-msgstr ""
-
 #: themes/stardust/forms/user/controls.twig:7
 msgid "Full Name"
 msgstr ""
@@ -281,11 +279,13 @@ msgid "Website"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:19
-msgid "New Password?"
+#: themes/stardust/forms/user/controls.twig:23
+msgid "New Password"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:23
-msgid "Confirm"
+#: themes/stardust/forms/user/register.twig:19
+msgid "(again)"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:28
@@ -317,10 +317,6 @@ msgstr ""
 
 #: themes/stardust/forms/user/register.twig:7
 msgid "Username"
-msgstr ""
-
-#: themes/stardust/forms/user/register.twig:19
-msgid "(again)"
 msgstr ""
 
 #: themes/stardust/info.yaml:1
