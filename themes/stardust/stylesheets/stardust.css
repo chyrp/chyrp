@@ -410,7 +410,7 @@ ol.comments li cite a:hover { color: #fff; text-decoration: none; }
 ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
 ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #777; }
 input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea {
-    background: var(--input-bg);
+    background-color: var(--input-bg);
     border: 1px solid var(--input-edge);
     border-right-color: var(--input-edge-light);
     border-bottom-color: var(--input-edge-light);
@@ -459,18 +459,43 @@ body > footer a.atom:hover { background: #eea64a; }
 
 /* Inline editing */
 .inline_edit {
+    --text: #ddd;
+    --text-light: #999;
+    --bg: #222;
+    --border: #555;
+    --accent: #5b7c99;
+    --accent-text: #fff;
+    --input-bg: #222;
+    --input-edge: #222;
+    --input-edge-light: #222;
     padding: 1rem;
-    background: var(--accent-bg);
-    border: var(--border-width) solid var(--border);
-    border-radius: var(--standard-border-radius);
+    background: #111;
+    border: 0;
+    color: var(--text);
 }
 .inline_edit fieldset { margin: 0; padding: 0; border: 0; }
+.inline_edit label { color: var(--text-light); }
+.inline_edit .sub, .inline_edit small { color: #777; }
+.inline_edit :focus-visible { outline-color: #b58cae; }
 .inline_edit input[type="text"], .inline_edit textarea { width: 100%; }
-.inline_edit .more_options_link { display: inline-block; margin: 0 0 1em; }
+.inline_edit .more_options_link, .inline_edit .more_options_link:visited { display: inline-block; margin: 0 0 1em; color: var(--accent); font-weight: bold; text-decoration: none; }
+.inline_edit .more_options_link:hover { color: #8eabc4; }
+.inline_edit .more_options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    margin: 0 0 1em;
+    padding: 1em;
+    background: #1a1a1a;
+}
+.inline_edit .more_options p:has(.tags_select), .inline_edit .more_options .clear { grid-column: 1 / -1; }
 .inline_edit .more_options + br { display: none; }
+.inline_edit .buttons { padding: .5em; background: #1a1a1a; }
+.inline_edit .buttons :is(button, input[type="submit"]) { width: auto; margin: 0 .3em 0 0; }
 .post_edit { margin-bottom: 2rem; }
 .tags_select { display: inline-block; margin-top: .5rem; }
-.tags_select a { display: inline-block; white-space: nowrap; margin: 0 .2rem .2rem 0; padding: .1rem .4rem; border-radius: var(--standard-border-radius); background: var(--accent-bg); }
+.tags_select a, .tags_select a:visited { display: inline-block; white-space: nowrap; margin: 0 .2rem .2rem 0; padding: .1rem .4rem; background: #222; color: #ccc; text-decoration: none; }
+.tags_select a:hover { color: #fff; }
 .tags_select a.tag_added { background: var(--accent); color: var(--accent-text); }
 
 /* Helpers */
@@ -502,6 +527,7 @@ body > footer a.atom:hover { background: #eea64a; }
     aside#sidebar { margin-top: 2.5rem; }
     #sidebar #tags_list { columns: 2; column-gap: 1rem; }
     #sidebar #tags_list li { margin: 0; padding-block: .15em; break-inside: avoid; }
+    .inline_edit .more_options { grid-template-columns: minmax(0, 1fr); }
     ol.comments li cite { flex-wrap: nowrap; }
     ol.comments li cite .byline strong { display: block; }
     ol.comments li cite img.avatar { float: left; width: 32px; height: 32px; margin: .2em .6em 0 0; }
