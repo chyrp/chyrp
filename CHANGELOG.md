@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixes
+
+- More Options in the inline post and comment editors opens and closes
+  in a fifth of a second instead of more than half a second, and without
+  animation for visitors who have reduced motion turned on (#477).
+
 ### Features
 
 - Stardust is rebuilt on Simple.css and keeps its look: the black header,
