@@ -367,7 +367,11 @@ class Horde_Yaml_Loader
         $array = array();
 
         $line = trim($line);
-        if (preg_match('/^- (.*):$/', $line)) {
+        if (preg_match("/^'((?:[^']|'')+)'\s*:(?=\s|$)/", $line, $matches)) {
+            // It's a single-quoted key, as the dumper writes them
+            $key = str_replace("''", "'", $matches[1]);
+            $array[$key] = $this->_toType(trim(substr($line, strlen($matches[0]))));
+        } elseif (preg_match('/^- (.*):$/', $line)) {
             // It's a mapped sequence
             $key = trim(substr(substr($line, 1), 0, -1));
             $array[$key] = '';
