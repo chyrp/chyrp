@@ -78,7 +78,7 @@ ${ trigger.call("head") }
         </div>
         <footer id="footer">
             <a class="atom" href="{% url "feed" %}">atom</a>
-            <p>${ "Powered by <a class=\"chyrp\" href=\"https://chyrp.net/\">Chyrp</a>" | translate } &copy; ${ "now" | date("Y") } &bull; ${ "Stardust+ Theme" | translate("theme") }</p>
+            <p>${ "Stardust+ theme" | translate("theme") } &copy; ${ "now" | date("Y") } <a class="chyrp" href="https://chyrp.net/">Chyrp</a></p>
         </footer>
         {% if debug and visitor.group.name == "Admin" %}
         <div id="debug">
