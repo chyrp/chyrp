@@ -3,5 +3,5 @@ url: http://chyrp.net
 version: 2.0
 description: Protect registration with Google reCAPTCHA v3 (invisible, score based). Set your keys under Settings → reCAPTCHA.
 author:
-  name: Chyrp Team
+  name: Chyrp
   url: http://chyrp.net/
