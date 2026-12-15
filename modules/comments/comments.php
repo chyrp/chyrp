@@ -77,7 +77,7 @@
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
             if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'));
 
-            fallback($parent, (int) $_POST['parent_id'], 0);
+            fallback($parent, (int) ($_POST['parent_id'] ?? 0), 0);
             fallback($notify, (int) !empty($_POST['notify']));
 
             Comment::create($_POST['body'],
@@ -101,7 +101,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
 
             $visitor = Visitor::current();
-            $status = ($visitor->group->can("edit_comment")) ? $_POST['status'] : $comment->status ;
+            $status = ($visitor->group->can('edit_comment')) ? ($_POST['status'] ?? $comment->status) : $comment->status ;
             $created_at = ($visitor->group->can("edit_comment")) ? datetime($_POST['created_at']) : $comment->created_at ;
             $notify = isset($_POST['notify']) ? (int) !empty($_POST['notify']) : (int) $comment->notify;
             $comment->update($_POST['body'],
@@ -117,7 +117,7 @@
             if (isset($_POST['ajax']))
                 exit('{ "comment_id": "'.$comment->id.'", "comment_timestamp": "'.$created_at.'" }');
 
-            if ($_POST['status'] == "spam")
+            if (($_POST['status'] ?? '') == 'spam')
                 Flash::notice(__("Comment updated."), "/admin/?action=manage_spam");
             else
                 Flash::notice(_f("Comment updated. <a href=\"%s\">View Comment &rarr;</a>",
