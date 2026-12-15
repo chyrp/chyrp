@@ -123,7 +123,7 @@
                 error(__("No Feathers"), __("Please install a feather or two in order to add a post."));
 
             if (!isset($this->selected_bookmarklet))
-                fallback($feather, $config->enabled_feathers[0]);
+                fallback($feather, reset($config->enabled_feathers));
             else
                 $feather = $this->selected_bookmarklet;
 

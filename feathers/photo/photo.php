@@ -37,19 +37,17 @@
                 $page = get_public_remote($_GET['url']);
                 preg_match("/class=\"photoImgDiv\">\n<img src=\"([^\?\"]+)/", $page, $image);
 
-                $this->setField(array("title" => $_POST['title'],
-                                      "attr" => "from_url",
+                $this->setField(array('attr' => 'from_url',
                                       "type" => "text",
                                       "label" => __("From URL?", "photo"),
                                       "optional" => true,
                                       "value" => $image[1]));
             }
 
-            if (isset($_GET['url']) and preg_match("/\.(jpg|jpeg|png|gif|bmp)$/", $_GET['url'])) {
+            if ($this->bookmarkletFile(array('jpg', 'jpeg', 'png', 'gif', 'bmp'))) {
                 $this->bookmarkletSelected();
 
-                $this->setField(array("title" => $_POST['title'],
-                                      "attr" => "from_url",
+                $this->setField(array('attr' => 'from_url',
                                       "type" => "text",
                                       "label" => __("From URL?", "photo"),
                                       "optional" => true,
