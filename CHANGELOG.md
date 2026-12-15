@@ -14,6 +14,9 @@
   raise deprecation notices on PHP 8.1 and later (#497).
 - XML-RPC responses and the pingbacks Chyrp sends no longer raise
   deprecation notices on PHP 8.2 and later (#499).
+- A post's or comment's Edit and Delete links keep working inline after
+  Cancel or Save in the inline editor, instead of going to the admin
+  pages (#476).
 - Deleting a user and choosing to delete their pages deletes them, without
   a PHP warning; it used to keep them all. Other users' pages that were
   under one of them move to the top level (#489).
