@@ -419,6 +419,7 @@ body > footer a.atom:hover { background: #eea64a; }
     border: var(--border-width) solid var(--border);
     border-radius: var(--standard-border-radius);
 }
+.inline_edit fieldset { margin: 0; padding: 0; border: 0; }
 .inline_edit input[type="text"], .inline_edit textarea { width: 100%; }
 .inline_edit .more_options p { margin: 0 0 .75rem; }
 .post_edit { margin-bottom: 2rem; }
