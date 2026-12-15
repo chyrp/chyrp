@@ -10,6 +10,8 @@
     --accent-hover: #2c3944;
     --accent-bg: #f9f9f9;
     --plum: #664761;
+    --plum-hover: #4f3549;
+    --on-plum: #fff;
     --heading: #344469;
     --title: #222;
     --rule: #ddd;
@@ -44,6 +46,8 @@
         --accent-hover: #d0dce6;
         --accent-bg: #2a2a2a;
         --plum: #b58cae;
+        --plum-hover: #cba6c4;
+        --on-plum: #111;
         --heading: #bcc7ea;
         --title: #eee;
         --rule: #3a3a3a;
@@ -95,6 +99,8 @@
     --accent-hover: #d0dce6;
     --accent-bg: #2a2a2a;
     --plum: #b58cae;
+    --plum-hover: #cba6c4;
+    --on-plum: #111;
     --heading: #bcc7ea;
     --title: #eee;
     --rule: #3a3a3a;
@@ -380,6 +386,11 @@ ol.comments li cite a, ol.comments li cite a:visited { color: #bbb; }
 ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
 ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #666; }
 #add_comment { margin-top: 2rem; }
+#add_comment label { margin-bottom: .2em; font-size: 1.15em; }
+#add_comment input[type="text"] { width: 100%; max-width: 24em; margin: 0; }
+#add_comment textarea { display: block; margin: 0; }
+#add_comment button, .inline_edit button, .inline_edit input[type="submit"] { background: var(--plum); border-color: var(--plum); color: var(--on-plum); font-weight: bold; }
+#add_comment button:enabled:hover, .inline_edit button:enabled:hover, .inline_edit input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
 textarea.wide { width: 100%; }
 label { color: var(--text-light); font: bold 1.4em var(--serif); }
 span.who, span.waiting {
