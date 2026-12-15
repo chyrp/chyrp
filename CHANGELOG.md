@@ -22,6 +22,9 @@
 - A post's or comment's Edit and Delete links keep working inline after
   Cancel or Save in the inline editor, instead of going to the admin
   pages (#476).
+- With Reload Comments on, new comments keep appearing after the inline
+  comment editor is cancelled or fails to load. Before, they stopped until
+  the page was reloaded (#510).
 - Deleting a user and choosing to delete their pages deletes them, without
   a PHP warning; it used to keep them all. Other users' pages that were
   under one of them move to the top level (#489).
