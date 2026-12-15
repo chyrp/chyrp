@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 20:57+0000\n"
+"POT-Creation-Date: 2026-12-15 23:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -27,9 +27,9 @@ msgid "A photo feather, allowing you to upload any type of picture, with a capti
 msgstr ""
 
 #: feathers/photo/photo.php:16
-#: feathers/photo/photo.php:43
-#: feathers/photo/photo.php:54
-#: feathers/photo/photo.php:158
+#: feathers/photo/photo.php:42
+#: feathers/photo/photo.php:52
+#: feathers/photo/photo.php:156
 msgid "From URL?"
 msgstr ""
 
@@ -37,11 +37,11 @@ msgstr ""
 msgid "Caption"
 msgstr ""
 
-#: feathers/photo/photo.php:148
+#: feathers/photo/photo.php:146
 msgid "Alt-Text"
 msgstr ""
 
-#: feathers/photo/photo.php:153
+#: feathers/photo/photo.php:151
 msgid "Source"
 msgstr ""
 
