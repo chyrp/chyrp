@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+- Tags stored with a post are never taken for the path of a file. Before,
+  a user who may write posts could make Chyrp show values from files on
+  the server, such as its settings, as tags; and malformed tags could stop
+  every page that loads them
+  ([GHSA-9mcr-mrjj-vmjw](https://github.com/chyrp/chyrp/security/advisories/GHSA-9mcr-mrjj-vmjw)).
+
 ### Fixes
 
 - Renaming a tag in Manage → Tags renames it on every post that has it.
