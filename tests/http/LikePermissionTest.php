@@ -1,0 +1,63 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/** Liking needs the Like Posts permission and a post the visitor can see. */
+final class LikePermissionTest extends TestCase {
+    protected function setUp(): void {
+        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=likes&amp;'))
+            $this->markTestSkipped("The Likes module isn't enabled.");
+    }
+
+    private function send(\Chyrp\Tests\Client $client, string $action, int $post): bool {
+        $response = $client->post('/includes/ajax.php', ['action' => $action, 'post_id' => (string) $post]);
+        $this->assertCleanResponse($response);
+        $answer = json_decode($response->body, true);
+        $this->assertIsArray($answer, 'Not a JSON response: '.substr($response->body, 0, 200));
+        return $answer['success'];
+    }
+
+    public function testTheAdminCanLikeAndUnlikeAPost(): void {
+        $id = $this->createPost(self::marker('like'), 'A post to like.');
+        $this->assertTrue($this->send($this->admin(), 'like', $id), "The admin couldn't like a post.");
+        $this->assertTrue($this->send($this->admin(), 'unlike', $id), "The admin couldn't unlike a post.");
+        $this->deletePost($id);
+    }
+
+    public function testAGroupWithoutThePermissionsCannotLikeOrUnlike(): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createPost(self::marker('like permission'), 'A post to like.');
+        $group = $this->createGroup("Chyrp test readers $token", ['view_site']);
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test readers $token", true, $password);
+        $reader = $this->login("chyrp-test-$token", $password);
+
+        $this->assertFalse($this->send($reader, 'like', $id), 'A user without Like Posts liked a post.');
+        $this->assertFalse($this->send($reader, 'unlike', $id), 'A user without Unlike Posts unliked a post.');
+
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->deletePost($id);
+    }
+
+    public function testOnlyVisiblePostsCanBeLiked(): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $public = $this->createPost(self::marker('like public'), 'A public post.');
+        $private = $this->createPost(self::marker('like private'), 'A private post.', 'private');
+        $group = $this->createGroup("Chyrp test likers $token", ['view_site', 'like_post', 'unlike_post']);
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test likers $token", true, $password);
+        $liker = $this->login("chyrp-test-$token", $password);
+
+        $this->assertTrue($this->send($liker, 'like', $public), "A user with Like Posts couldn't like a public post.");
+        $this->assertFalse($this->send($liker, 'like', $private), "A user liked a private post they can't see.");
+        $this->assertFalse($this->send($liker, 'like', 999999999), "A user liked a post that doesn't exist.");
+
+        $this->deleteUser($user);
+        $this->deleteGroup($group);
+        $this->deletePost($public);
+        $this->deletePost($private);
+    }
+}

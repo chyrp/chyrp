@@ -1,10 +1,10 @@
 name: Likes
-url: http://chyrp.net/
+url: https://chyrp.net/
 version: 1.0
 description: Allow users to like a post.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
 notifications:
   - Please remember to update the permission settings for each group.
 confirm: Are you sure you want to remove all Likes from the database?

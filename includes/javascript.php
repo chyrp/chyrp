@@ -128,13 +128,15 @@ var Post = {
         }, "html")
     },
     prepare_links: function(id) {
-        $(".post_edit_link:not(.no_ajax)").on("click", function(){
+        $(document).off("click.post_links")
+
+        $(document).on("click.post_links", ".post_edit_link:not(.no_ajax)", function(){
             var id = $(this).attr("id").replace(/post_edit_/, "")
             Post.edit(id)
             return false
         })
 
-        $(".post_delete_link").on("click", function(){
+        $(document).on("click.post_links", ".post_delete_link", function(){
             if (!confirm("<?php echo __("Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft."); ?>")) return false
             var id = $(this).attr("id").replace(/post_delete_/, "")
             Post.destroy(id)

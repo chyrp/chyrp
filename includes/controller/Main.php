@@ -475,7 +475,11 @@
          * Views a post by its static ID.
          */
         public function id() {
-            $post = new Post($_GET['id']);
+            $post = new Post($_GET['id'] ?? 0);
+
+            if ($post->no_results)
+                show_404();
+
             redirect($post->url());
         }
 

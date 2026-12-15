@@ -12,6 +12,12 @@ final class ArrayIdTest extends TestCase {
         return (string) $response->header('location');
     }
 
+    private function assertNotFound(string $query, string $message): void {
+        $response = $this->guest()->get('/?action=id&'.$query);
+        $this->assertSame(404, $response->status, $message);
+        $this->assertSame([], $response->phpErrors(), "PHP errors for the permalink $query");
+    }
+
     public function testArrayIdsFindNoPost(): void {
         $title = self::marker('array id');
         $id = $this->createPost($title, 'A post for the array ID test.');
@@ -22,7 +28,7 @@ final class ArrayIdTest extends TestCase {
                       'id[0]='.rawurlencode("id=$id"),
                       'id['.rawurlencode('1=1 OR id').']=0',
                       'id[id][]='.$id] as $query)
-                $this->assertStringNotContainsString('chyrp-test-', $this->permalink($query), "The permalink $query found a post.");
+                $this->assertNotFound($query, "The permalink $query found a post.");
         } finally {
             $this->deletePost($id);
         }
@@ -51,7 +57,7 @@ final class ArrayIdTest extends TestCase {
             $writer->post('/includes/ajax.php', ['action' => 'delete_post', 'id[url]' => (string) $victim]);
 
             $this->assertStringContainsString('chyrp-test-', $this->permalink("id=$victim"), "Deleting the writer's own post deleted someone else's.");
-            $this->assertStringNotContainsString('chyrp-test-', $this->permalink("id=$own"), "The writer's own post wasn't deleted.");
+            $this->assertNotFound("id=$own", "The writer's own post wasn't deleted.");
         } finally {
             $this->deletePost($victim);
             if (isset($own))
@@ -65,8 +71,8 @@ final class ArrayIdTest extends TestCase {
         $title = self::marker('array id column');
         $id = $this->createPost($title, 'A post for the lookup column test.');
         try {
-            $this->assertStringNotContainsString('chyrp-test-', $this->permalink("id[id]=$id"), 'An array ID looked a post up by its id.');
-            $this->assertStringNotContainsString('chyrp-test-', $this->permalink('id[status]=public'), 'An array ID looked a post up by its status.');
+            $this->assertNotFound("id[id]=$id", 'An array ID looked a post up by its id.');
+            $this->assertNotFound('id[status]=public', 'An array ID looked a post up by its status.');
 
             $response = $this->guest()->post('/includes/ajax.php', ['action' => 'show_comment', 'comment_id[author_ip]' => '127.0.0.1']);
             $this->assertStringNotContainsString('<li id="comment_', $response->body, 'An array ID looked a comment up by its IP address.');

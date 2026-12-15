@@ -1,5 +1,70 @@
 # Changelog
 
+## 2.11.0 — 2026-12-15
+
+### Security
+
+- Related posts (`post.list_related`, which the bundled themes don't use)
+  no longer put a post's tags into the database query as they are. A user
+  who could tag posts could change the query that way. The list also
+  leaves out drafts and private posts the visitor can't see, and matches
+  any of the post's tags instead of only the last one.
+- HTML is removed from tag names however a post is tagged, including by
+  dragging tags, tagging several posts at once and renaming a tag, and from
+  names stored earlier. Tag names and addresses are also escaped where
+  they're shown. A user who could write or edit posts could run scripts in
+  the browser of anyone who saw the tag, including administrators.
+  If your own theme prints `$tag.name`, use `${ tag.name | escape }`.
+- Liking and unliking a post need the Like Posts and Unlike Posts
+  permissions, and a post the visitor can see. Anyone who could view the
+  site could like any post, including drafts and private posts.
+
+### Fixes
+
+- The XML-RPC library no longer raises two deprecation notices on
+  PHP 8.5 and later each time it's loaded (#495).
+- XML-RPC requests and pingbacks no longer raise deprecation notices on
+  PHP 8.4 and later while they're read, and messages over 256 KB no
+  longer raise a warning (#496).
+- Setting or changing a password, adding or editing a user without a
+  name, bio or avatar, and database queries with an empty value no longer
+  raise deprecation notices on PHP 8.1 and later (#497).
+- XML-RPC responses and the pingbacks Chyrp sends no longer raise
+  deprecation notices on PHP 8.2 and later (#499).
+- Links to chyrp.net (Get More Feathers/Modules/Themes, the installer's
+  and upgrader's help links, extension pages, and the generator of feeds,
+  exports and RSD) use https. Exports keep their
+  `http://chyrp.net/export/1.0/` namespace, so older exports still import
+  (#478).
+- A post's or comment's Edit and Delete links keep working inline after
+  Cancel or Save in the inline editor, instead of going to the admin
+  pages (#476).
+- With Reload Comments on, new comments keep appearing after the inline
+  comment editor is cancelled or fails to load. Before, they stopped until
+  the page was reloaded (#510).
+- New comments also keep appearing after a comment is deleted with its
+  Delete link (#516).
+- Editing or deleting a comment that doesn't exist says it wasn't found,
+  instead of reporting that it was updated or deleted (#515).
+- Deleting a user and choosing to delete their pages deletes them, without
+  a PHP warning; it used to keep them all. Other users' pages that were
+  under one of them move to the top level (#489).
+- Deleting a user and choosing to move their posts or pages to another
+  user moves them; they used to stay with the deleted user. The deleted
+  user's comments and likes are also detached from the account, as
+  intended (#507).
+- A permalink to a post ID that doesn't exist, or that the visitor can't
+  see (`/?action=id&id=…`), shows the 404 page instead of redirecting to
+  `//` with two PHP warnings (#490).
+- An ID that isn't a number, as in `/?action=id&id=abc`, finds nothing
+  instead of the newest post, page, comment, user or group (#505).
+- Adding a comment from a form without a `parent_id` field, and updating
+  a comment without a `status` field, no longer raise PHP warnings
+  (#491).
+- Updating a comment without a timestamp, or with an empty one, keeps its
+  date instead of moving it to the time of the update, and no longer
+  raises a PHP warning (#503).
+
 ## 2.10.0 — 2026-12-15
 
 ### Fixes

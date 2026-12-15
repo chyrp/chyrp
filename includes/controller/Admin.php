@@ -724,10 +724,15 @@
             }
 
             if (isset($_POST['pages'])) {
-                if ($_POST['pages'] == "delete")
-                    foreach ($user->page as $page)
-                        Page::delete($page->id);
-                elseif ($_POST['pages'] == "move")
+                if ($_POST['pages'] == 'delete') {
+                    $pages = $sql->select('pages', 'id', array('user_id' => $user->id))->fetchAll();
+
+                    foreach ($pages as $page)
+                        Page::delete($page['id']);
+
+                    foreach ($pages as $page)
+                        $sql->update('pages', array('parent_id' => $page['id']), array('parent_id' => 0));
+                } elseif ($_POST['pages'] == 'move')
                     $sql->update("pages",
                                  array("user_id" => $user->id),
                                  array("user_id" => $_POST['move_pages']));
@@ -995,7 +1000,7 @@
                 $posts_atom.= '    <id>tag:'.parse_url($config->url, PHP_URL_HOST).','.date("Y", $latest_timestamp).':Chyrp</id>'."\r";
                 $posts_atom.= '    <updated>'.date("c", $latest_timestamp).'</updated>'."\r";
                 $posts_atom.= '    <link href="'.$config->url.'" rel="self" type="application/atom+xml" />'."\r";
-                $posts_atom.= '    <generator uri="http://chyrp.net/" version="'.CHYRP_VERSION.'">Chyrp</generator>'."\r";
+                $posts_atom.= '    <generator uri="https://chyrp.net/" version="'.CHYRP_VERSION.'">Chyrp</generator>'."\r";
 
                 foreach ($posts as $post) {
                     $title = fix($post->title(), false);
@@ -1061,7 +1066,7 @@
                 $pages_atom.= '    <id>tag:'.parse_url($config->url, PHP_URL_HOST).','.date("Y", $latest_timestamp).':Chyrp</id>'."\r";
                 $pages_atom.= '    <updated>'.date("c", $latest_timestamp).'</updated>'."\r";
                 $pages_atom.= '    <link href="'.$config->url.'" rel="self" type="application/atom+xml" />'."\r";
-                $pages_atom.= '    <generator uri="http://chyrp.net/" version="'.CHYRP_VERSION.'">Chyrp</generator>'."\r";
+                $pages_atom.= '    <generator uri="https://chyrp.net/" version="'.CHYRP_VERSION.'">Chyrp</generator>'."\r";
 
                 foreach ($pages as $page) {
                     $updated = ($page->updated) ? $page->updated_at : $page->created_at ;

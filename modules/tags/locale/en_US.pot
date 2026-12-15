@@ -1,14 +1,14 @@
-# Chyrp v2.10 Translation File.
+# Chyrp v2.11 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.10 package.
+# This file is distributed under the same license as the Chyrp v2.11 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.10\n"
+"Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 05:57+0000\n"
+"POT-Creation-Date: 2026-12-15 15:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: modules/tags/tags.php:57
 #: modules/tags/tags.php:140
 #: modules/tags/tags.php:151
-#: modules/tags/tags.php:481
+#: modules/tags/tags.php:484
 msgid "Tags"
 msgstr ""
 
@@ -91,7 +91,7 @@ msgid "You do not have sufficient privileges to manage tags."
 msgstr ""
 
 #: modules/tags/tags.php:198
-#: modules/tags/tags.php:477
+#: modules/tags/tags.php:480
 #, php-format
 msgid "%s post tagged with &quot;%s&quot;"
 msgid_plural "%s posts tagged with &quot;%s&quot;"
@@ -112,36 +112,36 @@ msgstr ""
 msgid "Tags updated."
 msgstr ""
 
-#: modules/tags/tags.php:316
+#: modules/tags/tags.php:319
 msgid "Tag renamed."
 msgstr ""
 
-#: modules/tags/tags.php:321
+#: modules/tags/tags.php:324
 msgid "You do not have sufficient privileges to delete tags."
 msgstr ""
 
-#: modules/tags/tags.php:344
+#: modules/tags/tags.php:347
 msgid "Tag deleted."
 msgstr ""
 
-#: modules/tags/tags.php:380
+#: modules/tags/tags.php:383
 msgid "Posts tagged."
 msgstr ""
 
-#: modules/tags/tags.php:392
+#: modules/tags/tags.php:395
 msgid "No Tag"
 msgstr ""
 
-#: modules/tags/tags.php:422
+#: modules/tags/tags.php:425
 msgid "Invalid Tag"
 msgstr ""
 
-#: modules/tags/tags.php:433
+#: modules/tags/tags.php:436
 #, php-format
 msgid "Posts tagged with %s"
 msgstr ""
 
-#: modules/tags/tags.php:461
+#: modules/tags/tags.php:464
 msgid "No Tags"
 msgstr ""
 

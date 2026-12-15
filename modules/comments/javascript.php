@@ -46,12 +46,12 @@ $(function(){
 <?php endif; ?>
     }
 <?php echo "\n"; if (!isset($config->enable_ajax) or $config->enable_ajax): ?>
-    $(".comment_edit_link").on("click", function() {
+    $(document).on("click", ".comment_edit_link", function() {
         var id = $(this).attr("id").replace(/comment_edit_/, "")
         Comment.edit(id)
         return false
     })
-    $(".comment_delete_link").on("click", function() {
+    $(document).on("click", ".comment_delete_link", function() {
         var id = $(this).attr("id").replace(/comment_delete_/, "")
 
         notice++
@@ -90,10 +90,20 @@ var Comment = {
         }
     },
     edit: function(id) {
+        var open = true
+        var close = function() {
+            if (open) editing--
+            open = false
+        }
+        var failed = function() {
+            close()
+            $("#comment_"+id).loader(true)
+        }
+
         editing++
         $("#comment_"+id).loader()
         $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "edit_comment", comment_id: id }, function(data) {
-            if (isError(data)) return $("#comment_"+id).loader(true)
+            if (data == "" || isError(data)) return failed()
             $("#comment_"+id).loader(true).fadeOut("fast", function(){ $(this).empty().append(data).fadeIn("fast", function(){
                 $("#more_options_link_"+id).click(function(){
                     if ($("#more_options_"+id).css("display") == "none") {
@@ -106,6 +116,7 @@ var Comment = {
                     return false;
                 })
                 $("#comment_cancel_edit_"+id).click(function(){
+                    close()
                     $("#comment_"+id).loader()
                     $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "show_comment", comment_id: id }, function(data){
                         $("#comment_"+id).loader(true).replaceWith(data)
@@ -114,8 +125,8 @@ var Comment = {
                 $("#comment_edit_"+id).ajaxForm({ data: { hash: $("meta[name=chyrp-hash]").attr("content") }, beforeSubmit: function(){
                     $("#comment_"+id).loader()
                 }, success: function(response){
-                    editing--
                     if (isError(response)) return $("#comment_"+id).loader(true)
+                    close()
                     $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "show_comment", comment_id: id, reason: "edited" }, function(data) {
                         if (isError(data)) return $("#comment_"+id).loader(true)
                         $("#comment_"+id).loader(true)
@@ -125,10 +136,9 @@ var Comment = {
                     }, "html")
                 } })
             }) })
-        }, "html")
+        }, "html").fail(failed)
     },
     destroy: function(id) {
-        notice--
         $("#comment_"+id).loader()
         $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", { action: "delete_comment", id: id, hash: $("meta[name=chyrp-hash]").attr("content") }, function(response){
             $("#comment_"+id).loader(true)

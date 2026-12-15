@@ -15,7 +15,7 @@
     <updated><?php echo date("c", $latest_timestamp); ?></updated>
     <link href="<?php echo fix(self_url(), true); ?>" rel="self" type="application/atom+xml" />
     <link href="<?php echo fix($config->url, true); ?>" />
-    <generator uri="http://chyrp.net/" version="<?php echo CHYRP_VERSION; ?>">Chyrp</generator>
+    <generator uri="https://chyrp.net/" version="<?php echo CHYRP_VERSION; ?>">Chyrp</generator>
 <?php
     foreach ($posts as $post) {
         $updated = ($post->updated) ? $post->updated_at : $post->created_at ;

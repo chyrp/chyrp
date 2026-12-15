@@ -1793,7 +1793,7 @@
 </pre>
             <h1 class="what_now"><?php echo __("What now?"); ?></h1>
             <ol>
-                <li><?php echo __("Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."); ?></li>
+                <li><?php echo __("Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."); ?></li>
                 <li><?php echo __("If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."); ?></li>
                 <li><?php echo __("When you are done, you can delete this file. It doesn't pose any real threat on its own, but you should delete it anyway, just to be sure."); ?></li>
             </ol>
@@ -1812,7 +1812,7 @@
                 <li><?php echo __("Disable any third-party Modules and Feathers."); ?></li>
                 <li><?php echo __("Ensure that the Chyrp installation directory is writable by the server."); ?></li>
             </ol>
-            <p><?php echo __("If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"http://chyrp.net/discuss/\">Chyrp Community</a>."); ?></p>
+            <p><?php echo __('If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href="https://chyrp.net/discuss/">Chyrp Community</a>.'); ?></p>
             <form action="upgrade.php" method="post">
 <?php if (Config::check('secure_hashkey')) : ?>
                 <p><label for="key"><?php echo __('To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:'); ?></label></p>
