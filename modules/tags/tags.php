@@ -297,24 +297,27 @@
             if ($renamed === '')
                 redirect('/admin/?action=manage_tags');
 
+            $original = self::clean_name($_POST['original'] ?? '');
             $sql = SQL::current();
+            $found = false;
 
-            $tags = array();
-            $clean = array();
-            foreach($sql->select("post_attributes",
-                                 "*",
-                                 array("name" => "tags",
-                                       "value like" => "%\n".$_POST['original'].": \"%"))->fetchAll() as $tag) {
-                $tags = self::load_tags($tag['value']);
-                unset($tags[$_POST['original']]);
+            foreach ($sql->select('post_attributes', '*', array('name' => 'tags'))->fetchAll() as $row) {
+                $tags = self::load_tags($row['value']);
+                if (!isset($tags[$original]))
+                    continue;
 
+                unset($tags[$original]);
                 $tags[$renamed] = sanitize($renamed);
 
-                $sql->update("post_attributes",
-                             array("name" => "tags",
-                                   "post_id" => $tag["post_id"]),
-                             array("value" => YAML::dump($tags)));
+                $sql->update('post_attributes',
+                             array('name' => 'tags',
+                                   'post_id' => $row['post_id']),
+                             array('value' => YAML::dump($tags)));
+                $found = true;
             }
+
+            if (!$found)
+                Flash::warning(__('No posts have that tag.', 'tags'), '/admin/?action=manage_tags');
 
             Flash::notice(__("Tag renamed.", "tags"), "/admin/?action=manage_tags");
         }
