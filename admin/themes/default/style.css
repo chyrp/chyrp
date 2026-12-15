@@ -442,7 +442,7 @@ h1.preview-header { margin: 0 0 .5rem !important; }
 #content :is(.chyrp-editor-toolbar button, .chyrp-editor-toolbar select, .chyrp-editor-panel button) {
     border-color: var(--pico-form-element-border-color);
     background-color: var(--pico-form-element-background-color);
-    color: var(--pico-color);
+    color: var(--pico-form-element-color);
     box-shadow: none;
 }
 #content .chyrp-editor-toolbar button:hover:not(:disabled) {
