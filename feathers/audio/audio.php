@@ -119,7 +119,7 @@
 
             $length = filesize(uploaded($post->filename, false));
 
-            echo '          <link rel="enclosure" href="'.uploaded($post->filename).'" type="'.$this->audio_type($post->filename).'" title="'.truncate(strip_tags($post->description)).'" length="'.$length.'" />'."\n";
+            echo '          <link rel="enclosure" href="'.uploaded($post->filename).'" type="'.$this->audio_type($post->filename).'" title="'.fix(truncate(html_entity_decode(strip_tags($post->description), ENT_QUOTES | ENT_HTML5, 'utf-8')), true, true).'" length="'.$length.'" />'."\n";
         }
 
         /**

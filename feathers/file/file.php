@@ -52,7 +52,7 @@
                                       "type" => "text",
                                       "label" => __("From URL?", "file"),
                                       "optional" => true,
-                                      "value" => $_GET['url']));
+                                      'value' => fix($_GET['url'], true, true)));
             }
 
 
@@ -71,7 +71,7 @@
             $options[] = array("attr" => "option[source]",
                                "label" => __("Source", "file"),
                                "type" => "text",
-                               "value" => oneof(@$post->source, ""));
+                               'value' => fix(oneof(@$post->source, ''), true, true));
 
             $options[] = array("attr" => "from_url",
                                "label" => __("From URL?", "file"),

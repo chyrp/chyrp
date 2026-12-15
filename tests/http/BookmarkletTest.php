@@ -91,4 +91,10 @@ final class BookmarkletTest extends TestCase {
         foreach ($images as $url)
             $this->assertSame(['file', $url], $this->open($url), 'Photo was disabled.');
     }
+
+    public function testAddressesStayText(): void {
+        $address = 'https://example.org/a"b\'c<d>/e';
+        $this->assertSame(['file', "$address.pdf"], $this->open("$address.pdf"));
+        $this->assertSame(['photo', "$address.jpg"], $this->open("$address.jpg"));
+    }
 }

@@ -5,7 +5,7 @@
                         {% if route.action == "view" %}
                         <h1 class="title">$post.title</h1>
                         {% else %}
-                        <h2 class="title"><a href="$post.url" rel="bookmark" title="${ "Permanent Link to" | translate } &quot;$post.title&quot;">$post.title</a></h2>
+                        <h2 class="title"><a href="$post.url" rel="bookmark" title="${ "Permanent Link to" | translate } &quot;${ post.title | escape }&quot;">$post.title</a></h2>
                         {% endif %}
 {% endif %}
                         <p class="download"><a href="${ post.link | escape }">${ post.filename | escape }</a>{% if post.filesize %} <span class="sub">(${ post.filesize | filesizeformat })</span>{% endif %}</p>
