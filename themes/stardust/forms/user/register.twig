@@ -8,16 +8,16 @@
             <input type="text" name="login" value="${ POST.login | escape }" id="login" autocomplete="username" />
         </p>
         <p>
+            <label for="email">${ "E-Mail" | translate }</label>
+            <input type="email" name="email" value="${ POST.email | escape }" id="email" autocomplete="email" />
+        </p>
+        <p>
             <label for="password1">${ "Password" | translate }</label>
             <input type="password" name="password1" value="" id="password1" autocomplete="new-password" />
         </p>
         <p>
             <label for="password2">${ "Password" | translate } <span class="sub">${ "(again)" | translate }</span></label>
             <input type="password" name="password2" value="" id="password2" autocomplete="new-password" />
-        </p>
-        <p>
-            <label for="email">${ "E-Mail" | translate }</label>
-            <input type="email" name="email" value="${ POST.email | escape }" id="email" autocomplete="email" />
         </p>
 ${ trigger.call("user_register") }
 

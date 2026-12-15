@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:15+0000\n"
+"POT-Creation-Date: 2026-12-15 03:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -270,7 +270,7 @@ msgid "Full Name"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:11
-#: themes/stardust/forms/user/register.twig:19
+#: themes/stardust/forms/user/register.twig:11
 msgid "E-Mail"
 msgstr ""
 
@@ -296,8 +296,8 @@ msgid "Username or e-mail address"
 msgstr ""
 
 #: themes/stardust/forms/user/login.twig:11
-#: themes/stardust/forms/user/register.twig:11
 #: themes/stardust/forms/user/register.twig:15
+#: themes/stardust/forms/user/register.twig:19
 msgid "Password"
 msgstr ""
 
@@ -317,7 +317,7 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
-#: themes/stardust/forms/user/register.twig:15
+#: themes/stardust/forms/user/register.twig:19
 msgid "(again)"
 msgstr ""
 
