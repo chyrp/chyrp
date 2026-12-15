@@ -12,6 +12,8 @@
 - Setting or changing a password, adding or editing a user without a
   name, bio or avatar, and database queries with an empty value no longer
   raise deprecation notices on PHP 8.1 and later (#497).
+- XML-RPC responses and the pingbacks Chyrp sends no longer raise
+  deprecation notices on PHP 8.2 and later (#499).
 
 ## 2.10.0 — 2026-12-15
 
