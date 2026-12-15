@@ -563,6 +563,7 @@ body > footer a.atom:hover { background: #eea64a; }
 #debug pre { color: #333; background: #fff; white-space: pre-wrap; }
 
 @media (width <= 760px) {
+    .post.quote blockquote { font-size: 1.5em; }
     body > header .site_title { font-size: 2rem; }
     body > header .site_description { font-size: 1.5rem; }
     aside#sidebar { margin-top: 2.5rem; }
