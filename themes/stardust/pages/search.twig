@@ -8,7 +8,7 @@
                     {% else %}
                     <h1>${ "No Results" | translate }</h1>
                     {% endif %}
-                    <form class="search_again" action="$site.url" method="get" accept-charset="utf-8">
+                    <form class="search_box phone_only" action="$site.url" method="get" accept-charset="utf-8">
                         <input type="hidden" name="action" value="search" />
                         <input type="search" name="query" aria-label="${ "Search" | translate }" value="${ search | escape }" />
                     </form>

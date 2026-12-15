@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:01+0000\n"
+"POT-Creation-Date: 2026-12-15 03:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -88,6 +88,7 @@ msgid "Tags"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:5
+#: themes/stardust/pages/404.twig:8
 #: themes/stardust/pages/search.twig:5
 #: themes/stardust/pages/search.twig:13
 msgid "Search"
@@ -329,6 +330,7 @@ msgid "(click to hide)"
 msgstr ""
 
 #: themes/stardust/javascripts/theme.js.php:53
+#: themes/stardust/pages/404.twig:8
 msgid "Search..."
 msgstr ""
 
@@ -403,6 +405,10 @@ msgstr ""
 
 #: themes/stardust/pages/404.twig:5
 msgid "Sorry, but you are looking for something that isn't here."
+msgstr ""
+
+#: themes/stardust/pages/404.twig:10
+msgid "&larr; Back to the front page"
 msgstr ""
 
 #: themes/stardust/pages/archive.twig:6
