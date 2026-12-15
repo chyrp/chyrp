@@ -26,7 +26,7 @@ final class PublicPagesTest extends TestCase {
     }
 
     public function testSearchWithoutResults(): void {
-        $this->page($this->guest(), '/?action=search&query='.urlencode(self::marker('nothing')));
+        $this->searchPage($this->guest(), self::marker('nothing'));
     }
 
     public function testLoginPage(): void {
@@ -126,7 +126,7 @@ final class PublicPagesTest extends TestCase {
             $this->assertStringNotContainsString('<b>chyrp-test', $body, "$path added markup to the page.");
         }
 
-        $body = $this->guest()->get('/?action=search&query='.rawurlencode('x" data-chyrp-test="1'))->body;
+        $body = $this->searchPage($this->guest(), 'x" data-chyrp-test="1')->body;
         $this->assertStringContainsString('<link rel=', $body);
         $this->assertStringNotContainsString('" data-chyrp-test="1', $body, 'The search query added an attribute to the feed link.');
     }

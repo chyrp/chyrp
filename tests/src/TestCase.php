@@ -2,6 +2,8 @@
 
 namespace Chyrp\Tests;
 
+use PHPUnit\Framework\Attributes\After;
+
 /**
  * Base class for HTTP tests against a running Chyrp install (see phpunit.xml).
  * Everything a test creates is named with a unique marker and deleted afterwards.
@@ -12,6 +14,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 
     /** @var array<int, array{string, int}> [type, id] of everything created, for cleanup. */
     private static array $created = [];
+
+    /** @var string[] Names of the files in uploads/ to delete after the test. */
+    private array $uploads = [];
 
     protected static function baseUrl(): string {
         return rtrim((string) getenv('CHYRP_TEST_URL'), '/');
@@ -72,6 +77,16 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         return $response;
     }
 
+    /** Searches the site, following the redirect to the search's own address when clean URLs are on. */
+    protected function searchPage(Client $client, string $query): Response {
+        $response = $client->get('/?action=search&query='.rawurlencode($query));
+        if (str_contains((string) $response->header('location'), '/search/'))
+            $response = $client->follow($response);
+
+        $this->assertCleanResponse($response);
+        return $response;
+    }
+
     protected function assertCleanResponse(Response $response, int $status = 200): void {
         $this->assertSame($status, $response->status, "Unexpected HTTP status for {$response->url}");
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
@@ -97,7 +112,25 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $this->assertSame(200, $response->status);
         $parsed = @simplexml_load_string($response->body);
         $this->assertNotFalse($parsed, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
+        foreach ($parsed->xpath("//member[name='url']/value/string") as $url)
+            $this->deleteUploadAfterwards(basename((string) $url));
         return $parsed;
+    }
+
+    protected function deleteUploadAfterwards(string $name): void {
+        $this->uploads[] = $name;
+    }
+
+    /** Chyrp deletes an avatar's file with its user, so each file is made the avatar of a user who is then deleted. */
+    #[After]
+    protected function deleteUploads(): void {
+        $uploads = $this->uploads;
+        $this->uploads = [];
+
+        $users = array_map(fn($name) => $this->importUserWithAvatar('chyrptest'.bin2hex(random_bytes(4)), $name), $uploads);
+        array_map($this->deleteUser(...), $users);
+        foreach ($uploads as $name)
+            $this->page($this->guest(), "/uploads/$name", 404);
     }
 
     /**
@@ -180,6 +213,19 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
                    $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
         return $this->remember('user', (int) $m[1]);
+    }
+
+    /** Imports a user whose avatar is a file that's already in uploads/, and returns the user's id. */
+    protected function importUserWithAvatar(string $login, string $avatar): int {
+        $yaml = "---\n$login:\n  password: x\n  email: $login@example.test\n  full_name: Imported\n  bio: \"\"\n  website: \"\"\n".
+                "  avatar: $avatar\n  approved: 1\n  joined_at: 2015-03-04 05:06:07\n  group: Friend\n";
+        $this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '', 'users_file' => new \CURLStringFile($yaml, 'users.yaml', 'text/yaml'),
+        ]);
+        preg_match('~<tr id="user_(\d+)"[^>]*>(?:(?!</tr>).)*\('.$login.'\)~s',
+                   $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
+        $this->assertNotEmpty($row, "The imported user isn't in Manage Users.");
+        return $this->remember('user', (int) $row[1]);
     }
 
     protected function deleteUser(int $id): void {

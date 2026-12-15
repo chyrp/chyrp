@@ -4,11 +4,26 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\TestCase;
 
-/** Every way of tagging a post removes HTML from the tag's name, and pages show names escaped. */
+/**
+ * Every way of tagging a post removes HTML from the tag's name, and pages show names escaped.
+ * The Tags module is enabled for the test if it isn't.
+ */
 final class TagNamesTest extends TestCase {
+    private bool $enabled_here = false;
+
     protected function setUp(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
-            $this->markTestSkipped("The Tags module isn't enabled.");
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=tags&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Tags module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=tags&hash='.$this->hash())->status,
+                              "The Tags module couldn't be disabled again.");
     }
 
     private function storedTags(int $post): string {
@@ -62,6 +77,39 @@ final class TagNamesTest extends TestCase {
             $this->assertStringContainsString("a%22b$token", $body, "The tag's link is missing from $path.");
             $this->assertStringNotContainsString("a\"b$token", $body, "$path prints a tag's slug without encoding it.");
         }
+        $this->deletePost($id);
+    }
+
+    public function testNamesWithYamlCharactersAreKept(): void {
+        $token = bin2hex(random_bytes(4));
+        foreach (["\"$token\"", "'$token'", "a: $token", "$token:", "#$token", "- $token", "it's: '$token'"] as $name) {
+            $id = $this->createPost(self::marker('tag yaml'), 'A post to tag.', 'public', ['tags' => $name]);
+            $this->assertSame($name, $this->storedTags($id));
+            $this->deletePost($id);
+        }
+    }
+
+    public function testStoredTextIsNotReadAsAFile(): void {
+        $id = $this->createPost(self::marker('tag path'), 'A post to tag.', 'public', ['option[tags]' => 'modules/tags/info.yaml']);
+        $body = $this->page($this->guest(), '/')->body;
+        $this->deletePost($id);
+        $this->assertStringNotContainsString('Tagginator', $body);
+    }
+
+    public function testUnreadableTagsCountAsNone(): void {
+        foreach (["a: b\n\tc: d", 'a: b #'.str_repeat('c', 65536)] as $value) {
+            $id = $this->createPost(self::marker('tag malformed'), 'A post to tag.', 'public', ['option[tags]' => $value]);
+            $this->assertSame('', $this->storedTags($id));
+            $this->page($this->guest(), '/');
+            $this->page($this->guest(), '/?action=tags');
+            $this->deletePost($id);
+        }
+    }
+
+    public function testLineBreaksInNamesBecomeSpaces(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('tag break'), 'A post to tag.', 'public', ['tags' => "two\r\nlines\t$token"]);
+        $this->assertSame("two lines $token", $this->storedTags($id));
         $this->deletePost($id);
     }
 }

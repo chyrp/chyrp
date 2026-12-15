@@ -339,6 +339,9 @@
                 $sql->delete('sessions', $sessions);
             }
 
+            if ((string) $old->avatar !== $new_values['avatar'])
+                self::delete_avatar($old->avatar);
+
             $trigger->call("update_user", $this, $old);
         }
 
@@ -377,13 +380,40 @@
 
         /**
          * Function: delete
-         * Deletes a given user. Calls the @delete_user@ trigger and passes the <User> as an argument.
+         * Deletes a given user and their avatar's file. Calls the @delete_user@ trigger and passes the <User> as an argument.
          *
          * Parameters:
          *     $id - The user to delete.
          */
         static function delete($id) {
+            $user = new self($id);
+            $avatar = $user->no_results ? '' : $user->avatar ;
+
             parent::destroy(self::class, $id);
+
+            self::delete_avatar($avatar);
+        }
+
+        /**
+         * Function: delete_avatar
+         * Deletes an avatar's file, unless a user, post or page still uses it.
+         *
+         * Parameters:
+         *     $name - The file's name in the uploads directory.
+         */
+        private static function delete_avatar($name) {
+            if (!is_upload_name($name) or !is_file(uploaded($name, false)))
+                return;
+
+            $sql = SQL::current();
+            $mentions = array('%'.$name.'%', '%'.rawurlencode($name).'%');
+
+            if ($sql->count('users', array('avatar' => $name)) or
+                $sql->count('post_attributes', array('value like' => $mentions)) or
+                $sql->count('pages', array('body like' => $mentions)))
+                return;
+
+            @unlink(uploaded($name, false));
         }
 
         /**

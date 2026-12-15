@@ -74,7 +74,7 @@ jobs:
           fi
 
       - name: Unit tests
-        run: composer test -- --testsuite unit
+        run: composer test -- --testsuite unit --display-skipped
 
   http-tests:
     name: ${{ matrix.name }}
@@ -182,7 +182,7 @@ jobs:
           done
 
       - name: HTTP tests
-        run: composer test -- --testsuite http
+        run: composer test -- --testsuite http --display-skipped
 
       - name: Web server log
         if: failure()

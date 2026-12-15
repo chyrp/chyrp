@@ -93,8 +93,7 @@
             if (empty($_POST['tags'])) return;
 
             $tags = explode(",", $_POST['tags']); # Split at the comma
-            $tags = array_map("trim", $tags); # Remove whitespace
-            $tags = array_map("strip_tags", $tags); # Remove HTML
+            $tags = array_map(array($this, 'clean_name'), $tags); # Remove HTML and whitespace
             $tags = array_unique($tags); # Remove duplicates
             $tags = array_diff($tags, array("")); # Remove empties
             $tags_cleaned = array_map("sanitize", $tags);
@@ -116,8 +115,7 @@
             }
 
             $tags = explode(",", $_POST['tags']); # Split at the comma
-            $tags = array_map("trim", $tags); # Remove whitespace
-            $tags = array_map("strip_tags", $tags); # Remove HTML
+            $tags = array_map(array($this, 'clean_name'), $tags); # Remove HTML and whitespace
             $tags = array_unique($tags); # Remove duplicates
             $tags = array_diff($tags, array("")); # Remove empties
             $tags_cleaned = array_map("sanitize", $tags);
@@ -297,24 +295,27 @@
             if ($renamed === '')
                 redirect('/admin/?action=manage_tags');
 
+            $original = self::clean_name($_POST['original'] ?? '');
             $sql = SQL::current();
+            $found = false;
 
-            $tags = array();
-            $clean = array();
-            foreach($sql->select("post_attributes",
-                                 "*",
-                                 array("name" => "tags",
-                                       "value like" => "%\n".$_POST['original'].": \"%"))->fetchAll() as $tag) {
-                $tags = self::load_tags($tag['value']);
-                unset($tags[$_POST['original']]);
+            foreach ($sql->select('post_attributes', '*', array('name' => 'tags'))->fetchAll() as $row) {
+                $tags = self::load_tags($row['value']);
+                if (!isset($tags[$original]))
+                    continue;
 
+                unset($tags[$original]);
                 $tags[$renamed] = sanitize($renamed);
 
-                $sql->update("post_attributes",
-                             array("name" => "tags",
-                                   "post_id" => $tag["post_id"]),
-                             array("value" => YAML::dump($tags)));
+                $sql->update('post_attributes',
+                             array('name' => 'tags',
+                                   'post_id' => $row['post_id']),
+                             array('value' => YAML::dump($tags)));
+                $found = true;
             }
+
+            if (!$found)
+                Flash::warning(__('No posts have that tag.', 'tags'), '/admin/?action=manage_tags');
 
             Flash::notice(__("Tag renamed.", "tags"), "/admin/?action=manage_tags");
         }
@@ -491,7 +492,7 @@
             $tags = array();
             foreach ($item->category as $tag)
                 if (!empty($tag) and isset($tag->attributes()->domain) and (substr_count($tag->attributes()->domain, "tag") > 0) and isset($tag->attributes()->nicename))
-                    $tags[strip_tags(trim($tag))] = sanitize(strip_tags(trim($tag)));
+                    $tags[self::clean_name((string) $tag)] = sanitize(self::clean_name((string) $tag));
 
             if (!empty($tags))
                 SQL::current()->insert("post_attributes",
@@ -548,12 +549,21 @@
         }
 
         static function clean_name($name) {
-            return is_string($name) ? trim(strip_tags($name)) : '' ;
+            return is_string($name) ? trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', strip_tags($name))) : '' ;
         }
 
         static function load_tags($value) {
+            if (strlen((string) $value) > 65535)
+                return array();
+
+            try {
+                $loaded = (array) YAML::loadString($value);
+            } catch (Throwable $e) {
+                return array();
+            }
+
             $tags = array();
-            foreach ((array) YAML::load($value) as $name => $clean)
+            foreach ($loaded as $name => $clean)
                 if (is_scalar($clean) and ($name = self::clean_name((string) $name)) !== '')
                     $tags[$name] = (string) $clean;
 

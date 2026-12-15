@@ -7,9 +7,7 @@ use Chyrp\Tests\TestCase;
 /** Search terms of the form name:value filter only on real columns, and no search text becomes SQL. */
 final class SearchTest extends TestCase {
     private function search(string $query): string {
-        $response = $this->guest()->get('/?action=search&query='.rawurlencode($query));
-        $this->assertCleanResponse($response);
-        return $response->body;
+        return $this->searchPage($this->guest(), $query)->body;
     }
 
     public function testFieldNamesAreNotRunAsSql(): void {

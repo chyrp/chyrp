@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.11.1 — 2026-12-15
+
+### Security
+
+- Tags stored with a post are never taken for the path of a file. Before,
+  a user who may write posts could make Chyrp show values from files on
+  the server, such as its settings, as tags; and malformed tags could stop
+  every page that loads them
+  ([GHSA-9mcr-mrjj-vmjw](https://github.com/chyrp/chyrp/security/advisories/GHSA-9mcr-mrjj-vmjw)).
+
+### Fixes
+
+- Renaming a tag in Manage → Tags renames it on every post that has it.
+  Before, most tags kept their old name although the page said "Tag
+  renamed."; it now also says when no post has the tag (#521).
+- Tags such as `a: b`, `#1` or `- dash` are no longer lost when a post is
+  saved, and tags in quotes keep their quotes (#524).
+- The file of an avatar is deleted when the avatar is removed or replaced,
+  or when its user is deleted, unless another user, a post or a page still
+  uses it. Before, the image stayed available at its old address (#532).
+
 ## 2.11.0 — 2026-12-15
 
 ### Security

@@ -65,7 +65,7 @@ final class UsernameCaseTest extends TestCase {
         $id = $this->createPost($title, "A post to find by its author, $token.");
         try {
             foreach ([self::otherCase((string) getenv('CHYRP_TEST_LOGIN')), 'me'] as $author) {
-                $response = $this->admin()->get('/?action=search&query='.rawurlencode("$title author:$author"));
+                $response = $this->searchPage($this->admin(), "$title author:$author");
                 $this->assertStringContainsString($token, $response->body, "The search \"author:$author\" missed the post.");
             }
         } finally {

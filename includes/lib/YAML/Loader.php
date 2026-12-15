@@ -104,6 +104,12 @@ class Horde_Yaml_Loader
     protected $_lineNumber = 0;
 
     /**
+     * How deep the inline value being parsed is nested.
+     * @var integer
+     */
+    protected $_depth = 0;
+
+    /**
      * Create a new YAML parser.
      */
     public function __construct()
@@ -264,6 +270,10 @@ class Horde_Yaml_Loader
                 $this->_chomp();
             }
 
+            if (!isset($this->_indentSort[$node->indent])) {
+                throw new Horde_Yaml_Exception("Line {$this->_lineNumber} has an indent no earlier line has.");
+            }
+
             // We don't know the parent of the node so we have to
             // find it
             foreach (array_reverse(array_keys($this->_indentSort[$node->indent])) as $key) {
@@ -367,7 +377,11 @@ class Horde_Yaml_Loader
         $array = array();
 
         $line = trim($line);
-        if (preg_match('/^- (.*):$/', $line)) {
+        if (preg_match("/^'((?:[^']|'')+)'\s*:(?=\s|$)/", $line, $matches)) {
+            // It's a single-quoted key, as the dumper writes them
+            $key = str_replace("''", "'", $matches[1]);
+            $array[$key] = $this->_toType(trim(substr($line, strlen($matches[0]))));
+        } elseif (preg_match('/^- (.*):$/', $line)) {
             // It's a mapped sequence
             $key = trim(substr(substr($line, 1), 0, -1));
             $array[$key] = '';
@@ -415,10 +429,8 @@ class Horde_Yaml_Loader
      */
     protected function _toType($value)
     {
-        // Check for PHP specials
-        self::_unserialize($value);
-        if (!is_scalar($value)) {
-            return $value;
+        if (++$this->_depth > 100) {
+            throw new Horde_Yaml_Exception("Line {$this->_lineNumber} is nested too deeply.");
         }
 
         // Used in a lot of cases.
@@ -447,11 +459,9 @@ class Horde_Yaml_Loader
         } elseif (strpos($value, ': ') !== false &&
                   !preg_match('/^{(.+)/', $value)) {
             // inline mapping
-            $array = explode(': ', $value);
+            $array = explode(': ', $value, 2);
             $key = trim($array[0]);
-            array_shift($array);
-            $value = trim(implode(': ', $array));
-            $value = $this->_toType($value);
+            $value = $this->_toType(trim($array[1]));
             $value = array($key => $value);
         } elseif (preg_match("/{(.+)}$/", $value, $matches)) {
             // Inline Mapping
@@ -491,75 +501,9 @@ class Horde_Yaml_Loader
             $value = trim($value);
         }
 
+        --$this->_depth;
+
         return $value;
-    }
-
-    /**
-     * Handles PHP serialized data.
-     *
-     * @param string &$data Data to check for serialized PHP types.
-     *
-     * @throws Horde_Yaml_Exception
-     * @throws ReflectionException
-     */
-    protected function _unserialize(&$data)
-    {
-        if (substr($data, 0, 5) != '!php/') {
-            return;
-        }
-
-        $first_space = strpos($data, ' ');
-        $type = substr($data, 5, $first_space - 5);
-        $class = null;
-        if (strpos($type, '::') !== false) {
-            list($type, $class) = explode('::', $type);
-
-            if (!in_array($class, Horde_Yaml::$allowedClasses)) {
-                throw new Horde_Yaml_Exception("$class is not in the list of allowed classes");
-            }
-        }
-
-        switch ($type) {
-        case 'object':
-            if (!class_exists($class)) {
-                throw new Horde_Yaml_Exception("$class is not defined");
-            }
-
-            $reflector = new ReflectionClass($class);
-            if (!$reflector->implementsInterface('Serializable')) {
-                throw new Horde_Yaml_Exception("$class does not implement Serializable");
-            }
-
-            $class_data = trim(substr($data, $first_space + 1));
-            $serialized = 'C:' . strlen($class) . ':"' . $class . '":' . strlen($class_data) . ':{' . $class_data . '}';
-            $data = unserialize($serialized);
-            break;
-
-        case 'array':
-        case 'hash':
-            $array_data = substr($data, $first_space + 1);
-            $array_data = Horde_Yaml::load('a: ' . $array_data);
-
-            if (is_null($class)) {
-                $data = $array_data['a'];
-                break;
-            }
-            if (!class_exists($class)) {
-                throw new Horde_Yaml_Exception("$class is not defined");
-            }
-
-            $array = new $class;
-            if (!$array instanceof ArrayAccess) {
-                throw new Horde_Yaml_Exception("$class does not implement ArrayAccess");
-            }
-
-            foreach ($array_data['a'] as $key => $val) {
-                $array[$key] = $val;
-            }
-
-            $data = $array;
-            break;
-        }
     }
 
     /**
@@ -794,22 +738,6 @@ class Horde_Yaml_Loader
                 $children = $this->_gatherChildren($node->id);
                 $node->data = array();
                 $node->data[] = $children;
-            }
-        } else {
-            // The node is a single string. See if we need to unserialize it.
-            if (is_array($node->data)) {
-                $key = key($node->data);
-                $key = empty($key) ? 0 : $key;
-
-                if (!isset($node->data[$key]) ||
-                    is_array($node->data[$key]) ||
-                    is_object($node->data[$key])) {
-                    return;
-                }
-
-                self::_unserialize($node->data[$key]);
-            } elseif (is_string($node->data)) {
-                self::_unserialize($node->data);
             }
         }
     }
