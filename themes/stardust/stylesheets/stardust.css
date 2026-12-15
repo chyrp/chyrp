@@ -32,6 +32,9 @@
     --edit-hover: #6b8f2f;
     --delete-hover: #b23c24;
     --field-bg: #fff;
+    --input-bg: #f9f9f9;
+    --input-edge: #ccc;
+    --input-edge-light: #eee;
     --chat-them: #2d3879;
     --chat-me: #ab2f26;
     --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -71,6 +74,9 @@
         --edit-hover: #b5d982;
         --delete-hover: #f28b73;
         --field-bg: #2b2b2b;
+        --input-bg: #2b2b2b;
+        --input-edge: #151515;
+        --input-edge-light: #3a3a3a;
         --chat-them: #9fb0f0;
         --chat-me: #f0968c;
     }
@@ -120,6 +126,9 @@
     --edit-hover: #b5d982;
     --delete-hover: #f28b73;
     --field-bg: #2b2b2b;
+    --input-bg: #2b2b2b;
+    --input-edge: #151515;
+    --input-edge-light: #3a3a3a;
     --chat-them: #9fb0f0;
     --chat-me: #f0968c;
 }
@@ -400,6 +409,14 @@ ol.comments li cite a, ol.comments li cite a:visited { color: #bbb; }
 ol.comments li cite a:hover { color: #fff; text-decoration: none; }
 ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
 ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #777; }
+input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--input-edge);
+    border-right-color: var(--input-edge-light);
+    border-bottom-color: var(--input-edge-light);
+    font-family: var(--mono-font);
+}
+:is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea):focus-visible { outline: 2px solid var(--plum); outline-offset: 0; }
 #add_comment { margin-top: 2rem; }
 #add_comment label { margin-bottom: .2em; font-size: 1.15em; }
 #add_comment input[type="text"] { width: 100%; max-width: 24em; margin: 0; }
