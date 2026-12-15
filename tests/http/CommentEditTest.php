@@ -2,10 +2,12 @@
 
 namespace Chyrp\Tests\Http;
 
+use Chyrp\Tests\Response;
 use Chyrp\Tests\TestCase;
 
 /**
- * Editing a comment saves it and keeps its author's notification setting.
+ * Editing a comment saves it and keeps its author's notification setting, and
+ * comments added without parent_id or updated without status raise no warning.
  * The Comments module is enabled for the test if it isn't.
  */
 final class CommentEditTest extends TestCase {
@@ -62,5 +64,69 @@ final class CommentEditTest extends TestCase {
             $this->deleteUser($user);
             $this->deleteGroup($group);
         }
+    }
+
+    public function testFieldsLeftOutRaiseNoWarning(): void {
+        $settings = $this->page($this->admin(), '/admin/?action=comment_settings');
+        $nested = (bool) preg_match('~name="allow_nested_comments" checked~', $settings->body);
+        $id = $this->createPost(self::marker('comment fields'), 'A post with a reply.');
+        try {
+            if (!$nested)
+                $this->nestComments($settings, true);
+
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'A comment without parent_id.', 'author' => 'Chyrp test',
+                'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+            ]);
+            $this->assertSame([], $response->phpErrors(), 'Adding a comment without parent_id raised an error.');
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The comment wasn't added: ".substr($response->body, 0, 200));
+            $parent = $m[1];
+
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'A reply.', 'author' => 'Chyrp test', 'email' => 'chyrp-test@example.test',
+                'url' => '', 'parent_id' => $parent, 'ajax' => 'true',
+            ]);
+            $this->assertCleanResponse($response);
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The reply wasn't added: ".substr($response->body, 0, 200));
+            $reply = $m[1];
+            $post = $this->admin()->follow($this->admin()->get("/?action=id&id=$id"));
+            $this->assertCleanResponse($post);
+            $post = $post->body;
+            $this->assertMatchesRegularExpression("~<li id=\"comment_$reply\" class=\"reply\"~", $post, "The reply wasn't stored as a reply.");
+            $this->assertDoesNotMatchRegularExpression("~<li id=\"comment_$parent\" class=\"reply\"~", $post, 'The comment without parent_id was stored as a reply.');
+
+            $fields = ['id' => $parent, 'hash' => $this->hash(), 'body' => 'Edited without status.', 'author' => 'Chyrp test',
+                       'author_url' => '', 'author_email' => 'chyrp-test@example.test', 'created_at' => '2026-12-01 12:00:00'];
+            $response = $this->admin()->post('/admin/?action=update_comment', $fields);
+            $this->assertSame([], $response->phpErrors(), 'Updating a comment without status raised an error.');
+            $this->assertSame(302, $response->status, 'Updating a comment without status failed.');
+            $this->assertStringContainsString('action=manage_comments', (string) $response->header('Location'));
+            $form = $this->page($this->admin(), "/admin/?action=edit_comment&id=$parent")->body;
+            $this->assertStringContainsString('Edited without status.', $form);
+            $this->assertMatchesRegularExpression('~<option value="approved" selected~', $form, 'Updating a comment without status changed its status.');
+
+            $response = $this->admin()->post('/admin/?action=update_comment', ['status' => 'spam'] + $fields);
+            $this->assertSame([], $response->phpErrors());
+            $this->assertSame(302, $response->status, 'Marking the comment as spam failed.');
+            $this->assertStringContainsString('action=manage_spam', (string) $response->header('Location'));
+        } finally {
+            if (!$nested)
+                $this->nestComments($this->page($this->admin(), '/admin/?action=comment_settings'), false);
+            $this->deletePost($id);
+        }
+    }
+
+    private function nestComments(Response $settings, bool $on): void {
+        preg_match('~<option value="([a-z]+)" selected~', $settings->body, $status);
+        $fields = ['hash' => $this->hash()];
+        foreach (['akismet_api_key', 'allowed_comment_html', 'comments_per_page', 'auto_reload_comments'] as $name)
+            $fields[$name] = (string) $settings->inputValue($name);
+        $fields['default_comment_status'] = $status[1];
+        if (preg_match('~name="enable_reload_comments" checked~', $settings->body))
+            $fields['enable_reload_comments'] = 'on';
+        if ($on)
+            $fields['allow_nested_comments'] = 'on';
+
+        $this->assertSame(302, $this->admin()->post('/admin/?action=comment_settings', $fields)->status, "The comment settings weren't saved.");
     }
 }
