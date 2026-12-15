@@ -67,7 +67,7 @@ Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
 * **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
-* **Theme:** Stardust.
+* **Theme:** Stardust+.
 
 ## Feathers
 

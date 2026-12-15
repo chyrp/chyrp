@@ -70,7 +70,7 @@ MD),
                                     'order' => 2,
                                     'show_in_list' => false,
                                     'body' => <<<'MD'
-This site runs on [Chyrp](https://github.com/chyrp/chyrp), with the Stardust theme. Posts are written in Markdown.
+This site runs on [Chyrp](https://github.com/chyrp/chyrp), with the Stardust+ theme. Posts are written in Markdown.
 
 The photographs are Teo's unless a caption says otherwise. The sound recordings were made on a small handheld recorder wrapped in a sock, which is the only windshield that has ever worked on the quay.
 MD),
