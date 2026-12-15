@@ -32,6 +32,8 @@
 - A permalink to a post ID that doesn't exist, or that the visitor can't
   see (`/?action=id&id=…`), shows the 404 page instead of redirecting to
   `//` with two PHP warnings (#490).
+- An ID that isn't a number, as in `/?action=id&id=abc`, finds nothing
+  instead of the newest post, page, comment, user or group (#505).
 - Adding a comment from a form without a `parent_id` field, and updating
   a comment without a `status` field, no longer raise PHP warnings
   (#491).

@@ -212,7 +212,7 @@
                 $options["where"]["id"] = $id;
             elseif (is_array($id) and self::plain_conditions($id, $model::$lookup))
                 $options["where"] = array_merge($options["where"], $id);
-            elseif (is_array($id))
+            elseif (isset($id))
                 $options['where']['id'] = 0;
 
             $trigger = Trigger::current();
