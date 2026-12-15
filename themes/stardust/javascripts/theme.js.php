@@ -53,6 +53,27 @@ $(function(){
             placeholder: "<?php echo __("Search...", "theme"); ?>"
         });
 
+    $(document).on("click", ".comment_reply_link", function(){
+        var body = $("#add_comment textarea[name=body]"),
+            note = $("#add_comment p.replying");
+
+        if (!note.length)
+            note = $("<p class=\"replying\"></p>").insertBefore(body.closest("p"));
+
+        note.empty().append(
+            document.createTextNode("<?php echo __('Replying to', 'theme'); ?> "),
+            $("<strong></strong>").text($(this).closest("li").find("cite strong").first().text()),
+            " ",
+            $("<a href=\"#\" class=\"cancel\"></a>").text("<?php echo __('Cancel', 'theme'); ?>").click(function(){
+                $("#parent_id").val(0);
+                note.remove();
+                return false;
+            })
+        );
+
+        body[0].focus({ preventScroll: true });
+    });
+
     function debug_room() {
         $("body").css("padding-bottom", $("#debug").outerHeight() || "");
     }

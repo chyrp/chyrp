@@ -393,7 +393,7 @@ ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color
 #add_comment button:enabled:hover, .inline_edit button:enabled:hover, .inline_edit input[type="submit"]:enabled:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
 textarea.wide { width: 100%; }
 label { color: var(--text-light); font: bold 1.4em var(--serif); }
-span.who, span.waiting {
+span.who, span.waiting, p.replying {
     display: block;
     margin: 0 0 1em;
     padding: 4px 6px;
@@ -402,6 +402,7 @@ span.who, span.waiting {
 }
 a.logout { float: right; color: #5b7c99; font-weight: bold; }
 a.cancel { color: #e35533; font-weight: bold; }
+p.replying a.cancel { float: right; }
 
 /* Footer */
 body > footer {

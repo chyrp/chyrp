@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 01:26+0000\n"
+"POT-Creation-Date: 2026-12-15 02:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -21,26 +21,26 @@ msgstr ""
 msgid "Your comment is awaiting moderation."
 msgstr ""
 
-#: themes/stardust/content/comment.twig:9
-#: themes/stardust/content/post.twig:36
-msgid "Delete"
-msgstr ""
-
-#: themes/stardust/content/comment.twig:10
-msgid "Edit"
-msgstr ""
-
 #: themes/stardust/content/comment.twig:11
-msgid "Reply"
-msgstr ""
-
-#: themes/stardust/content/comment.twig:13
 msgid "%B %d, %Y, at %I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:13
+#: themes/stardust/content/comment.twig:11
 #, php-format
 msgid "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>"
+msgstr ""
+
+#: themes/stardust/content/comment.twig:14
+msgid "Reply"
+msgstr ""
+
+#: themes/stardust/content/comment.twig:15
+msgid "Edit"
+msgstr ""
+
+#: themes/stardust/content/comment.twig:16
+#: themes/stardust/content/post.twig:36
+msgid "Delete"
 msgstr ""
 
 #: themes/stardust/content/post.twig:2
@@ -238,6 +238,7 @@ msgid "or"
 msgstr ""
 
 #: themes/stardust/forms/post/edit.twig:100
+#: themes/stardust/javascripts/theme.js.php:67
 msgid "Cancel"
 msgstr ""
 
@@ -314,6 +315,10 @@ msgstr ""
 
 #: themes/stardust/javascripts/theme.js.php:53
 msgid "Search..."
+msgstr ""
+
+#: themes/stardust/javascripts/theme.js.php:64
+msgid "Replying to"
 msgstr ""
 
 #: themes/stardust/layouts/default.twig:30
