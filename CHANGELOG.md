@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- The XML-RPC library no longer raises two deprecation notices on
+  PHP 8.5 and later each time it's loaded (#495).
+
 ## 2.10.0 — 2026-12-15
 
 ### Fixes
