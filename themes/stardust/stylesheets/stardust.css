@@ -253,8 +253,10 @@ aside#sidebar {
     border: 0;
 }
 #sidebar h1 { margin: 1.4em 0 .4em; color: var(--plum); font-size: 1.4rem; }
-#sidebar ul { margin: 0; padding-inline-start: 1.2rem; }
-#sidebar li { margin: .3em 0; color: var(--text-light); }
+#sidebar ul { margin: 0; padding: 0; list-style: none; }
+#sidebar li { position: relative; margin: .3em 0; padding-inline-start: 1em; color: var(--text-light); }
+#sidebar li::before { content: "\2022"; position: absolute; inset-inline-start: 0; }
+#sidebar ul ul li::before { content: "\25E6"; }
 #sidebar a, #sidebar a:visited { margin-inline-start: -.2rem; padding: .1rem .2rem; color: var(--text); text-decoration: none; }
 #sidebar a:hover { background: #111; color: #ddd; }
 
