@@ -56,7 +56,7 @@ final class PublicPagesTest extends TestCase {
     }
 
     public function testMissingPostIdIs404(): void {
-        foreach (['id=999999999', 'id[0]=1', ''] as $query) {
+        foreach (['id=999999999', 'id[0]=1', 'id=abc', 'id=1abc', 'id=', ''] as $query) {
             $response = $this->guest()->get('/?action=id&'.$query);
             $this->assertCleanResponse($response, 404);
             $this->assertStringContainsString('</html>', $response->body, "The permalink $query didn't show the 404 page.");
@@ -72,6 +72,10 @@ final class PublicPagesTest extends TestCase {
             $post = $this->guest()->follow($response);
             $this->assertCleanResponse($post);
             $this->assertStringContainsString(self::token($title), $post->body, "The permalink didn't lead to the post.");
+
+            $this->assertSame(1, preg_match('~chyrp-test-[a-z0-9-]+~', (string) $response->header('location'), $slug));
+            $by_slug = $this->guest()->get('/?action=id&id[url]='.$slug[0]);
+            $this->assertSame($response->header('location'), $by_slug->header('location'), "Looking the post up by its slug didn't find it.");
         } finally {
             $this->deletePost($id);
         }

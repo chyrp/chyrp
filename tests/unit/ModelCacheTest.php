@@ -9,9 +9,10 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Model::grab() on an in-memory SQLite database: a model loaded once isn't
  * served from the cache to a load with other conditions, and an array ID
- * only looks a model up by its own lookup column. Each test runs in its own
- * process with the Attachments stand-ins (attachment_stubs.php) and a Gadget
- * model (gadget_stub.php).
+ * only looks a model up by its own lookup column, and an ID that isn't a
+ * number finds nothing. Each test runs in its own process with the
+ * Attachments stand-ins (attachment_stubs.php) and a Gadget model
+ * (gadget_stub.php).
  */
 #[RunTestsInSeparateProcesses]
 #[RequiresPhpExtension('pdo_sqlite')]
@@ -59,5 +60,16 @@ final class ModelCacheTest extends UnitTestCase {
         foreach ([['status' => 'draft'], ['id' => 1], [0 => '1=1'], ['name' => ['Sprocket']], ['name' => ':name'],
                   ['name' => 'Sprocket', 'status' => 'draft'], ["name\n" => 'Sprocket']] as $id)
             $this->assertTrue((new \Gadget($id))->no_results, 'The array ID '.json_encode($id).' found a gadget.');
+    }
+
+    public function testIdsThatArentNumbersFindNothing(): void {
+        foreach (['abc', '1abc', '', ':id', false, true] as $id)
+            $this->assertTrue((new \Gadget($id))->no_results, 'The ID '.json_encode($id).' found a gadget.');
+
+        foreach ([1, '1'] as $id)
+            $this->assertSame('Sprocket', (new \Gadget($id))->name);
+
+        $this->assertSame('Sprocket', (new \Gadget(null, ['where' => ['status' => 'draft']]))->name);
+        $this->assertSame('Sprocket', (new \Gadget(null, ['where' => ['id' => 1]]))->name);
     }
 }
