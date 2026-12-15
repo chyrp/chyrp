@@ -185,6 +185,13 @@ Contributions are welcome: fork the repository, make your changes on a branch fr
 
 Open work is tracked on the public [Chyrp 2.x project board](https://github.com/orgs/chyrp/projects/1). Issues in **Ready** have acceptance criteria and are good to pick up. Report security problems privately; see [SECURITY.md](SECURITY.md).
 
+Credits
+=======
+
+Chyrp was founded by Alex Suraci and is maintained by the Chyrp Team; see [AUTHORS](AUTHORS).
+
+The Stardust theme was designed by Aaron MacDonald in 2008. The version bundled with Chyrp keeps his design, rebuilt on [Simple.css](https://simplecss.org) by Kev Quirk (MIT license).
+
 License
 =======
 
