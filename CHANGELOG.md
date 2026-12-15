@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Settings → Like works again on PHP 8. The page stopped with an error
+  before its Update button, so the Likes module's settings couldn't be
+  changed (#536).
+
 ## 2.11.1 — 2026-12-15
 
 ### Security

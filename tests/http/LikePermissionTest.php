@@ -5,7 +5,7 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /**
- * Liking needs the Like Posts permission and a post the visitor can see.
+ * Liking needs the Like Posts permission and a post the visitor can see, and the settings page keeps what's saved.
  * The Likes module is enabled for the test if it isn't.
  */
 final class LikePermissionTest extends TestCase {
@@ -74,5 +74,51 @@ final class LikePermissionTest extends TestCase {
         $this->deleteGroup($group);
         $this->deletePost($public);
         $this->deletePost($private);
+    }
+
+    private function settings(): array {
+        $body = $this->page($this->admin(), '/admin/?action=like_settings')->body;
+        $this->assertStringContainsString('<button type="submit"', $body, 'The settings form is cut short.');
+
+        $form = new \DOMDocument();
+        @$form->loadHTML('<?xml encoding="utf-8">'.$body);
+        $xpath = new \DOMXPath($form);
+        $fields = ['likeImage' => $xpath->evaluate('string(//select[@name="likeImage"]/option[@selected]/@value)')];
+        foreach ($xpath->query('//input[@type="checkbox"][@checked]') as $input)
+            $fields[$input->getAttribute('name')] = 'on';
+        foreach ($xpath->query('//input[starts-with(@name, "likeText-")]') as $input)
+            $fields[$input->getAttribute('name')] = $input->getAttribute('value');
+
+        $images = [];
+        foreach ($xpath->query('//select[@name="likeImage"]/option') as $option)
+            $images[$option->textContent] = $option->getAttribute('value');
+
+        return [$fields, $images];
+    }
+
+    private function saveSettings(array $fields): void {
+        $this->assertSame(302, $this->admin()->post('/admin/?action=like_settings', $fields + ['hash' => $this->hash()])->status);
+    }
+
+    public function testSettingsAreShownAndSaved(): void {
+        [$before, $images] = $this->settings();
+        $this->assertContains($before['likeImage'], $images, 'The current image is not selected.');
+        foreach (['heart.svg', 'like.png', 'like.gif'] as $image)
+            $this->assertStringEndsWith("/modules/likes/images/$image", $images[$image] ?? '');
+
+        $other = $images[$before['likeImage'] === $images['heart.svg'] ? 'like.png' : 'heart.svg'];
+        $changed = ['likeImage' => $other, 'likeText-0' => 'You like this, too.'] + $before;
+        if (isset($before['likeWithText']))
+            unset($changed['likeWithText']);
+        else
+            $changed['likeWithText'] = 'on';
+
+        try {
+            $this->saveSettings($changed);
+            $this->assertEquals($changed, $this->settings()[0]);
+        } finally {
+            $this->saveSettings($before);
+        }
+        $this->assertEquals($before, $this->settings()[0]);
     }
 }
