@@ -162,7 +162,7 @@
             </div>
         </div>
     <?php if (defined("CHYRP_VERSION")): ?>
-        <p class="footer">Chyrp <?php echo CHYRP_VERSION; ?> &copy; Chyrp Team <?php echo date("Y"); ?></p>
+        <p class="footer">Chyrp <?php echo CHYRP_VERSION; ?> &copy; <?php echo date('Y'); ?> Chyrp</p>
     <?php endif; ?>
     </body>
 </html>
