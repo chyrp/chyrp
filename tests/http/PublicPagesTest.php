@@ -55,6 +55,40 @@ final class PublicPagesTest extends TestCase {
         $this->assertStringNotContainsString('class="prev_post"', $response->body);
     }
 
+    public function testMissingPostIdIs404(): void {
+        foreach (['id=999999999', 'id[0]=1', ''] as $query) {
+            $response = $this->guest()->get('/?action=id&'.$query);
+            $this->assertCleanResponse($response, 404);
+            $this->assertStringContainsString('</html>', $response->body, "The permalink $query didn't show the 404 page.");
+        }
+    }
+
+    public function testPostIdRedirectsToThePost(): void {
+        $title = self::marker('post id');
+        $id = $this->createPost($title, 'A post found by its ID.');
+        try {
+            $response = $this->guest()->get("/?action=id&id=$id");
+            $this->assertSame(302, $response->status);
+            $post = $this->guest()->follow($response);
+            $this->assertCleanResponse($post);
+            $this->assertStringContainsString(self::token($title), $post->body, "The permalink didn't lead to the post.");
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
+    public function testHiddenPostIdIs404(): void {
+        $title = self::marker('private post id');
+        $id = $this->createPost($title, 'A post only members see.', 'private');
+        try {
+            $response = $this->guest()->get("/?action=id&id=$id");
+            $this->assertCleanResponse($response, 404);
+            $this->assertStringNotContainsString(self::token($title), $response->body);
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testMissingPageIs404(): void {
         $guest = $this->guest();
         $this->assertSame(404, $guest->get('/?action=page&url='.urlencode(self::marker('no-such-page')))->status);
