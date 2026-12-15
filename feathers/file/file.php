@@ -41,8 +41,11 @@
                                   "preview" => true,
                                   ));
 
+            $extensions = feather_enabled('photo') ?
+                              array_diff($this->extensions, array('jpg', 'jpeg', 'png', 'gif', 'bmp')) :
+                              $this->extensions;
 
-            if (isset($_GET['url'])/* and preg_match("/\.(jpg|jpeg|png|gif|bmp)$/", $_GET['url'])*/) {
+            if ($this->bookmarkletFile($extensions)) {
                 $this->bookmarkletSelected();
 
                 $this->setField(array("attr" => "from_url",
