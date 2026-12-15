@@ -71,6 +71,14 @@
             return $scripts;
         }
 
+        static function can_like($permission, $post_id) {
+            if (!Visitor::current()->group->can($permission) or !is_scalar($post_id))
+                return false;
+
+            $post = new Post((int) $post_id, array('filter' => false));
+            return !$post->no_results;
+        }
+
         static function ajax_like() {
             header("Content-type: text/json");
             header("Content-Type: application/x-javascript", true);
@@ -84,6 +92,9 @@
             $responseObj["success"] = true;
 
             try {
+                if (!self::can_like('like_post', $_REQUEST['post_id']))
+                    throw new Exception(__('You do not have sufficient privileges to like this post.', 'likes'));
+
                 $like = new Like($_REQUEST, $user_id);
                 $likeText = "";
                 switch ($like->action) {
@@ -129,6 +140,9 @@
             $responseObj["success"] = true;
 
             try {
+                if (!self::can_like('unlike_post', $_REQUEST['post_id']))
+                    throw new Exception(__('You do not have sufficient privileges to unlike this post.', 'likes'));
+
                 $like = new Like($_REQUEST, $user_id);
                 $likeText = "";
                 switch ($like->action) {
