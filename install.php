@@ -24,6 +24,7 @@
         exit('Chyrp requires PHP 8.3 or newer. Installation cannot continue.');
 
     require_once INCLUDES_DIR."/helpers.php";
+    require_once INCLUDES_DIR.'/helpers/schema.php';
 
     require_once INCLUDES_DIR."/lib/gettext/gettext.php";
     require_once INCLUDES_DIR."/lib/gettext/streams.php";

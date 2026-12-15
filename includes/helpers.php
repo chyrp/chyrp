@@ -14,4 +14,3 @@
     require_once __DIR__.'/helpers/pingbacks.php';
     require_once __DIR__.'/helpers/uploads.php';
     require_once __DIR__.'/helpers/extensions.php';
-    require_once __DIR__.'/helpers/schema.php';

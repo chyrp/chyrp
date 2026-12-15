@@ -19,6 +19,7 @@ final class PostsIndexTest extends UnitTestCase {
         self::load('class/Model.php');
         require_once __DIR__.'/../src/attachment_stubs.php';
         self::load('class/SQL.php');
+        self::load('helpers/schema.php');
         error_reporting($level);
 
         \SQL::current()->connect();
