@@ -415,7 +415,8 @@ body > footer a.atom:hover { background: #eea64a; }
 }
 .inline_edit fieldset { margin: 0; padding: 0; border: 0; }
 .inline_edit input[type="text"], .inline_edit textarea { width: 100%; }
-.inline_edit .more_options p { margin: 0 0 .75rem; }
+.inline_edit .more_options_link { display: inline-block; margin: 0 0 1em; }
+.inline_edit .more_options + br { display: none; }
 .post_edit { margin-bottom: 2rem; }
 .tags_select { display: inline-block; margin-top: .5rem; }
 .tags_select a { display: inline-block; white-space: nowrap; margin: 0 .2rem .2rem 0; padding: .1rem .4rem; border-radius: var(--standard-border-radius); background: var(--accent-bg); }
