@@ -39,4 +39,26 @@ final class AggregatesTest extends TestCase {
             $this->deleteGroup($group);
         }
     }
+
+    public function testFunctionsThatCannotBeCalledAreShown(): void {
+        $add = fn(string $name, string $data) => $this->admin()->post('/admin/?action=new_aggregate', [
+            'name' => $name, 'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
+            'data' => $data, 'hash' => $this->hash(),
+        ]);
+        $names = [self::marker('aggregate'), self::marker('aggregate')];
+        try {
+            $this->assertSame(302, $add($names[0], "title: call:strip_tags(feed[title])\nbody: description")->status);
+            $this->assertStringNotContainsString("The aggregate \"$names[0]\" uses", $this->page($this->admin(), '/admin/?action=manage_aggregates')->body);
+
+            $this->assertSame(302, $add($names[1], "title: call:strrev(feed[title])\nbody: call:strip_tags(feed[description])")->status);
+            $body = $this->page($this->admin(), '/admin/?action=manage_aggregates')->body;
+            $this->assertStringContainsString("The aggregate \"$names[1]\" uses functions that can't be called: strrev.", $body);
+            $this->assertStringNotContainsString("The aggregate \"$names[0]\" uses", $body);
+        } finally {
+            foreach ($names as $name)
+                $this->admin()->post('/admin/?action=destroy_aggregate', [
+                    'id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash(),
+                ]);
+        }
+    }
 }

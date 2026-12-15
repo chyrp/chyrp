@@ -1,5 +1,8 @@
 <?php
     class Aggregator extends Modules {
+        const CALL = '/call:(?<function>[^\(]+)\((?<arguments>(?:[^()]++|\((?&arguments)\))*)\)/';
+        const FEED_VALUE = 'feed(?<path>\[(?:[^\[\]]++|(?&path))*\])(?:\.attr\[(?<attribute>[^\]]+)\])?';
+
         public function __construct() {
             $this->setPriority("main_index", 5);
         }
@@ -102,8 +105,14 @@
 
             $aggregates = array();
 
-            foreach ((array) Config::current()->aggregates as $name => $aggregate)
+            foreach ((array) Config::current()->aggregates as $name => $aggregate) {
                 $aggregates[] = array_merge(array("name" => $name), array("user" => new User($aggregate["author"])), $aggregate);
+
+                $refused = $this->refused_functions($aggregate['data'] ?? array());
+                if ($refused)
+                    Flash::warning(_f('The aggregate "%s" uses functions that can\'t be called: %s. Their values are left empty.',
+                                      array(fix($name), fix(implode(', ', $refused))), 'aggregator'));
+            }
 
             $admin->display("manage_aggregates", array("aggregates" => new Paginator($aggregates, 25),
                                                        "groups" => Group::find(array("order" => "id ASC"))));
@@ -214,11 +223,13 @@
 
         static function image_from_content($html) {
             preg_match("/img src=('|\")([^ \\1]+)\\1/", $html, $image);
-            return $image[2];
+            return $image[2] ?? '';
         }
 
         static function upload_image_from_content($html) {
-            return upload_from_url(self::image_from_content($html));
+            $url = self::image_from_content($html);
+            $extension = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+            return in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp')) ? upload_from_url($url) : false;
         }
 
         public function parse_field($value, $item, $basic = true) {
@@ -231,38 +242,78 @@
             } elseif (!is_string($value))
                 return $value;
             
-            if ($basic and preg_match("/^([a-z0-9:\/]+)$/", $value)) {
-                $xpath = $item->xpath($value);
-                return html_entity_decode($xpath[0], ENT_QUOTES, "utf-8");
-            }
+            if ($basic and preg_match('/^([a-z0-9:\/]+)$/', $value))
+                return $this->feed_value($item, $value);
 
-            if (preg_match("/feed\[(.+)\]\.attr\[([^\]]+)\]/", $value, $matches)) {
-                $xpath = $item->xpath($matches[1]);
-                $value = str_replace($matches[0],
-                                     html_entity_decode($xpath[0]->attributes()->$matches[2],
-                                                        ENT_QUOTES,
-                                                        "utf-8"),
-                                     $value);
-            }
+            return preg_replace_callback(substr(self::CALL, 0, -1).'|'.self::FEED_VALUE.'/',
+                                         function($match) use ($item) {
+                                             if (!empty($match['function']))
+                                                 return $this->call_function($match['function'], $match['arguments'], $item);
 
-            if (preg_match("/feed\[(.+)\]/", $value, $matches)) {
-                $xpath = $item->xpath($matches[1]);
-                $value = str_replace($matches[0],
-                                     html_entity_decode($xpath[0], ENT_QUOTES, "utf-8"),
-                                     $value);
-            }
-
-            if (preg_match_all("/call:([^\(]+)\((.+)\)/", $value, $calls))
-                foreach ($calls[0] as $index => $full) {
-                    $function = $calls[1][$index];
-                    $arguments = explode(" || ", $calls[2][$index]);
-
-                    $value = str_replace($full,
-                                         call_user_func_array($function, $arguments),
+                                             return $this->feed_value($item, substr($match['path'], 1, -1), $match['attribute'] ?? '');
+                                         },
                                          $value);
-                }
+        }
 
-            return $value;
+        /**
+         * Function: functions
+         * Lists the functions a mapping may call, with the number of arguments each one gets.
+         */
+        private function functions() {
+            $functions = array('Aggregator::upload_image_from_content' => 1,
+                               'Aggregator::image_from_content' => 1,
+                               'upload_from_url' => 1,
+                               'strip_tags' => 1,
+                               'html_entity_decode' => 1,
+                               'htmlspecialchars' => 1,
+                               'nl2br' => 1,
+                               'trim' => 1,
+                               'strtolower' => 1,
+                               'strtoupper' => 1,
+                               'ucfirst' => 1,
+                               'ucwords' => 1,
+                               'truncate' => 2);
+
+            return Trigger::current()->filter($functions, 'aggregator_functions');
+        }
+
+        private function refused_functions($mapping) {
+            $refused = array();
+            foreach ((array) $mapping as $key => $value) {
+                if (is_array($value))
+                    $refused = array_merge($refused, $this->refused_functions($value));
+
+                foreach (array($key, $value) as $text)
+                    if (is_string($text) and preg_match_all(self::CALL, $text, $calls))
+                        $refused = array_merge($refused, array_diff($calls['function'], array_keys($this->functions())));
+            }
+
+            return array_unique($refused);
+        }
+
+        private function call_function($function, $arguments, $item) {
+            $functions = $this->functions();
+            if (!isset($functions[$function]))
+                return '';
+
+            $values = array();
+            foreach (array_slice(explode(' || ', $arguments), 0, $functions[$function]) as $argument)
+                $values[] = preg_replace_callback('/'.self::FEED_VALUE.'/',
+                                                  function($match) use ($item) {
+                                                      return $this->feed_value($item, substr($match['path'], 1, -1), $match['attribute'] ?? '');
+                                                  },
+                                                  $argument);
+
+            return (string) call_user_func_array($function, $values);
+        }
+
+        private function feed_value($item, $path, $attribute = '') {
+            $found = $item->xpath($path);
+            if (empty($found))
+                return '';
+
+            $text = ($attribute === '') ? $found[0] : $found[0]->attributes()->$attribute;
+            return html_entity_decode((string) $text, ENT_QUOTES, 'utf-8');
         }
 
         public function admin_aggregation_settings($admin) {
@@ -433,6 +484,7 @@
             $body.= "<h2>".__("Functions", "aggregator")."</h2>";
             $body.= "<cite><strong>".__("Usage")."</strong>: <code>call:foo_function(feed[foo] || feed[arg2])</code></cite>\n";
             $body.= "<p>".__("To call a function and use its return value for the post's value, use <code>call:</code>. Separate arguments with <code> || </code>.", "aggregator")."</p>";
+            $body.= '<p>'.__('These functions can be used:', 'aggregator').' <code>'.implode('</code>, <code>', array_keys($this->functions())).'</code></p>';
             $body.= "<p>".__("The Aggregator module provides a couple helper functions:", "aggregator")."</p>";
             $body.= "<cite><strong>".__("To upload an image from the content", "aggregator")."</strong>: <code>call:Aggregator::upload_image_from_content(feed[content])</code></cite>";
             $body.= "<cite><strong>".__("To get the URL of an image in the content", "aggregator")."</strong>: <code>call:Aggregator::image_from_content(feed[content])</code></cite>";
