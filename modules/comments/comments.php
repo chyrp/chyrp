@@ -102,7 +102,7 @@
 
             $visitor = Visitor::current();
             $status = ($visitor->group->can('edit_comment')) ? ($_POST['status'] ?? $comment->status) : $comment->status ;
-            $created_at = ($visitor->group->can("edit_comment")) ? datetime($_POST['created_at']) : $comment->created_at ;
+            $created_at = ($visitor->group->can('edit_comment') and !empty($_POST['created_at'])) ? datetime($_POST['created_at']) : $comment->created_at ;
             $notify = isset($_POST['notify']) ? (int) !empty($_POST['notify']) : (int) $comment->notify;
             $comment->update($_POST['body'],
                              $_POST['author'],
