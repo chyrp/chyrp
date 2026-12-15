@@ -484,4 +484,7 @@ body > footer a.atom:hover { background: #eea64a; }
     aside#sidebar { margin-top: 2.5rem; }
     #sidebar #tags_list { columns: 2; column-gap: 1rem; }
     #sidebar #tags_list li { margin: 0; padding-block: .15em; break-inside: avoid; }
+    ol.comments li cite { flex-wrap: nowrap; }
+    ol.comments li cite .byline strong { display: block; }
+    ol.comments li cite img.avatar { float: left; width: 32px; height: 32px; margin: .2em .6em 0 0; }
 }
