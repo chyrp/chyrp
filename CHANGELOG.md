@@ -9,6 +9,16 @@
   the attributes used `feed[...]`. Post Attributes can now only call the
   functions listed in their help; Manage → Aggregates shows which
   aggregates use others, whose values are left empty.
+- Aggregator saves only harmless HTML from a feed: text, lists, quotes,
+  code, tables, links and images. Before, a feed could put scripts into
+  posts. Embedded players, styles and most classes are left out too. Posts
+  already added from feeds aren't changed.
+- Aggregator reads feeds only from public web addresses, also when a feed
+  redirects. Feeds on a private network no longer work; Manage →
+  Aggregates shows which feeds couldn't be read.
+- What a visitor sends with a form can't end up in posts added from feeds,
+  and the names and addresses of aggregates are shown as text in the
+  admin.
 
 ### Fixes
 
