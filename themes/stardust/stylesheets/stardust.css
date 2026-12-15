@@ -209,15 +209,15 @@ body > header {
     border-bottom: 0;
     text-align: start;
 }
-body > header h1 {
+body > header .site_title {
     grid-row: 1;
     margin: 0 0 .2rem;
     max-width: none;
     font: italic bold 2.6rem/1.15 Georgia, serif;
 }
-body > header h1 a, body > header h1 a:visited { color: var(--header-text); text-decoration: none; }
-body > header h1 a:hover { color: #fff; }
-body > header p {
+body > header .site_title a, body > header .site_title a:visited { color: var(--header-text); text-decoration: none; }
+body > header .site_title a:hover { color: #fff; }
+body > header .site_description {
     grid-column: 1 / -1;
     max-width: none;
     margin: 0;
@@ -265,7 +265,7 @@ aside#sidebar {
     background: var(--field-bg);
     border: 0;
 }
-#sidebar h1 { margin: 1.4em 0 .4em; color: var(--plum); font-size: 1.4rem; }
+#sidebar h2 { margin: 1.4em 0 .4em; color: var(--plum); font-size: 1.4rem; }
 #sidebar ul { margin: 0; padding: 0; list-style: none; }
 #sidebar li { position: relative; margin: .3em 0; padding-inline-start: 1em; color: var(--text-light); }
 #sidebar li::before { content: "\2022"; position: absolute; inset-inline-start: 0; }
@@ -307,9 +307,9 @@ article.post {
     font-size: 1.5em;
     font-weight: bold;
 }
-.post h2.title { margin: 0; padding: 0 0 .3em; color: var(--title); font-size: 1.6rem; }
-.post h2.title a, .post h2.title a:visited { color: var(--title); text-decoration: none; }
-.post h2.title a:hover { text-decoration: underline; }
+.post .title { margin: 0; padding: 0 0 .3em; color: var(--title); font-size: 1.6rem; }
+.post .title a, .post .title a:visited { color: var(--title); text-decoration: none; }
+.post .title a:hover { text-decoration: underline; }
 :is(.post, .page) :is(h2, h3, h4):not(.title) { margin: 1.4em 0 .5em; line-height: 1.2; }
 :is(.post, .page) h2:not(.title) { font-size: 1.35rem; }
 :is(.post, .page) h3 { font-size: 1.15rem; }
@@ -354,7 +354,7 @@ a.delete_link:hover { color: var(--delete-hover); text-decoration: underline; }
     font: 2em/1.25 var(--serif);
 }
 .post.quote .source { display: block; margin: 1em 0; color: var(--text-light); }
-.post.link h2 a, .post.link h2 a:visited { color: var(--accent); font-size: 1.2em; text-decoration: underline; }
+.post.link .title a, .post.link .title a:visited { color: var(--accent); font-size: 1.2em; text-decoration: underline; }
 .post.chat ul { margin: 0 1em 1em 0; padding: 0; list-style: none; font-family: var(--mono-font); font-size: .9em; }
 .post.chat p { display: inline; }
 .post.chat .label { color: var(--chat-them); }
@@ -552,8 +552,8 @@ body > footer a.atom:hover { background: #eea64a; }
 #debug pre { color: #333; background: #fff; white-space: pre-wrap; }
 
 @media (width <= 760px) {
-    body > header h1 { font-size: 2rem; }
-    body > header p { font-size: 1.5rem; }
+    body > header .site_title { font-size: 2rem; }
+    body > header .site_description { font-size: 1.5rem; }
     aside#sidebar { margin-top: 2.5rem; }
     #sidebar #tags_list { columns: 2; column-gap: 1rem; }
     #sidebar #tags_list li { margin: 0; padding-block: .15em; break-inside: avoid; }

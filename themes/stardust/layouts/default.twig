@@ -49,9 +49,13 @@ ${ trigger.call("head") }
                 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </button>
-            <h1><a href="$site.url">${ site.name | fallback("Chyrp") }</a></h1>
+            {% if route.action == "page" or route.action == "archive" or route.action == "search" or route.action == "tags" or route.action == "tag" or route.action == "drafts" or route.action == "login" or route.action == "register" or route.action == "lost_password" or route.action == "controls" or title == "404" or (route.action == "view" and post and (post.feather == "link" or ((post.feather == "text" or post.feather == "chat" or post.feather == "file") and post['title']))) %}
+            <p class="site_title"><a href="$site.url">${ site.name | fallback("Chyrp") }</a></p>
+            {% else %}
+            <h1 class="site_title"><a href="$site.url">${ site.name | fallback("Chyrp") }</a></h1>
+            {% endif %}
             {% if site.description %}
-            <p>$site.description</p>
+            <p class="site_description">$site.description</p>
             {% endif %}
         </header>
         <div id="wrapper">
