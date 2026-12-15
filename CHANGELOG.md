@@ -25,6 +25,8 @@
 - With Reload Comments on, new comments keep appearing after the inline
   comment editor is cancelled or fails to load. Before, they stopped until
   the page was reloaded (#510).
+- Editing or deleting a comment that doesn't exist says it wasn't found,
+  instead of reporting that it was updated or deleted (#515).
 - Deleting a user and choosing to delete their pages deletes them, without
   a PHP warning; it used to keep them all. Other users' pages that were
   under one of them move to the top level (#489).
