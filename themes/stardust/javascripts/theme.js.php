@@ -37,7 +37,7 @@ $(function(){
     });
 
     $(".notice, .warning, .message").
-        append("<button type=\"button\" class=\"sub\"><?php echo __("(click to hide)", "theme"); ?></button>").
+        append("<button type=\"button\" class=\"sub\"><?php echo __('(click to hide)', 'theme'); ?></button>").
         click(function(){
             $(this).fadeOut("fast");
         })
