@@ -703,10 +703,12 @@
                                     User::hashPassword($_POST['new_password1']) :
                                     $visitor->password ;
 
-                    if (empty($_FILES['avatar']['size']))
-                        $avatar = null;
+                    if (!empty($_FILES['avatar']['size']))
+                        $avatar = upload($_FILES['avatar'], array('jpg', 'png', 'jpeg', 'gif'));
+                    elseif (!empty($_POST['remove_avatar']))
+                        $avatar = '';
                     else
-                        $avatar = upload($_FILES['avatar'], array("jpg", "png", "jpeg", "gif"));
+                        $avatar = null;
 
                     $visitor->update($visitor->login,
                                      $password,
