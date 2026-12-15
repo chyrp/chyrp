@@ -47,10 +47,10 @@ var Post = {
                     $("#more_options_link_"+id).click(function(){
                         if ($("#more_options_"+id).css("display") == "none") {
                             $(this).empty().append("<?php echo __("&uarr; Fewer Options"); ?>")
-                            $("#more_options_"+id).slideDown("slow");
+                            $("#more_options_"+id).slideDown(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                         } else {
                             $(this).empty().append("<?php echo __("More Options &darr;"); ?>")
-                            $("#more_options_"+id).slideUp("slow");
+                            $("#more_options_"+id).slideUp(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                         }
                         return false;
                     })
@@ -63,7 +63,8 @@ var Post = {
                             action: "view_post",
                             context: "all",
                             id: id,
-                            reason: "cancelled"
+                            reason: "cancelled",
+                            route_action: Route.action
                         }, function(data) {
                             $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                                 $(this).replaceWith(data)
@@ -94,7 +95,8 @@ var Post = {
                 action: "view_post",
                 context: "all",
                 id: id,
-                reason: "edited"
+                reason: "edited",
+                route_action: Route.action
             }, function(data) {
                 $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                     $(this).replaceWith(data)
@@ -140,6 +142,69 @@ var Post = {
         })
     }
 }
+
+<?php if (in_array($config->load_more, array('click', 'scroll'), true) and
+          in_array($_GET['action'] ?? '', array('index', 'archive', 'search', 'tag', 'category', 'alphabetical'), true)): ?>
+var LoadMore = {
+    busy: false,
+    failed: false,
+    on_scroll: <?php echo json_encode($config->load_more === 'scroll'); ?>,
+    init: function() {
+        if (LoadMore.on_scroll)
+            $(window).on("scroll", LoadMore.near_bottom)
+        else
+            $(document).on("click", "#next_page_page", LoadMore.fetch)
+    },
+    near_bottom: function() {
+        var bottom = $(window).scrollTop() + $(window).height()
+        if (bottom >= $(document).height() * 0.8)
+            LoadMore.fetch()
+    },
+    fetch: function(event) {
+        if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.which > 1))
+            return true
+
+        var next = $("#next_page_page")
+        var url = next.attr("href")
+        if (LoadMore.failed || !url || !$(".post").length)
+            return true
+
+        if (LoadMore.busy)
+            return false
+
+        LoadMore.busy = true
+        $.get(url, function(data) {
+            try {
+                var page = $($.parseHTML(data, document, true))
+                var found = page.find(".post").add(page.filter(".post"))
+                $(".post").last().after(found)
+                page.filter("script").each(function() {
+                    $.globalEval(this.text || this.textContent || this.innerHTML || "")
+                })
+                $(".pages").last().replaceWith(page.find(".pages").last())
+
+                var link = page.find("#next_page_page")
+                if (link.length)
+                    next.replaceWith(link)
+                else
+                    next.remove()
+
+                if (history.replaceState)
+                    history.replaceState(null, "", url)
+            } finally {
+                LoadMore.busy = false
+            }
+        }).fail(function() {
+            LoadMore.failed = true
+            LoadMore.busy = false
+        })
+
+        return false
+    }
+}
+
+$(LoadMore.init)
+<?php endif; ?>
 
 <?php echo "\n"; $trigger->call("javascript"); ?>
 <!-- --></script>

@@ -22,7 +22,7 @@ abstract class UnitTestCase extends \PHPUnit\Framework\TestCase {
     }
 
     /**
-     * Loads the template engine (includes/class/Twig/) with stand-ins for the
+     * Loads the template engine (includes/lib/twig/) with stand-ins for the
      * Chyrp classes it calls at run time (see twig_stubs.php).
      */
     protected static function loadTwig(): void {
@@ -34,7 +34,7 @@ abstract class UnitTestCase extends \PHPUnit\Framework\TestCase {
         # from inside a method, they would be that method's local variables,
         # so the file is required here, after declaring them global.
         global $twig_filters, $twig_current_template;
-        require_once realpath(self::ROOT.'/includes/class/Twig.php');
+        require_once realpath(self::ROOT.'/includes/lib/twig/Twig.php');
     }
 
     /** Loads one of Chyrp's class files, e.g. "class/Update.php". */

@@ -1,5 +1,80 @@
 # Changelog
 
+## 2.10.0 — 2026-12-15
+
+### Fixes
+
+- More Options in the inline post and comment editors opens and closes
+  in a fifth of a second instead of more than half a second, and without
+  animation for visitors who have reduced motion turned on. Clicking Reply
+  on a comment scrolls to the comment form just as quickly, instead of
+  taking a second (#477).
+- A link to a post or page that doesn't exist shows the theme's 404 page
+  with status 404, instead of an empty page with status 200 (#479).
+- Saving User Controls in a theme whose form has no Bio, Full Name or
+  Website field no longer raises a PHP warning, and keeps the stored
+  value (#480).
+- The theme's page list (Stardust's sidebar) leaves out private pages for
+  visitors whose group can't view them, instead of listing a title that
+  leads to "Access Denied" (#482).
+
+### Features
+
+- The bundled theme is now Stardust+ 2.0: Stardust rebuilt on Simple.css,
+  keeping its look: the black header, Palatino headings, plum and navy
+  accents and dark comment blocks. It follows the system's light or dark
+  mode, and a button in the header switches between them and remembers
+  the choice. The layout fits phones without scrolling sideways, and the
+  inline editors, comments and audio and video players fit both modes and
+  all widths. Its footer reads "Stardust+ theme © (year) Chyrp". It stays
+  in `themes/stardust`, so sites that use it keep it after upgrading
+  (#475).
+- Loading the next page of posts in place is built in: Settings → Content
+  has a Next Page choice between separate pages, loading on click and
+  loading on scroll. It replaces the Cascade module. `upgrade.php` keeps
+  a site's choice (Cascade with Automatic on becomes loading on scroll,
+  without it loading on click), then disables and deletes the module
+  (#484).
+- User Controls can remove an uploaded avatar: a `remove_avatar` field
+  clears it, and the Gravatar shows again if it's turned on. Stardust's
+  User Controls has an Avatar field to upload one, with a Remove this
+  avatar box once there is one (#481).
+
+### For developers
+
+- Stardust's `screen.css` is replaced by `simple.css` (Simple.css, copied
+  by `npm run build`) and `stardust.css`. Its templates use `header`,
+  `main`, `aside`, `article` and `footer` with the same ids and classes as
+  before. A copy of Stardust with changes to `screen.css` needs them moved
+  to `stardust.css` (#475).
+- Each Stardust page has one `h1` naming what it's about: the post title
+  on a post's own page, the page heading elsewhere, and the site title on
+  the front page and on posts without a title. Elsewhere the site title is
+  a `p`, and the sidebar headings are `h2`. Styles attach to `.site_title`,
+  `.site_description`, `.post .title` and `#sidebar h2`, so custom CSS that
+  targets `body > header h1` or `#sidebar h1` needs updating (#475).
+- When an inline edit is saved or cancelled, the redrawn post sees the
+  page's `route.action`, so a feather template can tell whether it's on the
+  post's own page, as it can when the page first loads (#475).
+- `delete_dir()` is rewritten: the old version was GPLv2 code, which an
+  MIT-licensed Chyrp can't include. It works as before, and returns `false`
+  without a warning when the folder doesn't exist (#483).
+- Files that only Chyrp's own code loads have moved: `includes/error.php`
+  and `includes/feed.php` to `includes/pages/`,
+  `includes/interface/Feather.php` to `includes/class/Feather.php`, and
+  the template engine (`includes/class/Twig.php` and `includes/class/Twig/`)
+  to `includes/lib/twig/`. An extension that `require`s one of them by path
+  needs the new path. No URL changed (#486).
+- `includes/helpers.php` is split by topic into `includes/helpers/`
+  (`errors.php`, `i18n.php`, `time.php`, `text.php`, `content.php`,
+  `security.php`, `http.php`, `pingbacks.php`, `uploads.php`,
+  `extensions.php`). The functions are unchanged and `helpers.php` still
+  loads them all. The database index functions (`add_index()`,
+  `add_url_index()`, `shared_urls()` and the others the installer and
+  upgrader use) are now in `includes/helpers/schema.php`, which
+  `helpers.php` doesn't load: code that calls them outside `install.php`
+  and `upgrade.php` needs to `require` it (#487).
+
 ## 2.9.0 — 2026-12-15
 
 ### Fixes

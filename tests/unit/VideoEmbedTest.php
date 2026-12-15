@@ -19,7 +19,7 @@ final class VideoEmbedTest extends UnitTestCase {
         self::load('class/Model.php');
         require_once __DIR__.'/../src/attachment_stubs.php';
         self::load('class/Feathers.php');
-        self::load('interface/Feather.php');
+        self::load('class/Feather.php');
         require_once self::ROOT.'/feathers/video/video.php';
         error_reporting($level);
     }

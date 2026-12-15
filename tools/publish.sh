@@ -287,8 +287,7 @@ git worktree add --quiet --detach "$TREE" "$BASE"
 
 CHANGELOG_SECTION=0
 if [ -z "$RESUME_COMMIT" ] && [ "$VERSION" != "$CURRENT" ]; then
-    sed -i.bak -e "s/^\(     \*     v\)[0-9][^ ]*$/\1$VERSION/" \
-               -e "s/^\(    define('CHYRP_VERSION', [\"']\)[^\"']*\([\"']);\)$/\1$VERSION\2/" "$TREE/includes/common.php"
+    sed -i.bak -e "s/^\(    define('CHYRP_VERSION', [\"']\)[^\"']*\([\"']);\)$/\1$VERSION\2/" "$TREE/includes/common.php"
     rm -f "$TREE/includes/common.php.bak"
     [ "$(version_of "$TREE")" = "$VERSION" ] || die "Couldn't update CHYRP_VERSION in includes/common.php."
     ok "CHYRP_VERSION = $VERSION"

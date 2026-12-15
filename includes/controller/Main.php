@@ -703,17 +703,19 @@
                                     User::hashPassword($_POST['new_password1']) :
                                     $visitor->password ;
 
-                    if (empty($_FILES['avatar']['size']))
-                        $avatar = null;
+                    if (!empty($_FILES['avatar']['size']))
+                        $avatar = upload($_FILES['avatar'], array('jpg', 'png', 'jpeg', 'gif'));
+                    elseif (!empty($_POST['remove_avatar']))
+                        $avatar = '';
                     else
-                        $avatar = upload($_FILES['avatar'], array("jpg", "png", "jpeg", "gif"));
+                        $avatar = null;
 
                     $visitor->update($visitor->login,
                                      $password,
                                      $_POST['email'],
-                                     $_POST['full_name'],
-                                     $_POST['bio'],
-                                     $_POST['website'],
+                                     $_POST['full_name'] ?? null,
+                                     $_POST['bio'] ?? null,
+                                     $_POST['website'] ?? null,
                                      $avatar,
                                      $visitor->approved,
                                      $visitor->group->id);
@@ -837,7 +839,7 @@
                 if ($latest_timestamp < strtotime($post->created_at))
                     $latest_timestamp = strtotime($post->created_at);
 
-            require INCLUDES_DIR."/feed.php";
+            require INCLUDES_DIR.'/pages/feed.php';
         }
 
         /**

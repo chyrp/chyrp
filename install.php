@@ -24,6 +24,7 @@
         exit('Chyrp requires PHP 8.3 or newer. Installation cannot continue.');
 
     require_once INCLUDES_DIR."/helpers.php";
+    require_once INCLUDES_DIR.'/helpers/schema.php';
 
     require_once INCLUDES_DIR."/lib/gettext/gettext.php";
     require_once INCLUDES_DIR."/lib/gettext/streams.php";
@@ -154,6 +155,7 @@
             $config->set("enable_wysiwyg", true);
             $config->set("enable_emoji", true);
             $config->set('default_post_status', 'public');
+            $config->set('load_more', 'pages');
             $config->set("can_register", false);
             $config->set("email_activation", false);
             $config->set("enable_recaptcha", false);

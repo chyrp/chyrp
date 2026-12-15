@@ -66,8 +66,8 @@ Extensions add functionality to Chyrp. There are four kinds: *feathers* (post ty
 Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
-* **Modules:** Aggregator, Attachments, Cacher, Cascade, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
-* **Theme:** Stardust.
+* **Modules:** Aggregator, Attachments, Cacher, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
+* **Theme:** Stardust+.
 
 ## Feathers
 
@@ -184,6 +184,12 @@ Contributing
 Contributions are welcome: fork the repository, make your changes on a branch from `develop`, and open a pull request against `develop`. Please follow the [coding style](STYLE) and read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Open work is tracked on the public [Chyrp 2.x project board](https://github.com/orgs/chyrp/projects/1). Issues in **Ready** have acceptance criteria and are good to pick up. Report security problems privately; see [SECURITY.md](SECURITY.md).
+
+Credits
+=======
+
+- **Alex Suraci** founded Chyrp.
+- **Aaron MacDonald** designed the Stardust theme in 2008.
 
 License
 =======

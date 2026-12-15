@@ -1,13 +1,15 @@
 {% extends "layouts/default.twig" %}
 
 {% block content %}
-                {% if not post.next.no_results %}<a class="right next_post" href="$post.next.url">${ post.next.title | truncate(40) } &rarr;</a>{% endif %}
-                {% if not post.prev.no_results %}<a class="left prev_post" href="$post.prev.url">&larr; ${ post.prev.title | truncate(40) }</a>{% endif %}
-                <div class="clear"></div>
+                {% if not post.prev.no_results or not post.next.no_results %}
+                <nav class="post_nav">
+                    {% if not post.prev.no_results %}<a class="prev_post" href="$post.prev.url">&larr; ${ post.prev.title | truncate(40) }</a>{% endif %}
+                    {% if not post.next.no_results %}<a class="next_post" href="$post.next.url">${ post.next.title | truncate(40) } &rarr;</a>{% endif %}
+                </nav>
+                {% endif %}
 {% include "feathers/" ~ post.feather ~ ".twig" %}
-{% if enabled_modules.comments and (post.comment_count > 0 or post.commentable) %}
-                <br />
-                <h2 class="comments">${ "Comments" | translate }</h2>
+{% if enabled_modules.comments and (post.comment_count > 0 or post.commentable or (post.comment_status == "registered_only" and not visitor.logged_in)) %}
+                <h2 class="comments" id="comments">${ "%s Comment" | translate_plural("%s Comments", post.comment_count) | format(post.comment_count) }</h2>
                 <ol class="comments" id="comments_$post.id">
                     {% paginate site.comments_per_page comments in post.comments as comment %}
                     {% include "content/comment.twig" %}
@@ -15,16 +17,19 @@
                     <li class="no_comments"></li> {# Needed for AJAX commenting and XHTML Strict validation. #}
                     {% endpaginate %}
                 </ol>
-                $comments.prev_link
-                $comments.next_link
                 {% if comments.pages > 1 %}
-                <span class="pages">${ "Page %d of %d" | translate | format(comments.page, comments.pages) }</span>
+                <nav class="pagination">
+                    $comments.prev_link
+                    $comments.next_link
+                    <span class="pages">${ "Page %d of %d" | translate | format(comments.page, comments.pages) }</span>
+                </nav>
                 {% endif %}
                 {% if post.commentable %}
                 {% include "forms/comment/new.twig" %}
-                {% endif %}
-                {% if post.comment_status == "closed" %}
-                ${ "Comments are not accepted on this entry." | translate }
+                {% elseif post.comment_status == "closed" %}
+                <p class="comments_closed">${ "Comments are not accepted on this entry." | translate }</p>
+                {% elseif post.comment_status == "registered_only" and not visitor.logged_in %}
+                <p class="comments_closed">${ "Only registered users can comment on this entry." | translate } <a href="{% url "login" %}">${ "Log In" | translate }</a></p>
                 {% endif %}
 {% endif %}
 {% endblock %}

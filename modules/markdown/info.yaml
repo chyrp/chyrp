@@ -3,7 +3,7 @@ url: http://chyrp.net/
 version: 2.5
 description: A Markdown wrapper for posts, pages, and comments. Uses <a href="http://michelf.ca/projects/php-markdown/">PHP Markdown Extra 1.2.8</a>.
 author:
-  name: Chyrp Team
+  name: Chyrp
   url: http://chyrp.net/
 conflicts:
   - textilize

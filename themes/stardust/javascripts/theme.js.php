@@ -6,8 +6,38 @@
 ?>
 <!-- --><script>
 $(function(){
+    var root = document.documentElement,
+        system = window.matchMedia("(prefers-color-scheme: dark)"),
+        toggle = $("#theme-toggle");
+
+    function current() {
+        return root.getAttribute("data-theme") || (system.matches ? "dark" : "light");
+    }
+
+    toggle.attr("aria-pressed", current() == "dark").prop("hidden", false).click(function(){
+        var theme = (current() == "dark") ? "light" : "dark";
+
+        try {
+            if (theme == (system.matches ? "dark" : "light")) {
+                root.removeAttribute("data-theme");
+                localStorage.removeItem("stardust-theme");
+            } else {
+                root.setAttribute("data-theme", theme);
+                localStorage.setItem("stardust-theme", theme);
+            }
+        } catch (e) {
+            root.setAttribute("data-theme", theme);
+        }
+
+        toggle.attr("aria-pressed", theme == "dark");
+    });
+
+    system.addEventListener("change", function(){
+        toggle.attr("aria-pressed", current() == "dark");
+    });
+
     $(".notice, .warning, .message").
-        append("<span class=\"sub\"><?php echo __("(click to hide)", "theme"); ?></span>").
+        append("<button type=\"button\" class=\"sub\"><?php echo __('(click to hide)', 'theme'); ?></button>").
         click(function(){
             $(this).fadeOut("fast");
         })
@@ -23,20 +53,48 @@ $(function(){
             placeholder: "<?php echo __("Search...", "theme"); ?>"
         });
 
-    if ($("#debug").length)
-        $("#wrapper").css("padding-bottom", $("#debug").height());
+    $(document).on("click", ".comment_reply_link", function(){
+        var body = $("#add_comment textarea[name=body]"),
+            note = $("#add_comment p.replying");
+
+        if (!note.length)
+            note = $("<p class=\"replying\"></p>").insertBefore(body.closest("p"));
+
+        note.empty().append(
+            document.createTextNode("<?php echo __('Replying to', 'theme'); ?> "),
+            $("<strong></strong>").text($(this).closest("li").find("cite strong").first().text()),
+            " ",
+            $("<a href=\"#\" class=\"cancel\"></a>").text("<?php echo __('Cancel', 'theme'); ?>").click(function(){
+                $("#parent_id").val(0);
+                note.remove();
+                return false;
+            })
+        );
+
+        body[0].focus({ preventScroll: true });
+    });
+
+    function debug_room() {
+        $("body").css("padding-bottom", $("#debug").outerHeight() || "");
+    }
+
+    function collapse_debug() {
+        $("#debug").addClass("collapsed");
+        $("#debug ul li").each(function(){
+            $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5:first");
+        });
+        debug_room();
+    }
 
     $("#debug .toggle").click(function(){
-        if (Cookie.get("hide_debug") == "true") {
+        if ($("#debug").hasClass("collapsed")) {
             Cookie.destroy("hide_debug");
             $("#debug h5:first span").remove();
-            $("#debug").animate({ height: "33%" });
+            $("#debug").removeClass("collapsed");
+            debug_room();
         } else {
             Cookie.set("hide_debug", "true", 30);
-            $("#debug").animate({ height: 15 });
-            $("#debug ul li").each(function(){
-                $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5").first();
-            })
+            collapse_debug();
         }
     })
 
@@ -47,11 +105,9 @@ $(function(){
             $(this).css("background", "#ff2222")
     })
 
-    if (Cookie.get("hide_debug") == "true") {
-        $("#debug").height(15);
-        $("#debug ul li").each(function(){
-            $("<span class=\"sub\"> | "+ $(this).html() +"</span>").appendTo("#debug h5").first();
-        })
-    }
+    if (Cookie.get("hide_debug") == "true")
+        collapse_debug();
+    else
+        debug_room();
 })
 <!-- --></script>

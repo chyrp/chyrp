@@ -3,6 +3,6 @@ url: http://chyrp.net
 version: 1.0
 description: Allows you to edit twig files from the dashboard
 author:
-  name: Chyrp Team
+  name: Chyrp
   url: http://chyrp.net/
 conflicts:

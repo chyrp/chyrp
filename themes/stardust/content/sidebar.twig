@@ -1,13 +1,13 @@
-            <div id="sidebar">
+            <aside id="sidebar">
                 <form action="$site.url" method="get" accept-charset="utf-8">
                     <fieldset>
                         <input type="hidden" name="action" value="search" id="action" />
-                        <input type="text" id="search" name="query" value="${ GET.query | escape }" />
+                        <input type="search" id="search" name="query" aria-label="${ "Search" | translate }" value="${ GET.query | escape }" />
                     </fieldset>
                 </form>
 
                 {% if theme.pages_list %}
-                <h1>${ "Pages" | translate }</h1>
+                <h2>${ "Pages" | translate }</h2>
                 <ul>
                     {% for item in theme.pages_list %}
                     <li>
@@ -23,7 +23,7 @@
                 </ul>
                 {% endif %}
 
-                <h1>${ "Welcome, %s!" | translate | format(visitor.login | fallback("Guest" | translate)) }</h1>
+                <h2>${ "Welcome, %s!" | translate | format(visitor.login | fallback("Guest" | translate)) }</h2>
                 <ul>
                     {% if visitor.logged_in %}
                     <li><a href="{% url "controls" %}">${ "User Controls" | translate }</a></li>
@@ -42,7 +42,7 @@
 
 ${ trigger.call("sidebar") }
                 {% if tags %}
-                <h1>${ "Tags" | translate }</h1>
+                <h2>${ "Tags" | translate }</h2>
                 <ul id="tags_list">
                     {% for tag in tags %}
                     <li>
@@ -58,7 +58,7 @@ ${ trigger.call("sidebar") }
                 {% endif %}
 
                 {% if theme.archives_list %}
-                <h1>${ "Archives" | translate }</h1>
+                <h2>${ "Archives" | translate }</h2>
                 <ul>
                     {% for archive in theme.archives_list %}
                     <li>
@@ -69,4 +69,4 @@ ${ trigger.call("sidebar") }
                     <li><a href="{% url "archive" %}">${ "All &rarr;" | translate }</a></li>
                 </ul>
                 {% endif %}
-            </div>
+            </aside>

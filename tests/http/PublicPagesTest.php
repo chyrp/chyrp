@@ -48,6 +48,19 @@ final class PublicPagesTest extends TestCase {
         $this->assertSame(404, $this->guest()->get('/rghtueighntrwiu5ytn5ueygn/')->status);
     }
 
+    public function testMissingPostIs404(): void {
+        $response = $this->guest()->get('/?action=view&url='.urlencode(self::marker('no-such-post')));
+        $this->assertSame(404, $response->status);
+        $this->assertStringContainsString('</html>', $response->body);
+        $this->assertStringNotContainsString('class="prev_post"', $response->body);
+    }
+
+    public function testMissingPageIs404(): void {
+        $guest = $this->guest();
+        $this->assertSame(404, $guest->get('/?action=page&url='.urlencode(self::marker('no-such-page')))->status);
+        $this->assertSame(404, $guest->get('/'.urlencode(self::marker('no-such-parent')).'/child/')->status);
+    }
+
     public function testBundledScriptsAreServed(): void {
         $guest = $this->guest();
         foreach (['jquery.js' => 'jQuery v3.', 'plugins.js' => 'jQuery UI'] as $file => $expected) {

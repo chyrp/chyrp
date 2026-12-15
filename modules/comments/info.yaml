@@ -3,7 +3,7 @@ url: http://chyrp.net/
 version: 2.5
 description: Adds commenting functionality to posts, including Akismet spam protection, auto-reloading, pagination, threading etc.
 author:
-  name: Chyrp Team
+  name: Chyrp
   url: http://chyrp.net/
 notifications:
   - Please remember to update the permission settings for each group.

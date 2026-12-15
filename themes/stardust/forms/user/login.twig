@@ -1,17 +1,23 @@
 {% extends "layouts/default.twig" %}
 
 {% block content %}
-    <h2>${ "Log In" | translate }</h2>
+    <h1>${ "Log In" | translate }</h1>
     <form action="{% url "login" %}" method="post">
         <p>
             <label for="login">${ "Username or e-mail address" | translate }</label>
-            <input type="text" name="login" value="${ POST.login | escape }" id="login" tabindex="1" />
+            <input type="text" name="login" value="${ POST.login | escape }" id="login" tabindex="1" autocomplete="username" />
         </p>
         <p>
             <label for="password">${ "Password" | translate }</label>
-            <input type="password" name="password" value="" id="password" tabindex="1" />
+            <input type="password" name="password" value="" id="password" tabindex="1" autocomplete="current-password" />
         </p>
 
         <p><button name="submit" type="submit" id="submit">${ "Log In" | translate }</button></p>
+        <p class="form_links">
+            <a href="{% url "lost_password" %}">${ "Lost Password?" | translate }</a>
+            {% if site.can_register %}
+            &middot; <a href="{% url "register" %}">${ "Register" | translate }</a>
+            {% endif %}
+        </p>
     </form>
 {% endblock %}

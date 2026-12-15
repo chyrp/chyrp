@@ -1,22 +1,12 @@
 <?php
     /**
      * File: Common
-     *
-     * Chyrp - A Lightweight Blogging Engine
-     *
-     * Version:
-     *     v2.9.0
-     *
-     * License:
-     *     Modified MIT (See COPYING)
-     *
-     * Chyrp Copyright:
-     *     Copyright (c) 2012 Chyrp Team (See AUTHORS)
+     * Sets up Chyrp's constants, classes and settings for every request.
      */
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.9.0');
+    define('CHYRP_VERSION', '2.10.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -213,7 +203,7 @@
 
     # File: Twig
     # Chyrp's templating engine.
-    require_once INCLUDES_DIR."/class/Twig.php";
+    require_once INCLUDES_DIR.'/lib/twig/Twig.php';
 
     # File: Route
     # See Also:
@@ -238,7 +228,7 @@
     # File: Feather
     # See Also:
     #     <Feather>
-    require_once INCLUDES_DIR."/interface/Feather.php";
+    require_once INCLUDES_DIR.'/class/Feather.php';
 
     # Set the error handler to exit on error if this is being run from the tester.
     if (TESTER)

@@ -77,6 +77,9 @@
                 exit;
             }
 
+            if (isset($_POST['route_action']) and is_string($_POST['route_action']) and preg_match('/^\w+$/', $_POST['route_action']))
+                $route->action = $_POST['route_action'];
+
             $main->display("feathers/".$post->feather, array("post" => $post, "ajax_reason" => $reason));
             break;
 

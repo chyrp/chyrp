@@ -10,7 +10,7 @@
  * Options (same as gettext.rb):
  *   --domain=NAME        Domain to scan for (a feather or module name, or "theme").
  *   --project=NAME       Project name for the header. Default: "Chyrp vX.Y" from CHYRP_VERSION.
- *   --maintainer=TEXT    "Name <email>" for the header. Default: "Chyrp Team <email@chyrp.net>".
+ *   --maintainer=TEXT    "Name <email>" for the header. Default: "Chyrp <email@chyrp.net>".
  *   --exclude=a,b        Top-level paths to skip (relative to the directory).
  *   --keys=a,b           YAML keys whose values are translatable.
  *   --msgstr=TEXT        Fill every msgstr with TEXT (for testing translations).
@@ -36,7 +36,7 @@ function chyrp_version($root) {
 }
 
 $options = array('project'    => 'Chyrp v'.implode('.', array_slice(explode('.', chyrp_version($root)), 0, 2)),
-                 'maintainer' => 'Chyrp Team <email@chyrp.net>',
+                 'maintainer' => 'Chyrp <email@chyrp.net>',
                  'domain'     => null,
                  'msgstr'     => '',
                  'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',

@@ -2,5 +2,10 @@
 
 {% block content %}
         <h1>${ "Not Found" | translate }</h1>
-        <div class="post body">${ "Sorry, but you are looking for something that isn't here." | translate }</div>
+        <p>${ "Sorry, but you are looking for something that isn't here." | translate }</p>
+        <form class="search_box" action="$site.url" method="get" accept-charset="utf-8">
+            <input type="hidden" name="action" value="search" />
+            <input type="search" name="query" aria-label="${ "Search" | translate }" placeholder="${ "Search..." | translate }" />
+        </form>
+        <p><a href="$site.url">${ "&larr; Back to the front page" | translate }</a></p>
 {% endblock %}
