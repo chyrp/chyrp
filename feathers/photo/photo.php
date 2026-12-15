@@ -120,7 +120,7 @@
 
         public function image_tag($post, $max_width = 510, $max_height = null, $more_args = "quality=100") {
             $config = Config::current();
-            $alt = !empty($post->alt_text) ? fix($post->alt_text, true) : $post->filename ;
+            $alt = fix(!empty($post->alt_text) ? $post->alt_text : $post->filename, true);
 
             # Source set for responsive images
             $srcset = array($config->chyrp_url.'/includes/thumb.php?file=..'.$config->uploads_path.urlencode($post->filename).'&amp;max_width='.$max_width.'&amp;max_height='.$max_height.'&amp;'.$more_args.' 1x',

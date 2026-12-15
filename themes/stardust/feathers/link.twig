@@ -2,9 +2,9 @@
 
 {% block content %}
                         {% if route.action == "view" %}
-                        <h1 class="title"><a href="${ post.source | escape }" class="link">$post.name</a></h1>
+                        <h1 class="title"><a href="${ post.source | escape(true, false) }" class="link">$post.name</a></h1>
                         {% else %}
-                        <h2 class="title"><a href="${ post.source | escape }" class="link">$post.name</a></h2>
+                        <h2 class="title"><a href="${ post.source | escape(true, false) }" class="link">$post.name</a></h2>
                         {% endif %}
                         ${ post.description | read_more }
 {% endblock %}

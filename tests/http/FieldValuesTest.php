@@ -9,7 +9,7 @@ use Chyrp\Tests\TestCase;
  * The feathers used are enabled for the test if they aren't.
  */
 final class FieldValuesTest extends TestCase {
-    private const VALUE = 'https://example.org/a"b\'c<d>/?e=1&f=2';
+    private const VALUE = 'https://example.org/a"b\'c<d>/?e=1&f=2&#58x';
 
     /** @var string[] The feathers this test turned on. */
     private array $enabled_here = [];
@@ -103,6 +103,7 @@ final class FieldValuesTest extends TestCase {
 
             $post = $this->searchPage($this->guest(), self::token($title))->body;
             $this->assertSame(self::VALUE, $this->query($post, '//a[@class="link"]/@href'));
+            $this->assertStringNotContainsString('&#58x', $post);
         } finally {
             $this->deletePost($id);
         }
