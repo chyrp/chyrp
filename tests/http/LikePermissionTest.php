@@ -4,11 +4,26 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\TestCase;
 
-/** Liking needs the Like Posts permission and a post the visitor can see. */
+/**
+ * Liking needs the Like Posts permission and a post the visitor can see.
+ * The Likes module is enabled for the test if it isn't.
+ */
 final class LikePermissionTest extends TestCase {
+    private bool $enabled_here = false;
+
     protected function setUp(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=likes&amp;'))
-            $this->markTestSkipped("The Likes module isn't enabled.");
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=likes&amp;'))
+            return;
+
+        $response = $this->admin()->get('/admin/?action=enable&module=likes&hash='.$this->hash());
+        $this->assertSame(302, $response->status, "The Likes module couldn't be enabled.");
+        $this->enabled_here = true;
+    }
+
+    protected function tearDown(): void {
+        if ($this->enabled_here)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=likes&hash='.$this->hash())->status,
+                              "The Likes module couldn't be disabled again.");
     }
 
     private function send(\Chyrp\Tests\Client $client, string $action, int $post): bool {
