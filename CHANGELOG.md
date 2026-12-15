@@ -35,6 +35,9 @@
 - Adding a comment from a form without a `parent_id` field, and updating
   a comment without a `status` field, no longer raise PHP warnings
   (#491).
+- Updating a comment without a timestamp, or with an empty one, keeps its
+  date instead of moving it to the time of the update, and no longer
+  raises a PHP warning (#503).
 
 ## 2.10.0 — 2026-12-15
 
