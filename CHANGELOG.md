@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+### Security
+
+- Aggregator never reads the text of a feed as part of an aggregate's
+  Post Attributes. Before, a feed could run PHP functions on the server if
+  the attributes used `feed[...]`. Post Attributes can now only call the
+  functions listed in their help; Manage → Aggregates shows which
+  aggregates use others, whose values are left empty.
+
 ### Fixes
 
+- `feed[...].attr[...]` and more than one `feed[...]` in a value work in
+  Aggregator's Post Attributes.
 - Settings → Like works again on PHP 8. The page stopped with an error
   before its Update button, so the Likes module's settings couldn't be
   changed (#536).
