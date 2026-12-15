@@ -373,21 +373,24 @@ ol.comments > li.reply::before { content: ""; position: absolute; top: 0; bottom
 ol.comments li.no_comments { display: none; }
 ol.comments li blockquote {
     margin: 0;
-    padding: 1em 1em 0;
+    padding: 1.1em 1.25em .1em;
     background: #111;
     border: 0;
     color: #eee;
     font-style: normal;
+    line-height: 1.6;
 }
 ol.comments li blockquote p { margin: 0; padding: 0 0 1em; }
-ol.comments li blockquote a, ol.comments li blockquote a:visited { color: #aaa; }
-ol.comments li blockquote blockquote { padding: 0 1em; color: #aaa; }
-ol.comments li cite { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; margin: 0; padding: .4em 1em; background: #141414; color: #666; font-size: 1em; }
+ol.comments li blockquote a, ol.comments li blockquote a:visited { color: #ccc; text-decoration: underline; text-decoration-color: #555; }
+ol.comments li blockquote a:hover { color: #fff; text-decoration-color: currentColor; }
+ol.comments li blockquote blockquote { margin: 0 0 1em; padding: 0 0 0 .9em; border-inline-start: 3px solid #333; color: #aaa; }
+ol.comments li cite { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; margin: 0; padding: .55em 1.25em; background: #1a1a1a; border-top: 1px solid #262626; color: #777; font-size: .9em; }
 ol.comments li cite .byline { flex: 1 1 auto; min-width: 0; }
 ol.comments li cite .actions { display: flex; gap: .5em; margin-inline-start: auto; white-space: nowrap; }
 ol.comments li cite a, ol.comments li cite a:visited { color: #bbb; }
+ol.comments li cite a:hover { color: #fff; text-decoration: none; }
 ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
-ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #666; }
+ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #777; }
 #add_comment { margin-top: 2rem; }
 #add_comment label { margin-bottom: .2em; font-size: 1.15em; }
 #add_comment input[type="text"] { width: 100%; max-width: 24em; margin: 0; }
