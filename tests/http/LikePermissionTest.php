@@ -106,7 +106,8 @@ final class LikePermissionTest extends TestCase {
         foreach (['heart.svg', 'like.png', 'like.gif'] as $image)
             $this->assertStringEndsWith("/modules/likes/images/$image", $images[$image] ?? '');
 
-        $changed = ['likeImage' => $images['heart.svg'], 'likeText-0' => 'You like this, too.'] + $before;
+        $other = $images[$before['likeImage'] === $images['heart.svg'] ? 'like.png' : 'heart.svg'];
+        $changed = ['likeImage' => $other, 'likeText-0' => 'You like this, too.'] + $before;
         if (isset($before['likeWithText']))
             unset($changed['likeWithText']);
         else
