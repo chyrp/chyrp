@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 05:36+0000\n"
+"POT-Creation-Date: 2026-12-15 05:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -1547,9 +1547,9 @@ msgstr ""
 #: includes/controller/Main.php:772
 #: includes/controller/Main.php:777
 #: includes/controller/Main.php:935
-#: includes/helpers.php:1860
-#: includes/helpers.php:1862
-#: includes/helpers.php:2199
+#: includes/helpers/content.php:88
+#: includes/helpers/uploads.php:113
+#: includes/helpers/uploads.php:115
 msgid "Error"
 msgstr ""
 
@@ -2312,54 +2312,54 @@ msgstr ""
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
 
-#: includes/helpers.php:74
+#: includes/helpers/errors.php:57
 #: includes/pages/error.php:15
 #: includes/pages/error.php:152
 #, php-format
 msgid "%s on line %d"
 msgstr ""
 
-#: includes/helpers.php:142
+#: includes/helpers/errors.php:125
 msgid "404 Not Found"
 msgstr ""
 
-#: includes/helpers.php:142
+#: includes/helpers/errors.php:125
 msgid "The requested page could not be located."
 msgstr ""
 
-#: includes/helpers.php:165
+#: includes/helpers/errors.php:148
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s! Use %s instead."
 msgstr ""
 
-#: includes/helpers.php:167
+#: includes/helpers/errors.php:150
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""
 
-#: includes/helpers.php:1831
-#: includes/helpers.php:1842
-#: includes/helpers.php:1847
+#: includes/helpers/text.php:539
+msgid "and "
+msgstr ""
+
+#: includes/helpers/uploads.php:84
+#: includes/helpers/uploads.php:95
+#: includes/helpers/uploads.php:100
 msgid "Invalid Extension"
 msgstr ""
 
-#: includes/helpers.php:1831
+#: includes/helpers/uploads.php:84
 #: includes/xmlrpc.php:199
 msgid "Files of this type can't be uploaded."
 msgstr ""
 
-#: includes/helpers.php:1842
+#: includes/helpers/uploads.php:95
 #, php-format
 msgid "Only %s files are accepted."
 msgstr ""
 
-#: includes/helpers.php:1847
+#: includes/helpers/uploads.php:100
 #, php-format
 msgid "Only %s files are supported."
-msgstr ""
-
-#: includes/helpers.php:2349
-msgid "and "
 msgstr ""
 
 #: includes/javascript.php:87
