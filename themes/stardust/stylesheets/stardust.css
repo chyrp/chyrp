@@ -136,7 +136,7 @@ body {
 
 #wrapper {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem;
+    grid-template-columns: minmax(0, 1fr) 16rem;
     gap: 2.5rem;
     align-items: start;
 }
@@ -239,7 +239,7 @@ aside#sidebar {
     float: none;
     width: auto;
     margin: 0 0 2rem;
-    padding: 1.5rem 1rem;
+    padding: 1.5rem;
     border: 0;
     font-size: 1rem;
 }
@@ -252,9 +252,9 @@ aside#sidebar {
     background: var(--field-bg);
     border: 0;
 }
-#sidebar h1 { margin: 1em 0 .2em; color: var(--plum); font-size: 1.4rem; }
+#sidebar h1 { margin: 1.4em 0 .4em; color: var(--plum); font-size: 1.4rem; }
 #sidebar ul { margin: 0; padding-inline-start: 1.2rem; }
-#sidebar li { color: var(--text-light); }
+#sidebar li { margin: .3em 0; color: var(--text-light); }
 #sidebar a, #sidebar a:visited { margin-inline-start: -.2rem; padding: .1rem .2rem; color: var(--text); text-decoration: none; }
 #sidebar a:hover { background: #111; color: #ddd; }
 
