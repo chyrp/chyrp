@@ -22,6 +22,7 @@ final class UserLoginCaseTest extends UnitTestCase {
         self::load('class/Model.php');
         require_once __DIR__.'/../src/attachment_stubs.php';
         self::load('class/SQL.php');
+        self::load('helpers/schema.php');
         self::load('lib/PasswordHash.php');
         self::load('model/User.php');
         error_reporting($level);

@@ -101,6 +101,10 @@
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
 
+    # File: Helpers: Schema
+    # Database indexes that the upgrader adds.
+    require_once INCLUDES_DIR.'/helpers/schema.php';
+
     # File: Gettext
     # Gettext library.
     require_once INCLUDES_DIR."/lib/gettext/gettext.php";

@@ -13,6 +13,8 @@
  * Without --fix it only reports, and exits with 1 if anything was found.
  * With --diff it checks only the lines added since REF (git diff REF), so
  * existing problems in old code don't block a change that touches the file.
+ * A line whose exact text was removed elsewhere in the same diff counts as
+ * moved, not added.
  * Only files tracked by git are checked; third-party and generated code is skipped.
  */
 
@@ -75,22 +77,37 @@ if ($diff !== null) {
 
     $file = null;
     $line = 0;
-    $problems = 0;
+    $hunk = false;
+    $added = array();
+    $removed = array();
     foreach (explode("\n", (string) shell_exec('git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --find-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($diff).' --')) as $row) {
         if (strpos($row, 'diff --git ') === 0) {
             $file = null;
-        } elseif (preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {
+            $hunk = false;
+        } elseif (!$hunk and preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {
             $file = isset($m[1]) ? $m[1] : null;
         } elseif (preg_match('/^@@ -\S+ \+(\d+)/', $row, $m)) {
             $line = (int) $m[1];
-        } elseif ($file !== null and substr($row, 0, 1) === '+' and substr($row, 0, 3) !== '+++') {
-            if (checked_file($file))
-                foreach (line_problems(substr($row, 1)) as $problem) {
-                    printf("%s:%d: %s\n", $file, $line, $problem);
-                    $problems++;
-                }
+            $hunk = true;
+        } elseif ($hunk and substr($row, 0, 1) === '-') {
+            $removed[substr($row, 1)] = ($removed[substr($row, 1)] ?? 0) + 1;
+        } elseif ($hunk and $file !== null and substr($row, 0, 1) === '+') {
+            $added[] = array($file, $line, substr($row, 1));
             $line++;
         }
+    }
+
+    $problems = 0;
+    foreach ($added as list($file, $line, $text)) {
+        if (!empty($removed[$text])) {
+            $removed[$text]--;
+            continue;
+        }
+        if (checked_file($file))
+            foreach (line_problems($text) as $problem) {
+                printf("%s:%d: %s\n", $file, $line, $problem);
+                $problems++;
+            }
     }
 
     if ($problems) {

@@ -181,7 +181,7 @@ Called from:
 	includes/ajax.php on line 30
 	includes/ajax.php on line 55
 	includes/ajax.php on line 76
-	includes/helpers.php on line 137
+	includes/helpers/errors.php on line 120
 
 
 ajax
@@ -642,22 +642,22 @@ Called from:
 	includes/controller/Main.php on line 223
 
 
-link_regexp
------------
-Target:
-	$regexp
-Called from:
-	includes/helpers.php on line 1413
-
-
 keyword_search
 --------------
 Target:
 	$keywords
 Called from:
-	includes/helpers.php on line 2228
+	includes/helpers/content.php on line 117
 Arguments:
 	$query, $plain
+
+
+link_regexp
+-----------
+Target:
+	$regexp
+Called from:
+	includes/helpers/http.php on line 189
 
 
 send_mail
@@ -665,7 +665,7 @@ send_mail
 Target:
 	$function
 Called from:
-	includes/helpers.php on line 2365
+	includes/helpers/http.php on line 341
 
 
 group

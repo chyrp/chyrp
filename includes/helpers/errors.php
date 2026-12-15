@@ -1,0 +1,155 @@
+<?php
+    /**
+     * File: Helpers: Errors
+     * Error pages and error handling.
+     */
+
+    /**
+     * Function: error
+     * Shows an error message.
+     *
+     * Parameters:
+     *     $title - The title for the error dialog.
+     *     $body - The message for the error dialog.
+     *     $backtrace - The trace of the error.
+     */
+    function error($title, $body, $backtrace = array()) {
+        # Sanitize input
+        $title = fix($title);
+        $body = sanitize_html($body);
+
+        if (defined('MAIN_DIR') and !empty($backtrace))
+            foreach ($backtrace as $index => &$trace) {
+                if (!isset($trace["file"]) or !isset($trace["line"])) {
+                    unset($backtrace[$index]);
+                } else {
+                    $trace["line"] = fix($trace["line"]);
+                    $trace["file"] = fix(str_replace(MAIN_DIR."/", "", $trace["file"]));
+                }
+                # $trace["file"] = isset($trace["file"]) ?
+                #                       :
+                #                      (isset($trace["function"]) ?
+                #                          (isset($trace["class"]) ?
+                #                              $trace["class"].$trace["type"] :
+                #                              "").$trace["function"] :
+                #                          "[internal]");
+            }
+
+        # Clear all output sent before this error.
+        if (($buffer = ob_get_contents()) !== false) {
+            ob_end_clean();
+
+            # Since the header might already be set to gzip, start output buffering again.
+            if (extension_loaded("zlib") and !ini_get("zlib.output_compression") and
+                isset($_SERVER['HTTP_ACCEPT_ENCODING']) and
+                substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], "gzip") and
+                USE_ZLIB) {
+                ob_start("ob_gzhandler");
+                header("Content-Encoding: gzip");
+            } else
+                ob_start();
+        } elseif (!UPGRADING) {
+            # If output buffering is not started, assume this
+            # is sent from the Session class or somewhere deep.
+            error_log($title.": ".$body);
+
+            foreach ($backtrace as $index => $trace)
+                error_log("    ".($index + 1).": "._f("%s on line %d", array($trace["file"], $trace["line"])));
+
+            exit;
+        }
+
+        if (TESTER)
+            exit("ERROR: ".$body);
+
+        # Display the error.
+        if (defined('THEME_DIR') and class_exists("Theme") and Theme::current()->file_exists("pages/error"))
+            MainController::current()->display("pages/error",
+                                               array("title" => $title,
+                                                     "body" => $body,
+                                                     "backtrace" => $backtrace));
+        else
+            require INCLUDES_DIR.'/pages/error.php';
+
+        if ($buffer !== false)
+            ob_end_flush();
+
+        exit;
+    }
+
+    /**
+     * Function: error_panicker
+     * Exits and states where the error occurred.
+     */
+    function error_panicker($errno, $message, $file, $line) {
+        if (!(error_reporting() & $errno))
+            return; # Suppressed or not reported.
+
+        exit("ERROR: ".$errno." ".$message." (".$file." on line ".$line.")");
+    }
+
+    /**
+     * Function: show_403
+     * Shows an error message with a 403 HTTP header.
+     *
+     * Parameters:
+     *     $title - The title for the error dialog.
+     *     $body - The message for the error dialog.
+     */
+    function show_403($title, $body) {
+        http_response_code(403);
+        error($title, $body);
+    }
+
+    /**
+     * Function: show_404
+     * Shows a 404 error message and immediately exits.
+     *
+     * Parameters:
+     *     $scope - An array of values to extract into the scope.
+     */
+     function show_404() {
+        header("HTTP/1.1 404 Not Found");
+
+        if (!defined('CHYRP_VERSION'))
+            exit("404 Not Found");
+
+        $theme = Theme::current();
+        $main = MainController::current();
+
+        Trigger::current()->call("not_found");
+
+        if ($theme->file_exists("pages/404"))
+            $main->display("pages/404", array(), "404");
+        else
+            error(__("404 Not Found"), __("The requested page could not be located."));
+
+        exit;
+    }
+
+    /**
+     * Function: deprecated
+     * Returns a warning if a deprecated function has been used.
+     *
+     * Parameters:
+     *     $f The function that was called
+     *     $v Chyrp version that deprecated the function
+     *     $r Optional. The function that should have been called
+     */
+    function deprecated($trace, $f, $v, $r = null) {
+        if (!logged_in())
+            return;
+
+        error_reporting(E_ALL);
+        ini_set("display_errors", 1);
+
+        if (DEBUG) {
+    		if (!is_null($r))
+    			trigger_error(_f("%s is <strong>deprecated</strong> since version %s! Use %s instead.", array($f, $v, $r)));
+    		else
+    			trigger_error(_f("%s is <strong>deprecated</strong> since version %s.", $f, $v));
+        }
+
+        error_reporting(E_ALL);
+        ini_set("display_errors", 0);
+    }
