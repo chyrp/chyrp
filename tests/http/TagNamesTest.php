@@ -88,4 +88,26 @@ final class TagNamesTest extends TestCase {
             $this->deletePost($id);
         }
     }
+
+    public function testStoredTextIsNotReadAsAFile(): void {
+        $id = $this->createPost(self::marker('tag path'), 'A post to tag.', 'public', ['option[tags]' => 'modules/tags/info.yaml']);
+        $body = $this->page($this->guest(), '/')->body;
+        $this->deletePost($id);
+        $this->assertStringNotContainsString('Tagginator', $body);
+    }
+
+    public function testUnreadableTagsCountAsNone(): void {
+        $id = $this->createPost(self::marker('tag malformed'), 'A post to tag.', 'public', ['option[tags]' => "a: b\n\tc: d"]);
+        $this->assertSame('', $this->storedTags($id));
+        $this->page($this->guest(), '/');
+        $this->page($this->guest(), '/?action=tags');
+        $this->deletePost($id);
+    }
+
+    public function testLineBreaksInNamesBecomeSpaces(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('tag break'), 'A post to tag.', 'public', ['tags' => "two\r\nlines\t$token"]);
+        $this->assertSame("two lines $token", $this->storedTags($id));
+        $this->deletePost($id);
+    }
 }

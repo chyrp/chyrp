@@ -118,7 +118,7 @@
                           array("post_id", "name"),
                           array("post_id" => $attr["post_id"],
                                 "name" => "tags",
-                                "value" => YAML::dump(YAML::load($attr["value"]))));
+                                'value' => YAML::dump(YAML::loadString($attr['value']))));
     }
 
     update_tags_structure();

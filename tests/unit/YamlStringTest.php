@@ -1,0 +1,34 @@
+<?php
+
+namespace Chyrp\Tests\Unit;
+
+use Chyrp\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/** Text is read as text, files only where a path is expected, and malformed text ends in an exception. */
+final class YamlStringTest extends UnitTestCase {
+    public static function setUpBeforeClass(): void {
+        self::load('lib/YAML.php');
+    }
+
+    public function testStringsAreNotTakenForPaths(): void {
+        $path = realpath(self::ROOT.'/modules/tags/info.yaml');
+        $this->assertSame('Tagginator', \YAML::load($path)['name'] ?? null);
+        $this->assertSame([], \YAML::loadString($path));
+    }
+
+    public function testPhpTagsAreOrdinaryText(): void {
+        $data = ['value' => '!php/array [a]', 'list' => ['!php/hash b']];
+        $this->assertSame($data, \YAML::loadString(\YAML::dump($data)));
+    }
+
+    public static function malformed(): array {
+        return ['tab' => ["a: b\n\tc: d"], 'unknown indent' => ["a:\n    b: c\n  d: e"]];
+    }
+
+    #[DataProvider('malformed')]
+    public function testMalformedTextThrows(string $yaml): void {
+        $this->expectException(\Horde_Yaml_Exception::class);
+        \YAML::loadString($yaml);
+    }
+}
