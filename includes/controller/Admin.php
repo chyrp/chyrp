@@ -2364,7 +2364,9 @@
                          $config->set("enable_ajax", !empty($_POST['enable_ajax'])),
                          $config->set("enable_wysiwyg", !empty($_POST['enable_wysiwyg'])),
                          $config->set('enable_emoji', !empty($_POST['enable_emoji'])),
-                         $config->set('default_post_status', $_POST['default_post_status']));
+                         $config->set('default_post_status', $_POST['default_post_status']),
+                         $config->set('load_more', in_array($_POST['load_more'] ?? '', array('click', 'scroll'), true) ?
+                                                   $_POST['load_more'] : 'pages'));
 
             if (!in_array(false, $set))
                 Flash::notice(__("Settings updated."), "/admin/?action=content_settings");

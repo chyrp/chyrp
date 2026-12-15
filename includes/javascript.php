@@ -141,5 +141,62 @@ var Post = {
     }
 }
 
+<?php if (in_array($config->load_more, array('click', 'scroll'), true) and
+          in_array($_GET['action'] ?? '', array('index', 'archive', 'search', 'tag', 'category', 'alphabetical'), true)): ?>
+var LoadMore = {
+    busy: false,
+    failed: false,
+    on_scroll: <?php echo json_encode($config->load_more === 'scroll'); ?>,
+    init: function() {
+        if (LoadMore.on_scroll)
+            $(window).on("scroll", LoadMore.near_bottom)
+        else
+            $(document).on("click", "#next_page_page", LoadMore.fetch)
+    },
+    near_bottom: function() {
+        var bottom = $(window).scrollTop() + $(window).height()
+        if (bottom >= $(document).height() * 0.8)
+            LoadMore.fetch()
+    },
+    fetch: function() {
+        var next = $("#next_page_page")
+        var url = next.attr("href")
+        if (LoadMore.busy)
+            return false
+
+        if (LoadMore.failed || !url || !$(".post").length)
+            return true
+
+        LoadMore.busy = true
+        $.get(url, function(data) {
+            var page = $($.parseHTML(data, document, true))
+            var found = page.find(".post").add(page.filter(".post"))
+            $(".post").last().after(found)
+            page.filter("script").each(function() {
+                $.globalEval(this.text || this.textContent || this.innerHTML || "")
+            })
+            $(".pages").last().replaceWith(page.find(".pages").last())
+
+            var link = page.find("#next_page_page")
+            if (link.length)
+                next.replaceWith(link)
+            else
+                next.remove()
+
+            if (history.replaceState)
+                history.replaceState(null, "", url)
+
+            LoadMore.busy = false
+        }).fail(function() {
+            LoadMore.failed = true
+        })
+
+        return false
+    }
+}
+
+$(LoadMore.init)
+<?php endif; ?>
+
 <?php echo "\n"; $trigger->call("javascript"); ?>
 <!-- --></script>
