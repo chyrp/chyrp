@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Loading the next page of posts in place is built in: Settings → Content
+  has a Next Page choice between separate pages, loading on click and
+  loading on scroll. It replaces the Cascade module. `upgrade.php` keeps
+  a site's choice (Cascade with Automatic on becomes loading on scroll,
+  without it loading on click), then disables and deletes the module
+  (#484).
+
 ## 2.9.0 — 2026-12-15
 
 ### Fixes
