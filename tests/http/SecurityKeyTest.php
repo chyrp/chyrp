@@ -47,7 +47,7 @@ final class SecurityKeyTest extends TestCase {
         $id = $this->createPost(self::marker('tag with key'), 'A post to tag.');
         try {
             $response = $this->admin()->post('/includes/ajax.php', ['action' => 'tag_post', 'post' => (string) $id, 'name' => 'chyrp-test-tag', 'hash' => $this->hash()]);
-            $this->assertStringContainsString('"tag": "chyrp-test-tag"', $response->body, "Tagging a post with the security key didn't work.");
+            $this->assertSame('chyrp-test-tag', json_decode($response->body, true)['tag'] ?? null, "Tagging a post with the security key didn't work.");
         } finally {
             $this->deletePost($id);
         }

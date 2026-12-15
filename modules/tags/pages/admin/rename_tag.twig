@@ -3,7 +3,7 @@
 {% block title %}${ "Edit Tag" | translate("tags") }{% endblock %}
 
 {% block content %}
-            <h1>${ "Edit Tag &#8220;%s&#8221;" | translate("tags") | format(tag.name) }</h1>
+            <h1>${ "Edit Tag &#8220;%s&#8221;" | translate("tags") | format(tag.name | escape) }</h1>
             <div class="tag_cloud">
                 <form action="{% admin "update_tag" %}" method="post" accept-charset="utf-8">
                     <fieldset>

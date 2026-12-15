@@ -43,7 +43,7 @@
                 $selected = ($post and isset($post->tags[$tag["name"]])) ?
                                 ' class="tag_added"' :
                                 "" ;
-                $selector.= "\t\t\t\t\t\t\t\t".'<a href="javascript:add_tag(\''.addslashes($tag["name"]).'\')"'.$selected.'>'.$tag["name"].'</a>'."\n";
+                $selector.= "\t\t\t\t\t\t\t\t".'<a href="javascript:add_tag('.rawurlencode(json_encode($tag['name'])).')"'.$selected.'>'.fix($tag['name']).'</a>'."\n";
             }
 
             $selector.= "\t\t\t\t\t\t\t</span><br /><br />";
@@ -57,7 +57,7 @@
                               "label" => __("Tags", "tags"),
                               "note" => __("(comma separated)", "tags"),
                               "type" => "text",
-                              "value" => implode(", ", $tags),
+                              'value' => fix(implode(', ', $tags), true, true),
                               "extra" => $selector);
 
             return $fields;
@@ -170,7 +170,7 @@
             foreach($sql->select("post_attributes",
                                  "*",
                                  array("name" => "tags"))->fetchAll() as $tag) {
-                $post_tags = YAML::load($tag["value"]);
+                $post_tags = self::load_tags($tag['value']);
 
                 $tags = array_merge($tags, $post_tags);
 
@@ -195,9 +195,9 @@
                     $cloud[] = array("size" => (100 + (($count - $min_qty) * $step)),
                                      "popularity" => $count,
                                      "name" => $tag,
-                                     "title" => sprintf(_p("%s post tagged with &quot;%s&quot;", "%s posts tagged with &quot;%s&quot;", $count, "tags"), $count, $tag),
+                                     'title' => sprintf(_p('%s post tagged with &quot;%s&quot;', '%s posts tagged with &quot;%s&quot;', $count, 'tags'), $count, fix($tag, true)),
                                      "clean" => $tags[$tag],
-                                     "url" => url("tag/".$tags[$tag], MainController::current()));
+                                     'url' => url('tag/'.urlencode($tags[$tag]), MainController::current()));
             }
 
             fallback($_GET['query'], "");
@@ -240,7 +240,7 @@
                                  "*",
                                  array("name" => "tags",
                                        "value like" => self::yaml_match($_GET['name'])))->fetchAll() as $tag) {
-                $post_tags = YAML::load($tag["value"]);
+                $post_tags = self::load_tags($tag['value']);
 
                 $tags = array_merge($tags, $post_tags);
 
@@ -293,6 +293,9 @@
             if (!Visitor::current()->group->can("edit_post"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit tags.", "tags"));
 
+            $renamed = self::clean_name($_POST['name']);
+            if ($renamed === '')
+                redirect('/admin/?action=manage_tags');
 
             $sql = SQL::current();
 
@@ -302,10 +305,10 @@
                                  "*",
                                  array("name" => "tags",
                                        "value like" => "%\n".$_POST['original'].": \"%"))->fetchAll() as $tag) {
-                $tags = YAML::load($tag["value"]);
+                $tags = self::load_tags($tag['value']);
                 unset($tags[$_POST['original']]);
 
-                $tags[$_POST['name']] = sanitize($_POST['name']);
+                $tags[$renamed] = sanitize($renamed);
 
                 $sql->update("post_attributes",
                              array("name" => "tags",
@@ -329,7 +332,7 @@
                                  "*",
                                  array("name" => "tags",
                                        "value like" => self::yaml_match($_GET['clean'])))->fetchAll() as $tag)  {
-                $tags = YAML::load($tag["value"]);
+                $tags = self::load_tags($tag['value']);
                 unset($tags[$_GET['name']]);
 
                 if (empty($tags))
@@ -353,7 +356,7 @@
 
             $sql = SQL::current();
 
-            foreach (array_map("trim", explode(",", $_POST['name'])) as $tag)
+            foreach (array_diff(array_map(array($this, 'clean_name'), explode(',', $_POST['name'])), array('')) as $tag)
                 foreach ($_POST['post'] as $post_id) {
                     $post = new Post($post_id);
                     if ($post->no_results or !$post->editable())
@@ -364,7 +367,7 @@
                                          array("name" => "tags",
                                                'post_id' => $post->id));
                     if ($tags and $value = $tags->fetchColumn())
-                        $tags = YAML::load($value);
+                        $tags = self::load_tags($value);
                     else
                         $tags = array();
 
@@ -407,7 +410,7 @@
             $ids = array();
             foreach ($attributes->fetchAll() as $index => $row) {
                 foreach ($tags as &$tag) {
-                    $search = array_search($tag, YAML::load($row["value"]));
+                    $search = array_search($tag, self::load_tags($row['value']));
                     $tag = ($search) ? $search : $tag;
                 }
 
@@ -447,7 +450,7 @@
                                      null, null, null,
                                      array(array("table" => "post_attributes",
                                                  "where" => "post_id = posts.id")))->fetchAll() as $tag) {
-                    $post_tags = YAML::load($tag["value"]);
+                    $post_tags = self::load_tags($tag['value']);
 
                     $tags = array_merge($tags, $post_tags);
 
@@ -474,9 +477,9 @@
                     $context[] = array("size" => (100 + (($count - $min_qty) * $step)),
                                        "popularity" => $count,
                                        "name" => $tag,
-                                       "title" => sprintf(_p("%s post tagged with &quot;%s&quot;", "%s posts tagged with &quot;%s&quot;", $count, "tags"), $count, $tag),
+                                       'title' => sprintf(_p('%s post tagged with &quot;%s&quot;', '%s posts tagged with &quot;%s&quot;', $count, 'tags'), $count, fix($tag, true)),
                                        "clean" => $tags[$tag],
-                                       "url" => url("tag/".$tags[$tag], $main));
+                                       'url' => url('tag/'.urlencode($tags[$tag]), $main));
 
                 $main->display("pages/tags", array("tag_cloud" => $context), __("Tags", "tags"));
             }
@@ -508,7 +511,7 @@
                 if (!$get_dirty_tag->num_rows) continue;
 
                 $dirty_tag = $get_dirty_tag->fetch_assoc();
-                $dirty = $dirty_tag["tag_name"];
+                $dirty = self::clean_name($dirty_tag['tag_name']);
 
                 $clean_tag = $link->query('SELECT tag_name FROM mt_tag WHERE tag_id = '.(int) $dirty_tag['tag_n8d_id']) or error(__('Database Error'), $link->error);
                 if ($clean_tag->num_rows) {
@@ -544,32 +547,51 @@
                 $_POST['tags'] = '';
         }
 
+        static function clean_name($name) {
+            return is_string($name) ? trim(strip_tags($name)) : '' ;
+        }
+
+        static function load_tags($value) {
+            $tags = array();
+            foreach ((array) YAML::load($value) as $name => $clean)
+                if (is_scalar($clean) and ($name = self::clean_name((string) $name)) !== '')
+                    $tags[$name] = (string) $clean;
+
+            return $tags;
+        }
+
         static function linked_tags($tags) {
             if (empty($tags))
                 return array();
 
             $linked = array();
             foreach ($tags as $tag => $clean)
-                $linked[] = '<a href="'.url("tag/".urlencode($clean), MainController::current()).'" rel="tag">'.$tag.'</a>';
+                $linked[] = '<a href="'.url('tag/'.urlencode($clean), MainController::current()).'" rel="tag">'.fix($tag).'</a>';
 
             return $linked;
         }
 
         public function post_list_related_attr($attr, $post) {
-            if (Route::current()->action != "view") return;
+            if (Route::current()->action != 'view' or empty($post->tags)) return;
 
-            $posts = array();
-            foreach ($post->tags as $key => $tag) {
-                $posts = SQL::current()->query("SELECT DISTINCT __posts.id
-                          FROM __posts
-                          LEFT JOIN __post_attributes ON __posts.id = __post_attributes.post_id
-                            AND __post_attributes.name = 'tags'
-                            AND __posts.id != $post->id
-                          WHERE __post_attributes.value LIKE '%$key: \"$tag\"%'
-                          GROUP BY __posts.id
-                          ORDER BY __posts.created_at DESC
-                          LIMIT 5")->fetchAll();
-            }
+            $matches = array();
+            foreach (array_diff($post->tags, array('')) as $clean)
+                $matches[] = self::yaml_match($clean);
+
+            if (empty($matches)) return;
+
+            $ids = SQL::current()->select('post_attributes',
+                                          'post_id',
+                                          array('name' => 'tags',
+                                                'value like' => $matches,
+                                                'post_id not' => $post->id))->grab('post_id');
+            if (empty($ids)) return;
+
+            $found = Post::find(array('placeholders' => true,
+                                      'where' => array('id' => $ids),
+                                      'order' => 'created_at DESC, id DESC'));
+            $posts = array_slice($found[0], 0, 5);
+            if (empty($posts)) return;
 
             $output = '<ul class="related_posts">
                        <h3>Related Posts:</h3>';
@@ -583,7 +605,7 @@
         }
 
         public function post($post) {
-            $tags = !empty($post->tags) ? YAML::load($post->tags) : array() ;
+            $tags = !empty($post->tags) ? self::load_tags($post->tags) : array() ;
             ksort($tags, SORT_STRING);
             $post->tags = $tags;
             $post->linked_tags = self::linked_tags($post->tags);
@@ -628,7 +650,7 @@
             $tags = array();
             $names = array();
             while ($attr = $attrs->fetchObject()) {
-                $post_tags = YAML::load($attr->value);
+                $post_tags = self::load_tags($attr->value);
 
                 $tags = array_merge($tags, $post_tags);
 
@@ -760,9 +782,9 @@
             $sql = SQL::current();
 
             $post = new Post($_POST['post']);
-            $tag = $_POST['name'];
+            $tag = self::clean_name($_POST['name']);
 
-            if (!$post->editable())
+            if ($tag === '' or !$post->editable())
                 exit("{}");
 
             $tags = $sql->select("post_attributes",
@@ -770,7 +792,7 @@
                                  array("name" => "tags",
                                        "post_id" => $post->id));
             if ($tags and $value = $tags->fetchColumn())
-                $tags = YAML::load($value);
+                $tags = self::load_tags($value);
             else
                 $tags = array();
 
@@ -782,13 +804,14 @@
                                 "value" => YAML::dump($tags),
                                 "post_id" => $post->id));
 
-            exit("{ \"url\": \"".url("tag/".$tags[$tag], MainController::current())."\", \"tag\": \"".$_POST['name']."\" }");
+            exit(json_encode(array('url' => url('tag/'.urlencode($tags[$tag]), MainController::current()),
+                                   'tag' => $tag), JSON_HEX_TAG));
         }
 
         function feed_item($post) {
             $config = Config::current();
 
             foreach ($post->tags as $tag => $clean)
-                echo "        <category scheme=\"".$config->url."/tag/\" term=\"".$clean."\" label=\"".fix($tag)."\" />\n";
+                echo '        <category scheme="'.$config->url.'/tag/" term="'.fix($clean, true).'" label="'.fix($tag, true)."\" />\n";
         }
     }
