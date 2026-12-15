@@ -9,6 +9,8 @@
   animation for visitors who have reduced motion turned on. Clicking Reply
   on a comment scrolls to the comment form just as quickly, instead of
   taking a second (#477).
+- A link to a post or page that doesn't exist shows the theme's 404 page
+  with status 404, instead of an empty page with status 200 (#479).
 
 ### Features
 
