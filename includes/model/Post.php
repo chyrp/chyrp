@@ -769,8 +769,8 @@
                 if (in_array($attr, $times))
                     $where[strtoupper($attr)."(created_at)"] = $attrs[$attr];
                 elseif ($attr == "author") {
-                    $user = new User(array("login" => $attrs['author']));
-                    $where["user_id"] = $user->id;
+                    $user = User::named($attrs['author']);
+                    $where['user_id'] = $user ? $user->id : 0;
                 } elseif ($attr == "feathers")
                     $where["feather"] = depluralize($attrs['feathers']);
                 else {

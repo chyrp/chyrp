@@ -927,11 +927,8 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage groups."));
 
             if (!empty($_GET['search'])) {
-                $user = new User(array("login" => $_GET['search']));
-                if (!$user->no_results)
-                    $groups = new Paginator(array($user->group), 10);
-                else
-                    $groups = new Paginator(array(), 10);
+                $user = User::named($_GET['search']);
+                $groups = new Paginator($user ? array($user->group) : array(), 10);
             } else
                 $groups = new Paginator(Group::find(array("placeholders" => true, "order" => "id ASC")), 10);
 

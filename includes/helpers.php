@@ -2200,11 +2200,13 @@
                 else
                     $where[strtoupper($test)."(created_at)"] = $equals;
             } elseif ($test == "author") {
-                $user = new User(array("login" => $equals));
-                if ($user->no_results and $equals == "me") {
+                $user = User::named($equals);
+                if (!$user and $equals == 'me') {
                   !($table == "users") ? $where["user_id"] = Visitor::current()->id : $where["id"] = Visitor::current()->id;
-                } else
-                    !($table == "users") ? $where["user_id"] = $user->id : $where["id"] = $user->id;
+                } else {
+                    $id = $user ? $user->id : 0;
+                    !($table == 'users') ? $where['user_id'] = $id : $where['id'] = $id;
+                }
             } elseif ($test == "group") {
                 $group = new Group(array("name" => $equals));
                 $where["group_id"] = $equals = ($group->no_results) ? 0 : $group->id;
