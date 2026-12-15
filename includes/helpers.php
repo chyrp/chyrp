@@ -2388,32 +2388,36 @@
 
     /**
      * Function: delete_dir
-     * Removes directories recursively.
+     * Deletes a folder and everything in it. Links are removed, not followed.
      *
-     * License GPLv2, Source http://candycms.org/
+     * Parameters:
+     *     $dir - The folder to delete.
+     *
+     * Returns:
+     *     Whether the folder was deleted.
      */
-    function delete_dir($dir) {
-       if (substr($dir, strlen($dir)-1, 1) != '/')
-           $dir .= '/';
+    function delete_dir($dir): bool {
+        if (is_link($dir) or !is_dir($dir))
+            return false;
 
-       if ($handle = opendir($dir)) {
-           while (($obj = readdir($handle)) !== false) {
-               if ($obj != '.' && $obj != '..') {
-                   if (is_dir($dir.$obj) and !is_link($dir.$obj)) {
-                       if (!delete_dir($dir.$obj))
-                           return false;
-                   } elseif (!unlink($dir.$obj))
-                       return false;
-               }
-           }
+        $names = scandir($dir);
 
-           closedir($handle);
+        if ($names === false)
+            return false;
 
-           if (!@rmdir($dir))
-               return false;
-           return true;
-       }
-       return false;
+        foreach (array_diff($names, array('.', '..')) as $name) {
+            $path = rtrim($dir, '/\\').DIRECTORY_SEPARATOR.$name;
+
+            if (is_dir($path) and !is_link($path))
+                $deleted = delete_dir($path);
+            else
+                $deleted = unlink($path);
+
+            if (!$deleted)
+                return false;
+        }
+
+        return rmdir($dir);
     }
 
     /**

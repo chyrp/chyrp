@@ -14,6 +14,9 @@
                         $page.delete_link
                     </span>
                     {% endif %}
+                    {% if page.parent and (page.parent.public or visitor.group.can("view_page")) %}
+                    <p class="parent_page"><a href="$page.parent.url">&larr; $page.parent.title</a></p>
+                    {% endif %}
                     <h1>$page.title</h1>
                     $page.body
                 </div>

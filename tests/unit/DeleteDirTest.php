@@ -22,4 +22,33 @@ final class DeleteDirTest extends UnitTestCase {
             exec('rm -rf '.escapeshellarg($root));
         }
     }
+
+    public function testTrailingSlashIsAccepted(): void {
+        $root = sys_get_temp_dir().'/chyrp-delete-'.bin2hex(random_bytes(6));
+        mkdir($root.'/sub', 0777, true);
+        file_put_contents($root.'/sub/c.txt', 'x');
+
+        try {
+            $this->assertTrue(delete_dir($root.'/'));
+            $this->assertFileDoesNotExist($root);
+        } finally {
+            exec('rm -rf '.escapeshellarg($root));
+        }
+    }
+
+    public function testMissingFolderIsReportedWithoutWarning(): void {
+        $warnings = array();
+        set_error_handler(function ($errno, $errstr) use (&$warnings) {
+            $warnings[] = $errstr;
+            return true;
+        });
+
+        try {
+            $this->assertFalse(delete_dir(sys_get_temp_dir().'/chyrp-missing-'.bin2hex(random_bytes(6))));
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame(array(), $warnings);
+    }
 }

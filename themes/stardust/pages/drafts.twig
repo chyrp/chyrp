@@ -2,7 +2,7 @@
 
 {% block content %}
 {% if posts.paginated %}
-                    <h1>${ "Drafts" | translate }</h1>
+                    <h1>${ "Your Drafts" | translate }</h1>
 {% endif %}
                     {% for post in posts.paginated %}
 {% include "feathers/" ~ post.feather ~ ".twig" %}

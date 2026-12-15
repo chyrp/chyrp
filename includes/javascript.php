@@ -47,10 +47,10 @@ var Post = {
                     $("#more_options_link_"+id).click(function(){
                         if ($("#more_options_"+id).css("display") == "none") {
                             $(this).empty().append("<?php echo __("&uarr; Fewer Options"); ?>")
-                            $("#more_options_"+id).slideDown("slow");
+                            $("#more_options_"+id).slideDown(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                         } else {
                             $(this).empty().append("<?php echo __("More Options &darr;"); ?>")
-                            $("#more_options_"+id).slideUp("slow");
+                            $("#more_options_"+id).slideUp(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                         }
                         return false;
                     })
@@ -63,7 +63,8 @@ var Post = {
                             action: "view_post",
                             context: "all",
                             id: id,
-                            reason: "cancelled"
+                            reason: "cancelled",
+                            route_action: Route.action
                         }, function(data) {
                             $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                                 $(this).replaceWith(data)
@@ -94,7 +95,8 @@ var Post = {
                 action: "view_post",
                 context: "all",
                 id: id,
-                reason: "edited"
+                reason: "edited",
+                route_action: Route.action
             }, function(data) {
                 $("#post_edit_form_"+id).loader(true).fadeOut("fast", function(){
                     $(this).replaceWith(data)

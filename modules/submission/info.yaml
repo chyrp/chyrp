@@ -3,7 +3,7 @@ url: http://chyrp.net/
 version: 1.0
 description: Add feature to allow visitors submit content for your blog.
 author:
-  name: Chyrp Team
+  name: Chyrp
   url: http://chyrp.net/
 conflicts:
 notifications:

@@ -1,8 +1,7 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-    <head profile="http://gmpg.org/xfn/11">
-        <meta http-equiv="Content-type" content="$theme.type; charset=utf-8" />
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{% block title %}$site.name{% if title %} &raquo; ${ title | escape }{% endif %}{% endblock %}</title>
         <meta name="description" content="$site.description" />
@@ -12,13 +11,20 @@
         <link rel="shortcut icon" href="$site.url/favicon.ico" />
         {% if site.clean_urls %}<link rel="canonical" href="{% if (post.url) %}$post.clean{% elseif page.url %}$page.clean {% else %}$site.url{% endif %}" />{% endif %}
         $theme.feeds
+        <script>
+            try {
+                var theme = localStorage.getItem("stardust-theme");
+                if (theme == "light" || theme == "dark")
+                    document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) {}
+        </script>
         $theme.stylesheets
         $theme.javascripts
 ${ trigger.call("head") }
     </head>
     <body>
         {% if visitor.group.can("add_post", "add_draft", "add_page", "view_own_draft", "view_draft", "change_settings", "toggle_extensions") %}
-        <div id="controls"{% if hide_admin %} style="display: none"{% endif %}>
+        <nav id="controls"{% if hide_admin %} style="display: none"{% endif %}>
             <ul>
                 {% if visitor.group.can("add_post") %}
                 <li><a id="add_post" href="{% admin "write_post" %}">${ "Write" | translate }</a></li>
@@ -36,41 +42,44 @@ ${ trigger.call("head") }
                 {% endif %}
                 <li class="close"><a class="toggle_admin" href="{% url "toggle_admin" %}">${ "Close" | translate }</a></li>
             </ul>
-        </div>
+        </nav>
         {% endif %}
-        {% if site.name %}
-        <div id="header">
-            <div class="header_box">
-                <h1><a href="$site.url">$site.name</a></h1>
-                {% if site.description %}
-                <h2>$site.description</h2>
-                {% endif %}
-            </div>
-        </div>
-        {% endif %}
+        <header id="header">
+            <button id="theme-toggle" type="button" title="${ "Dark mode" | translate }" aria-label="${ "Dark mode" | translate }" aria-pressed="false" hidden>
+                <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+            {% if route.action == "page" or route.action == "archive" or route.action == "search" or route.action == "tags" or route.action == "tag" or route.action == "category" or route.action == "drafts" or route.action == "login" or route.action == "register" or route.action == "lost_password" or route.action == "controls" or title == "404" or (route.action == "view" and post and (post.feather == "link" or ((post.feather == "text" or post.feather == "chat" or post.feather == "file") and post['title']))) %}
+            <p class="site_title"><a href="$site.url">${ site.name | fallback("Chyrp") }</a></p>
+            {% else %}
+            <h1 class="site_title"><a href="$site.url">${ site.name | fallback("Chyrp") }</a></h1>
+            {% endif %}
+            {% if site.description %}
+            <p class="site_description">$site.description</p>
+            {% endif %}
+        </header>
         <div id="wrapper">
-{% include "content/sidebar.twig" %}
-            <div id="content">
+            <main id="content">
                 {% for type, messages in flash.all | items %}
                 {% for message in messages %}
                 <div class="${ type | depluralize }">$message</div>
                 {% endfor %}
                 {% endfor %}
 {% block content %}{% endblock %}
-                <div class="clear"></div>
-                $posts.prev_link
-                $posts.next_link
-                {% if posts.paginated and posts.pages > 1 %}
-                <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
+                {% if posts.paginated and posts.pages > 1 and (route.action != "search" or search) %}
+                <nav class="pagination">
+                    $posts.prev_link
+                    $posts.next_link
+                    <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
+                </nav>
                 {% endif %}
-                <div id="footer">
-                    <p>Stardust theme &copy; 2008 <a href="mailto:aa.macdonald@gmail.com">Aaron MacDonald</a></p>
-                    <p>${ "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>" | translate }</p>
-                    <a class="atom" href="{% url "feed" %}">atom</a>
-                </div>
-            </div>
-            <div class="clear"></div>
+            </main>
+{% include "content/sidebar.twig" %}
         </div>
+        <footer id="footer">
+            <a class="atom" href="{% url "feed" %}">atom</a>
+            <p>${ "Stardust+ theme" | translate("theme") } &copy; ${ "now" | date("Y") } <a class="chyrp" href="https://chyrp.net/">Chyrp</a></p>
+        </footer>
         {% if debug and visitor.group.name == "Admin" %}
         <div id="debug">
             <h5>

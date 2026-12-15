@@ -1,17 +1,7 @@
 <?php
     /**
      * File: Common
-     *
-     * Chyrp - A Lightweight Blogging Engine
-     *
-     * Version:
-     *     v2.9.0
-     *
-     * License:
-     *     Modified MIT (See COPYING)
-     *
-     * Chyrp Copyright:
-     *     Copyright (c) 2012 Chyrp Team (See AUTHORS)
+     * Sets up Chyrp's constants, classes and settings for every request.
      */
 
     # Constant: CHYRP_VERSION
