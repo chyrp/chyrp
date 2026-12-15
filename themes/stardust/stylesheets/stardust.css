@@ -499,7 +499,7 @@ body > footer p { grid-column: 1; margin: 0; }
 body > footer p a { white-space: nowrap; }
 body > footer a, body > footer a:visited { color: var(--text); text-decoration: none; }
 body > footer a.chyrp:hover { color: #6189a3; }
-body > footer a.atom, body > footer a.atom:visited { grid-column: 2; grid-row: 1 / span 2; padding: .1em .6em; background: #bbb; color: #222; }
+body > footer a.atom, body > footer a.atom:visited { grid-column: 2; grid-row: 1; padding: .1em .6em; background: #bbb; color: #222; }
 body > footer a.atom:hover { background: #eea64a; }
 
 /* Inline editing */

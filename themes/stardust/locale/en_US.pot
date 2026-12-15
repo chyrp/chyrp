@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 04:24+0000\n"
+"POT-Creation-Date: 2026-12-15 04:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -379,35 +379,39 @@ msgstr ""
 msgid "Dark mode"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:82
+#: themes/stardust/layouts/default.twig:81
 msgid "Powered by <a class=\"chyrp\" href=\"https://chyrp.net/\">Chyrp</a>"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:87
+#: themes/stardust/layouts/default.twig:81
+msgid "Stardust+ Theme"
+msgstr ""
+
+#: themes/stardust/layouts/default.twig:86
 msgid "Toggle"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:88
+#: themes/stardust/layouts/default.twig:87
 msgid "Stats"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:91
+#: themes/stardust/layouts/default.twig:90
 msgid "Queries:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:92
+#: themes/stardust/layouts/default.twig:91
 msgid "Load Time:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:92
+#: themes/stardust/layouts/default.twig:91
 msgid "seconds"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:95
+#: themes/stardust/layouts/default.twig:94
 msgid "Queries"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:100
+#: themes/stardust/layouts/default.twig:99
 #, php-format
 msgid "Called from <strong>%s</strong> on line <strong>%d</strong> at %ss."
 msgstr ""
