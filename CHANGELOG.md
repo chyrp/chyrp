@@ -9,6 +9,9 @@
 - XML-RPC requests and pingbacks no longer raise deprecation notices on
   PHP 8.4 and later while they're read, and messages over 256 KB no
   longer raise a warning (#496).
+- Setting or changing a password, adding or editing a user without a
+  name, bio or avatar, and database queries with an empty value no longer
+  raise deprecation notices on PHP 8.1 and later (#497).
 
 ## 2.10.0 — 2026-12-15
 
