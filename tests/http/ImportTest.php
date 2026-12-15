@@ -404,6 +404,8 @@ final class ImportTest extends TestCase {
         $archive->close();
         unlink($zip);
         $this->assertStringContainsString('<entry ', $atom, "The $type export is empty.");
+        $this->assertStringContainsString('xmlns:chyrp="http://chyrp.net/export/1.0/"', $atom, "The $type export changed its namespace.");
+        $this->assertStringContainsString('<generator uri="https://chyrp.net/"', $atom);
         return $atom;
     }
 

@@ -4,7 +4,7 @@ version: 2.1.1
 description: Add categories to your posts
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
 conflicts:
 notifications:
   - Please remember to update the permission settings for each group.

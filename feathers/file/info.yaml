@@ -4,5 +4,5 @@ version: 1.0
 description: A file download feather, allowing you to upload files of any type to your Chyrp site.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
 uploader: true

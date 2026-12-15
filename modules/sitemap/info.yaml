@@ -1,7 +1,7 @@
 name: Sitemap
-url: http://chyrp.net/
+url: https://chyrp.net/
 version: 1.0
 description: Serves an XML sitemap of your public posts and pages at <code>/sitemap.xml</code> for search engines.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
