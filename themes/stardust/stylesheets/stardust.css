@@ -285,7 +285,7 @@ article.post {
     font-size: 1.5em;
     font-weight: bold;
 }
-.post h2.title { margin: 0; padding: 0 0 .3em; font-size: 1.6rem; }
+.post h2.title { margin: 0; padding: 0 0 .3em; color: var(--title); font-size: 1.6rem; }
 .post h2.title a, .post h2.title a:visited { color: var(--title); text-decoration: none; }
 .post h2.title a:hover { text-decoration: underline; }
 .post p, .page p, .post li, .page li { font-size: 1.1em; }
