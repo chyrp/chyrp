@@ -1,9 +1,12 @@
 {% extends "layouts/default.twig" %}
 
 {% block content %}
-                {% if not post.next.no_results %}<a class="right next_post" href="$post.next.url">${ post.next.title | truncate(40) } &rarr;</a>{% endif %}
-                {% if not post.prev.no_results %}<a class="left prev_post" href="$post.prev.url">&larr; ${ post.prev.title | truncate(40) }</a>{% endif %}
-                <div class="clear"></div>
+                {% if not post.prev.no_results or not post.next.no_results %}
+                <nav class="post_nav">
+                    {% if not post.prev.no_results %}<a class="prev_post" href="$post.prev.url">&larr; ${ post.prev.title | truncate(40) }</a>{% endif %}
+                    {% if not post.next.no_results %}<a class="next_post" href="$post.next.url">${ post.next.title | truncate(40) } &rarr;</a>{% endif %}
+                </nav>
+                {% endif %}
 {% include "feathers/" ~ post.feather ~ ".twig" %}
 {% if enabled_modules.comments and (post.comment_count > 0 or post.commentable) %}
                 <br />

@@ -353,6 +353,9 @@ img.smiley { margin: 0 0 -.3em; }
 
 /* Pagination and post navigation */
 nav.pagination { margin: 0 0 2rem; }
+nav.post_nav { display: flex; flex-wrap: wrap; gap: .6em; margin: 0 0 2em; }
+nav.post_nav a { margin: 0; }
+nav.post_nav a.next_post { margin-inline-start: auto; }
 a.next_page, a.prev_page, a.next_post, a.prev_post {
     display: inline-block;
     margin: 0 0 2em;
