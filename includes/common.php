@@ -228,7 +228,7 @@
     # File: Feather
     # See Also:
     #     <Feather>
-    require_once INCLUDES_DIR."/interface/Feather.php";
+    require_once INCLUDES_DIR.'/class/Feather.php';
 
     # Set the error handler to exit on error if this is being run from the tester.
     if (TESTER)
