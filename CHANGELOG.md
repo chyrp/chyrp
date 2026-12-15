@@ -30,7 +30,8 @@
   to `stardust.css` (#475).
 - Each Stardust page has one `h1` naming what it's about: the post title
   on a post's own page, the page heading elsewhere, and the site title on
-  the front page. Elsewhere the site title is a `p`, and the sidebar
+  the front page and on posts without a title. Elsewhere the site title is
+  a `p`, and the sidebar
   headings are `h2`. Styles attach to `.site_title`, `.site_description`,
   `.post .title` and `#sidebar h2`, so custom CSS that targets
   `body > header h1` or `#sidebar h1` needs updating (#475).
