@@ -7,6 +7,8 @@
 - Settings → Like works again on PHP 8. The page stopped with an error
   before its Update button, so the Likes module's settings couldn't be
   changed (#536).
+- Pages can be dragged into a new order, or under another page, on
+  Manage → Pages again (#538).
 
 ## 2.11.1 — 2026-12-15
 
