@@ -22,6 +22,8 @@
  * With --fix it fixes what it can and reports the rest.
  * With --diff it checks only the lines added since REF (git diff REF), so
  * older code keeps its style until its lines change.
+ * A line whose exact text was removed elsewhere in the same diff counts as
+ * moved, not added.
  * Only files tracked by git are checked; third-party code is skipped.
  */
 
@@ -474,21 +476,33 @@ function added_lines($ref, $path = null) {
     $lines = array();
     $file = null;
     $line = 0;
+    $hunk = false;
+    $added = array();
+    $removed = array();
     $command = 'git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --find-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($ref).' --';
-    if ($path !== null)
-        $command.= ' '.escapeshellarg($path);
     foreach (explode("\n", (string) shell_exec($command)) as $row) {
-        if (strpos($row, 'diff --git ') === 0)
+        if (strpos($row, 'diff --git ') === 0) {
             $file = null;
-        elseif (preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m))
+            $hunk = false;
+        } elseif (!$hunk and preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {
             $file = isset($m[1]) ? $m[1] : null;
-        elseif (preg_match('/^@@ -\S+ \+(\d+)/', $row, $m))
+        } elseif (preg_match('/^@@ -\S+ \+(\d+)/', $row, $m)) {
             $line = (int) $m[1];
-        elseif ($file !== null and substr($row, 0, 1) === '+' and substr($row, 0, 3) !== '+++') {
-            $lines[$file][$line] = true;
+            $hunk = true;
+        } elseif ($hunk and substr($row, 0, 1) === '-') {
+            $removed[substr($row, 1)] = ($removed[substr($row, 1)] ?? 0) + 1;
+        } elseif ($hunk and $file !== null and substr($row, 0, 1) === '+') {
+            $added[] = array($file, $line, substr($row, 1));
             $line++;
         }
     }
+
+    foreach ($added as list($file, $line, $text))
+        if (!empty($removed[$text]))
+            $removed[$text]--;
+        else
+            $lines[$file][$line] = true;
+
     return ($path === null) ? $lines : (isset($lines[$path]) ? $lines[$path] : array());
 }
 
