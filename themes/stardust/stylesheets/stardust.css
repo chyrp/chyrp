@@ -359,7 +359,8 @@ span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 h2.comments { margin: 0 0 1em; }
 ol.comments { margin: 0 0 1em; padding: 0; list-style: none; overflow-wrap: break-word; }
 ol.comments li { margin-bottom: 1.5em; }
-ol.comments > li.reply { margin-inline-start: 2em; }
+ol.comments > li.reply { position: relative; margin: -.75em 0 1.5em 2em; }
+ol.comments > li.reply::before { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: -1.1em; border-inline-start: 2px solid var(--label-rule); }
 ol.comments li.no_comments { display: none; }
 ol.comments li blockquote {
     margin: 0;
