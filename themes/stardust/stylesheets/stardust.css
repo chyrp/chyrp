@@ -316,7 +316,6 @@ a.edit_link, a.edit_link:visited { color: #93ba52; }
 a.delete_link, a.delete_link:visited { color: #d8583e; }
 a.edit_link:hover { color: var(--edit-hover); text-decoration: underline; }
 a.delete_link:hover { color: var(--delete-hover); text-decoration: underline; }
-a.comment_edit_link, a.comment_delete_link, a.comment_reply_link { float: right; margin-inline-start: .5em; }
 
 .post.quote blockquote {
     margin: 0 0 -.5em;
@@ -373,9 +372,11 @@ ol.comments li blockquote {
 ol.comments li blockquote p { margin: 0; padding: 0 0 1em; }
 ol.comments li blockquote a, ol.comments li blockquote a:visited { color: #aaa; }
 ol.comments li blockquote blockquote { padding: 0 1em; color: #aaa; }
-ol.comments li cite { display: block; margin: 0; padding: .4em 1.3em; background: #141414; color: #666; font-size: 1em; }
+ol.comments li cite { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; margin: 0; padding: .4em 1em; background: #141414; color: #666; font-size: 1em; }
+ol.comments li cite .byline { flex: 1 1 auto; min-width: 0; }
+ol.comments li cite .actions { display: flex; gap: .5em; margin-inline-start: auto; white-space: nowrap; }
 ol.comments li cite a, ol.comments li cite a:visited { color: #bbb; }
-ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .5em 0 0; object-fit: cover; vertical-align: middle; }
+ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
 ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #666; }
 #add_comment { margin-top: 2rem; }
 textarea.wide { width: 100%; }

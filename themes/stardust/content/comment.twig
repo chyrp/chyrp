@@ -6,10 +6,14 @@
                 $comment.body
             </blockquote>
             <cite>
-                ${ comment.delete_link("Delete" | translate, "") }
-                ${ comment.edit_link("Edit" | translate, "") }
-                {% if comment.post.commentable %}${ comment.reply_link("Reply" | translate, "") }{% endif %}
-                {% if comment.user_id %}${ comment.user.avatar(48, true) }{% endif %}
-                ${ "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>" | translate | format(comment.author_link, comment.post.url ~ "#comment_"~comment.id, comment.created_at | strftime("%B %d, %Y, at %I:%M %p" | translate)) }
+                <span class="byline">
+                    {% if comment.user_id %}${ comment.user.avatar(48, true) }{% endif %}
+                    ${ "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>" | translate | format(comment.author_link, comment.post.url ~ "#comment_"~comment.id, comment.created_at | strftime("%B %d, %Y, at %I:%M %p" | translate)) }
+                </span>
+                <span class="actions">
+                    {% if comment.post.commentable %}${ comment.reply_link("Reply" | translate, "") }{% endif %}
+                    ${ comment.edit_link("Edit" | translate, "") }
+                    ${ comment.delete_link("Delete" | translate, "") }
+                </span>
             </cite>
         </li>
