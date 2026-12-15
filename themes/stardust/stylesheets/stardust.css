@@ -126,6 +126,7 @@
 :root[data-theme="dark"] :is(img, video) { opacity: .8; }
 
 /* Layout */
+html { scroll-behavior: auto; }
 body {
     grid-template-columns: 1fr min(var(--width), calc(100% - 2rem)) 1fr;
     font-family: var(--sans);
