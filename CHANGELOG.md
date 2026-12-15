@@ -7,6 +7,8 @@
 - Renaming a tag in Manage → Tags renames it on every post that has it.
   Before, most tags kept their old name although the page said "Tag
   renamed."; it now also says when no post has the tag (#521).
+- Tags such as `a: b`, `#1` or `- dash` are no longer lost when a post is
+  saved, and tags in quotes keep their quotes (#524).
 
 ## 2.11.0 — 2026-12-15
 
