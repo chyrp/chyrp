@@ -8,6 +8,7 @@ use Chyrp\Tests\TestCase;
 /**
  * Editing a comment saves it and keeps its author's notification setting, and
  * comments added without parent_id or updated without status raise no warning.
+ * Updating a comment without a timestamp keeps its date.
  * The Comments module is enabled for the test if it isn't.
  */
 final class CommentEditTest extends TestCase {
@@ -112,6 +113,34 @@ final class CommentEditTest extends TestCase {
         } finally {
             if (!$nested)
                 $this->nestComments($this->page($this->admin(), '/admin/?action=comment_settings'), false);
+            $this->deletePost($id);
+        }
+    }
+
+    public function testUpdatingWithoutATimestampKeepsTheDate(): void {
+        $id = $this->createPost(self::marker('comment date'), 'A post with a dated comment.');
+        try {
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'A dated comment.', 'author' => 'Chyrp test',
+                'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+            ]);
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The comment wasn't added: ".substr($response->body, 0, 200));
+            $comment = $m[1];
+            $fields = ['id' => $comment, 'hash' => $this->hash(), 'body' => 'A dated comment.', 'author' => 'Chyrp test',
+                       'author_url' => '', 'author_email' => 'chyrp-test@example.test', 'status' => 'approved'];
+
+            $response = $this->admin()->post('/admin/?action=update_comment', $fields + ['created_at' => '2020-03-04 05:06:07']);
+            $this->assertCleanResponse($response, 302);
+            $dated = $this->page($this->admin(), "/admin/?action=edit_comment&id=$comment")->inputValue('created_at');
+            $this->assertSame(strtotime('2020-03-04 05:06:07'), strtotime((string) $dated), 'Updating with a timestamp didn\'t change the date.');
+
+            foreach ([$fields, $fields + ['created_at' => '']] as $sent) {
+                $response = $this->admin()->post('/admin/?action=update_comment', $sent);
+                $this->assertCleanResponse($response, 302);
+                $this->assertSame($dated, $this->page($this->admin(), "/admin/?action=edit_comment&id=$comment")->inputValue('created_at'),
+                                  'Updating without a timestamp changed the date.');
+            }
+        } finally {
             $this->deletePost($id);
         }
     }
