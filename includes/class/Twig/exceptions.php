@@ -6,7 +6,7 @@
  * This module implements the Twig exceptions.
  *
  * :copyright: 2008 by Armin Ronacher.
- * :license: GNU GPL.
+ * :license: BSD.
  */
 
 
