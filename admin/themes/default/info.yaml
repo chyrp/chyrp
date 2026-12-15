@@ -1,7 +1,7 @@
 name: Default
 version: 2.2
-url: http://chyrp.net/
+url: https://chyrp.net/
 description: The default theme provided with Chyrp, which all themes fallback onto.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/

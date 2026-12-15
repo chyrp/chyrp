@@ -1,8 +1,8 @@
 name: Photo
-url: http://chyrp.net/
+url: https://chyrp.net/
 version: 2.0
 description: A photo feather, allowing you to upload any type of picture, with a caption.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
 uploader: true

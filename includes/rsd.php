@@ -7,7 +7,7 @@
 <rsd version="1.0" xmlns="http://archipelago.phrasewise.com/rsd">
     <service>
         <engineName>Chyrp</engineName>
-        <engineLink>http://chyrp.net/</engineLink>
+        <engineLink>https://chyrp.net/</engineLink>
         <homePageLink><?php echo $config->url; ?></homePageLink>
         <apis>
             <api name="Movable Type" preferred="true" apiLink="<?php echo $config->chyrp_url; ?>/includes/xmlrpc.php" blogID="1" />

@@ -4,6 +4,6 @@ version: 1.0
 description: Importing Wordpress post types Link, Quote, Video and Image as the correct feather if it is enabled.
 author:
   name: Chyrp
-  url: http://chyrp.net/
+  url: https://chyrp.net/
 notifications:
   - When importing posts make sure that the required feathers are enabled otherwise the posts will be imported as text feathers.
