@@ -95,7 +95,7 @@
                 $return.= '<li class="'.$class.$me.'">';
 
                 if (!empty($link))
-                    $return.= '<span class="label">'.$matches[1].'<a href="'.$link.'">'.fix($matches[2], false).'</a>'.$matches[3].'</span> '.$matches[4]."\n";
+                    $return.= '<span class="label">'.$matches[1].safe_html('<a href="'.fix($link, true).'">').fix($matches[2], false).'</a>'.$matches[3].'</span> '.$matches[4]."\n";
                 else
                     $return.= '<span class="label">'.fix($username, false).'</span> '.$matches[4]."\n";
 

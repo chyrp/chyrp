@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 20:57+0000\n"
+"POT-Creation-Date: 2026-12-15 23:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -23,8 +23,8 @@ msgid "File"
 msgstr ""
 
 #: feathers/file/file.php:26
-#: feathers/file/file.php:50
-#: feathers/file/file.php:74
+#: feathers/file/file.php:53
+#: feathers/file/file.php:77
 msgid "From URL?"
 msgstr ""
 
@@ -36,7 +36,7 @@ msgstr ""
 msgid "Caption"
 msgstr ""
 
-#: feathers/file/file.php:69
+#: feathers/file/file.php:72
 msgid "Source"
 msgstr ""
 

@@ -111,13 +111,12 @@ $.fn.tree = function(options){
     placeholder: "sort-placeholder",
     sortable: null,
     start: function(e, ui){
-      $(this).data("sortable").placeholder.hide();
-      $(this).data("sortable").refreshPositions(true);
+      $(this).sortable("instance").placeholder.hide();
+      $(this).sortable("instance").refreshPositions(true);
       $(ui.item).addClass("sort-dragging")
     },
     stop: function(e, ui){
       options.done();
-      var self = $(self).data("sortable");
       $(ui.item).removeClass("sort-dragging");
     },
     sortIndicator: function(e, item, append, hardRefresh){
@@ -139,7 +138,7 @@ $.fn.tree = function(options){
         $(this).parent().append(document.createElement("ul"));
 
       $(this).parent().find("ul:first").append(ui.draggable);
-      $(self).data("sortable")._noFinalSort = true;
+      $(self).sortable("instance")._noFinalSort = true;
     }
   });
 };

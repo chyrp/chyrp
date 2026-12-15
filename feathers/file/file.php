@@ -41,15 +41,18 @@
                                   "preview" => true,
                                   ));
 
+            $extensions = feather_enabled('photo') ?
+                              array_diff($this->extensions, array('jpg', 'jpeg', 'png', 'gif', 'bmp')) :
+                              $this->extensions;
 
-            if (isset($_GET['url'])/* and preg_match("/\.(jpg|jpeg|png|gif|bmp)$/", $_GET['url'])*/) {
+            if ($this->bookmarkletFile($extensions)) {
                 $this->bookmarkletSelected();
 
                 $this->setField(array("attr" => "from_url",
                                       "type" => "text",
                                       "label" => __("From URL?", "file"),
                                       "optional" => true,
-                                      "value" => $_GET['url']));
+                                      'value' => fix($_GET['url'], true, true)));
             }
 
 
@@ -68,7 +71,7 @@
             $options[] = array("attr" => "option[source]",
                                "label" => __("Source", "file"),
                                "type" => "text",
-                               "value" => oneof(@$post->source, ""));
+                               'value' => fix(oneof(@$post->source, ''), true, true));
 
             $options[] = array("attr" => "from_url",
                                "label" => __("From URL?", "file"),

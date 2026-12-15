@@ -267,16 +267,10 @@
 */
 
         public function get_like_images() {
-            $imagesDir = MODULES_DIR."/likes/images/";
-            $images = glob($imagesDir . "*.{jpg,jpeg,png,gif,svg}", GLOB_BRACE);
+            $images = array();
+            foreach (glob(MODULES_DIR.'/likes/images/*.{jpg,jpeg,png,gif,svg}', GLOB_BRACE) as $image)
+                $images[basename($image)] = Config::current()->chyrp_url.'/modules/likes/images/'.basename($image);
 
-            foreach ($images as $image) {
-                $pattern = "/\/(\w.*)\/images\//";
-                $image = preg_replace($pattern, "", $images);
-                while (list($key, $val) = each($image))
-                    $arr[] = Config::current()->chyrp_url."/modules/likes/images/$val";
-
-                return array_combine($image, $arr);
-            }
+            return $images;
         }
     }
