@@ -313,16 +313,17 @@ article.post {
 }
 .post blockquote p { margin: 0; }
 
+.post .meta { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .6em; margin: .6em 0 0; }
 .post .info, .post .controls, .page .controls {
     float: left;
-    margin: .6em 0 0;
+    margin: 0;
     padding: .3em .6em;
     background: #111;
     color: #666;
     font-weight: bold;
 }
-.post .info a, .post .info a:visited { color: #bbb; text-decoration: none; }
-.post .controls, .page .controls { margin-inline-start: .6em; background: var(--label-bg); color: var(--label-rule); }
+.post .info a, .post .info a:visited { color: #bbb; text-decoration: none; white-space: nowrap; }
+.post .controls, .page .controls { background: var(--label-bg); color: var(--label-rule); }
 .page .controls { float: right; margin: 0; }
 a.edit_link, a.delete_link, a.comment_edit_link, a.comment_delete_link, a.comment_reply_link { font-weight: bold; text-decoration: none; }
 a.edit_link, a.edit_link:visited { color: #93ba52; }
