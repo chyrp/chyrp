@@ -283,6 +283,7 @@ div.notice, div.message, div.warning {
 div.notice { --dot: var(--dot-green); }
 div.message { --dot: var(--dot-blue); }
 div.warning { --dot: var(--dot-red); }
+:is(div.notice, div.message, div.warning) .sub { margin-inline-start: .5em; }
 
 /* Posts */
 .date {
