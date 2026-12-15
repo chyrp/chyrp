@@ -389,6 +389,15 @@ span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 
 /* Comments */
 h2.comments { margin: 0 0 1em; }
+
+/* Archive */
+.archive_list h2 { margin: 1.4em 0 .4em; font-size: 1.6rem; }
+.archive_list h2:first-child { margin-top: 0; }
+.archive_list h2 a, .archive_list h2 a:visited { color: inherit; text-decoration: none; }
+.archive_list h2 a:hover { text-decoration: underline; }
+.archive_list ul { margin: 0; padding: 0; list-style: none; }
+.archive_list li { display: grid; grid-template-columns: 2em minmax(0, 1fr); margin: .3em 0; }
+.archive_list .day { color: var(--text-light); font-variant-numeric: tabular-nums; }
 ol.comments { margin: 0 0 1em; padding: 0; list-style: none; overflow-wrap: break-word; }
 ol.comments li { margin-bottom: 1.5em; }
 ol.comments > li.reply { position: relative; margin: -.75em 0 1.5em 2em; }
