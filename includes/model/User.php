@@ -104,6 +104,9 @@
          *     The <User>, or @false@ if there's none.
          */
         static function named($login) {
+            if (is_array($login))
+                return false;
+
             $login = (string) $login;
 
             if ($login === '')

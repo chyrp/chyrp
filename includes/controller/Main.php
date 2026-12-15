@@ -451,14 +451,12 @@
          * Function: author
          * Handles author viewing.
          */
-        public function author($urls = null) {
-            if (isset($urls)) { # Viewing with clean URLs, e.g. /author/login/
-                $author = User::find(array("where" => array("login" => $urls)));
-            } else
-                $author = new User(array("login" => $_GET['login']));
+        public function author() {
+            $login = (isset($_GET['login']) and is_string($_GET['login'])) ? $_GET['login'] : '' ;
+            $author = User::named($login);
 
-            if ($author->no_results)
-                Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($_GET['login'])), "/");
+            if (!$author)
+                Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($login)), '/');
 
             $this->display(array("pages/author"), array("author" => $author), $author->login);
         }

@@ -53,6 +53,22 @@ final class UserLoginCaseTest extends UnitTestCase {
         $this->assertFalse(\User::identify('ADMIN'), 'A login two users have in other letter cases found one of them.');
     }
 
+    public function testTheAuthorKeywordFindsALoginInAnotherCase(): void {
+        $id = self::user('alice');
+        self::user('Admin');
+        self::user('admin');
+
+        $this->assertSame($id, (int) keywords('author:ALICE', '')[0]['user_id']);
+        $this->assertSame(0, keywords('author:ADMIN', '')[0]['user_id'], 'A login two users have in other letter cases found one of them.');
+        $this->assertSame(0, keywords('author:nobody', '')[0]['user_id']);
+    }
+
+    public function testNamedIgnoresAnArray(): void {
+        self::user('alice');
+
+        $this->assertFalse(\User::named(['alice']));
+    }
+
     public function testALoginIsUsedInAnyCase(): void {
         $id = self::user('bob');
 

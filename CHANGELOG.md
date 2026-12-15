@@ -24,6 +24,9 @@
   and `upgrade.php` lists them so that you can rename one; it then adds
   indexes that keep usernames and e-mail addresses unique in any letter
   case (#467).
+- On PostgreSQL and SQLite, the author page, the `author:` search keyword,
+  the group search in the admin area and post URLs with the author's
+  username also find a username in any letter case (#472).
 
 ### Features
 

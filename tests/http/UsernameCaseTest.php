@@ -36,6 +36,43 @@ final class UsernameCaseTest extends TestCase {
                           "A user couldn't save their own username in another letter case.");
     }
 
+    private static function otherCase(string $login): string {
+        return strtoupper($login) === $login ? strtolower($login) : strtoupper($login);
+    }
+
+    public function testTheAuthorPageFindsAUsernameInAnotherCase(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $this->createUser($login, 'Friend', true);
+
+        $this->assertNotSame(302, $this->guest()->get('/?action=author&login='.strtoupper($login))->status,
+                             "The author page didn't find a username in another letter case.");
+        $this->assertSame(302, $this->guest()->get('/?action=author&login=nobody'.$login)->status,
+                          'The author page found an author that does not exist.');
+    }
+
+    public function testTheGroupSearchFindsAUsernameInAnotherCase(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $this->createUser($login, 'Friend', true);
+
+        $body = $this->page($this->admin(), '/admin/?action=manage_groups&search='.strtoupper($login))->body;
+        $this->assertStringContainsString('&#8220;Friend&#8221;', $body,
+                                          "The group search didn't find a username in another letter case.");
+    }
+
+    public function testTheAuthorKeywordFindsAUsernameInAnotherCase(): void {
+        $title = self::marker('author');
+        $token = bin2hex(random_bytes(6));
+        $id = $this->createPost($title, "A post to find by its author, $token.");
+        try {
+            foreach ([self::otherCase((string) getenv('CHYRP_TEST_LOGIN')), 'me'] as $author) {
+                $response = $this->admin()->get('/?action=search&query='.rawurlencode("$title author:$author"));
+                $this->assertStringContainsString($token, $response->body, "The search \"author:$author\" missed the post.");
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     private function userSettings(): array {
         $body = $this->page($this->admin(), '/admin/?action=user_settings')->body;
         $form = ['hash' => $this->hash()];
