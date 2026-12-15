@@ -10,6 +10,15 @@
                         <input class="text" type="text" name="posts_per_page" value="${ site.posts_per_page | escape }" size="2" id="posts_per_page" />
                     </p>
                     <p>
+                        <label for="load_more">${ "Next Page" | translate }</label>
+                        <select name="load_more" id="load_more">
+                            <option value="pages"${ site.load_more | fallback("pages") | option_selected("pages") }>${ "Separate pages" | translate }</option>
+                            <option value="click"${ site.load_more | fallback("pages") | option_selected("click") }>${ "Load on click" | translate }</option>
+                            <option value="scroll"${ site.load_more | fallback("pages") | option_selected("scroll") }>${ "Load on scroll" | translate }</option>
+                        </select>
+                        <small>${ "Load on click adds the next posts below the current ones when the reader follows the next-page link. Load on scroll adds them when the reader nears the bottom of the page." | translate }</small>
+                    </p>
+                    <p>
                         <label for="feed_items">${ "Feed Posts Limit" | translate }</label>
                         <input class="text" type="text" name="feed_items" value="${ site.feed_items | escape }" size="2" id="feed_items" />
                     </p>

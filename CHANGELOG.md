@@ -29,6 +29,12 @@
   all widths. Its footer reads "Stardust+ theme © (year) Chyrp". It stays
   in `themes/stardust`, so sites that use it keep it after upgrading
   (#475).
+- Loading the next page of posts in place is built in: Settings → Content
+  has a Next Page choice between separate pages, loading on click and
+  loading on scroll. It replaces the Cascade module. `upgrade.php` keeps
+  a site's choice (Cascade with Automatic on becomes loading on scroll,
+  without it loading on click), then disables and deletes the module
+  (#484).
 - User Controls can remove an uploaded avatar: a `remove_avatar` field
   clears it, and the Gravatar shows again if it's turned on. Stardust's
   User Controls has an Avatar field to upload one, with a Remove this

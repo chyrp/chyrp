@@ -1231,6 +1231,27 @@
     }
 
     /**
+     * Function: move_cascade_to_core
+     * Keeps the Cascade module's behaviour as the load_more setting, then
+     * disables and deletes the module.
+     */
+    function move_cascade_to_core() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('cascade', $modules, true)) {
+            Config::set('load_more', Config::get('ajax_scroll_auto') ? 'scroll' : 'click',
+                        __('Moving the Cascade module&#8217;s setting to Content Settings...'));
+            Config::set('enabled_modules', array_values(array_diff($modules, array('cascade'))),
+                        __('Disabling the Cascade module...'));
+        }
+
+        Config::remove('ajax_scroll_auto');
+
+        if (is_dir(MAIN_DIR.'/modules/cascade'))
+            echo __('Deleting the <code>modules/cascade</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/cascade'));
+    }
+
+    /**
      * Function: remove_orphaned_permissions
      * Removes the permissions of groups that no longer exist.
      */
@@ -1599,10 +1620,13 @@
 
         theme_default_to_stardust();
 
+        move_cascade_to_core();
+
         Config::fallback("routes", array());
         Config::fallback("secure_hashkey", md5(random(32, true)));
         Config::fallback("enable_xmlrpc", true);
         Config::fallback("enable_ajax", true);
+        Config::fallback('load_more', 'pages');
         Config::fallback("uploads_path", "/uploads/");
         Config::fallback("chyrp_url", Config::get("url"));
         Config::fallback("sql", Config::$yaml["database"]);
