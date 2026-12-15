@@ -81,9 +81,11 @@
          *     An @UPDATE@ query string.
          */
         public static function build_update($table, $conds, $data, &$params = array()) {
+            $where = ($conds ? 'WHERE '.self::build_where($conds, $table, $params) : '');
+
             return "UPDATE __$table\n".
                    "SET ".self::build_update_values($data, $params)."\n".
-                   ($conds ? "WHERE ".self::build_where($conds, $table, $params) : "");
+                   $where;
         }
 
         /**
@@ -401,6 +403,11 @@
                                 $cond = self::safecol($key)." IS NULL";
                             else {
                                 $param = str_replace(array("(", ")", "."), "_", $key);
+
+                                if ($insert)
+                                    for ($base = $param, $copy = 1; isset($params[':'.$param]); $copy++)
+                                        $param = $base.'_set'.$copy;
+
                                 $cond = self::safecol($key)." = :".$param;
                                 $params[":".$param] = $val;
                             }
