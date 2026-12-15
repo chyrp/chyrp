@@ -96,7 +96,13 @@
             if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
-            $comment = new Comment($_POST['id']);
+            $comment = new Comment($_POST['id'] ?? 0);
+            if ($comment->no_results and isset($_POST['ajax']))
+                error(__('Error'), __('Comment not found.', 'comments'));
+
+            if ($comment->no_results)
+                Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
+
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
 
@@ -127,7 +133,10 @@
         }
 
         static function admin_delete_comment($admin) {
-            $comment = new Comment($_GET['id']);
+            $comment = new Comment($_GET['id'] ?? 0);
+
+            if ($comment->no_results)
+                Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
 
             if (!$comment->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this comment.", "comments"));
@@ -146,6 +155,12 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $comment = new Comment($_POST['id']);
+            if ($comment->no_results and isset($_POST['ajax']))
+                error(__('Error'), __('Comment not found.', 'comments'));
+
+            if ($comment->no_results)
+                Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
+
             if (!$comment->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this comment.", "comments"));
 
@@ -338,6 +353,9 @@
                 error(__("No ID Specified"), __("An ID is required to edit a comment.", "comments"));
 
             $comment = new Comment($_GET['id'], array("filter" => false));
+
+            if ($comment->no_results)
+                Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
 
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
@@ -553,14 +571,14 @@
                     if (!valid_key($_POST))
                         show_403(__('Access Denied'), __('Invalid security key.'));
 
-                    $comment = new Comment($_POST['id']);
+                    $comment = new Comment($_POST['id'] ?? 0);
                     if (!$comment->deletable())
                         break;
 
                     Comment::delete($comment->id);
                     break;
                 case "edit_comment":
-                    $comment = new Comment($_POST['comment_id'], array("filter" => false));
+                    $comment = new Comment($_POST['comment_id'] ?? 0, array('filter' => false));
                     if (!$comment->editable())
                         break;
 

@@ -8,7 +8,8 @@ use Chyrp\Tests\TestCase;
 /**
  * Editing a comment saves it and keeps its author's notification setting, and
  * comments added without parent_id or updated without status raise no warning.
- * Updating a comment without a timestamp keeps its date.
+ * Updating a comment without a timestamp keeps its date. Editing or deleting
+ * a comment that doesn't exist says so.
  * The Comments module is enabled for the test if it isn't.
  */
 final class CommentEditTest extends TestCase {
@@ -143,6 +144,61 @@ final class CommentEditTest extends TestCase {
         } finally {
             $this->deletePost($id);
         }
+    }
+
+    public function testMissingCommentsArentFound(): void {
+        $fields = ['hash' => $this->hash(), 'body' => 'Nothing.', 'author' => 'Chyrp test', 'author_url' => '',
+                   'author_email' => 'chyrp-test@example.test', 'status' => 'approved', 'destroy' => 'indubitably'];
+
+        foreach (['999999999', 'abc'] as $id) {
+            foreach (['edit_comment', 'delete_comment'] as $action)
+                $this->assertCommentNotFound($this->admin()->get("/admin/?action=$action&id=$id"), "$action $id");
+
+            foreach (['update_comment', 'destroy_comment'] as $action) {
+                $this->assertCommentNotFound($this->admin()->post("/admin/?action=$action", $fields + ['id' => $id]), "$action $id");
+
+                $response = $this->admin()->post("/admin/?action=$action", $fields + ['id' => $id, 'ajax' => 'true']);
+                $this->assertSame([], $response->phpErrors(), "PHP errors for $action $id over AJAX.");
+                $this->assertStringContainsString('Comment not found.', $response->body, "$action $id over AJAX");
+            }
+        }
+
+        $this->assertCommentNotFound($this->admin()->get('/admin/?action=delete_comment'), 'delete_comment without an ID');
+        $this->assertCommentNotFound($this->admin()->post('/admin/?action=update_comment', $fields), 'update_comment without an ID');
+    }
+
+    public function testDeletingAComment(): void {
+        $id = $this->createPost(self::marker('comment delete'), 'A post with a comment to delete.');
+        try {
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'A comment to delete.', 'author' => 'Chyrp test',
+                'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+            ]);
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The comment wasn't added: ".substr($response->body, 0, 200));
+
+            $form = $this->page($this->admin(), "/admin/?action=delete_comment&id=$m[1]");
+            $this->assertSame($m[1], $form->inputValue('id'));
+
+            $fields = ['hash' => $this->hash(), 'destroy' => 'indubitably'];
+            $this->assertSame([], $this->admin()->post('/includes/ajax.php', $fields + ['action' => 'delete_comment'])->phpErrors());
+            $this->assertSame([], $this->admin()->post('/includes/ajax.php', $fields + ['action' => 'edit_comment'])->phpErrors());
+            $this->assertStringContainsString('No ID Specified', $this->admin()->post('/admin/?action=destroy_comment', $fields)->body);
+            $this->assertSame($m[1], $this->page($this->admin(), "/admin/?action=edit_comment&id=$m[1]")->inputValue('id'),
+                              'A request without an ID deleted the newest comment.');
+
+            $response = $this->admin()->post('/admin/?action=destroy_comment', ['id' => $m[1], 'hash' => $this->hash(), 'destroy' => 'indubitably']);
+            $this->assertCleanResponse($response, 302);
+            $this->assertStringContainsString('Comment deleted.', $this->page($this->admin(), '/admin/?action=manage_comments')->body);
+            $this->assertCommentNotFound($this->admin()->get("/admin/?action=edit_comment&id=$m[1]"), 'The deleted comment');
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
+    private function assertCommentNotFound(Response $response, string $message): void {
+        $this->assertCleanResponse($response, 302);
+        $this->assertStringContainsString('action=manage_comments', (string) $response->header('location'), $message);
+        $this->assertStringContainsString('Comment not found.', $this->page($this->admin(), '/admin/?action=manage_comments')->body, $message);
     }
 
     private function nestComments(Response $settings, bool $on): void {
