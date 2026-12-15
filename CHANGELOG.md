@@ -11,6 +11,9 @@
   taking a second (#477).
 - A link to a post or page that doesn't exist shows the theme's 404 page
   with status 404, instead of an empty page with status 200 (#479).
+- Saving User Controls in a theme whose form has no Bio, Full Name or
+  Website field no longer raises a PHP warning, and keeps the stored
+  value (#480).
 
 ### Features
 
