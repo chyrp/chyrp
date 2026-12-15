@@ -86,7 +86,7 @@
                                                      "body" => $body,
                                                      "backtrace" => $backtrace));
         else
-            require INCLUDES_DIR."/error.php";
+            require INCLUDES_DIR.'/pages/error.php';
 
         if ($buffer !== false)
             ob_end_flush();

@@ -24,7 +24,7 @@ $extensions = array('php', 'js', 'css', 'twig');
 # Third-party or generated code: not ours to reformat.
 $skip = array('includes/lib/jquery.js', 'includes/lib/plugins.js', 'includes/lib/tiptap/', 'includes/lib/packages/',
               'includes/lib/gettext/', 'includes/lib/ixr.php', 'includes/lib/PasswordHash.php', 'includes/lib/YAML',
-              'includes/lib/flexnav/', 'includes/lib/zip.php', 'includes/class/Twig/',
+              'includes/lib/flexnav/', 'includes/lib/zip.php', 'includes/lib/twig/',
               'modules/comments/lib/');
 
 $fix = false;
@@ -76,7 +76,7 @@ if ($diff !== null) {
     $file = null;
     $line = 0;
     $problems = 0;
-    foreach (explode("\n", (string) shell_exec('git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($diff).' --')) as $row) {
+    foreach (explode("\n", (string) shell_exec('git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --find-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($diff).' --')) as $row) {
         if (strpos($row, 'diff --git ') === 0) {
             $file = null;
         } elseif (preg_match('~^\+\+\+ (?:b/(.*)|/dev/null)$~', $row, $m)) {

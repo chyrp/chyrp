@@ -42,7 +42,7 @@
      */
 
     if (!defined('TWIG_BASE'))
-        define('TWIG_BASE', __DIR__ . '/Twig');
+        define('TWIG_BASE', __DIR__);
 
     define('TWIG_VERSION', '0.1-dev');
 

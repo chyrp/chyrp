@@ -17,7 +17,7 @@ final class PostFilterTest extends UnitTestCase {
         require_once INCLUDES_DIR.'/class/Model.php';
         require_once INCLUDES_DIR.'/model/Post.php';
         require_once INCLUDES_DIR.'/class/Feathers.php';
-        require_once INCLUDES_DIR.'/interface/Feather.php';
+        require_once INCLUDES_DIR.'/class/Feather.php';
 
         foreach (array('chat', 'quote') as $feather) {
             require_once self::ROOT."/feathers/$feather/$feather.php";

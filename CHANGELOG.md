@@ -59,6 +59,12 @@
 - `delete_dir()` is rewritten: the old version was GPLv2 code, which an
   MIT-licensed Chyrp can't include. It works as before, and returns `false`
   without a warning when the folder doesn't exist (#483).
+- Files that only Chyrp's own code loads have moved: `includes/error.php`
+  and `includes/feed.php` to `includes/pages/`,
+  `includes/interface/Feather.php` to `includes/class/Feather.php`, and
+  the template engine (`includes/class/Twig.php` and `includes/class/Twig/`)
+  to `includes/lib/twig/`. An extension that `require`s one of them by path
+  needs the new path. No URL changed (#486).
 
 ## 2.9.0 — 2026-12-15
 

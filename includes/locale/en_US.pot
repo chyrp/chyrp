@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 05:17+0000\n"
+"POT-Creation-Date: 2026-12-15 05:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -170,7 +170,7 @@ msgid "Log Out &rsaquo;"
 msgstr ""
 
 #: admin/themes/default/layout.twig:46
-#: includes/feed.php:38
+#: includes/pages/feed.php:38
 msgid "Guest"
 msgstr ""
 
@@ -1554,7 +1554,7 @@ msgid "Error"
 msgstr ""
 
 #: includes/class/Route.php:228
-#: includes/error.php:157
+#: includes/pages/error.php:157
 msgid "Route was initiated without a Controller."
 msgstr ""
 
@@ -2260,7 +2260,7 @@ msgid "Logged in."
 msgstr ""
 
 #: includes/controller/Main.php:662
-#: includes/error.php:158
+#: includes/pages/error.php:158
 msgid "Log In"
 msgstr ""
 
@@ -2312,19 +2312,11 @@ msgstr ""
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
 
-#: includes/error.php:15
-#: includes/error.php:152
 #: includes/helpers.php:74
+#: includes/pages/error.php:15
+#: includes/pages/error.php:152
 #, php-format
 msgid "%s on line %d"
-msgstr ""
-
-#: includes/error.php:149
-msgid "Backtrace"
-msgstr ""
-
-#: includes/error.php:160
-msgid "Back"
 msgstr ""
 
 #: includes/helpers.php:142
@@ -2380,6 +2372,14 @@ msgstr ""
 
 #: includes/javascript.php:138
 msgid "Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft."
+msgstr ""
+
+#: includes/pages/error.php:149
+msgid "Backtrace"
+msgstr ""
+
+#: includes/pages/error.php:160
+msgid "Back"
 msgstr ""
 
 #: includes/trackback.php:15

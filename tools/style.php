@@ -28,8 +28,7 @@
 $root = dirname(__DIR__);
 chdir($root);
 
-$skip = array('includes/lib/', 'includes/class/Twig/', 'includes/class/Twig.php',
-              'modules/comments/lib/', 'modules/theme_editor/lib/');
+$skip = array('includes/lib/', 'modules/comments/lib/', 'modules/theme_editor/lib/');
 
 $messages = array('quotes' => 'use single quotes',
                   'tabs' => 'indent with spaces, not tabs',
@@ -475,7 +474,7 @@ function added_lines($ref, $path = null) {
     $lines = array();
     $file = null;
     $line = 0;
-    $command = 'git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --no-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($ref).' --';
+    $command = 'git -c core.quotepath=off diff -U0 --no-color --no-ext-diff --find-renames --src-prefix=a/ --dst-prefix=b/ '.escapeshellarg($ref).' --';
     if ($path !== null)
         $command.= ' '.escapeshellarg($path);
     foreach (explode("\n", (string) shell_exec($command)) as $row) {

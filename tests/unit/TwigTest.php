@@ -6,7 +6,7 @@ use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The template engine (includes/class/Twig/): Chyrp's own Twig, with $var and
+ * The template engine (includes/lib/twig/): Chyrp's own Twig, with $var and
  * ${ expression } output. Templates are written to a temporary folder and
  * rendered through the normal loader, without a cache.
  */

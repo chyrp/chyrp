@@ -839,7 +839,7 @@
                 if ($latest_timestamp < strtotime($post->created_at))
                     $latest_timestamp = strtotime($post->created_at);
 
-            require INCLUDES_DIR."/feed.php";
+            require INCLUDES_DIR.'/pages/feed.php';
         }
 
         /**
