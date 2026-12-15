@@ -285,6 +285,7 @@ div.notice { --dot: var(--dot-green); }
 div.message { --dot: var(--dot-blue); }
 div.warning { --dot: var(--dot-red); }
 :is(div.notice, div.message, div.warning) .sub { margin-inline-start: .5em; }
+:is(div.notice, div.message, div.warning) button.sub { margin-block: 0; padding: 0; border: 0; background: none; color: var(--text-light); font: inherit; font-size: .85em; font-weight: normal; }
 
 /* Posts */
 .date {
