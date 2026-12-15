@@ -39,4 +39,58 @@ final class AggregatesTest extends TestCase {
             $this->deleteGroup($group);
         }
     }
+
+    public function testFunctionsThatCannotBeCalledAreShown(): void {
+        $add = fn(string $name, string $data) => $this->admin()->post('/admin/?action=new_aggregate', [
+            'name' => $name, 'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
+            'data' => $data, 'hash' => $this->hash(),
+        ]);
+        $names = [self::marker('aggregate'), self::marker('aggregate')];
+        try {
+            $this->assertSame(302, $add($names[0], "title: call:strip_tags(feed[title])\nbody: description")->status);
+            $this->assertStringNotContainsString("The aggregate \"$names[0]\" uses", $this->page($this->admin(), '/admin/?action=manage_aggregates')->body);
+
+            $this->assertSame(302, $add($names[1], "title: call:strrev(feed[title])\nbody: call:strip_tags(feed[description])")->status);
+            $body = $this->page($this->admin(), '/admin/?action=manage_aggregates')->body;
+            $this->assertStringContainsString("The aggregate \"$names[1]\" uses functions that can't be called: strrev.", $body);
+            $this->assertStringNotContainsString("The aggregate \"$names[0]\" uses", $body);
+        } finally {
+            foreach ($names as $name)
+                $this->admin()->post('/admin/?action=destroy_aggregate', [
+                    'id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash(),
+                ]);
+        }
+    }
+
+    public function testNamesAndAddressesStayText(): void {
+        $name = self::marker('aggregate').' "R&D" <b>';
+        $save = ['url' => 'http://localhost/"><i>', 'feather' => 'text', 'author' => '1', 'status' => 'draft', 'data' => 'title: title', 'hash' => $this->hash()];
+        $this->assertSame(302, $this->admin()->post('/admin/?action=new_aggregate', ['name' => $name] + $save)->status);
+        try {
+            $body = $this->page($this->admin(), '/admin/?action=manage_aggregates')->body;
+            $this->assertStringContainsString('&quot;R&amp;D&quot; &lt;b&gt;', $body);
+            $this->assertStringNotContainsString('"R&D" <b>', $body);
+            $this->assertStringContainsString("The source URL isn't a public web address", $body);
+            $this->assertStringNotContainsString('<i>', $body);
+
+            $body = $this->page($this->admin(), '/admin/?action=delete_aggregate&id='.rawurlencode($name))->body;
+            $this->assertStringContainsString('http://localhost/&quot;&gt;&lt;i&gt;', $body);
+        } finally {
+            $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash()]);
+        }
+    }
+
+    public function testAFeedThatCannotBeReadIsShown(): void {
+        $name = self::marker('aggregate');
+        $this->assertSame(302, $this->admin()->post('/admin/?action=new_aggregate', [
+            'name' => $name, 'url' => self::baseUrl().'/?action=feed', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
+            'data' => 'title: title', 'hash' => $this->hash(),
+        ])->status);
+        try {
+            $this->page($this->guest(), '/');
+            $this->assertStringContainsString("The feed of the aggregate \"$name\" couldn't be read.", $this->page($this->admin(), '/admin/?action=manage_aggregates')->body);
+        } finally {
+            $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash()]);
+        }
+    }
 }

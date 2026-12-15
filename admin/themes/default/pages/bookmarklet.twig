@@ -62,9 +62,9 @@
                             {% endif %}
                         </label>
                         {% if field.type == "text" or field.type == "file" %}
-                        <input class="$field.type{% if field.classes %} ${ field.classes | join(" ") }{% endif %}" type="$field.type" name="$field.attr" value="{% if not field.no_value %}${ field.value | fallback(args[field.bookmarklet] | escape) }{% endif %}" id="${ feather.safename }_$field.attr" />
+                        <input class="$field.type{% if field.classes %} ${ field.classes | join(" ") }{% endif %}" type="$field.type" name="$field.attr" value="{% if not field.no_value %}${ field.value | escape(true, false) | fallback(args[field.bookmarklet] | escape) }{% endif %}" id="${ feather.safename }_$field.attr" />
                         {% elseif field.type == "text_block" %}
-                        <textarea class="wide{% if field.classes %} ${ field.classes | join(" ") }{% endif %}" rows="${ field.rows | fallback(6) }" name="$field.attr" id="${ feather.safename }_$field.attr" cols="50">{% if not field.no_value %}${ field.value | fallback(args[field.bookmarklet] | escape) }{% endif %}</textarea>
+                        <textarea class="wide{% if field.classes %} ${ field.classes | join(" ") }{% endif %}" rows="${ field.rows | fallback(6) }" name="$field.attr" id="${ feather.safename }_$field.attr" cols="50">{% if not field.no_value %}${ field.value | escape(true, false) | fallback(args[field.bookmarklet] | escape) }{% endif %}</textarea>
                         {% elseif field.type == "select" %}
                         <select name="$field.attr" id="${ feather.safename }_$field.attr"{% if field.classes %} class="${ field.classes | join(" ") }"{% endif %}>
                             {% for value, name in field.options | items %}

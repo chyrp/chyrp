@@ -37,23 +37,21 @@
                 $page = get_public_remote($_GET['url']);
                 preg_match("/class=\"photoImgDiv\">\n<img src=\"([^\?\"]+)/", $page, $image);
 
-                $this->setField(array("title" => $_POST['title'],
-                                      "attr" => "from_url",
+                $this->setField(array('attr' => 'from_url',
                                       "type" => "text",
                                       "label" => __("From URL?", "photo"),
                                       "optional" => true,
-                                      "value" => $image[1]));
+                                      'value' => fix($image[1], true, true)));
             }
 
-            if (isset($_GET['url']) and preg_match("/\.(jpg|jpeg|png|gif|bmp)$/", $_GET['url'])) {
+            if ($this->bookmarkletFile(array('jpg', 'jpeg', 'png', 'gif', 'bmp'))) {
                 $this->bookmarkletSelected();
 
-                $this->setField(array("title" => $_POST['title'],
-                                      "attr" => "from_url",
+                $this->setField(array('attr' => 'from_url',
                                       "type" => "text",
                                       "label" => __("From URL?", "photo"),
                                       "optional" => true,
-                                      "value" => $_GET['url']));
+                                      'value' => fix($_GET['url'], true, true)));
             }
         }
 
@@ -122,7 +120,7 @@
 
         public function image_tag($post, $max_width = 510, $max_height = null, $more_args = "quality=100") {
             $config = Config::current();
-            $alt = !empty($post->alt_text) ? fix($post->alt_text, true) : $post->filename ;
+            $alt = fix(!empty($post->alt_text) ? $post->alt_text : $post->filename, true);
 
             # Source set for responsive images
             $srcset = array($config->chyrp_url.'/includes/thumb.php?file=..'.$config->uploads_path.urlencode($post->filename).'&amp;max_width='.$max_width.'&amp;max_height='.$max_height.'&amp;'.$more_args.' 1x',
@@ -135,7 +133,7 @@
 
         public function image_link($post, $max_width = 510, $max_height = null, $more_args = "quality=100") {
             $source = !empty($post->source) ? $post->source : uploaded($post->filename) ;
-            return '<a href="'.$source.'">'.$this->image_tag($post, $max_width, $max_height, $more_args).'</a>';
+            return '<a href="'.fix($source, true).'">'.$this->image_tag($post, $max_width, $max_height, $more_args).'</a>';
         }
 
         public function add_option($options, $post = null) {
@@ -147,12 +145,12 @@
             $options[] = array("attr" => "option[alt_text]",
                                "label" => __("Alt-Text", "photo"),
                                "type" => "text",
-                               "value" => oneof(@$post->alt_text, ""));
+                               'value' => fix(oneof(@$post->alt_text, ''), true, true));
 
             $options[] = array("attr" => "option[source]",
                                "label" => __("Source", "photo"),
                                "type" => "text",
-                               "value" => oneof(@$post->source, ""));
+                               'value' => fix(oneof(@$post->source, ''), true, true));
 
             $options[] = array("attr" => "from_url",
                                "label" => __("From URL?", "photo"),

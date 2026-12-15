@@ -45,4 +45,17 @@ final class PostFeathersTest extends UnitTestCase {
         $this->assertFalse($post->no_results);
         $this->assertSame('quote', $post->feather);
     }
+
+    public function testFeaturedImageKeepsItsAltText(): void {
+        $config = \Config::current();
+        $config->set('chyrp_url', 'https://blog.example.test');
+        $config->set('uploads_path', '/uploads/');
+        $post = new \Post(1, ['where' => ['status IS NOT NULL'], 'all_feathers' => true, 'filter' => false]);
+        $post->title = 'A "B" & C &amp; D';
+        $post->body = '<img src="https://blog.example.test/uploads/cat.jpg" />';
+
+        $document = new \DOMDocument();
+        $document->loadHTML($post->featured_image());
+        $this->assertSame('A "B" & C & D', $document->getElementsByTagName('img')->item(0)->getAttribute('alt'));
+    }
 }

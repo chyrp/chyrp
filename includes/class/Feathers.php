@@ -104,4 +104,19 @@
         protected function bookmarkletSelected() {
             AdminController::current()->selected_bookmarklet = $this->safename;
         }
+
+        /**
+         * Function: bookmarkletFile
+         * Checks whether the Bookmarklet was opened on a file with one of the given extensions.
+         *
+         * Parameters:
+         *     $extensions - An array of lowercase file extensions, without the dot.
+         */
+        protected function bookmarkletFile($extensions) {
+            if (empty($_GET['url']) or !is_string($_GET['url']))
+                return false;
+
+            $path = (string) parse_url($_GET['url'], PHP_URL_PATH);
+            return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), $extensions);
+        }
     }

@@ -18,10 +18,10 @@
                 <tbody>
                 {% for aggregate in aggregates.paginated %}
                     <tr class="aggregate {% if loop.last %} last{% endif %}">
-                        <td class="main">$aggregate.name <span class="sub">(<a href="$aggregate.url">${ "source" | translate("aggregator") }</a>)</a></td>
-                        <td>${ aggregate.feather | capitalize }</td>
-                        <td>${ aggregate.status | capitalize }</td>
-                        <td>${ aggregate.user.full_name | fallback(aggregate.user.login) }</td>
+                        <td class="main">${ aggregate.name | escape }{% if aggregate.link %} <span class="sub">(<a href="${ aggregate.link | escape }">${ "source" | translate("aggregator") }</a>)</span>{% endif %}</td>
+                        <td>${ aggregate.feather | capitalize | escape }</td>
+                        <td>${ aggregate.status | capitalize | escape }</td>
+                        <td>${ aggregate.user.full_name | fallback(aggregate.user.login) | escape }</td>
                         <td>{% if aggregate.last_updated %}${ aggregate.last_updated | strftime }{% else %}<span class="sub">${ "never" | translate }</span>{% endif %}</td>
                         ${ trigger.call("manage_aggregates_column", aggregate) }
                         {% if visitor.group.can("edit_aggregate", "delete_aggregate", true) %}
