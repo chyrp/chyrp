@@ -188,9 +188,8 @@ Open work is tracked on the public [Chyrp 2.x project board](https://github.com/
 Credits
 =======
 
-Chyrp was founded by Alex Suraci and is maintained by the Chyrp Team; see [AUTHORS](AUTHORS).
-
-The Stardust theme was designed by Aaron MacDonald in 2008. The version bundled with Chyrp keeps his design, rebuilt on [Simple.css](https://simplecss.org) by Kev Quirk (MIT license).
+- **Alex Suraci** founded Chyrp.
+- **Aaron MacDonald** designed the Stardust theme in 2008.
 
 License
 =======
