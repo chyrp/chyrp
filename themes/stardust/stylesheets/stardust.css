@@ -481,4 +481,7 @@ body > footer a.atom:hover { background: #eea64a; }
 @media (width <= 760px) {
     body > header h1 { font-size: 2rem; }
     body > header p { font-size: 1.5rem; }
+    aside#sidebar { margin-top: 2.5rem; }
+    #sidebar #tags_list { columns: 2; column-gap: 1rem; }
+    #sidebar #tags_list li { margin: 0; padding-block: .15em; break-inside: avoid; }
 }
