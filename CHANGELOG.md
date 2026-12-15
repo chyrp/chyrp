@@ -24,6 +24,9 @@
   `main`, `aside`, `article` and `footer` with the same ids and classes as
   before. A copy of Stardust with changes to `screen.css` needs them moved
   to `stardust.css` (#475).
+- When an inline edit is saved or cancelled, the redrawn post sees the
+  page's `route.action`, so a feather template can tell whether it's on the
+  post's own page, as it can when the page first loads (#475).
 
 ## 2.9.0 — 2026-12-15
 
