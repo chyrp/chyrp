@@ -394,7 +394,7 @@ a.next_page:hover, a.prev_page:hover, a.next_post:hover, a.prev_post:hover {
 span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 
 /* Comments */
-h2.comments { margin: 0 0 1em; font-size: 1.6rem; }
+h2.comments { margin: 2.8em 0 1em; font-size: 1.6rem; }
 
 /* Archive */
 .archive_list h2 { margin: 1.4em 0 .4em; font-size: 1.6rem; }

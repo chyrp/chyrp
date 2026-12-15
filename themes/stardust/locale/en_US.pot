@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:24+0000\n"
+"POT-Creation-Date: 2026-12-15 03:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -62,7 +62,7 @@ msgstr ""
 
 #: themes/stardust/content/post.twig:13
 #: themes/stardust/layouts/default.twig:73
-#: themes/stardust/pages/view.twig:25
+#: themes/stardust/pages/view.twig:24
 #, php-format
 msgid "Page %d of %d"
 msgstr ""
@@ -76,6 +76,7 @@ msgid "%I:%M %p"
 msgstr ""
 
 #: themes/stardust/content/post.twig:30
+#: themes/stardust/pages/view.twig:12
 #, php-format
 msgid "%s Comment"
 msgid_plural "%s Comments"
@@ -507,11 +508,7 @@ msgstr ""
 msgid "There aren't any tags yet. Such a shame."
 msgstr ""
 
-#: themes/stardust/pages/view.twig:13
-msgid "Comments"
-msgstr ""
-
-#: themes/stardust/pages/view.twig:32
+#: themes/stardust/pages/view.twig:31
 msgid "Comments are not accepted on this entry."
 msgstr ""
 
