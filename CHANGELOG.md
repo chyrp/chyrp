@@ -9,6 +9,8 @@
   changed (#536).
 - Pages can be dragged into a new order, or under another page, on
   Manage → Pages again (#538).
+- The bookmarklet's window opens on the first feather for ordinary pages,
+  and on File or Photo only for files and images (#541).
 
 ## 2.11.1 — 2026-12-15
 
