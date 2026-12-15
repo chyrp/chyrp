@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 02:11+0000\n"
+"POT-Creation-Date: 2026-12-15 02:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -354,7 +354,7 @@ msgid "Dark mode"
 msgstr ""
 
 #: themes/stardust/layouts/default.twig:78
-msgid "Powered by <a class=\"chyrp\" href=\"http://chyrp.net/\">Chyrp</a>"
+msgid "Powered by <a class=\"chyrp\" href=\"https://chyrp.net/\">Chyrp</a>"
 msgstr ""
 
 #: themes/stardust/layouts/default.twig:83
