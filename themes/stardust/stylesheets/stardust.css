@@ -276,6 +276,7 @@ aside#sidebar {
 /* Flash messages */
 div.notice, div.message, div.warning {
     margin: 0 0 1rem;
+    border: 0;
     padding: .5rem .8rem;
     color: var(--dotted-text);
     font-weight: bold;
