@@ -79,4 +79,13 @@ final class TagNamesTest extends TestCase {
         }
         $this->deletePost($id);
     }
+
+    public function testNamesWithYamlCharactersAreKept(): void {
+        $token = bin2hex(random_bytes(4));
+        foreach (["\"$token\"", "'$token'", "a: $token", "$token:", "#$token", "- $token", "it's: '$token'"] as $name) {
+            $id = $this->createPost(self::marker('tag yaml'), 'A post to tag.', 'public', ['tags' => $name]);
+            $this->assertSame($name, $this->storedTags($id));
+            $this->deletePost($id);
+        }
+    }
 }

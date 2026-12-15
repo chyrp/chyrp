@@ -191,10 +191,27 @@ class Horde_Yaml_Dumper
             $string = $spaces . '-' . (strlen($value) ? ' ' : '') . $value . "\n";
         } else {
             // It's mapped.
-            $string = $spaces . $key . ':' . (strlen($value) ? ' ' : '') . $value . "\n";
+            $string = $spaces . $this->_quoteKey($key) . ':' . (strlen($value) ? ' ' : '') . $value . "\n";
         }
 
         return $string;
+    }
+
+    /**
+     * Quotes a key that would be read back differently without quotes.
+     *
+     * @param string|integer $key
+     *
+     * @return string|integer
+     */
+    protected function _quoteKey($key)
+    {
+        if (!is_string($key) ||
+            !preg_match('/:|^[\s#"\']|^- |^---|\s$/', $key)) {
+            return $key;
+        }
+
+        return "'" . str_replace("'", "''", $key) . "'";
     }
 
     /**
