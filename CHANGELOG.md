@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Stardust is rebuilt on Simple.css and keeps its look: the black header,
+  Palatino headings, plum and navy accents and dark comment blocks. It
+  follows the system's light or dark mode, and a button in the header
+  switches between them and remembers the choice. The layout fits phones
+  without scrolling sideways, and the inline editors, comments and audio
+  and video players fit both modes and all widths (#475).
+
+### For developers
+
+- Stardust's `screen.css` is replaced by `simple.css` (Simple.css, copied
+  by `npm run build`) and `stardust.css`. Its templates use `header`,
+  `main`, `aside`, `article` and `footer` with the same ids and classes as
+  before. A copy of Stardust with changes to `screen.css` needs them moved
+  to `stardust.css` (#475).
+
 ## 2.9.0 — 2026-12-15
 
 ### Fixes
