@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Security
+
+- The addresses and texts filled into post forms, the Source in the links
+  of Photo and Link posts, and post titles in links, images and feeds are
+  always treated as text, and the addresses in Chat posts can't be scripts.
+  Before, a prepared link to the bookmarklet's window, or the Source,
+  Alt-Text, title or dialogue of a post, could run a script
+  ([GHSA-g843-q93g-qxxc](https://github.com/chyrp/chyrp/security/advisories/GHSA-g843-q93g-qxxc)).
+
 ### Fixes
 
 - Settings → Like works again on PHP 8. The page stopped with an error
