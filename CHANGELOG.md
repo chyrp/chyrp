@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Renaming a tag in Manage → Tags renames it on every post that has it.
+  Before, most tags kept their old name although the page said "Tag
+  renamed."; it now also says when no post has the tag (#521).
+
 ## 2.11.0 — 2026-12-15
 
 ### Security
