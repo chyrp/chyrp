@@ -14,6 +14,10 @@
   raise deprecation notices on PHP 8.1 and later (#497).
 - XML-RPC responses and the pingbacks Chyrp sends no longer raise
   deprecation notices on PHP 8.2 and later (#499).
+- Deleting a user and choosing to move their posts or pages to another
+  user moves them; they used to stay with the deleted user. The deleted
+  user's comments and likes are also detached from the account, as
+  intended (#507).
 - A permalink to a post ID that doesn't exist, or that the visitor can't
   see (`/?action=id&id=…`), shows the 404 page instead of redirecting to
   `//` with two PHP warnings (#490).
