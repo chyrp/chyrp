@@ -124,11 +124,13 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     /** Chyrp deletes an avatar's file with its user, so each file is made the avatar of a user who is then deleted. */
     #[After]
     protected function deleteUploads(): void {
-        foreach ($this->uploads as $name) {
-            $this->deleteUser($this->importUserWithAvatar('chyrptest'.bin2hex(random_bytes(4)), $name));
-            $this->page($this->guest(), "/uploads/$name", 404);
-        }
+        $uploads = $this->uploads;
         $this->uploads = [];
+
+        $users = array_map(fn($name) => $this->importUserWithAvatar('chyrptest'.bin2hex(random_bytes(4)), $name), $uploads);
+        array_map($this->deleteUser(...), $users);
+        foreach ($uploads as $name)
+            $this->page($this->guest(), "/uploads/$name", 404);
     }
 
     /**
