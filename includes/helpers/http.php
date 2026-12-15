@@ -132,6 +132,7 @@
                 $context = stream_context_create(array('http' => array('follow_location' => 0,
                                                                        'ignore_errors' => true,
                                                                        'timeout' => 60,
+                                                                       'user_agent' => 'Chyrp/'.CHYRP_VERSION,
                                                                        'header' => 'Host: '.$authority),
                                                        'ssl' => array('peer_name' => $host)));
                 list($content, $headers) = fetch_url($scheme.'://'.$ip.':'.$port.$path.
@@ -145,6 +146,7 @@
                 if (!filter_var($host, FILTER_VALIDATE_IP))
                     curl_setopt($handle, CURLOPT_RESOLVE, array($host.':'.$port.':'.$ip));
                 curl_setopt($handle, CURLOPT_PROXY, '');
+                curl_setopt($handle, CURLOPT_USERAGENT, 'Chyrp/'.CHYRP_VERSION);
                 curl_setopt($handle, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 10);
                 curl_setopt($handle, CURLOPT_TIMEOUT, 60);

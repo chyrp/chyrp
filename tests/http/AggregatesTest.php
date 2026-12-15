@@ -61,4 +61,36 @@ final class AggregatesTest extends TestCase {
                 ]);
         }
     }
+
+    public function testNamesAndAddressesStayText(): void {
+        $name = self::marker('aggregate').' "R&D" <b>';
+        $save = ['url' => 'http://localhost/"><i>', 'feather' => 'text', 'author' => '1', 'status' => 'draft', 'data' => 'title: title', 'hash' => $this->hash()];
+        $this->assertSame(302, $this->admin()->post('/admin/?action=new_aggregate', ['name' => $name] + $save)->status);
+        try {
+            $body = $this->page($this->admin(), '/admin/?action=manage_aggregates')->body;
+            $this->assertStringContainsString('&quot;R&amp;D&quot; &lt;b&gt;', $body);
+            $this->assertStringNotContainsString('"R&D" <b>', $body);
+            $this->assertStringContainsString("The source URL isn't a public web address", $body);
+            $this->assertStringNotContainsString('<i>', $body);
+
+            $body = $this->page($this->admin(), '/admin/?action=delete_aggregate&id='.rawurlencode($name))->body;
+            $this->assertStringContainsString('http://localhost/&quot;&gt;&lt;i&gt;', $body);
+        } finally {
+            $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash()]);
+        }
+    }
+
+    public function testAFeedThatCannotBeReadIsShown(): void {
+        $name = self::marker('aggregate');
+        $this->assertSame(302, $this->admin()->post('/admin/?action=new_aggregate', [
+            'name' => $name, 'url' => self::baseUrl().'/?action=feed', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
+            'data' => 'title: title', 'hash' => $this->hash(),
+        ])->status);
+        try {
+            $this->page($this->guest(), '/');
+            $this->assertStringContainsString("The feed of the aggregate \"$name\" couldn't be read.", $this->page($this->admin(), '/admin/?action=manage_aggregates')->body);
+        } finally {
+            $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash()]);
+        }
+    }
 }

@@ -1,6 +1,7 @@
 <?php
     class Aggregator extends Modules {
         const CALL = '/call:(?<function>[^\(]+)\((?<arguments>(?:[^()]++|\((?&arguments)\))*)\)/';
+        const TAGS = '<a><abbr><b><blockquote><br><caption><cite><code><dd><del><dfn><div><dl><dt><em><figcaption><figure><h1><h2><h3><h4><h5><h6><hr><i><img><ins><kbd><li><mark><ol><p><pre><q><s><samp><small><span><strong><sub><sup><table><tbody><td><tfoot><th><thead><tr><u><ul><var>';
         const FEED_VALUE = 'feed(?<path>\[(?:[^\[\]]++|(?&path))*\])(?:\.attr\[(?<attribute>[^\]]+)\])?';
 
         public function __construct() {
@@ -32,6 +33,9 @@
         }
 
         public function main_index($main) {
+            if (!empty($_POST))
+                return;
+
             $config = Config::current();
             if ($config->disable_aggregation or time() - $config->last_aggregation < ($config->aggregate_every * 60))
                 return;
@@ -42,61 +46,99 @@
                 return;
 
             foreach ($aggregates as $name => $feed) {
-                $xml_contents = preg_replace(array("/<(\/?)dc:date>/", "/xmlns=/"),
-                                             array("<\\1date>", "a="),
-                                             $this->get_xml_remote($feed["url"]));
-                $xml = simplexml_load_string($xml_contents, "SimpleXMLElement", LIBXML_NOCDATA);
+                $updated = $this->import($name, $feed, get_public_remote($feed['url']));
 
-                if ($xml === false)
-                    continue;
-
-                # Flatten namespaces recursively
-                $this->flatten($xml);
-
-                $items = array();
-
-                if (isset($xml->entry))
-                    foreach ($xml->entry as $entry)
-                        array_unshift($items, $entry);
-                elseif (isset($xml->item))
-                    foreach ($xml->item as $item)
-                        array_unshift($items, $item);
-                else
-                    foreach ($xml->channel->item as $item)
-                        array_unshift($items, $item);
-
-                foreach ($items as $item) {
-                    $date = oneof(@$item->pubDate, @$item->date, @$item->updated, 0);
-                    $updated = strtotime($date);
-
-                    if ($updated > $feed["last_updated"]) {
-                        # Get creation date ('created' in Atom)
-                        $created = @$item->created ? strtotime($item->created) : 0;
-                        if ($created <= 0)
-                            $created = $updated;
-
-                        # Construct the post data from the user-defined XPath mapping:
-                        $data = array("aggregate" => $name);
-                        foreach ($feed["data"] as $attr => $field) {
-                            $field = (!empty($field) ? $this->parse_field($field, $item) : "");
-                            $data[$attr] = (is_string($field) ? $field : YAML::dump($field));
-                        }
-
-                        $clean = sanitize(oneof(@$data["title"], @$data["name"], ""));
-
-                        Post::add($data, $clean, null, $feed["feather"], $feed["author"],
-                                  false,
-                                  $feed["status"],
-                                  datetime($created),
-                                  datetime($updated));
-
-                        $aggregates[$name]["last_updated"] = $updated;
-                    }
+                if ($updated === false)
+                    $aggregates[$name]['failed'] = true;
+                else {
+                    $aggregates[$name]['last_updated'] = $updated;
+                    unset($aggregates[$name]['failed']);
                 }
             }
 
             $config->set("aggregates", $aggregates);
             $config->set("last_aggregation", time());
+        }
+
+        /**
+         * Function: import
+         * Adds a feed's new items as posts.
+         *
+         * Returns:
+         *     The time of the newest item, or false if the feed couldn't be read.
+         */
+        private function import($name, $feed, $contents) {
+            $xml = @simplexml_load_string(preg_replace(array('/<(\/?)dc:date>/', '/xmlns=/'), array('<\\1date>', 'a='), (string) $contents),
+                                          'SimpleXMLElement', LIBXML_NOCDATA);
+            if ($xml === false)
+                return false;
+
+            # Flatten namespaces recursively
+            $this->flatten($xml);
+
+            $items = array();
+            foreach (isset($xml->entry) ? $xml->entry : (isset($xml->item) ? $xml->item : $xml->xpath('channel/item')) as $item)
+                array_unshift($items, $item);
+
+            $last_updated = $feed['last_updated'];
+            foreach ($items as $item) {
+                $updated = strtotime(oneof(@$item->pubDate, @$item->date, @$item->updated, 0));
+                if ($updated <= $feed['last_updated'])
+                    continue;
+
+                # Get creation date ('created' in Atom)
+                $created = @$item->created ? strtotime($item->created) : 0;
+                if ($created <= 0)
+                    $created = $updated;
+
+                # Construct the post data from the user-defined XPath mapping:
+                $data = array('aggregate' => $name);
+                foreach ($feed['data'] as $attr => $field) {
+                    $value = self::clean(!empty($field) ? $this->parse_field($field, $item) : '');
+                    if (in_array($attr, array('source', 'url')) and $feed['feather'] != 'quote')
+                        $value = is_string($value) ? web_address($value) : '';
+
+                    $data[$attr] = (is_string($value) ? $value : YAML::dump($value));
+                }
+
+                Post::add($data, sanitize(html_entity_decode(oneof(@$data['title'], @$data['name'], ''), ENT_QUOTES, 'utf-8')), null, $feed['feather'], $feed['author'],
+                          false, $feed['status'], datetime($created), datetime($updated));
+
+                $last_updated = max($last_updated, $updated);
+            }
+
+            return $last_updated;
+        }
+
+        /**
+         * Function: clean
+         * Keeps only harmless HTML in a value for a post, also after Markdown or Textile.
+         */
+        static function clean($value) {
+            if (is_array($value)) {
+                $clean = array();
+                foreach ($value as $key => $val)
+                    $clean[self::clean($key)] = self::clean($val);
+
+                return $clean;
+            } elseif (!is_string($value))
+                return $value;
+
+            $value = preg_replace(array('/<(script|style)\b.*?<\/\1\s*>/is', '/<(?![a-z\/!?])/i'), array('', '&lt;'), $value);
+            $value = safe_html(strip_tags((string) $value, self::TAGS));
+
+            $value = preg_replace_callback('/<[a-z\/][^>]*>|"/i', function($match) { return ($match[0] === '"') ? '&quot;' : $match[0]; }, $value);
+
+            # Read More's markers
+            $value = str_ireplace(array('&lt;!--', 'e51b2b9a58824dd068d8777ec6e97e4d'), array('&lt;&#33;--', ' '), $value);
+
+            # Markdown's links and attributes
+            if (preg_match('/\]\s*[\[(:]/', $value))
+                $value = str_replace('[', '&#91;', $value);
+            if (preg_match('/\{[^{}]*=/', $value))
+                $value = str_replace('{', '&#123;', $value);
+
+            return $value;
         }
 
         public function admin_manage_aggregates($admin) {
@@ -106,7 +148,11 @@
             $aggregates = array();
 
             foreach ((array) Config::current()->aggregates as $name => $aggregate) {
-                $aggregates[] = array_merge(array("name" => $name), array("user" => new User($aggregate["author"])), $aggregate);
+                $aggregates[] = array_merge(array('name' => $name), array('user' => new User($aggregate['author'])), $aggregate, array('link' => web_address($aggregate['url'] ?? '')));
+
+                if (!empty($aggregate['failed']))
+                    Flash::warning(_f('The feed of the aggregate "%s" couldn\'t be read. It has to be a valid feed at a public web address.',
+                                      array(fix($name)), 'aggregator'));
 
                 $refused = $this->refused_functions($aggregate['data'] ?? array());
                 if ($refused)
@@ -150,55 +196,6 @@
                 $navs["aggregation_settings"] = array("title" => __("Aggregation", "aggregator"));
 
             return $navs;
-        }
-
-        private function get_xml_remote($url) {
-            extract(parse_url($url), EXTR_SKIP);
-
-            if (ini_get("allow_url_fopen")) {
-                $context = stream_context_create(array('http' => array('user_agent' => 'Chyrp/'.CHYRP_VERSION, 'ignore_errors' => true)));
-                list($content, $headers) = fetch_url($url, $context);
-                $status = $headers[0] ?? '';
-                if (!preg_match('/ (200|301|302|303|307) /', $status))
-                    $content = 'Server returned a message: '.$status;
-            } elseif (function_exists("curl_init")) {
-                $handle = curl_init();
-                curl_setopt($handle, CURLOPT_URL, $url);
-                curl_setopt($handle, CURLOPT_CONNECTTIMEOUT, 1);
-                curl_setopt($handle, CURLOPT_FOLLOWLOCATION, True);
-                curl_setopt($handle, CURLOPT_RETURNTRANSFER, 1);
-                curl_setopt($handle, CURLOPT_TIMEOUT, 60);
-                curl_setopt($handle, CURLOPT_USERAGENT, 'Chyrp/'.CHYRP_VERSION);
-                $content = curl_exec($handle);
-                $status = curl_getinfo($handle, CURLINFO_HTTP_CODE);
-                curl_close($handle);
-                if (!(($status == 200) || ($status == 301) || ($status == 302) || ($status == 303) || ($status == 307)))
-                    $content = "Server returned a message: $status";
-            } else {
-                $path = (!isset($path)) ? '/' : $path ;
-                if (isset($query)) $path.= '?'.$query;
-                $port = (isset($port)) ? $port : 80 ;
-
-                $connect = @fsockopen($host, $port, $errno, $errstr, 2);
-                if (!$connect) return false;
-
-                # Send the GET headers
-                fwrite($connect, "GET ".$path." HTTP/1.1\r\n");
-                fwrite($connect, "Host: ".$host."\r\n");
-                fwrite($connect, "User-Agent: Chyrp/".CHYRP_VERSION."\r\n\r\n");
-
-                $content = "";
-                while (!feof($connect)) {
-                    $line = fgets($connect, 128);
-                    if (preg_match("/\r\n/", $line)) continue;
-
-                    $content.= $line;
-                }
-
-                fclose($connect);
-            }
-
-            return $content;
         }
 
         private function flatten(&$start) {
@@ -368,7 +365,13 @@
             $config->set("aggregates", $config->aggregates);
             $config->set("last_aggregation", 0);    # to force a refresh
 
+            $this->check_address($_POST['url']);
             Flash::notice(__("Aggregate created.", "aggregator"), "/admin/?action=manage_aggregates");
+        }
+
+        private function check_address($url) {
+            if (public_address($url) === false)
+                Flash::warning(__('The source URL isn\'t a public web address, so its feed can\'t be read.', 'aggregator'));
         }
 
         public function admin_edit_aggregate($admin) {
@@ -413,6 +416,7 @@
             $config->set("aggregates", $config->aggregates);
             $config->set("last_aggregation", 0); # to force a refresh
 
+            $this->check_address($_POST['url']);
             Flash::notice(__("Aggregate updated.", "aggregator"), "/admin/?action=manage_aggregates");
         }
 
@@ -472,6 +476,8 @@
             $title = __("Post Values", "aggregator");
 
             $body = "<p>".__("Use <a href=\"http://yaml.org/\">YAML</a> to specify what post attribute holds what value of the feed entry.", "aggregator")."</p>";
+
+            $body.= '<p>'.__('Only text, lists, quotes, code, tables, links and images are kept from the HTML in a value.', 'aggregator').'</p>';
 
             $body.= "<h2>".__("XPath", "aggregator")."</h2>";
             $body.= "<cite><strong>".__("Usage")."</strong>: <code>feed[xp/ath]</code></cite>\n";
