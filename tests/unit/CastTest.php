@@ -5,7 +5,6 @@ namespace Chyrp\Tests\Unit;
 use Chyrp\Tests\UnitTestCase;
 
 /** Chyrp's PHP uses only the cast names PHP 8.5 doesn't deprecate. */
-#[\PHPUnit\Framework\Attributes\IgnoreDeprecations]
 final class CastTest extends UnitTestCase {
     private const CASTS = [T_INT_CAST, T_DOUBLE_CAST, T_STRING_CAST, T_BOOL_CAST];
     private const CANONICAL = ['int', 'float', 'string', 'bool'];
@@ -50,9 +49,7 @@ final class CastTest extends UnitTestCase {
     }
 
     public function testXmlRpcDecodesDoublesAndBooleans(): void {
-        $level = error_reporting(E_ALL & ~E_DEPRECATED);
         self::load('lib/ixr.php');
-        error_reporting($level);
 
         $message = new \IXR_Message(
             '<?xml version="1.0"?><methodCall><methodName>test</methodName><params>'.

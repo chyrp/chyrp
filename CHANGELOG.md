@@ -6,6 +6,9 @@
 
 - The XML-RPC library no longer raises two deprecation notices on
   PHP 8.5 and later each time it's loaded (#495).
+- XML-RPC requests and pingbacks no longer raise deprecation notices on
+  PHP 8.4 and later while they're read, and messages over 256 KB no
+  longer raise a warning (#496).
 
 ## 2.10.0 — 2026-12-15
 
