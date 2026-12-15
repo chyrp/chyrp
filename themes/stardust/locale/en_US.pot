@@ -1,14 +1,14 @@
-# Chyrp v2.8 Translation File.
+# Chyrp v2.9 Translation File.
 # Copyright (C) 2026 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.8 package.
+# This file is distributed under the same license as the Chyrp v2.9 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.8\n"
+"Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-14 20:24+0000\n"
+"POT-Creation-Date: 2026-12-15 00:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -268,8 +268,7 @@ msgstr ""
 
 #: themes/stardust/forms/user/login.twig:7
 #: themes/stardust/forms/user/lost_password.twig:8
-#: themes/stardust/forms/user/register.twig:7
-msgid "Username"
+msgid "Username or e-mail address"
 msgstr ""
 
 #: themes/stardust/forms/user/login.twig:11
@@ -282,11 +281,15 @@ msgid "Lost Password"
 msgstr ""
 
 #: themes/stardust/forms/user/lost_password.twig:6
-msgid "Please enter your username below and we will e-mail you a new password for your account."
+msgid "Please enter your username or e-mail address below and we will e-mail you a new password for your account."
 msgstr ""
 
 #: themes/stardust/forms/user/lost_password.twig:12
 msgid "Submit"
+msgstr ""
+
+#: themes/stardust/forms/user/register.twig:7
+msgid "Username"
 msgstr ""
 
 #: themes/stardust/forms/user/register.twig:15

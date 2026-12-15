@@ -1,14 +1,14 @@
-# Chyrp v2.8 Translation File.
+# Chyrp v2.9 Translation File.
 # Copyright (C) 2026 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.8 package.
+# This file is distributed under the same license as the Chyrp v2.9 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.8\n"
+"Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-14 20:24+0000\n"
+"POT-Creation-Date: 2026-12-15 00:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -44,24 +44,29 @@ msgstr ""
 
 #: modules/categorize/categorize.php:247
 #: modules/categorize/categorize.php:256
-#: modules/categorize/categorize.php:275
-#: modules/categorize/categorize.php:297
+#: modules/categorize/categorize.php:280
+#: modules/categorize/categorize.php:308
 msgid "You do not have sufficient privileges to manage categories."
 msgstr ""
 
-#: modules/categorize/categorize.php:265
+#: modules/categorize/categorize.php:268
 msgid "Category added."
 msgstr ""
 
-#: modules/categorize/categorize.php:278
+#: modules/categorize/categorize.php:270
+#: modules/categorize/categorize.php:294
+msgid "A category with that URL already exists."
+msgstr ""
+
+#: modules/categorize/categorize.php:283
 msgid "An ID is required to edit a category."
 msgstr ""
 
-#: modules/categorize/categorize.php:286
+#: modules/categorize/categorize.php:292
 msgid "Category updated."
 msgstr ""
 
-#: modules/categorize/categorize.php:303
+#: modules/categorize/categorize.php:314
 msgid "Category deleted."
 msgstr ""
 

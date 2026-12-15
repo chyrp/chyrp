@@ -1,14 +1,14 @@
-# Chyrp v2.8 Translation File.
+# Chyrp v2.9 Translation File.
 # Copyright (C) 2026 Chyrp Team
-# This file is distributed under the same license as the Chyrp v2.8 package.
+# This file is distributed under the same license as the Chyrp v2.9 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.8\n"
+"Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-14 20:24+0000\n"
+"POT-Creation-Date: 2026-12-15 00:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -85,20 +85,20 @@ msgstr ""
 msgid "No file types are allowed for attachments."
 msgstr ""
 
-#: modules/attachments/model.Attachment.php:249
+#: modules/attachments/model.Attachment.php:251
 msgid "The file to attach must be in the uploads directory."
 msgstr ""
 
-#: modules/attachments/model.Attachment.php:253
+#: modules/attachments/model.Attachment.php:255
 msgid "Files of this type can't be attached."
 msgstr ""
 
-#: modules/attachments/model.Attachment.php:325
+#: modules/attachments/model.Attachment.php:327
 #, php-format
 msgid "Attachments can be at most %s MB."
 msgstr ""
 
-#: modules/attachments/model.Attachment.php:417
+#: modules/attachments/model.Attachment.php:419
 #: modules/attachments/pages/admin/manage_attachments.twig:34
 msgid "(missing)"
 msgstr ""
