@@ -10,9 +10,28 @@
   Before, a prepared link to the bookmarklet's window, or the Source,
   Alt-Text, title or dialogue of a post, could run a script
   ([GHSA-g843-q93g-qxxc](https://github.com/chyrp/chyrp/security/advisories/GHSA-g843-q93g-qxxc)).
+- Aggregator never reads the text of a feed as part of an aggregate's
+  Post Attributes. Before, a feed could run PHP functions on the server if
+  the attributes used `feed[...]`. Post Attributes can now only call the
+  functions listed in their help; Manage → Aggregates shows which
+  aggregates use others, whose values are left empty
+  ([GHSA-766m-22rx-4379](https://github.com/chyrp/chyrp/security/advisories/GHSA-766m-22rx-4379)).
+- Aggregator saves only harmless HTML from a feed: text, lists, quotes,
+  code, tables, links and images. Before, a feed could put scripts into
+  posts. Embedded players, styles and most classes are left out too. Posts
+  already added from feeds aren't changed
+  ([GHSA-5v26-2jm6-9wfx](https://github.com/chyrp/chyrp/security/advisories/GHSA-5v26-2jm6-9wfx)).
+- Aggregator reads feeds only from public web addresses, also when a feed
+  redirects. Feeds on a private network no longer work; Manage →
+  Aggregates shows which feeds couldn't be read (GHSA-5v26-2jm6-9wfx).
+- What a visitor sends with a form can't end up in posts added from feeds,
+  and the names and addresses of aggregates are shown as text in the
+  admin.
 
 ### Fixes
 
+- `feed[...].attr[...]` and more than one `feed[...]` in a value work in
+  Aggregator's Post Attributes.
 - Settings → Like works again on PHP 8. The page stopped with an error
   before its Update button, so the Likes module's settings couldn't be
   changed (#536).
