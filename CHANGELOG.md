@@ -23,6 +23,10 @@
   switches between them and remembers the choice. The layout fits phones
   without scrolling sideways, and the inline editors, comments and audio
   and video players fit both modes and all widths (#475).
+- User Controls can remove an uploaded avatar: a `remove_avatar` field
+  clears it, and the Gravatar shows again if it's turned on. Stardust's
+  User Controls has an Avatar field to upload one, with a Remove this
+  avatar box once there is one (#481).
 
 ### For developers
 
