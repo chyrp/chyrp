@@ -41,7 +41,7 @@ $(function(){
 
             $('html, body').stop().animate({
                 'scrollTop': $target.offset().top
-            }, 1000, 'swing');
+            }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast", 'swing');
         })
 <?php endif; ?>
     }
