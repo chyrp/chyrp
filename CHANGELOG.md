@@ -20,12 +20,15 @@
 
 ### Features
 
-- Stardust is rebuilt on Simple.css and keeps its look: the black header,
-  Palatino headings, plum and navy accents and dark comment blocks. It
-  follows the system's light or dark mode, and a button in the header
-  switches between them and remembers the choice. The layout fits phones
-  without scrolling sideways, and the inline editors, comments and audio
-  and video players fit both modes and all widths (#475).
+- The bundled theme is now Stardust+ 2.0: Stardust rebuilt on Simple.css,
+  keeping its look: the black header, Palatino headings, plum and navy
+  accents and dark comment blocks. It follows the system's light or dark
+  mode, and a button in the header switches between them and remembers
+  the choice. The layout fits phones without scrolling sideways, and the
+  inline editors, comments and audio and video players fit both modes and
+  all widths. Its footer reads "Stardust+ theme © (year) Chyrp". It stays
+  in `themes/stardust`, so sites that use it keep it after upgrading
+  (#475).
 - User Controls can remove an uploaded avatar: a `remove_avatar` field
   clears it, and the Gravatar shows again if it's turned on. Stardust's
   User Controls has an Avatar field to upload one, with a Remove this
@@ -50,6 +53,16 @@
 - `delete_dir()` is rewritten: the old version was GPLv2 code, which an
   MIT-licensed Chyrp can't include. It works as before, and returns `false`
   without a warning when the folder doesn't exist (#483).
+
+### Licence and credits
+
+- `COPYING` names the copyright holders by period: Alex Suraci and
+  individual contributors for 2008–2010, Arian Xhezairi and individual
+  contributors for 2010–2026. The `AUTHORS` file is gone; the README has
+  a Credits section for Chyrp's founder and Stardust's designer.
+- The bundled feathers, modules and themes are credited to Chyrp, and the
+  admin area's and error pages' footers read "© (year) Chyrp".
+- The bundled Twig's `exceptions.php` is marked BSD, like the rest of it.
 
 ## 2.9.0 — 2026-12-15
 
