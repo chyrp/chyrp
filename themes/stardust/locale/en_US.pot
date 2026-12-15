@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 02:34+0000\n"
+"POT-Creation-Date: 2026-12-15 02:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -39,41 +39,46 @@ msgid "Edit"
 msgstr ""
 
 #: themes/stardust/content/comment.twig:16
-#: themes/stardust/content/post.twig:36
+#: themes/stardust/content/post.twig:38
 msgid "Delete"
 msgstr ""
 
 #: themes/stardust/content/post.twig:2
+#: themes/stardust/pages/archive.twig:27
+msgid "%B %d, %Y"
+msgstr ""
+
+#: themes/stardust/content/post.twig:4
 msgid "%B %d"
 msgstr ""
 
-#: themes/stardust/content/post.twig:5
+#: themes/stardust/content/post.twig:7
 msgid "!"
 msgstr ""
 
-#: themes/stardust/content/post.twig:11
+#: themes/stardust/content/post.twig:13
 #: themes/stardust/layouts/default.twig:69
 #: themes/stardust/pages/view.twig:21
 #, php-format
 msgid "Page %d of %d"
 msgstr ""
 
-#: themes/stardust/content/post.twig:16
+#: themes/stardust/content/post.twig:18
 msgid "%B %d @ %I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/post.twig:18
+#: themes/stardust/content/post.twig:20
 msgid "%I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/post.twig:26
+#: themes/stardust/content/post.twig:28
 #, php-format
 msgid "%s Comment"
 msgid_plural "%s Comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: themes/stardust/content/post.twig:30
+#: themes/stardust/content/post.twig:32
 #: themes/stardust/content/sidebar.twig:45
 msgid "Tags"
 msgstr ""
@@ -407,10 +412,6 @@ msgstr ""
 
 #: themes/stardust/pages/archive.twig:18
 msgid "%d"
-msgstr ""
-
-#: themes/stardust/pages/archive.twig:27
-msgid "%B %d, %Y"
 msgstr ""
 
 #: themes/stardust/pages/archive.twig:38

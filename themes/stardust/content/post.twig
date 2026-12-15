@@ -1,4 +1,6 @@
-                    {% if post.first_of_day %}
+                    {% if route.action == "view" %}
+                    <div class="date">${ post.created_at | strftime("%B %d, %Y" | translate) }</div>
+                    {% elseif post.first_of_day %}
                     <div class="date">${ post.created_at | strftime("%B %d" | translate) }</div>
                     {% endif %}
                     <article class="post $post.feather{% if post.pinned %} pinned{% endif %}" id="post_$post.id">
