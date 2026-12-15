@@ -14,6 +14,9 @@
 - Saving User Controls in a theme whose form has no Bio, Full Name or
   Website field no longer raises a PHP warning, and keeps the stored
   value (#480).
+- The theme's page list (Stardust's sidebar) leaves out private pages for
+  visitors whose group can't view them, instead of listing a title that
+  leads to "Access Denied" (#482).
 
 ### Features
 
