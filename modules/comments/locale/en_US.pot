@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.10\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 05:57+0000\n"
+"POT-Creation-Date: 2026-12-15 12:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -46,8 +46,8 @@ msgid "Can Use HTML In Comments"
 msgstr ""
 
 #: modules/comments/comments.php:73
-#: modules/comments/comments.php:222
-#: modules/comments/comments.php:246
+#: modules/comments/comments.php:237
+#: modules/comments/comments.php:261
 msgid "You cannot comment on this post."
 msgstr ""
 
@@ -68,97 +68,106 @@ msgid "Invalid e-mail address."
 msgstr ""
 
 #: modules/comments/comments.php:101
-#: modules/comments/comments.php:343
+#: modules/comments/comments.php:104
+#: modules/comments/comments.php:139
+#: modules/comments/comments.php:159
+#: modules/comments/comments.php:162
+#: modules/comments/comments.php:358
+msgid "Comment not found."
+msgstr ""
+
+#: modules/comments/comments.php:107
+#: modules/comments/comments.php:361
 msgid "You do not have sufficient privileges to edit this comment."
 msgstr ""
 
-#: modules/comments/comments.php:133
-#: modules/comments/comments.php:150
+#: modules/comments/comments.php:142
+#: modules/comments/comments.php:165
 msgid "You do not have sufficient privileges to delete this comment."
 msgstr ""
 
-#: modules/comments/comments.php:140
+#: modules/comments/comments.php:149
 msgid "An ID is required to delete a comment."
 msgstr ""
 
-#: modules/comments/comments.php:167
-#: modules/comments/comments.php:350
+#: modules/comments/comments.php:182
+#: modules/comments/comments.php:368
 msgid "You do not have sufficient privileges to manage any comments."
 msgstr ""
 
-#: modules/comments/comments.php:183
+#: modules/comments/comments.php:198
 msgid "You do not have sufficient privileges to delete comments."
 msgstr ""
 
-#: modules/comments/comments.php:190
+#: modules/comments/comments.php:205
 msgid "All spam deleted."
 msgstr ""
 
-#: modules/comments/comments.php:198
+#: modules/comments/comments.php:213
 msgid "Comment Status"
 msgstr ""
 
-#: modules/comments/comments.php:200
+#: modules/comments/comments.php:215
 msgid "Open"
 msgstr ""
 
-#: modules/comments/comments.php:203
+#: modules/comments/comments.php:218
 msgid "Closed"
 msgstr ""
 
-#: modules/comments/comments.php:206
+#: modules/comments/comments.php:221
 msgid "Private"
 msgstr ""
 
-#: modules/comments/comments.php:209
+#: modules/comments/comments.php:224
 msgid "Registered Only"
 msgstr ""
 
-#: modules/comments/comments.php:226
+#: modules/comments/comments.php:241
 msgid "The trackback needs the address of the page that links here."
 msgstr ""
 
-#: modules/comments/comments.php:232
-#: modules/comments/comments.php:256
+#: modules/comments/comments.php:247
+#: modules/comments/comments.php:271
 msgid "A ping from that URL is already registered."
 msgstr ""
 
-#: modules/comments/comments.php:310
-#: modules/comments/comments.php:481
+#: modules/comments/comments.php:325
+#: modules/comments/comments.php:499
 msgid "Comments"
 msgstr ""
 
-#: modules/comments/comments.php:322
+#: modules/comments/comments.php:337
 #, php-format
 msgid "Comments (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:326
+#: modules/comments/comments.php:341
 #, php-format
 msgid "Spam (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:338
+#: modules/comments/comments.php:353
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:386
+#: modules/comments/comments.php:404
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:407
+#: modules/comments/comments.php:425
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:423
+#: modules/comments/comments.php:441
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:437
+#: modules/comments/comments.php:455
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:682
+#: modules/comments/comments.php:700
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
