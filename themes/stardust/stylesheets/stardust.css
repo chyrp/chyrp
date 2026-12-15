@@ -310,6 +310,10 @@ article.post {
 .post h2.title { margin: 0; padding: 0 0 .3em; color: var(--title); font-size: 1.6rem; }
 .post h2.title a, .post h2.title a:visited { color: var(--title); text-decoration: none; }
 .post h2.title a:hover { text-decoration: underline; }
+:is(.post, .page) :is(h2, h3, h4):not(.title) { margin: 1.4em 0 .5em; line-height: 1.2; }
+:is(.post, .page) h2:not(.title) { font-size: 1.35rem; }
+:is(.post, .page) h3 { font-size: 1.15rem; }
+:is(.post, .page) h4 { font-size: 1rem; }
 .post p, .page p, .post li, .page li { font-size: 1.1em; }
 .post li p, .page li p { font-size: 1em; }
 .post blockquote {
@@ -388,7 +392,7 @@ a.next_page:hover, a.prev_page:hover, a.next_post:hover, a.prev_post:hover {
 span.pages { padding: 0 .3em; color: var(--text-light); font-weight: bold; }
 
 /* Comments */
-h2.comments { margin: 0 0 1em; }
+h2.comments { margin: 0 0 1em; font-size: 1.6rem; }
 
 /* Archive */
 .archive_list h2 { margin: 1.4em 0 .4em; font-size: 1.6rem; }
