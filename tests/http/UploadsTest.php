@@ -118,19 +118,17 @@ final class UploadsTest extends TestCase {
         unlink($png);
         $this->assertSame(302, $response->status, "The photo wasn't saved.");
 
-        $list = $this->page($this->admin(), '/admin/?action=manage_posts')->body;
-        preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), '~').'~', $list, $m);
-        $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
-        $id = (int) $m[1];
-
-        $response = $this->admin()->post('/admin/?action=update_post', [
-            'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'caption' => '',
-            'from_url' => "http://127.0.0.1/$token.png", 'status' => 'public', 'slug' => '', 'trackbacks' => '',
-        ]);
-        $this->assertNotSame(302, $response->status, 'The photo was replaced from http://127.0.0.1/.');
-        $this->page($this->guest(), "/uploads/$token.png");
-
-        $this->deletePost($id);
+        $id = $this->findId('post', $title);
+        try {
+            $response = $this->admin()->post('/admin/?action=update_post', [
+                'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'caption' => '',
+                'from_url' => "http://127.0.0.1/$token.png", 'status' => 'public', 'slug' => '', 'trackbacks' => '',
+            ]);
+            $this->assertNotSame(302, $response->status, 'The photo was replaced from http://127.0.0.1/.');
+            $this->page($this->guest(), "/uploads/$token.png");
+        } finally {
+            $this->deletePost($id);
+        }
         $this->page($this->guest(), "/uploads/$token.png", 404);
     }
 
