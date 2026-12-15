@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Security
+
+- Related posts (`post.list_related`, which the bundled themes don't use)
+  no longer put a post's tags into the database query as they are. A user
+  who could tag posts could change the query that way. The list also
+  leaves out drafts and private posts the visitor can't see, and matches
+  any of the post's tags instead of only the last one.
+- HTML is removed from tag names however a post is tagged, including by
+  dragging tags, tagging several posts at once and renaming a tag, and from
+  names stored earlier. Tag names and addresses are also escaped where
+  they're shown. A user who could write or edit posts could run scripts in
+  the browser of anyone who saw the tag, including administrators.
+  If your own theme prints `$tag.name`, use `${ tag.name | escape }`.
+- Liking and unliking a post need the Like Posts and Unlike Posts
+  permissions, and a post the visitor can see. Anyone who could view the
+  site could like any post, including drafts and private posts.
+
 ### Fixes
 
 - The XML-RPC library no longer raises two deprecation notices on
