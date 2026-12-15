@@ -1,5 +1,5 @@
 # Chyrp v2.9 Translation File.
-# Copyright (C) 2026 Chyrp Team
+# Copyright (C) 2026 Chyrp
 # This file is distributed under the same license as the Chyrp v2.9 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 00:41+0000\n"
+"POT-Creation-Date: 2026-12-15 04:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -23,11 +23,11 @@ msgstr ""
 #: includes/ajax.php:19
 #: includes/ajax.php:35
 #: includes/ajax.php:60
-#: includes/ajax.php:86
-#: includes/ajax.php:102
-#: includes/ajax.php:119
+#: includes/ajax.php:89
+#: includes/ajax.php:105
 #: includes/ajax.php:122
-#: includes/ajax.php:224
+#: includes/ajax.php:125
+#: includes/ajax.php:227
 #: includes/controller/Admin.php:67
 #: includes/controller/Admin.php:87
 #: includes/controller/Admin.php:95
@@ -189,7 +189,7 @@ msgstr ""
 
 #: admin/themes/default/layout.twig:80
 #, php-format
-msgid "v%s &dash; &copy; %d, Chyrp Team"
+msgid "v%s &dash; &copy; %d Chyrp"
 msgstr ""
 
 #: admin/themes/default/pages/bookmarklet.twig:7
@@ -934,7 +934,7 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:29
 #: admin/themes/default/pages/manage_posts.twig:40
 #: admin/themes/default/pages/manage_users.twig:34
-#: includes/controller/Main.php:725
+#: includes/controller/Main.php:727
 msgid "Controls"
 msgstr ""
 
@@ -1164,7 +1164,7 @@ msgid "Select"
 msgstr ""
 
 #: admin/themes/default/pages/themes.twig:24
-#: includes/ajax.php:96
+#: includes/ajax.php:99
 msgid "Preview"
 msgstr ""
 
@@ -1380,23 +1380,23 @@ msgstr ""
 msgid "You do not have sufficient privileges to delete this post."
 msgstr ""
 
-#: includes/ajax.php:86
+#: includes/ajax.php:89
 msgid "You do not have sufficient privileges to preview."
 msgstr ""
 
-#: includes/ajax.php:102
+#: includes/ajax.php:105
 msgid "You do not have sufficient privileges to enable/disable extensions."
 msgstr ""
 
-#: includes/ajax.php:119
+#: includes/ajax.php:122
 #: includes/controller/Admin.php:416
 #: includes/controller/Admin.php:443
 msgid "You do not have sufficient privileges to edit pages."
 msgstr ""
 
-#: includes/ajax.php:122
-#: includes/ajax.php:142
-#: includes/ajax.php:204
+#: includes/ajax.php:125
+#: includes/ajax.php:145
+#: includes/ajax.php:207
 #: includes/controller/Admin.php:185
 #: includes/controller/Admin.php:240
 #: includes/controller/Admin.php:285
@@ -1426,51 +1426,51 @@ msgstr ""
 msgid "Invalid security key."
 msgstr ""
 
-#: includes/ajax.php:137
-#: includes/ajax.php:199
+#: includes/ajax.php:140
+#: includes/ajax.php:202
 #: includes/controller/Admin.php:1810
 #: includes/controller/Admin.php:2080
 #: includes/controller/Admin.php:2157
 msgid "You do not have sufficient privileges to enable/disable modules."
 msgstr ""
 
-#: includes/ajax.php:139
-#: includes/ajax.php:201
+#: includes/ajax.php:142
+#: includes/ajax.php:204
 #: includes/controller/Admin.php:1916
 #: includes/controller/Admin.php:2082
 #: includes/controller/Admin.php:2159
 msgid "You do not have sufficient privileges to enable/disable feathers."
 msgstr ""
 
-#: includes/ajax.php:146
+#: includes/ajax.php:149
 #: includes/controller/Admin.php:2088
 #: includes/controller/Admin.php:2165
 msgid "No such extension."
 msgstr ""
 
-#: includes/ajax.php:169
+#: includes/ajax.php:172
 #: includes/controller/Admin.php:2128
 #, php-format
 msgid "Please create the <code>%s</code> directory at your Chyrp install's root and CHMOD it to 777."
 msgstr ""
 
-#: includes/ajax.php:171
+#: includes/ajax.php:174
 #: includes/controller/Admin.php:2130
 #, php-format
 msgid "Please CHMOD <code>%s</code> to 777."
 msgstr ""
 
-#: includes/ajax.php:176
+#: includes/ajax.php:179
 #: includes/controller/Admin.php:2104
 msgid "Item is not a module."
 msgstr ""
 
-#: includes/ajax.php:179
+#: includes/ajax.php:182
 #: includes/controller/Admin.php:2107
 msgid "Item is not a feather."
 msgstr ""
 
-#: includes/ajax.php:224
+#: includes/ajax.php:227
 msgid "You do not have sufficient privileges to reorder feathers."
 msgstr ""
 
@@ -1524,9 +1524,9 @@ msgstr ""
 #: includes/controller/Main.php:616
 #: includes/controller/Main.php:671
 #: includes/controller/Main.php:686
-#: includes/controller/Main.php:770
-#: includes/controller/Main.php:775
-#: includes/controller/Main.php:933
+#: includes/controller/Main.php:772
+#: includes/controller/Main.php:777
+#: includes/controller/Main.php:935
 #: includes/helpers.php:1860
 #: includes/helpers.php:1862
 #: includes/helpers.php:2199
@@ -2105,12 +2105,12 @@ msgid "Extend"
 msgstr ""
 
 #: includes/controller/Admin.php:2695
-#: includes/controller/Main.php:924
+#: includes/controller/Main.php:926
 msgid "Template Missing"
 msgstr ""
 
 #: includes/controller/Admin.php:2695
-#: includes/controller/Main.php:924
+#: includes/controller/Main.php:926
 #, php-format
 msgid "Couldn't load template: <code>%s</code>"
 msgstr ""
@@ -2182,7 +2182,7 @@ msgstr ""
 #: includes/controller/Main.php:516
 #: includes/controller/Main.php:582
 #: includes/controller/Main.php:616
-#: includes/controller/Main.php:770
+#: includes/controller/Main.php:772
 msgid "You're already logged in."
 msgstr ""
 
@@ -2256,38 +2256,38 @@ msgstr ""
 msgid "You must be logged in to access this area."
 msgstr ""
 
-#: includes/controller/Main.php:721
+#: includes/controller/Main.php:723
 msgid "Your profile has been updated."
 msgstr ""
 
-#: includes/controller/Main.php:736
+#: includes/controller/Main.php:738
 msgid "Invalid user specified."
 msgstr ""
 
-#: includes/controller/Main.php:737
-#: includes/controller/Main.php:761
+#: includes/controller/Main.php:739
+#: includes/controller/Main.php:763
 msgid "Lost Password"
 msgstr ""
 
-#: includes/controller/Main.php:746
-#: includes/controller/Main.php:780
+#: includes/controller/Main.php:748
+#: includes/controller/Main.php:782
 msgid "Lost Password Request"
 msgstr ""
 
-#: includes/controller/Main.php:753
+#: includes/controller/Main.php:755
 msgid "An e-mail has been sent to your e-mail address with a link that sends you a new password."
 msgstr ""
 
-#: includes/controller/Main.php:757
-#: includes/controller/Main.php:785
+#: includes/controller/Main.php:759
+#: includes/controller/Main.php:787
 msgid "E-Mail could not be sent. Your password hasn't changed."
 msgstr ""
 
-#: includes/controller/Main.php:775
+#: includes/controller/Main.php:777
 msgid "This link is invalid or has expired."
 msgstr ""
 
-#: includes/controller/Main.php:790
+#: includes/controller/Main.php:792
 #, php-format
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
@@ -2350,15 +2350,15 @@ msgstr ""
 msgid "and "
 msgstr ""
 
-#: includes/javascript.php:86
+#: includes/javascript.php:87
 msgid "Post has been saved as a draft."
 msgstr ""
 
-#: includes/javascript.php:90
+#: includes/javascript.php:91
 msgid "Post has been published."
 msgstr ""
 
-#: includes/javascript.php:136
+#: includes/javascript.php:138
 msgid "Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft."
 msgstr ""
 

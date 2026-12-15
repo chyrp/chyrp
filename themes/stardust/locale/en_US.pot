@@ -1,5 +1,5 @@
 # Chyrp v2.9 Translation File.
-# Copyright (C) 2026 Chyrp Team
+# Copyright (C) 2026 Chyrp
 # This file is distributed under the same license as the Chyrp v2.9 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.9\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 03:33+0000\n"
+"POT-Creation-Date: 2026-12-15 04:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
