@@ -1,0 +1,67 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\TestCase;
+
+/** Every way of tagging a post removes HTML from the tag's name, and pages show names escaped. */
+final class TagNamesTest extends TestCase {
+    protected function setUp(): void {
+        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;'))
+            $this->markTestSkipped("The Tags module isn't enabled.");
+    }
+
+    private function storedTags(int $post): string {
+        return html_entity_decode((string) $this->page($this->admin(), "/admin/?action=edit_tags&id=$post")->inputValue('tags'), ENT_QUOTES);
+    }
+
+    public function testTaggingInlineRemovesHtml(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('tag inline'), 'A post to tag.');
+        $response = $this->admin()->post('/includes/ajax.php', [
+            'action' => 'tag_post', 'hash' => $this->hash(), 'post' => (string) $id, 'name' => "<b>inline</b> \"$token\"",
+        ]);
+        $this->assertCleanResponse($response);
+        $this->assertSame("inline \"$token\"", json_decode($response->body, true)['tag'] ?? null);
+        $this->assertSame("inline \"$token\"", $this->storedTags($id));
+        $this->deletePost($id);
+    }
+
+    public function testBulkTaggingRemovesHtml(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('tag bulk'), 'A post to tag.');
+        $this->assertSame(302, $this->admin()->post('/admin/?action=bulk_tag', [
+            'hash' => $this->hash(), 'name' => "<b>bulk$token</b>, <i></i>", 'post[0]' => (string) $id,
+        ])->status);
+        $this->assertSame("bulk$token", $this->storedTags($id));
+        $this->deletePost($id);
+    }
+
+    public function testTagsWithQuotesAndAmpersandsSurviveEditing(): void {
+        $token = bin2hex(random_bytes(4));
+        $name = "R&B \"live\" it's $token";
+        $id = $this->createPost(self::marker('tag quotes'), 'A post to tag.', 'public', ['tags' => $name]);
+        $this->assertSame($name, $this->storedTags($id));
+
+        $write = $this->page($this->admin(), "/admin/?action=edit_post&id=$id");
+        $this->assertStringContainsString('value="R&amp;B &quot;live&quot; it&#039;s '.$token.'"', $write->body,
+                                          "The tags field doesn't escape the tag.");
+        $this->assertStringContainsString("R&amp;B \"live\" it's $token</a>", $this->page($this->guest(), '/')->body,
+                                          "The post doesn't show the tag escaped.");
+        $this->page($this->admin(), '/admin/?action=manage_tags');
+        $this->page($this->guest(), '/?action=tags');
+        $this->deletePost($id);
+    }
+
+    public function testSlugsAreEncodedInLinks(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('tag slug'), 'A post to tag.', 'public',
+                                ['option[tags]' => "---\nslug$token: a\"b$token\n"]);
+        foreach ([[$this->admin(), '/admin/?action=manage_tags'], [$this->guest(), '/?action=tags'], [$this->guest(), '/']] as [$client, $path]) {
+            $body = $this->page($client, $path)->body;
+            $this->assertStringContainsString("a%22b$token", $body, "The tag's link is missing from $path.");
+            $this->assertStringNotContainsString("a\"b$token", $body, "$path prints a tag's slug without encoding it.");
+        }
+        $this->deletePost($id);
+    }
+}
