@@ -7,6 +7,8 @@
 ?>
 <!-- --><script>
 $(function(){
+    Theme.init()
+
     if (/(edit|write)_/.test(Route.action))
         Write.init()
 
@@ -72,6 +74,42 @@ $(function(){
         return false;
     });
 })
+
+var Theme = {
+    root: document.documentElement,
+    system: window.matchMedia("(prefers-color-scheme: dark)"),
+    init: function(){
+        $("#theme-toggle").prop("hidden", false).click(function(){
+            Theme.set(Theme.current() == "dark" ? "light" : "dark")
+        })
+        this.system.addEventListener("change", this.update)
+        this.update()
+    },
+    preferred: function(){
+        return Theme.system.matches ? "dark" : "light"
+    },
+    current: function(){
+        return Theme.root.getAttribute("data-theme") || Theme.preferred()
+    },
+    set: function(theme){
+        if (theme == Theme.preferred())
+            Theme.root.removeAttribute("data-theme")
+        else
+            Theme.root.setAttribute("data-theme", theme)
+
+        try {
+            if (theme == Theme.preferred())
+                localStorage.removeItem("chyrp-admin-theme")
+            else
+                localStorage.setItem("chyrp-admin-theme", theme)
+        } catch (e) {}
+
+        Theme.update()
+    },
+    update: function(){
+        $("#theme-toggle").attr("aria-pressed", Theme.current() == "dark")
+    }
+}
 
 var Write = {
     init: function(){

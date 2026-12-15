@@ -113,6 +113,20 @@ body {
     padding-block: .6rem;
 }
 #welcome a.right { float: none !important; order: 2; margin-inline-start: auto; }
+#theme-toggle {
+    order: 1;
+    width: auto;
+    margin: 0 0 0 auto;
+    padding: .3rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--pico-muted-color);
+    line-height: 0;
+}
+#theme-toggle:hover { border-color: var(--pico-muted-border-color); color: var(--pico-color); }
+#theme-toggle[hidden] { display: none; }
+#theme-toggle:not([hidden]) ~ a.right { margin-inline-start: 0; }
+#theme-toggle[aria-pressed="true"] .moon, #theme-toggle[aria-pressed="false"] .sun { display: none; }
 
 #sub-nav {
     margin-top: 1.5rem;
