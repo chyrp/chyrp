@@ -6,10 +6,30 @@ use Chyrp\Tests\TestCase;
 
 /** File names of uploads posted to the Audio, File and Photo feathers (needs admin credentials). */
 final class UploadsTest extends TestCase {
-    public function testFilePostsRefuseScripts(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
-            $this->markTestSkipped('Needs the File feather enabled.');
+    private const FEATHERS = ['audio', 'file', 'photo'];
 
+    /** @var string[] The feathers this test turned on. */
+    private array $enabled_here = [];
+
+    protected function setUp(): void {
+        $list = $this->page($this->admin(), '/admin/?action=feathers')->body;
+        foreach (self::FEATHERS as $feather) {
+            if (str_contains($list, "action=disable&amp;feather=$feather&amp;"))
+                continue;
+
+            $response = $this->admin()->get("/admin/?action=enable&feather=$feather&hash=".$this->hash());
+            $this->assertSame(302, $response->status, "The $feather feather couldn't be enabled.");
+            $this->enabled_here[] = $feather;
+        }
+    }
+
+    protected function tearDown(): void {
+        foreach ($this->enabled_here as $feather)
+            $this->assertSame(302, $this->admin()->get("/admin/?action=disable&feather=$feather&hash=".$this->hash())->status,
+                              "The $feather feather couldn't be disabled again.");
+    }
+
+    public function testFilePostsRefuseScripts(): void {
         $script = tempnam(sys_get_temp_dir(), 'chyrp');
         file_put_contents($script, 'not a script');
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
@@ -29,9 +49,6 @@ final class UploadsTest extends TestCase {
     }
 
     public function testEditingAFilePostWithAndWithoutAReplacement(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
-            $this->markTestSkipped('Needs the File feather enabled.');
-
         $file = tempnam(sys_get_temp_dir(), 'chyrp');
         $title = self::marker('replace file');
         $token = self::token($title);
@@ -75,9 +92,6 @@ final class UploadsTest extends TestCase {
     }
 
     public function testFromUrlRefusesInternalAddresses(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=file'))
-            $this->markTestSkipped('Needs the File feather enabled.');
-
         foreach (['http://127.0.0.1/robots.txt', 'http://169.254.169.254/latest/meta-data/x.json', 'file:///etc/passwd.txt'] as $url) {
             $title = self::marker('from url');
             $now = date('Y-m-d H:i:s');
@@ -91,9 +105,6 @@ final class UploadsTest extends TestCase {
     }
 
     public function testRefusedCopyKeepsThePhoto(): void {
-        if (!str_contains($this->page($this->admin(), '/admin/?action=write_post')->body, 'feather=photo'))
-            $this->markTestSkipped('Needs the Photo feather enabled.');
-
         $png = tempnam(sys_get_temp_dir(), 'chyrp');
         file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
@@ -124,12 +135,7 @@ final class UploadsTest extends TestCase {
     }
 
     public function testPostsOnlyGetFilesTheyUpload(): void {
-        $write = $this->page($this->admin(), '/admin/?action=write_post')->body;
-        $feathers = array_values(array_filter(['audio', 'file', 'photo'], fn($name) => str_contains($write, "feather=$name")));
-        if (!$feathers)
-            $this->markTestSkipped('Needs the Audio, File or Photo feather enabled.');
-
-        foreach ($feathers as $feather)
+        foreach (self::FEATHERS as $feather)
             foreach (['../chyrp-test-'.bin2hex(random_bytes(4)).'.txt', 'chyrp-test-'.bin2hex(random_bytes(4)).'.jpg'] as $name) {
                 $title = self::marker("$feather upload name");
                 $now = date('Y-m-d H:i:s');
