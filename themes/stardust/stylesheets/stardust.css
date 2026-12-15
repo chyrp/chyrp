@@ -464,7 +464,7 @@ p.avatar_field input { flex: 1; min-width: 0; margin: 0; padding: 0; }
 main > form input[type="checkbox"] + label { font: inherit; }
 textarea.wide { width: 100%; }
 label { color: var(--text-light); font: bold 1.4em var(--serif); }
-span.who, span.waiting, p.replying {
+span.who, span.waiting, p.replying, p.comments_closed {
     display: block;
     margin: 0 0 1em;
     padding: 4px 6px;

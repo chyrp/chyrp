@@ -21,28 +21,28 @@ msgstr ""
 msgid "Your comment is awaiting moderation."
 msgstr ""
 
-#: themes/stardust/content/comment.twig:11
+#: themes/stardust/content/comment.twig:10
 msgid "%B %d, %Y, at %I:%M %p"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:11
+#: themes/stardust/content/comment.twig:10
 msgid "%b %d, %Y"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:11
+#: themes/stardust/content/comment.twig:10
 #, php-format
 msgid "<strong>%s</strong> on <a href=\"%s\" class=\"permalink\">%s</a>"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:14
+#: themes/stardust/content/comment.twig:13
 msgid "Reply"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:15
+#: themes/stardust/content/comment.twig:14
 msgid "Edit"
 msgstr ""
 
-#: themes/stardust/content/comment.twig:16
+#: themes/stardust/content/comment.twig:15
 #: themes/stardust/content/post.twig:40
 msgid "Delete"
 msgstr ""
@@ -126,6 +126,7 @@ msgstr ""
 #: themes/stardust/forms/user/login.twig:15
 #: themes/stardust/forms/user/lost_password.twig:14
 #: themes/stardust/forms/user/register.twig:25
+#: themes/stardust/pages/view.twig:32
 msgid "Log In"
 msgstr ""
 
@@ -508,7 +509,11 @@ msgstr ""
 msgid "There aren't any tags yet. Such a shame."
 msgstr ""
 
-#: themes/stardust/pages/view.twig:31
+#: themes/stardust/pages/view.twig:30
 msgid "Comments are not accepted on this entry."
+msgstr ""
+
+#: themes/stardust/pages/view.twig:32
+msgid "Only registered users can comment on this entry."
 msgstr ""
 
