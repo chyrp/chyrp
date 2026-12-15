@@ -56,9 +56,10 @@ final class XmlRpcMessageTest extends UnitTestCase {
     }
 
     public function testMalformedXmlIsRefused(): void {
-        [$parsed, , $errors] = self::parse(self::call('<param><value><string>unclosed</value></param>'));
+        [$parsed, $message, $errors] = self::parse(self::call('<param><value><string>unclosed</value></param>'));
 
         $this->assertSame([], $errors);
         $this->assertFalse($parsed);
+        $this->assertSame([], $message->params);
     }
 }
