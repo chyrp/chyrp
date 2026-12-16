@@ -792,7 +792,11 @@ br#after_options { display: none; }
 @media (max-width: 1023px) {
     table { display: block; overflow-x: auto; }
     table.wide { container-type: inline-size; }
-    td.main > :is(a, div) { display: block; width: max-content; max-width: calc(100cqi - 1.5rem - 2px); }
+    table.wide tbody td { white-space: nowrap; }
+    table.wide tbody :is(td.main, td.name, td.tag_list, .excerpt td) { white-space: normal; }
+    td.tag_list { min-width: 12rem; }
+    :is(td.main, td.name) > :is(a, div) { display: block; width: max-content; max-width: calc(85cqi - 1.5rem - 2px); }
+    td + :is(td.main, td.name) > :is(a, div) { max-width: calc(85cqi - 6rem - 2px); }
 }
 @media (max-width: 768px) {
     #header .column { padding-top: 1rem; }
