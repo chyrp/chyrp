@@ -4,6 +4,15 @@
 
 ### Security
 
+- XML-RPC only takes a number for how many recent posts to return. Before,
+  anyone who may add posts or drafts could read the whole database. If you
+  can't update yet, turn off XML-RPC support in the settings
+  (GHSA-XMLRPC-LIMIT). Errors in XML-RPC requests are logged instead of
+  being sent with file paths and queries.
+- The feed of all comments leaves out comments on posts the visitor can't
+  see, approving, denying and marking comments as spam needs the Edit
+  Comments permission, and Cacher no longer shows a guest's comment to
+  others while it awaits moderation (GHSA-COMMENTS-VISIBLE).
 - The form for editing a comment on the site shows the commenter's name,
   website and e-mail address as text. Before, a prepared name could run a
   script for the moderator who clicked Edit (GHSA-COMMENT-FORM).
