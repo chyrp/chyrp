@@ -10,6 +10,12 @@
 - Modules and feathers on phones: the Enable and Disable buttons are beside the
   name, descriptions use the full width, the details icon is easier to tap, and
   the list of disabled ones is only as long as it needs to be.
+- The manage pages on phones: the search field and the list of months fill the
+  width of the screen. In the tables, which scroll sideways, titles and names
+  wrap only when they'd hide the next column, and dates, authors and other short
+  texts stay on one line.
+- A very long word in a title no longer makes the manage pages wider than the
+  screen.
 - The feed of a post that doesn't exist, or that the visitor can't see, shows the
   "not found" page. With the Comments module enabled, it ended in a PHP error
   (#609).

@@ -29,7 +29,7 @@ final class CategorizeTest extends TestCase {
 
     /** @return int[] The IDs of the categories whose name contains the token. */
     private function ids(string $token): array {
-        preg_match_all('~<td class="name">\s*[^<]*'.preg_quote($token, '~').'[^<]*</td>\s*<td class="controls"><a href="[^"]*edit_category&amp;id=(\d+)~',
+        preg_match_all('~<td class="name">\s*<div>[^<]*'.preg_quote($token, '~').'[^<]*</div>\s*</td>\s*<td class="controls"><a href="[^"]*edit_category&amp;id=(\d+)~',
                        $this->page($this->admin(), '/admin/?action=manage_category')->body, $matches);
         return array_map('intval', $matches[1]);
     }

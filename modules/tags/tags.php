@@ -139,7 +139,7 @@
         }
 
         public function manage_posts_column($post) {
-            echo "<td>".implode(", ", $post->linked_tags)."</td>";
+            echo '<td class="tag_list">'.implode(', ', $post->linked_tags).'</td>';
         }
 
         static function manage_nav($navs) {
