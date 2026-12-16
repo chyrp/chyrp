@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Security
+
+- An address can only show the pages that belong to the theme and the enabled
+  extensions. Before, on some web servers, anyone could use a prepared address
+  to make Chyrp run other PHP files on the server. All versions since 2.5.0
+  are affected. With their default settings, Apache refuses such addresses,
+  and so does nginx for a site that isn't in a subfolder. Update first if your
+  site runs on Caddy, or on a server or proxy that allows encoded slashes in
+  addresses. If you can't update yet, have your web server refuse addresses
+  with an encoded slash or backslash.
+
 ### Fixes
 
 - Links to pages work when another site adds a parameter after the slash, as in
