@@ -485,6 +485,58 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testWordPressImportKeepsHiddenContentHidden(): void {
+        $expected = [
+            'post' => ['publish' => 'public', 'private' => 'private', 'draft' => 'draft', 'pending' => 'draft', 'future' => 'draft',
+                       'trash' => 'draft', 'chyrp-test-unknown' => 'draft', 'publish with a password' => 'private', 'trash with a password' => 'draft'],
+            'page' => ['publish' => '1', 'private' => '', 'draft' => '', 'trash' => '', 'publish with a password' => ''],
+        ];
+        $titles = [];
+        $items = '';
+        foreach ($expected as $type => $statuses)
+            foreach (array_keys($statuses) as $status) {
+                $titles[$type][$status] = $title = self::marker("WordPress $type");
+                $token = self::token($title);
+                $password = str_contains($status, 'password') ? "secret $token" : '';
+                $items .= "<item><title>$title</title><content:encoded><![CDATA[Imported body $token]]></content:encoded>".
+                          "<wp:post_date><![CDATA[2019-05-06 07:08:09]]></wp:post_date><wp:post_name><![CDATA[chyrp-test-$token]]></wp:post_name>".
+                          '<wp:status><![CDATA['.strtok($status, ' ')."]]></wp:status><wp:post_type><![CDATA[$type]]></wp:post_type>".
+                          "<wp:post_password><![CDATA[$password]]></wp:post_password></item>";
+            }
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_wordpress', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'xml_file' => new \CURLStringFile('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" '.
+                'xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" '.
+                'xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Test</title><generator>https://wordpress.org/?v=6.7</generator>'.
+                "$items</channel></rss>", 'wordpress.xml', 'text/xml'),
+        ]), 'WordPress');
+
+        $ids = [];
+        try {
+            foreach ($titles as $type => $by_status)
+                foreach ($by_status as $status => $title)
+                    $ids[$type][$status] = $this->findId($type, $title);
+
+            foreach ($ids as $type => $by_status)
+                foreach ($by_status as $status => $id) {
+                    $token = self::token($titles[$type][$status]);
+                    $saved = self::entry($this->exported("{$type}s", $id))->children('http://chyrp.net/export/1.0/');
+                    $this->assertSame($expected[$type][$status], ($type === 'post') ? (string) $saved->status : (trim((string) $saved->public, '0')), "A $type: $status.");
+                    $this->assertSame("chyrp-test-$token", (string) $saved->url, "The address of a $type: $status.");
+
+                    $path = $type === 'post' ? "/?action=view&url=chyrp-test-$token" : "/?action=page&url=chyrp-test-$token";
+                    $this->assertSame(in_array($expected[$type][$status], ['public', '1'], true),
+                                      str_contains($this->guest()->get($path)->body, "Imported body $token"), "What guests see of a $type: $status.");
+                }
+        } finally {
+            foreach ($ids['post'] ?? [] as $id)
+                $this->deletePost($id);
+            foreach ($ids['page'] ?? [] as $id)
+                $this->deletePage($id);
+        }
+    }
+
     public function testChyrpUsersImportKeepsTheirFieldsAndPassword(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));

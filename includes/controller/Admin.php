@@ -1322,6 +1322,21 @@
         }
 
         /**
+         * Function: imported_status
+         * Returns the status for an imported post, which is a draft if the other site's status isn't known.
+         *
+         * Parameters:
+         *     $statuses - The other site's statuses and Chyrp's.
+         *     $status - The post's status on the other site.
+         *     $password - The password that the other site asks readers for, if any.
+         */
+        private static function imported_status($statuses, $status, $password = '') {
+            $status = $statuses[(string) $status] ?? 'draft';
+
+            return ($status == 'public' and trim((string) $password) !== '') ? 'private' : $status ;
+        }
+
+        /**
          * Function: import_wordpress
          * WordPress importing.
          */
@@ -1414,16 +1429,15 @@
 
                 $pinned = (isset($wordpress->is_sticky)) ? $wordpress->is_sticky : 0 ;
 
-                if (empty($wordpress->post_type) or $wordpress->post_type == "post") {
-                    $status_translate = array("publish" => "public",
-                                              "draft"   => "draft",
-                                              "private" => "private",
-                                              "static"  => "public",
-                                              "object"  => "public",
-                                              "inherit" => "public",
-                                              "future"  => "draft",
-                                              "pending" => "draft");
+                $status = self::imported_status(array('publish' => 'public',
+                                                      'private' => 'private',
+                                                      'static'  => 'public',
+                                                      'object'  => 'public',
+                                                      'inherit' => 'public'),
+                                                $wordpress->status,
+                                                $wordpress->post_password);
 
+                if (empty($wordpress->post_type) or $wordpress->post_type == "post") {
                     $data = array(
                                 "content" => array(
                                                 "title" => trim($item->title),
@@ -1461,7 +1475,7 @@
                                       $data["feather"],
                                       null,
                                       $pinned,
-                                      $status_translate[(string) $wordpress->status],
+                                      $status,
                                       (string) ($wordpress->post_date == "0000-00-00 00:00:00" ? datetime() : $wordpress->post_date),
                                       null,
                                       "",
@@ -1473,7 +1487,8 @@
                                       trim($content->encoded),
                                       null,
                                       0,
-                                      true,
+                                      ($status == 'public'),
+                                      false,
                                       0,
                                       $clean,
                                       Page::check_url($clean),
@@ -1689,7 +1704,7 @@
                                       "text",
                                       null,
                                       ($post["Status"] == "5"),
-                                      $status_translate[$post["Status"]],
+                                      self::imported_status($status_translate, $post['Status']),
                                       $post["Posted"],
                                       null,
                                       "",
@@ -1793,6 +1808,7 @@
                                           3 => "draft",
                                           4 => "draft");
 
+                $status = self::imported_status($status_translate, $post['entry_status']);
                 $clean = oneof($post["entry_basename"], sanitize($post["entry_title"]));
 
                 if (empty($post["entry_class"]) or $post["entry_class"] == "entry") {
@@ -1804,14 +1820,14 @@
                                           "text",
                                           @$users[$post["entry_author_id"]],
                                           false,
-                                          $status_translate[$post["entry_status"]],
+                                          $status,
                                           oneof(@$post["entry_authored_on"], @$post["entry_created_on"], datetime()),
                                           $post["entry_modified_on"],
                                           "",
                                           false);
                     $trigger->call('import_movabletype_post', $post, $new_post, $mysqli);
                 } elseif (@$post["entry_class"] == "page") {
-                    $new_page = Page::add($post["entry_title"], $body, null, 0, true, 0, $clean, Page::check_url($clean));
+                    $new_page = Page::add($post['entry_title'], $body, null, 0, ($status == 'public'), false, 0, $clean, Page::check_url($clean));
                     $trigger->call('import_movabletype_page', $post, $new_page, $mysqli);
                 }
             }
