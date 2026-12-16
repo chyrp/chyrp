@@ -11,7 +11,7 @@ use Chyrp\Tests\TestCase;
  * enabled for the test if it isn't, and the test's file is deleted.
  */
 final class ThemeEditorTest extends TestCase {
-    private const TEXT = "\n# &lt;em&gt; &amp;amp; caf&eacute;&nbsp;<b title=\"a\">'é' 🎉</b> </textarea>\n\${ a | escape }\n";
+    private const TEXT = "\n# &lt;em&gt; &amp;amp; caf&eacute;&nbsp;<b title=\"a\">'é' 🎉</b> </textarea>\n\${ a | escape }\n\\t \\\\ \\e900\n";
 
     private bool $enabled_here = false;
     private string $name;

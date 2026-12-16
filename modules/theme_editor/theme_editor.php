@@ -35,10 +35,11 @@
 
             $path = self::path($_POST['cur_file'] ?? null);
             $current = $path ? file_get_contents($path) : '' ;
-            if (!$path or !self::is_utf8($current) or !is_string($_POST['newcontent'] ?? null))
+            $content = filter_input(INPUT_POST, 'newcontent');
+            if (!$path or !self::is_utf8($current) or !is_string($content))
                 error(__('Error'), __("This file can't be edited here.", 'theme_editor'));
 
-            $content = str_replace("\r\n", "\n", $_POST['newcontent']);
+            $content = str_replace("\r\n", "\n", $content);
             if (strpos($current, "\r\n") !== false)
                 $content = str_replace("\n", "\r\n", $content);
 
