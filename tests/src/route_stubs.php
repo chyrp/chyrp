@@ -35,6 +35,13 @@ class Trigger {
     }
 }
 
+/** Asked for by show_404(), which ends here instead of showing a page. */
+class Theme {
+    public static function current() {
+        throw new RuntimeException('Not found.');
+    }
+}
+
 class RouteTestController {
     public $called = array();
 
@@ -62,6 +69,15 @@ class RouteTestBaseController extends RouteTestController {
 
     private function display($page) {
         $this->called[] = 'display';
+    }
+}
+
+class RouteTestParsingController extends RouteTestController {
+    public $routes = array();
+
+    public function parse($route) {
+        if (count($this->routes) < 5)
+            $this->routes[] = Route::current($this);
     }
 }
 
