@@ -44,4 +44,24 @@ final class YamlTextTest extends UnitTestCase {
         $this->assertSame(['a' => 'frac{1}{2}', 'b' => '{"c":"d"}', 'e' => 'f'], \YAML::loadString("a: frac{1}{2}\nb: {\"c\":\"d\"}\ne: f"));
         $this->assertSame(['a' => ['b' => 'c', 'd' => 1]], \YAML::loadString('a: {b: c, d: 1}'));
     }
+
+    public function testTagsStoredBeforeAndAfterAreFound(): void {
+        require_once self::ROOT.'/includes/class/Modules.php';
+        require_once self::ROOT.'/modules/tags/tags.php';
+        $found = function (string $slug, string $stored): bool {
+            foreach (\Tags::yaml_matches($slug) as $like)
+                if (preg_match('/^'.str_replace('%', '.*', preg_quote($like, '/')).'$/s', $stored))
+                    return true;
+            return false;
+        };
+
+        foreach (['true', 'no', '007', '1.5', 'plain', 'two-words', '2013', str_repeat('long-slug-', 8).'end'] as $slug)
+            $this->assertTrue($found($slug, \YAML::dump(['First' => 'first', 'Tag' => $slug, 'Last' => 'last'])), $slug);
+
+        foreach (['true', 'no', '007', '1.5', 'plain', '2013'] as $slug)
+            $this->assertTrue($found($slug, "---\nFirst: first\nTag: $slug\nLast: last\n"), "$slug, stored by 2.12");
+
+        $this->assertFalse($found('true', "---\nTag: true-story\n"));
+        $this->assertFalse($found('true', \YAML::dump(['Tag' => 'untrue'])));
+    }
 }
