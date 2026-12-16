@@ -369,7 +369,7 @@ a.next_page, a.prev_page {
 table th { font-weight: 600; white-space: nowrap; }
 table th.header { cursor: pointer; }
 table th input { margin: 0; }
-td.main a, td.controls a { text-decoration: none; }
+td.controls a { text-decoration: none; }
 td.center { text-align: center; }
 td.controls { text-align: center; white-space: nowrap; font-size: .9rem; }
 #content tr:is(.draft, .excerpt, .scheduled) td { background: var(--chyrp-pending); }
