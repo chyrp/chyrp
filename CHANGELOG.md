@@ -21,6 +21,8 @@
   `US/Eastern`, and `UTC` can be chosen (#601).
 - The File form starts with the title, like Audio and Photo, and the bookmarklet
   fills in the page's title and a link to the page.
+- The bookmarklet's link to a page keeps characters such as `&` and `<` in the
+  page's title as they are.
 
 ## 2.12.1 — 2026-12-16
 
