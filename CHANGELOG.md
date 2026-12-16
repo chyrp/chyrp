@@ -34,6 +34,8 @@
   fills in the page's title and a link to the page.
 - The bookmarklet's link to a page keeps characters such as `&` and `<` in the
   page's title as they are.
+- The permission "Submit Articles" (Submission) is spelled correctly. `upgrade.php`
+  corrects it on existing sites.
 
 ## 2.12.1 — 2026-12-16
 
