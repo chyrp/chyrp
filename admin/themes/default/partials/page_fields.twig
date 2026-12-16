@@ -13,9 +13,9 @@ ${ page.body | escape(false, false, true) }</textarea>
                     <div class="buttons">
                         <button type="submit" class="yay right" accesskey="s">
                             {% if route.action == "write_page" %}
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Publish" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Publish" | translate }
                             {% else %}
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Save" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Save" | translate }
                             {% endif %}
                         </button>
                     </div>

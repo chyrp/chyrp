@@ -3,18 +3,14 @@
 {% block title %}${ "Manage Categories" | translate("categorize") }{% endblock %}
 
 {% block content %}
-    <h1>${ "Manage Categories" | translate("categorize") }</h1>
-        <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-            <fieldset>
-                <input type="hidden" name="action" value="manage_categorize" />
-                {% if visitor.group.can("manage_categorize") %}
-                <a href="{% admin "add_category" %}" class="button yay right"> 
-                    <img src="$theme_url/images/icons/add.svg" alt="add" /> ${ "Add Category" | translate("categorize") }
-                </a>
-                {% endif %}
-            </fieldset>
-        </form>
-        <br />
+        <div class="table_head">
+            <h2>${ "Categories" | translate("categorize") }</h2>
+            {% if visitor.group.can("manage_categorize") %}
+            <a href="{% admin "add_category" %}" class="button yay">
+                <span class="icon icon-add" aria-hidden="true"></span>${ "Add Category" | translate("categorize") }
+            </a>
+            {% endif %}
+        </div>
         <table border="0" cellspacing="0" cellpadding="0" class="wide">
             <thead> 
                 <tr class="head">
@@ -29,15 +25,15 @@
                 {% for category in categorize %}
                 <tr id="category_$cat.id">
                     <td class="center show_on_home">
-                        {% if category.show_on_home %}<img src="$theme_url/images/icons/success.svg">
+                        {% if category.show_on_home %}<span class="icon icon-success" role="img" aria-label="yes"></span>
                         {% else %}&nbsp;
                         {% endif %}
                     </td>
                     <td class="name">
                         ${ category.name | truncate | escape }
                     </td>
-                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}"><img src="$theme_url/images/icons/edit.svg" alt="edit" /></a>
-                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/delete.svg" alt="delete" /></a>
+                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
+                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
                 </tr>
                 {% else %}
                 <tr class="last">

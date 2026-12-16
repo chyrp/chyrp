@@ -8,9 +8,9 @@
                 <ul class="extend">
                     {% for safename, feather in enabled_feathers | items %}
                     <li class="$safename">
-                        <a class="$safename info_link" href="javascript:void(0)"><img src="$theme_url/images/icons/info.svg" class="info right" /></a>
+                        <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
                         {% if feather.help %}
-                        <a href="{% admin "help&id="~feather.help %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                        <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
@@ -31,9 +31,9 @@
                 <ul class="extend">
                     {% for safename, feather in disabled_feathers | items %}
                     <li class="$safename">
-                        <a class="$safename info_link" href="javascript:void(0)"><img src="$theme_url/images/icons/info.svg" class="info right" /></a>
+                        <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
                         {% if feather.help %}
-                        <a href="{% admin "help&id="~feather.help %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                        <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
