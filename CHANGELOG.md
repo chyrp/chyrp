@@ -6,6 +6,13 @@
 
 - The links to the next and previous post leave out drafts that the visitor
   can't view.
+- Guests no longer count as the authors of posts and comments by other guests:
+  articles sent in through the Submission module follow the same rules for them
+  as any other post, and their comments on those articles wait for approval.
+- XML-RPC shows, changes and deletes only posts that the user can view in the
+  admin.
+- The page of a tag that's used only on hidden posts says the tag is invalid.
+- New comments are emailed only to subscribers who can still view the post.
 
 ### Fixes
 
