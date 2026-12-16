@@ -11,6 +11,11 @@
     border-left-width: 0;
     color: var(--chyrp-tag-text, #555);
 }
+.tags_select a:hover,
+.tags_select a:focus-visible {
+    background: var(--chyrp-tag-hover, #FFF59D);
+    color: var(--chyrp-tag-hover-text, #222);
+}
 .tags_select a.tag_added {
     background: var(--chyrp-tag-plain, #eee);
     border-top-width: .1em;
@@ -18,6 +23,13 @@
     border-left-width: .1em;
     border-right: 0;
     border-color: var(--chyrp-tag-plain-border, #ddd);
+}
+.tags_select a.tag_added:hover,
+.tags_select a.tag_added:focus-visible,
+.tag_cloud span a.tag:hover,
+.tag_cloud span a.tag:focus-visible {
+    background: var(--chyrp-tag-plain-hover, #ddd);
+    color: var(--chyrp-tag-plain-hover-text, #444);
 }
 
 .tag_cloud {
@@ -91,10 +103,10 @@
     -moz-border-radius: .5em;
 }
 .post_tags li a.edit_tag:hover {
-    background: var(--chyrp-tag-hover, #f5f5f5);
+    background: var(--chyrp-tag-plain-hover, #f5f5f5);
 }
 .post_tags li a.tag:hover {
-    background: var(--chyrp-tag-hover, #f0f0f0);
+    background: var(--chyrp-tag-plain-hover, #f0f0f0);
 }
 
 /* @Conform style to core admin pages */

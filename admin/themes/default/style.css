@@ -62,7 +62,10 @@
         --chyrp-tag-plain: #282e3a;
         --chyrp-tag-plain-border: #3a4150;
         --chyrp-tag-plain-text: #a4acba;
-        --chyrp-tag-hover: #333a48;
+        --chyrp-tag-hover: #4a4828;
+        --chyrp-tag-hover-text: #f0ecc0;
+        --chyrp-tag-plain-hover: #384050;
+        --chyrp-tag-plain-hover-text: #e0e3e7;
         --chyrp-tag-row: #1d222c;
         --chyrp-button: #2a303c;
         --chyrp-button-border: #434b5b;
@@ -95,7 +98,10 @@
     --chyrp-tag-plain: #282e3a;
     --chyrp-tag-plain-border: #3a4150;
     --chyrp-tag-plain-text: #a4acba;
-    --chyrp-tag-hover: #333a48;
+    --chyrp-tag-hover: #4a4828;
+    --chyrp-tag-hover-text: #f0ecc0;
+    --chyrp-tag-plain-hover: #384050;
+    --chyrp-tag-plain-hover-text: #e0e3e7;
     --chyrp-tag-row: #1d222c;
     --chyrp-button: #2a303c;
     --chyrp-button-border: #434b5b;
