@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security
+
+- The links to the next and previous post leave out drafts that the visitor
+  can't view.
+
 ### Fixes
 
 - A template with an `{% if %}` that isn't closed shows an error with its line.
