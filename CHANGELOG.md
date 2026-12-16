@@ -7,6 +7,9 @@
 - XML-RPC only lists methods that Chyrp has (#595).
 - Posts sent by e-mail (EmailBlog) keep their title. The subject password is
   taken out of it in any letter case, also from encoded subjects (#539).
+- The text of a new pingback keeps the space between two lines of the page it
+  comes from (#596).
+
 ## 2.12.1 — 2026-12-16
 
 ### Security
