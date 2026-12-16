@@ -5,12 +5,15 @@
 ### Security
 
 - The links to the next and previous post leave out drafts that the visitor
-  can't view.
+  can't view
+  ([GHSA-g3c2-jm25-rmf6](https://github.com/chyrp/chyrp/security/advisories/GHSA-g3c2-jm25-rmf6)).
 - Guests no longer count as the authors of posts and comments by other guests:
   articles sent in through the Submission module follow the same rules for them
-  as any other post, and their comments on those articles wait for approval.
+  as any other post, and their comments on those articles wait for approval
+  ([GHSA-838j-p9r4-h5xf](https://github.com/chyrp/chyrp/security/advisories/GHSA-838j-p9r4-h5xf)).
 - XML-RPC shows, changes and deletes only posts that the user can view in the
-  admin.
+  admin
+  ([GHSA-m6x3-3783-7q8h](https://github.com/chyrp/chyrp/security/advisories/GHSA-m6x3-3783-7q8h)).
 - Tags and categories that are used only on hidden posts aren't shown, and their
   pages say that they're invalid.
 - New comments are emailed only to subscribers who can still view the post.
