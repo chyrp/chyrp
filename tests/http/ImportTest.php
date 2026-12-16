@@ -423,6 +423,28 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testImportedGroupNamesAreShownAsText(): void {
+        $token = bin2hex(random_bytes(4));
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'groups_file' => new \CURLStringFile("---\ngroups:\n  \"<b data-marker=\\\"1\\\">$token\":\n    - view_site\npermissions:\n  view_site: View Site\n", 'groups.yaml', 'text/yaml'),
+        ]), 'Chyrp');
+
+        $this->assertSame(1, preg_match('~<option value="(\d+)"[^>]*>(?:(?!</option>).)*'.$token.'~', $this->page($this->admin(), '/admin/?action=new_user')->body, $group),
+                          "The group wasn't imported.");
+        $post = $this->createPost(self::marker('group only'), 'For one group.', "{{$group[1]}}");
+        try {
+            foreach (['new_user', 'user_settings', 'manage_groups', "edit_group&id=$group[1]", "delete_group&id=$group[1]", 'manage_posts', 'write_post'] as $page) {
+                $body = $this->page($this->admin(), "/admin/?action=$page")->body;
+                $this->assertStringContainsString('&lt;b data-marker', $body, $page);
+                $this->assertStringNotContainsString('<b data-marker', $body, $page);
+            }
+        } finally {
+            $this->deletePost($post);
+            $this->deleteGroup((int) $group[1]);
+        }
+    }
+
     public function testChyrpUsersImportKeepsAvatarAndApproval(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $yaml = <<<YAML

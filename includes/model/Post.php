@@ -911,7 +911,7 @@
             $names = array();
             foreach ($groups[1] as $group_id) {
                 $group = new Group($group_id);
-                $names[] = $group->name;
+                $names[] = fix($group->name, true);
             }
 
             return list_notate($names);

@@ -43,7 +43,7 @@
                         <label for="default_group">${ "Default User Group" | translate }</label>
                         <select name="default_group" id="default_group">
                             {% for group in groups %}
-                            <option value="$group.id"${ group.id | option_selected(site.default_group) }>$group.name</option>
+                            <option value="$group.id"${ group.id | option_selected(site.default_group) }>${ group.name | escape }</option>
                             {% endfor %}
                         </select>
                     </p>
@@ -51,7 +51,7 @@
                         <label for="guest_group">${ "&#8220;Guest&#8221; Group" | translate }</label>
                         <select name="guest_group" id="guest_group">
                             {% for group in groups %}
-                            <option value="$group.id"${ group.id | option_selected(site.guest_group) }>$group.name</option>
+                            <option value="$group.id"${ group.id | option_selected(site.guest_group) }>${ group.name | escape }</option>
                             {% endfor %}
                         </select>
                     </p>

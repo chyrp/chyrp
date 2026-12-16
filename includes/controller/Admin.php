@@ -355,7 +355,7 @@
 
                     foreach ($matches[1] as $id) {
                         $group = new Group($id);
-                        $groups[] = "<span class=\"group_prefix\">Group:</span> ".$group->name;
+                        $groups[] = '<span class="group_prefix">Group:</span> '.fix($group->name, true);
                         $groupClasses[] = "group-".$id;
                     }
 
