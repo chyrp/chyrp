@@ -59,7 +59,7 @@ final class AdminTabsTest extends TestCase {
 
     public function testCoreComesFirst(): void {
         $client = $this->person(['add_post', 'edit_post', 'edit_comment', 'change_settings']);
-        foreach (['' => 'Write', 'write' => 'Write', 'manage' => 'Manage Posts', 'settings' => 'General'] as $tab => $title)
+        foreach (['' => 'Write', 'write' => 'Write', 'manage' => 'Manage Posts', 'settings' => 'Site Configuration'] as $tab => $title)
             $this->assertMatchesRegularExpression('~<title>[^<]*'.$title.'~', $this->page($client, '/admin/'.($tab ? "?action=$tab" : ''))->body);
     }
 
