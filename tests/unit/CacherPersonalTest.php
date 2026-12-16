@@ -49,6 +49,15 @@ final class CacherPersonalTest extends UnitTestCase {
         $this->assertFalse($this->stored(true, []), "A logged-in user's page was cached.");
     }
 
+    public function testFeedsKeepTheirType(): void {
+        $feed = ['Content-Type: application/atom+xml; charset=UTF-8'];
+        $this->assertSame($feed, \Cacher::headers("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r<feed xmlns=\"http://www.w3.org/2005/Atom\">"));
+        $this->assertSame([], \Cacher::headers('<!DOCTYPE html><html><body><p>A page about &lt;feed> and <feed>.</p></body></html>'));
+
+        foreach (['filecacher', 'memcacher'] as $file)
+            $this->assertStringContainsString('Cacher::headers(', file_get_contents(self::ROOT."/modules/cacher/$file.php"));
+    }
+
     public function testCachedPagesAreNotServedToGuestsWhoCommented(): void {
         $_SESSION = ['comments' => [5]];
         $cacher = (new \ReflectionClass('Cacher'))->newInstanceWithoutConstructor();

@@ -88,8 +88,7 @@
             if(DEBUG)
                 error_log("Memcache: From cache, modified at " . $hash['timestamp'] . " - " . $this->user_url_key);
 
-            $cache = array('contents' => $hash['value'], 'headers' => array());
-            return $cache;
+            return array('contents' => $hash['value'], 'headers' => Cacher::headers($hash['value']));
         }
 
         public function set($value){
