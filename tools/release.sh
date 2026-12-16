@@ -130,7 +130,7 @@ tar -xzf "$TGZ" -C "$WORK"
 PKG="$WORK/chyrp"
 
 for required in index.php install.php upgrade.php COPYING includes/common.php \
-                includes/lib/jquery.js includes/lib/plugins.js includes/lib/tiptap/editor.min.js \
+                includes/lib/jquery.js includes/lib/plugins.js includes/lib/pico.css includes/lib/tiptap/editor.min.js modules/theme_editor/lib/codemirror/editor.min.js \
                 includes/lib/packages/autoload.php admin/index.php themes/stardust uploads/.gitignore uploads/.htaccess includes/caches/.htaccess; do
     [ -e "$PKG/$required" ] || die "Package is missing $required."
 done

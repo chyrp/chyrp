@@ -19,7 +19,7 @@ final class EmailBlogTest extends UnitTestCase {
         self::load('helpers/time.php');
         self::load('../modules/emailblog/emailblog.php');
 
-        foreach (['server' => 'mail.example.test', 'address' => 'blog', 'pass' => 'marker', 'subjpass' => '/BlogPost /', 'mail_checked' => 0, 'minutes' => 60] as $name => $value)
+        foreach (['server' => 'mail.example.test', 'address' => 'blog', 'pass' => 'marker', 'subjpass' => 'BlogPost', 'mail_checked' => 0, 'minutes' => 60] as $name => $value)
             \Config::current()->{"emailblog_$name"} = $value;
     }
 
@@ -37,6 +37,31 @@ final class EmailBlogTest extends UnitTestCase {
             $added = self::fetch();
             $this->assertCount(1, $added);
             $this->assertSame([['title' => 'Hello', 'body' => '<p>Text <b>bold</b></p>'], 'hello', 'hello', 'text', 7, false, $status], $added[0]);
+        }
+    }
+
+    public function testThePasswordIsTakenOutOfTheTitle(): void {
+        foreach ([
+            ['BlogPost', 'BlogPost Hello', 'Hello'],
+            ['BlogPost', 'Hello blogpost', 'Hello'],
+            ['BlogPost', 'Blogblogpostpost', 'Blog post'],
+            ['two words', 'two two words words Hello', 'Hello'],
+            ['BlogPost', 'BlogPost', ''],
+            ['a/b (c) #1.*', 'A/B (C) #1.* Hello', 'Hello'],
+            ['a/b (c) #1.*', 'Hello [a/b (c) #1.*] there', 'Hello [ ] there'],
+            ['Tom & "Jo"', 'Tom & "Jo" <Hello>', '&lt;Hello&gt;'],
+            ['two words', "two\r\n words Hello", 'Hello'],
+            ['Grüße', '=?UTF-8?B?'.base64_encode('GRÜSSE GRÜßE Hello').'?=', 'GRÜSSE Hello'],
+            ['BlogPost', '=?UTF-8?B?'.base64_encode('BlogPost Grüße').'?=', 'Grüße'],
+            ['', 'Hello', 'Hello'],
+        ] as [$password, $subject, $title]) {
+            \Config::current()->emailblog_subjpass = $password;
+            $GLOBALS['imap_subject'] = $subject;
+            $added = self::fetch()[0];
+            $this->assertSame($title, $added[0]['title'], $subject);
+
+            if ($password !== '')
+                $this->assertStringNotContainsStringIgnoringCase(sanitize($password), $added[1], $subject);
         }
     }
 

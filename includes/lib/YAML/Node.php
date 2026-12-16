@@ -28,6 +28,18 @@ class Horde_Yaml_Node
     public $parent;
 
     /**
+     * Name that other nodes refer to this one by
+     * @var string
+     */
+    public $ref;
+
+    /**
+     * Name of the node that this one refers to
+     * @var string
+     */
+    public $refKey;
+
+    /**
      */
     public $id;
 

@@ -1,14 +1,14 @@
-# Chyrp v2.12 Translation File.
+# Chyrp v2.13 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.12 package.
+# This file is distributed under the same license as the Chyrp v2.13 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.12\n"
+"Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 13:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -54,11 +54,11 @@ msgstr ""
 msgid "Post Tags"
 msgstr ""
 
-#: modules/tags/pages/admin/manage_tags.twig:57
+#: modules/tags/pages/admin/manage_tags.twig:60
 msgid "Tag Selected Post(s) with:"
 msgstr ""
 
-#: modules/tags/pages/admin/manage_tags.twig:59
+#: modules/tags/pages/admin/manage_tags.twig:62
 msgid "Tag &rarr;"
 msgstr ""
 
@@ -78,7 +78,7 @@ msgstr ""
 #: modules/tags/tags.php:57
 #: modules/tags/tags.php:138
 #: modules/tags/tags.php:149
-#: modules/tags/tags.php:496
+#: modules/tags/tags.php:499
 msgid "Tags"
 msgstr ""
 
@@ -91,7 +91,7 @@ msgid "You do not have sufficient privileges to manage tags."
 msgstr ""
 
 #: modules/tags/tags.php:208
-#: modules/tags/tags.php:492
+#: modules/tags/tags.php:495
 #, php-format
 msgid "%s post tagged with &quot;%s&quot;"
 msgid_plural "%s posts tagged with &quot;%s&quot;"
@@ -136,16 +136,16 @@ msgstr ""
 msgid "No Tag"
 msgstr ""
 
-#: modules/tags/tags.php:437
+#: modules/tags/tags.php:440
 msgid "Invalid Tag"
 msgstr ""
 
-#: modules/tags/tags.php:448
+#: modules/tags/tags.php:451
 #, php-format
 msgid "Posts tagged with %s"
 msgstr ""
 
-#: modules/tags/tags.php:476
+#: modules/tags/tags.php:479
 msgid "No Tags"
 msgstr ""
 

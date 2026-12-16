@@ -92,6 +92,38 @@ final class BookmarkletTest extends TestCase {
             $this->assertSame(['file', $url], $this->open($url), 'Photo was disabled.');
     }
 
+    public function testFileGetsThePagesTitleAndALinkToIt(): void {
+        $body = $this->page($this->admin(), '/admin/?action=bookmarklet&title=Report&url='.urlencode('https://example.org/report.pdf'))->body;
+        $window = new \DOMDocument();
+        @$window->loadHTML('<?xml encoding="utf-8">'.$body);
+        $xpath = new \DOMXPath($window);
+
+        $this->assertSame('Report', $xpath->evaluate('string(//form[@id="file_form"]//input[@name="title"]/@value)'));
+        $this->assertSame('(via <a href="https://example.org/report.pdf">Report</a>)',
+                          $xpath->evaluate('string(//form[@id="file_form"]//textarea[@name="caption"])'));
+    }
+
+    public function testTitlesStayText(): void {
+        foreach (['A <b>bold</b> "title"', 'A &lt;b&gt;bold&lt;/b&gt; title', 'Q&A'] as $title)
+            foreach (['https://example.org/a%22b?c=d&e=f' => true, 'javascript:void(0)' => false] as $url => $linked) {
+                $body = $this->page($this->admin(), '/admin/?action=bookmarklet&title='.urlencode($title).'&url='.urlencode($url))->body;
+                $window = new \DOMDocument();
+                @$window->loadHTML('<?xml encoding="utf-8">'.$body);
+                $xpath = new \DOMXPath($window);
+                $this->assertSame($title, $xpath->evaluate('string(//form[@id="file_form"]//input[@name="title"]/@value)'));
+
+                foreach (['file', 'photo'] as $feather) {
+                    $caption = new \DOMDocument();
+                    @$caption->loadHTML('<?xml encoding="utf-8"><div>'.$xpath->evaluate("string(//form[@id='{$feather}_form']//textarea[@name='caption'])").'</div>');
+                    $this->assertSame("(via $title)", $caption->textContent, $feather);
+                    $this->assertSame(0, $caption->getElementsByTagName('b')->length, $feather);
+                    $this->assertSame($linked ? 1 : 0, $caption->getElementsByTagName('a')->length, $feather);
+                    if ($linked)
+                        $this->assertSame($url, $caption->getElementsByTagName('a')->item(0)->getAttribute('href'), $feather);
+                }
+            }
+    }
+
     public function testAddressesStayText(): void {
         $address = 'https://example.org/a"b\'c<d>/e';
         $this->assertSame(['file', "$address.pdf"], $this->open("$address.pdf"));

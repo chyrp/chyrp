@@ -48,6 +48,9 @@
         /**
          * Function: version
          * The version number of a release ("v2.6.1" → "2.6.1").
+         *
+         * Parameters:
+         *     $release - The decoded release, as returned by <latest>.
          */
         public static function version($release) {
             return ltrim($release['tag_name'], 'vV');

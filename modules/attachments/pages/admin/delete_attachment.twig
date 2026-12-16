@@ -4,12 +4,12 @@
 
 {% block content %}
             <h1>${ "Are you sure you want to delete &#8220;%s&#8221;?" | translate | format(attachment.filename | escape) }</h1>
-            <form class="delete" action="$site.url/?action=delete_attachment" method="post" accept-charset="utf-8">
+            <form class="split delete" action="$site.url/?action=delete_attachment" method="post" accept-charset="utf-8">
                 <fieldset>
-                    <div class="center">
-                        <button name="destroy" value="indubitably" class="center boo">${ "DESTROY!" | translate }</button>
-                        <button name="destroy" value="bollocks" type="submit" class="yay">${ "Cancel" | translate }</button>
-                    </div>
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
 
                     <input type="hidden" name="id" value="$attachment.id" id="id" />
                     <input type="hidden" name="redirect_to" value="${ redirect_to | escape }" id="redirect_to" />

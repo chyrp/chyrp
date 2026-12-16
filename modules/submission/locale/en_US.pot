@@ -1,14 +1,14 @@
-# Chyrp v2.12 Translation File.
+# Chyrp v2.13 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.12 package.
+# This file is distributed under the same license as the Chyrp v2.13 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.12\n"
+"Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 13:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -59,7 +59,7 @@ msgid "Submit"
 msgstr ""
 
 #: modules/submission/submission.php:5
-msgid "Submit Aritcles"
+msgid "Submit Articles"
 msgstr ""
 
 #: modules/submission/submission.php:28
@@ -76,5 +76,9 @@ msgstr ""
 
 #: modules/submission/submission.php:43
 msgid "Thank you for your submission."
+msgstr ""
+
+#: modules/submission/upgrades.php:5
+msgid "Correcting the name of the \"Submit Articles\" permission..."
 msgstr ""
 

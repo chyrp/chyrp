@@ -46,6 +46,9 @@
         /**
          * Function: parse
          * Determines the action.
+         *
+         * Parameters:
+         *     $route - The <Route> to set the action of.
          */
         public function parse($route) {
             $visitor = Visitor::current();
@@ -131,20 +134,24 @@
             fallback($_GET['title']);
             fallback($_GET['selection']);
 
+            $page_title = fix($_GET['title'], true, true);
+            $page_url = web_address($_GET['url']);
+            $page_link = $page_url ? '<a href="'.fix($page_url, true, true).'">'.$page_title.'</a>' : $page_title;
+
             $this->display("bookmarklet",
                            array("done" => isset($_GET['done']),
                                  "feathers" => Feathers::$instances,
                                  "selected_feather" => Feathers::$instances[$feather],
-                                 "args" => array("url" => stripslashes($_GET['url']),
-                                                 "page_url" => stripslashes($_GET['url']),
-                                                 "page_link" => '(via <a href="'.stripslashes($_GET['url']).'">'.$_GET['title'].'</a>)',
-                                                 "title" => stripslashes($_GET['title']),
-                                                 "page_title" => stripslashes($_GET['title']),
-                                                 "selection" => stripslashes($_GET['selection']))));
+                                 'args' => array('url' => $_GET['url'],
+                                                 'page_url' => $_GET['url'],
+                                                 'page_link' => '(via '.$page_link.')',
+                                                 'title' => $_GET['title'],
+                                                 'page_title' => $_GET['title'],
+                                                 'selection' => $_GET['selection'])));
         }
 
         /**
-         * Function: write
+         * Function: write_post
          * Post writing.
          */
         public function write_post() {
@@ -699,9 +706,31 @@
             if (empty($_GET['id']))
                 error(__("No ID Specified"), __("An ID is required to delete a user."));
 
-            $this->display("delete_user",
-                           array("user" => new User($_GET['id']),
-                                 "users" => User::find(array("where" => array("id not" => $_GET['id'])))));
+            $user = new User((int) $_GET['id']);
+            if ($user->no_results)
+                Flash::warning(__('User not found.'), '/admin/?action=manage_users');
+
+            $sql = SQL::current();
+            $visible = Post::find(array('drafts' => true, 'where' => array('user_id' => $user->id)));
+            $posts = array();
+
+            foreach (array('drafts' => array('status' => 'draft'), 'posts' => array('status not' => 'draft')) as $name => $status) {
+                $listed = array();
+                foreach ($visible as $post)
+                    if (($post->status == 'draft') == ($name == 'drafts') and count($listed) < 10)
+                        $listed[] = $post;
+
+                $count = (int) $sql->count('posts', array('user_id' => $user->id) + $status);
+                $posts[$name] = array('listed' => $listed,
+                                      'count'  => $count,
+                                      'more'   => $count - count($listed));
+            }
+
+            $this->display('delete_user',
+                           array('user'   => $user,
+                                 'drafts' => $posts['drafts'],
+                                 'posts'  => $posts['posts'],
+                                 'users'  => User::find(array('where' => array('id not' => $user->id)))));
         }
 
         /**
@@ -728,6 +757,18 @@
 
             if ($user->group->can('edit_user') and !Group::user_managers($user->id))
                 Flash::warning(__("You can't delete the last account that can manage users."), '/admin/?action=manage_users');
+
+            foreach (array('posts', 'pages') as $owned) {
+                if (!$sql->count($owned, array('user_id' => $user->id)))
+                    continue;
+
+                $choice = fallback($_POST[$owned], '');
+                $target = ($choice == 'move' and is_numeric(@$_POST['move_'.$owned])) ? new User((int) $_POST['move_'.$owned]) : null ;
+
+                if ($choice != 'delete' and (!isset($target) or $target->no_results or $target->id == $user->id))
+                    Flash::warning(__('Choose what happens to the posts, drafts and pages of this user.'),
+                                   '/admin/?action=delete_user&id='.$user->id);
+            }
 
             if (isset($_POST['posts'])) {
                 if ($_POST['posts'] == "delete")
@@ -787,7 +828,8 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create groups."));
 
             $this->display("new_group",
-                           array("permissions" => SQL::current()->select("permissions", "*", array("group_id" => 0))->fetchAll()));
+                           array('permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
+                                 'permission_sections' => Group::permission_sections()));
         }
 
         /**
@@ -819,7 +861,8 @@
 
             $this->display("edit_group",
                            array("group" => new Group($_GET['id']),
-                                 "permissions" => SQL::current()->select("permissions", "*", array("group_id" => 0))->fetchAll()));
+                                 'permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
+                                 'permission_sections' => Group::permission_sections()));
         }
 
         /**
@@ -2360,7 +2403,7 @@
 
             if (empty($_POST))
                 return $this->display("general_settings", array("locales" => $locales,
-                                                                "timezones" => timezones()));
+                                                                'timezones' => timezones(Config::current()->timezone)));
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
@@ -2517,6 +2560,9 @@
         /**
          * Function: subnav_context
          * Generates the context variables for the subnav.
+         *
+         * Parameters:
+         *     $action - The current admin action.
          */
         public function subnav_context($action) {
             $trigger = Trigger::current();

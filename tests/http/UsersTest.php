@@ -103,7 +103,7 @@ final class UsersTest extends TestCase {
     public function testAdministratorsCantDeactivateThemselves(): void {
         $login = (string) getenv('CHYRP_TEST_LOGIN');
         $before = $this->exportedUser($login);
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.preg_quote($login, '~').'\s*</td>~',
                    $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "The admin isn't in Manage Users.");
 
@@ -168,7 +168,7 @@ final class UsersTest extends TestCase {
             $guest->post('/?action=register', ['login' => $login, 'email' => md5($login).'@example.test',
                                                'password1' => $password, 'password2' => $password]);
 
-            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.preg_quote($login, '~').'\s*</td>~',
                        $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
             $this->assertNotEmpty($m, "Registering $login didn't create the user.");
             return (int) $m[1];
@@ -490,7 +490,7 @@ final class UsersTest extends TestCase {
     }
 
     private function userId(string $login): int {
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.preg_quote($login, '~').'\s*</td>~',
                    $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
         return (int) $m[1];

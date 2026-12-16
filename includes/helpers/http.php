@@ -188,7 +188,7 @@
      */
     function grab_urls($string) {
         $regexp = "/<a[^>]+href=[\"|']([^\"]+)[\"|']>[^<]+<\/a>/";
-        preg_match_all(Trigger::current()->filter($regexp, "link_regexp"), stripslashes($string), $matches);
+        preg_match_all(Trigger::current()->filter($regexp, 'link_regexp'), $string, $matches);
         $matches = $matches[1];
         return $matches;
     }
@@ -217,6 +217,10 @@
     /**
      * Function: url
      * Mask for Route->url().
+     *
+     * Parameters:
+     *     $url - The clean URL.
+     *     $controller - The controller the URL is for. Defaults to the current one.
      */
     function url($url, $controller = null) {
         return Route::current()->url($url, $controller);
@@ -249,6 +253,35 @@
 
         $next = substr($url, strlen($base), 1);
         return $next === false or in_array($next, array('', '/', '?', '#'), true);
+    }
+
+    /**
+     * Function: asset_url
+     * Adds the modification time of a stylesheet or script to its address, so that browsers load it again when it changed.
+     * Addresses that aren't of a file in this Chyrp are returned as they are.
+     *
+     * Parameters:
+     *     $url - The address, as it's written in HTML.
+     */
+    function asset_url($url) {
+        $base = rtrim((string) Config::current()->chyrp_url, '/').'/';
+        if (!is_string($url) or $base === '/' or strncmp($url, $base, strlen($base)) !== 0 or strpos($url, '#') !== false)
+            return $url;
+
+        list($path, $query) = array_pad(explode('?', substr($url, strlen($base)), 2), 2, null);
+        parse_str(html_entity_decode((string) $query, ENT_QUOTES, 'UTF-8'), $args);
+        if (isset($args['v']))
+            return $url;
+
+        $file = rawurldecode($path);
+        if ($file === 'includes/lib/gz.php' and isset($args['file']) and is_string($args['file']))
+            $file = (strpos($args['file'], '/') === 0) ? ltrim($args['file'], '/') : 'includes/lib/'.$args['file'];
+
+        if (!preg_match('/\.(css|js|php)$/D', $file) or preg_match('/(^|[\/\\\\])\.\.([\/\\\\]|$)|[\x00-\x1f]/', $file) or
+            !is_file(MAIN_DIR.'/'.$file))
+            return $url;
+
+        return $url.($query === null ? '?' : '&amp;').'v='.filemtime(MAIN_DIR.'/'.$file);
     }
 
     /**

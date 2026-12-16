@@ -51,6 +51,29 @@ async function buildEditor() {
     console.log(`tiptap/editor.min.js: ${packages.size} packages`);
 }
 
+// modules/theme_editor/lib/codemirror/: the code editor of the Theme Editor module.
+async function buildCodeEditor() {
+    const out = join(root, "modules", "theme_editor", "lib", "codemirror");
+    mkdirSync(out, { recursive: true });
+    const result = await build({
+        entryPoints: [join(root, "tools", "code-editor", "index.js")],
+        outfile: join(out, "editor.min.js"),
+        bundle: true,
+        minify: true,
+        format: "iife",
+        target: "es2020",
+        legalComments: "none",
+        metafile: true,
+        banner: { js: "/* Chyrp code editor, built from tools/code-editor with CodeMirror. Licences: LICENSES.txt */" },
+        logLevel: "warning",
+    });
+
+    const packages = new Set(Object.keys(result.metafile.inputs).map(packageOf).filter(Boolean));
+    writeFileSync(join(out, "LICENSES.txt"),
+        "Third-party code bundled into editor.min.js\n\n" + licenses(packages));
+    console.log(`codemirror/editor.min.js: ${packages.size} packages`);
+}
+
 function version(name) {
     return JSON.parse(readFileSync(join(root, "node_modules", name, "package.json"), "utf8")).version;
 }
@@ -103,7 +126,19 @@ function buildSimpleCss() {
     console.log(`stardust/simple.css: Simple.css ${version("simpledotcss")}`);
 }
 
+// includes/lib/pico.css: Pico CSS (slate theme), which the admin builds on.
+function buildPico() {
+    const dir = join(root, "node_modules", "@picocss", "pico");
+    const css = readFileSync(join(dir, "css", "pico.slate.min.css"), "utf8");
+    const license = readFileSync(join(dir, "LICENSE.md"), "utf8").trim();
+    writeFileSync(join(lib, "pico.css"),
+        `/* Pico CSS ${version("@picocss/pico")} (slate), https://picocss.com\n\n${license.replaceAll("*/", "* /")}\n*/\n${css.replace(/^@charset "UTF-8";/, "").trim()}\n`);
+    console.log(`pico.css: Pico ${version("@picocss/pico")}`);
+}
+
 await buildEditor();
+await buildCodeEditor();
 buildJQuery();
 await buildPlugins();
 buildSimpleCss();
+buildPico();

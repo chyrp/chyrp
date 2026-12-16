@@ -11,7 +11,7 @@ use Chyrp\Tests\TestCase;
  * comments and theme files have tests of their own.
  */
 final class FormBytesTest extends TestCase {
-    private const TEXT = 'A &lt;i&gt; &amp;amp; caf&eacute;&nbsp;&#33; "q" \'s\' é 🎉 a < b';
+    private const TEXT = 'A &lt;i&gt; &amp;amp; caf&eacute;&nbsp;&#33; "q" \'s\' é 🎉 C:\\notes \\\\server a < b';
 
     /** The test site's own value where the form doesn't offer it. */
     private const UNLISTED = ['timezone' => 'UTC'];

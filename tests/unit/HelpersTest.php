@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class HelpersTest extends UnitTestCase {
     private const HELPERS = [
-        '__', '_f', '_p', 'arr2xml', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'comma_sep',
+        '__', '_f', '_p', 'arr2xml', 'asset_url', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'comma_sep',
         'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
         'error_panicker', 'exception_origin', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'fix_xml',
         'generate_captcha', 'get_gravatar', 'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls',
@@ -22,10 +22,10 @@ final class HelpersTest extends UnitTestCase {
         'is_executable_extension', 'is_public_ip', 'is_upload_name', 'keywords', 'lang_code', 'list_notate',
         'load_translator', 'logged_in', 'match_it', 'module_enabled', 'normalize', 'now', 'oneof',
         'pingback_source', 'pingback_url', 'pluralize', 'public_address', 'random', 'redirect', 'relative_time',
-        'safe_html', 'same_origin', 'sanitize', 'sanitize_html', 'sanitize_input', 'selected', 'self_url',
+        'safe_html', 'same_origin', 'sanitize', 'sanitize_html', 'selected', 'self_url',
         'send_pingbacks', 'session', 'set_locale', 'set_timezone', 'show_403', 'show_404', 'strftime_format',
         'time_in_timezone', 'timer_start', 'timer_stop', 'timezones', 'trackback_respond', 'trackback_send',
-        'truncate', 'unfix', 'unique_filename', 'unused_url', 'upload', 'upload_from_url', 'uploaded', 'url',
+        'truncate', 'unfix', 'unique_filename', 'unreadable_config', 'unused_url', 'upload', 'upload_from_url', 'uploaded', 'url',
         'url_is_under', 'valid_key', 'web_address', 'when', 'xml2arr', 'xml_text',
     ];
 

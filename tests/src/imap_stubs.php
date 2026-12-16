@@ -17,7 +17,11 @@ if (!extension_loaded('imap')) {
     }
 
     function imap_headerinfo($inbox, $number) {
-        return (object) ['Subject' => 'BlogPost Hello'];
+        return (object) ['Subject' => $GLOBALS['imap_subject'] ?? 'BlogPost Hello'];
+    }
+
+    function imap_utf8($text) {
+        return iconv_mime_decode($text, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
     }
 
     function imap_delete($inbox, $number) {

@@ -9,13 +9,13 @@
                     <input type="hidden" name="action" value="manage_users" />
                     {% if visitor.group.can("add_user") %}
                     <a href="{% admin "new_user" %}" class="button yay right">
-                        <img src="$theme_url/images/icons/add.svg" alt="add" /> ${ "New User" | translate }
+                        <span class="icon icon-add" aria-hidden="true"></span>${ "New User" | translate }
                     </a>
                     {% endif %}
                     <div class="pad">
                         <h3>
                             ${ "Search&hellip;" | translate }
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         </h3>
                         <input class="text" type="text" name="query" value="${ GET.query | escape }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
                     </div>
@@ -27,9 +27,9 @@
                 <thead>
                     <tr class="head">
                         <th>${ "Name" | translate }</th>
+                        <th>${ "E-Mail" | translate }</th>
                         <th>${ "Group" | translate }</th>
                         <th>${ "Joined" | translate }</th>
-                        <th>${ "Website" | translate }</th>
                         ${ trigger.call("manage_users_column_header") }
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -39,26 +39,26 @@
                     <tr id="user_$user.id" class="user{% if loop.last %} last{% endif %}">
                         <td class="main">
                             {% if user.full_name != "" %}
-                            <a href="mailto:${ user.email | escape }">$user.full_name</a> <span class="sub">($user.login)</span>
+                            $user.full_name <span class="sub">($user.login)</span>
                             {% else %}
-                            <a href="mailto:${ user.email | escape }">$user.login</a>
+                            $user.login
                             {% endif %}
                         </td>
+                        <td>{% if user.email != "" %}<a href="mailto:${ user.email | escape }">${ user.email | escape }</a>{% endif %}</td>
                         <td>${ user.group.name | escape }</td>
-                        <td>${ user.joined_at | strftime }</td>
-                        <td>{% if user.website != "" %}<a href="${ user.website | escape }">${ user.website | escape }</a>{% endif %}</td>
+                        <td><time datetime="${ user.joined_at | date("c") }" title="${ user.joined_at | strftime }">${ user.joined_at | strftime("%e %b %Y") }</time></td>
                         ${ trigger.call("manage_users_column", user) }
                         {% if user.editable and user.deletable %}
-                        <td class="controls">${ user.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>
-                        <td class="controls">${ user.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate)) }</td>
+                        <td class="controls">${ user.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate)) }</td>
+                        <td class="controls">${ user.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate)) }</td>
                         {% else %}
-                        ${ user.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
-                        ${ user.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
+                        ${ user.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
+                        ${ user.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
                         {% endif %}
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="5" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>

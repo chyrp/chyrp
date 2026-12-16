@@ -32,6 +32,10 @@
         /**
          * Function: cmp
          * Sorts actions by priority when used with usort.
+         *
+         * Parameters:
+         *     $a - The first action.
+         *     $b - The action to compare it to.
          */
         private function cmp($a, $b) {
             if (empty($a) or empty($b)) return 0;
@@ -162,6 +166,10 @@
         /**
          * Function: removed
          * Returns whether a module's method named after a trigger was taken out with <remove>.
+         *
+         * Parameters:
+         *     $trigger - The trigger name.
+         *     $module - The instance of the module.
          */
         private function removed($trigger, $module) {
             return in_array(array($module, $trigger), $this->removed[$trigger] ?? array(), true);
@@ -169,10 +177,10 @@
 
         /**
          * Function: exists
-         * Checks if there are any actions for a given $trigger.
+         * Checks if there are any actions for a given trigger.
          *
          * Parameters:
-         *     $trigger - The trigger name.
+         *     $name - The trigger name.
          *
          * Returns:
          *     @true@ or @false@

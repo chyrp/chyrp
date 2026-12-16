@@ -11,21 +11,9 @@
                         <input class="text" type="text" name="name" value="" id="name" />
                     </p>
 
-                    <h2>${ "Permissions" | translate }</h2>
-                    <p id="toggler">
-
-                    </p>
-                    <hr class="js_enabled" />
-                    {% for permission in permissions %}
-                    <p>
-                        <label for="permission_$permission.id">${ permission.name | translate | escape }</label>
-                        <input class="checkbox" type="checkbox" name="permissions[$permission.id]" id="permission_$permission.id" />
-                    </p>
-                    {% endfor %}
-                    <br />
-
-                    <p>
-                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Add Group" | translate }</button>
+{% include "partials/permission_fields.twig" %}
+                    <p class="buttons">
+                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Add Group" | translate }</button>
                     </p>
 
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

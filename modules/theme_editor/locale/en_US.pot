@@ -1,14 +1,14 @@
-# Chyrp v2.12 Translation File.
+# Chyrp v2.13 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.12 package.
+# This file is distributed under the same license as the Chyrp v2.13 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.12\n"
+"Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 13:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: modules/theme_editor/info.yaml:1
 #: modules/theme_editor/pages/admin/theme_editor.twig:3
 #: modules/theme_editor/theme_editor.php:11
-#: modules/theme_editor/theme_editor.php:30
+#: modules/theme_editor/theme_editor.php:31
 msgid "Theme Editor"
 msgstr ""
 
@@ -37,7 +37,7 @@ msgid "This file can't be edited here, because it isn't saved as UTF-8."
 msgstr ""
 
 #: modules/theme_editor/pages/admin/theme_editor.twig:20
-#: modules/theme_editor/theme_editor.php:37
+#: modules/theme_editor/theme_editor.php:43
 msgid "This file can't be edited here."
 msgstr ""
 
@@ -45,7 +45,11 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: modules/theme_editor/theme_editor.php:40
+#: modules/theme_editor/theme_editor.php:37
+msgid "Another theme has been enabled since you opened this file, so it wasn't saved."
+msgstr ""
+
+#: modules/theme_editor/theme_editor.php:50
 msgid "The file couldn't be saved."
 msgstr ""
 

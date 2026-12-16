@@ -6,7 +6,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.12.1');
+    define('CHYRP_VERSION', '2.13.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -252,12 +252,6 @@
 
     # Initialize connection to SQL server.
     $sql->connect();
-
-    # Sanitize all input depending on magic_quotes_gpc's enabled status.
-    sanitize_input($_GET);
-    sanitize_input($_POST);
-    sanitize_input($_COOKIE);
-    sanitize_input($_REQUEST);
 
     # Begin the session.
     session();

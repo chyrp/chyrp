@@ -71,7 +71,7 @@ final class CommentEditTest extends TestCase {
     public function testSavingUnchangedKeepsEveryByte(): void {
         $token = bin2hex(random_bytes(4));
         $values = [
-            'body' => "\r\nTom &amp; Jerry &lt;i&gt; &amp;lt; <em>caf&eacute;</em>&nbsp;🎉 \"quoted\"\r\n\r\n$token",
+            'body' => "\r\nTom &amp; Jerry &lt;i&gt; &amp;lt; <em>caf&eacute;</em>&nbsp;🎉 \"quoted\" C:\\notes \\\\server\r\n\r\n$token",
             'author' => "A \"quoted\" 'name' &amp; &lt;b&gt; $token",
             'author_url' => 'http://example.org/?a=1&b=2&amp;c=3',
             'author_email' => 'chyrp-test@example.test',

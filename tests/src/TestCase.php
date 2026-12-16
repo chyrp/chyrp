@@ -264,7 +264,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $response = $this->admin()->post('/admin/?action=add_user', $fields);
         $this->assertSame(302, $response->status, "Adding user \"$login\" didn't redirect.");
 
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:[^"]*">'.preg_quote($login, '~').'</a>~',
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.preg_quote($login, '~').'\s*</td>~',
                    $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
         return $this->remember('user', (int) $m[1]);
@@ -313,7 +313,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 
     private function destroy(string $type, int $id): void {
         $response = $this->admin()->post("/admin/?action=destroy_$type",
-                                         ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
+                                         ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         $this->assertSame(302, $response->status, "Deleting $type $id didn't redirect.");
         self::$created = array_values(array_filter(self::$created, fn($item) => $item !== [$type, $id]));
     }
@@ -324,7 +324,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
             return;
         foreach (self::$created as [$type, $id])
             self::$admin->post("/admin/?action=destroy_$type",
-                               ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably']);
+                               ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         self::$created = [];
     }
 }

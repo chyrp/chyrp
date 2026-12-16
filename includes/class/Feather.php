@@ -16,6 +16,9 @@
         /**
          * Function: update
          * Handles updating a post.
+         *
+         * Parameters:
+         *     $post - The <Post> to update.
          */
         public function update($post);
 
@@ -23,18 +26,27 @@
          * Function: title
          * Returns the appropriate source to be treated as a "title" of a post.
          * If there is no immediate solution, you may use <Post.title_from_excerpt>.
+         *
+         * Parameters:
+         *     $post - The <Post> to get it from.
          */
         public function title($post);
 
         /**
          * Function: excerpt
          * Returns the appropriate source, unmodified, to be used as an excerpt of a post.
+         *
+         * Parameters:
+         *     $post - The <Post> to get it from.
          */
         public function excerpt($post);
 
         /**
          * Function: feed_content
          * Returns the appropriate content for a feed.
+         *
+         * Parameters:
+         *     $post - The <Post> to get it from.
          */
         public function feed_content($post);
     }

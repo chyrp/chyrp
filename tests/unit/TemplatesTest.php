@@ -73,7 +73,8 @@ final class TemplatesTest extends UnitTestCase {
     }
 
     public function testPermissionNamesAreEscaped(): void {
-        foreach (['new', 'edit'] as $form)
-            $this->assertStringContainsString('${ permission.name | translate | escape }', file_get_contents(self::ROOT."/admin/themes/default/pages/{$form}_group.twig"));
+        $template = file_get_contents(self::ROOT.'/admin/themes/default/partials/permission_fields.twig');
+        $this->assertSame(2, substr_count($template, '${ permission.name | translate | escape }'));
+        $this->assertSame(2, substr_count($template, 'permission.name'));
     }
 }

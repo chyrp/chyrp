@@ -105,7 +105,7 @@
 
         /**
          * Function: recurse_pages
-         * Prepares the pages into <Theme.$pages_flat>.
+         * Prepares the pages into the theme's @pages_flat@ array.
          *
          * Parameters:
          *     $page - Page to start recursion at.
@@ -122,7 +122,7 @@
         }
 
         /**
-         * Function: archive_list
+         * Function: archives_list
          * Generates an array of all of the archives, by month.
          *
          * Parameters:
@@ -208,6 +208,7 @@
 
             $stylesheets = array();
             Trigger::current()->filter($stylesheets, "stylesheets");
+            $stylesheets = array_map('asset_url', (array) $stylesheets);
 
             if (!empty($stylesheets))
                 $stylesheets = '<link rel="stylesheet" href="'.
@@ -217,7 +218,7 @@
                 $stylesheets = "";
 
             if (file_exists(THEME_DIR."/style.css"))
-                $stylesheets.= ($stylesheets ? "\n\t" : '').'<link rel="stylesheet" href="'.THEME_URL.'/style.css" type="text/css" media="screen" charset="utf-8" />'."\n\t";
+                $stylesheets.= ($stylesheets ? "\n\t" : '').'<link rel="stylesheet" href="'.asset_url(THEME_URL.'/style.css').'" type="text/css" media="screen" charset="utf-8" />'."\n\t";
 
             if (!file_exists(THEME_DIR."/stylesheets/") and !file_exists(THEME_DIR."/css/"))
                 return $stylesheets;
@@ -238,7 +239,7 @@
                 if (preg_match('/^((lt|gt)e?)?ie([0-9\.]+)?\.css$/', $file))
                     continue;
 
-                $stylesheets.= '<link rel="stylesheet" href="'.$config->chyrp_url.$path.'" type="text/css" media="'.($file == "print.css" ? "print" : "screen").'" charset="utf-8" />';
+                $stylesheets.= '<link rel="stylesheet" href="'.asset_url($config->chyrp_url.$path).'" type="text/css" media="'.($file == 'print.css' ? 'print' : 'screen').'" charset="utf-8" />';
 
                 $stylesheets.= "\n\t";
             }
@@ -263,6 +264,7 @@
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
                                  $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
             Trigger::current()->filter($javascripts, "scripts");
+            $javascripts = array_map('asset_url', (array) $javascripts);
 
             $javascripts = '<script src="'.
                            implode('" type="text/javascript" charset="utf-8"></script>'."\n\t".'<script src="', $javascripts).
@@ -277,13 +279,13 @@
 
                 foreach(array_merge($long, $short) as $file)
                     if ($file and !substr_count($file, ".inc.js"))
-                        $javascripts.= "\n\t".'<script src="'.$config->chyrp_url.'/includes/lib/gz.php?file='.preg_replace("/(.+)\/themes\/(.+)/", "/themes/\\2", $file).'" type="text/javascript" charset="utf-8"></script>';
+                        $javascripts.= "\n\t".'<script src="'.asset_url($config->chyrp_url.'/includes/lib/gz.php?file='.preg_replace('/(.+)\/themes\/(.+)/', '/themes/\\2', $file)).'" type="text/javascript" charset="utf-8"></script>';
 
                 $long  = (array) glob(THEME_DIR."/javascripts/*.php");
                 $short = (array) glob(THEME_DIR."/js/*.php");
                 foreach(array_merge($long, $short) as $file)
                     if ($file)
-                        $javascripts.= "\n\t".'<script src="'.$config->chyrp_url.preg_replace("/(.+)\/themes\/(.+)/", "/themes/\\2", $file).'" type="text/javascript" charset="utf-8"></script>';
+                        $javascripts.= "\n\t".'<script src="'.asset_url($config->chyrp_url.preg_replace('/(.+)\/themes\/(.+)/', '/themes/\\2', $file)).'" type="text/javascript" charset="utf-8"></script>';
             }
 
             return $javascripts;

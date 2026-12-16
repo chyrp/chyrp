@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * the test if they aren't.
  */
 final class EditPostTest extends TestCase {
-    private const LINE = '&lt;em&gt; &amp;amp; & < > "quoted" \'single\' caf&eacute;&nbsp;&#33; 🎉 é [l](https://example.org/?a=1&b=2) {a=b} $title %s ';
+    private const LINE = '&lt;em&gt; &amp;amp; & < > "quoted" \'single\' caf&eacute;&nbsp;&#33; 🎉 é [l](https://example.org/?a=1&b=2) {a=b} $title %s C:\\notes \\\\server \\" ';
     private const TEXT = "\r\n\r\n# Heading\r\n\r\n* a list with <em title=\"a &quot;b&quot;\">HTML</em>\r\n\r\n<pre><code>&lt;b class=&quot;x&quot;&gt; &amp;lt;</code></pre>\r\n\r\n".self::LINE."</textarea>\r\n<!--more-->\r\nThe end.";
 
     private bool $enabled_here = false;
@@ -46,7 +46,7 @@ final class EditPostTest extends TestCase {
     }
 
     public function testPagesKeepEveryByte(): void {
-        $title = self::marker('edit page &lt;em&gt; &amp;amp; "quoted" caf&eacute;');
+        $title = self::marker('edit page C:\\notes &lt;em&gt; &amp;amp; "quoted" caf&eacute;');
         $id = $this->createPage($title, self::TEXT);
         try {
             foreach ([1, 2] as $round) {

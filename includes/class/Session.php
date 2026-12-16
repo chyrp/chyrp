@@ -23,6 +23,11 @@
 
         /**
          * Function: open
+         *
+         * Parameters:
+         *     $path - The path to store sessions at. Not used.
+         *     $name - The session name. Not used.
+         *
          * Returns: @true@
          */
         public function open($path, $name): bool {
@@ -110,6 +115,9 @@
         /**
          * Function: gc
          * Garbage collector. Removes sessions older than 30 days and sessions with no stored data.
+         *
+         * Parameters:
+         *     $max_lifetime - The maximum age of a session, in seconds. Not used.
          */
         public function gc($max_lifetime): int|false {
             SQL::current()->delete("sessions",

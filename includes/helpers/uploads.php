@@ -187,6 +187,7 @@
      *
      * Parameters:
      *     $file - Filename relative to the uploads directory.
+     *     $url - Return the URL? If @false@, the file's path on the server is returned.
      */
     function uploaded($file, $url = true) {
         if (empty($file))

@@ -17,11 +17,10 @@
                     </p>
                     <p>
                         <label for="delete_with_entity">${ "Clean Up" | translate("attachments") }</label>
-                        <input class="checkbox" type="checkbox" name="delete_with_entity" id="delete_with_entity"${ site.attachment_delete_with_entity | checked } />
-                        ${ "Delete attachments, and their files, when the post, page or other item they're attached to is deleted." | translate("attachments") }
+                        <span class="check"><input class="checkbox" type="checkbox" name="delete_with_entity" id="delete_with_entity"${ site.attachment_delete_with_entity | checked } /> <label for="delete_with_entity">${ "Delete attachments, and their files, when the post, page or other item they're attached to is deleted." | translate("attachments") }</label></span>
                     </p>
                     <p class="buttons">
-                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
+                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Update" | translate }</button>
                     </p>
 
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

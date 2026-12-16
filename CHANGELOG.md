@@ -1,5 +1,100 @@
 # Changelog
 
+## 2.13.0 — 2026-12-16
+
+**After updating, run `upgrade.php`, then delete `install.php`.** Updating puts
+`install.php` back on your server. Before this version, that could let a
+stranger take over your site, see below. If you use the Cacher module, clear its
+cache too.
+
+### Security
+
+- `install.php` doesn't run on a site that's already installed. Before, if the
+  file was still on the server, anyone could install Chyrp again over a site
+  without an `.htaccess` file, as is normal with nginx and Caddy, and choose a
+  new administrator's password. If you can't update yet, delete `install.php`
+  ([GHSA-qjhc-c8hm-6327](https://github.com/chyrp/chyrp/security/advisories/GHSA-qjhc-c8hm-6327)).
+- `includes/lib/gz.php` only serves Chyrp's own scripts and the `.js` files of
+  this site's themes. Before, anyone could use it to make the server fetch files
+  from FTP addresses, also inside its own network, and to read files in other
+  folders named `themes` on the same server if they knew the full path
+  ([GHSA-gcpq-2fm7-c7q4](https://github.com/chyrp/chyrp/security/advisories/GHSA-gcpq-2fm7-c7q4)).
+- A page's slug can't choose a template outside the theme's `pages` folder.
+  This only concerned themes without a `pages/page.twig`.
+- Changing a post's category over XML-RPC needs the permission to edit that
+  post. Before, the permission to delete it was checked instead.
+
+### Features
+
+- Stylesheets and scripts get a new address when their file changes, so visitors
+  don't see an updated site with the old styles. Modules and themes that print
+  their own tags can use `asset_url()`, also as a filter in templates (#602).
+- The admin has a new design, built on Pico CSS. It follows the system's light
+  or dark mode, and a button next to Log Out switches between them. All pages
+  fit phones (#255).
+- A group's permissions are sorted by what they are about, with columns for
+  viewing, adding, editing and deleting (#255).
+- Manage Pages shows whether a page is public or private, and the tables in the
+  admin show short dates, with the exact time when you point at them (#255).
+- The Theme Editor has syntax highlighting, also for Chyrp's template tags, line
+  numbers, undo and search (CodeMirror). It uses the full width and marks the
+  file you're editing in the list. Folders without files to edit are left out.
+
+### Fixes
+
+- XML-RPC only lists methods that Chyrp has (#595).
+- Stardust: the heart below a photo post doesn't get the photo's black frame.
+- Posts, pages, comments, settings and all other forms keep backslashes, such as
+  in `C:\notes` or `\frac{1}{2}`. Before, one was removed each time you saved.
+  Logins and passwords with a backslash keep working, also those set before this
+  version
+  (#558).
+- Every text can be used in a setting. One that ended in `}`, such as a
+  description of `frac{1}{2}`, stopped the whole site, and texts such as
+  `"quoted"`, `[text]` or `true` came back changed (#606).
+- Saving a setting keeps what another request saved at the same time, and
+  nobody can read a half-written settings file (#607).
+- An empty or damaged `includes/config.yaml.php` gives a message that says so.
+- `upgrade.php` works for sites with `?>` in a setting.
+- The Theme Editor saves files exactly as they are. Before, saving removed
+  backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
+  stylesheet, and changed all line endings to the Windows kind. Only a file that
+  mixes kinds of line endings gets a single one.
+- The Theme Editor doesn't save a file into another theme that was enabled in the
+  meantime.
+- The list of tags on the write page works with tags such as `C++` or `C:\notes`.
+- Like Settings shows texts with quotation marks in full.
+- Posts sent by e-mail (EmailBlog) keep their title. The subject password is
+  taken out of it in any letter case, also from encoded subjects (#539).
+- The text of a new pingback keeps the space between two lines of the page it
+  comes from (#596).
+- A post with the address `feed` has its own feed, like every other post (#597).
+- Cancel no longer asks whether you want to delete your own group (#598).
+- Templates can use conditional expressions, such as
+  `${ post.pinned ? "Pinned" : "" }` (#600).
+- The page that deletes a user also counts and names their drafts, and asks
+  what happens to posts, drafts and pages instead of suggesting to delete them.
+  A user who only had drafts was deleted without that question, and the drafts
+  stayed without an author (#599).
+- Saving General Settings keeps a time zone that isn't in the list, such as
+  `US/Eastern`, and `UTC` can be chosen (#601).
+- The File form starts with the title, like Audio and Photo, and the bookmarklet
+  fills in the page's title and a link to the page.
+- The bookmarklet's link to a page keeps characters such as `&` and `<` in the
+  page's title as they are.
+- The permission "Submit Articles" (Submission) is spelled correctly. `upgrade.php`
+  corrects it on existing sites.
+
+### For authors of themes and modules
+
+- Themes that print their own `<link>` and `<script>` tags can pass the address
+  through `asset_url`, so visitors get changed files straight away. Tags printed
+  by `$theme.stylesheets` and `$theme.javascripts` already have it.
+- The admin's icons are now elements such as `<span class="icon icon-edit">`
+  instead of images. Admin themes from elsewhere keep working, but show only the
+  text on the modules' pages until they have styles for `.icon`. You can copy
+  them from `admin/themes/default/style.css`. The old images are still there.
+
 ## 2.12.1 — 2026-12-16
 
 ### Security

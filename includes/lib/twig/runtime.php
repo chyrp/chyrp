@@ -29,6 +29,7 @@ $twig_filters = array(
     'escape' =>           'twig_escape_filter',
     'e' =>                'twig_escape_filter',
     'urlencode' =>        'twig_urlencode_filter',
+    'asset_url' =>        'asset_url',
     'quotes' =>           'twig_quotes_filter',
     'slashes' =>          'addslashes',
 

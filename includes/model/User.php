@@ -14,6 +14,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $user_id - The ID of the user to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -28,6 +33,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */
@@ -63,6 +73,28 @@
          *     The <User>, or @false@ if the password doesn't match.
          */
         static function check($login, $password) {
+            # Backwards-compatibility:
+            # Chyrp 2.6 to 2.12 removed backslashes from new logins and passwords.
+            foreach (array_unique(array((string) $login, stripslashes((string) $login))) as $name)
+                foreach (array_unique(array((string) $password, stripslashes((string) $password))) as $secret)
+                    if ($user = self::match($name, $secret))
+                        return $user;
+
+            return false;
+        }
+
+        /**
+         * Function: match
+         * Finds the user that a Login or e-mail address and exactly this Password belong to.
+         *
+         * Parameters:
+         *     $login - The Login or e-mail address to check.
+         *     $password - The Password to check.
+         *
+         * Returns:
+         *     The <User>, or @false@ if the password doesn't match.
+         */
+        private static function match($login, $password) {
             foreach (self::candidates($login) as $check)
                 if (self::checkPassword($password, $check->password))
                     return $check;
@@ -280,6 +312,7 @@
          *     $avatar - The new Avatar to set.
          *     $approved - The new Approved value to set.
          *     $group_id - The new <Group> to set.
+         *     $joined_at - The new Join Date to set.
          *
          * See Also:
          *     <add>

@@ -118,4 +118,24 @@ final class SlugTest extends TestCase {
                 $this->deletePage($id);
         }
     }
+
+    public function testASlugWithASlashDoesNotChooseATemplate(): void {
+        $template = __DIR__.'/../../themes/stardust/pages/page.twig';
+        $token = bin2hex(random_bytes(4));
+        $title = "Chyrp test slug $token";
+        $this->writePage($title, "../chyrp-test-$token");
+        $other = dirname($template, 2)."/chyrp-test-$token.twig";
+
+        try {
+            file_put_contents($other, "other template $token");
+            rename($template, $template.'.test');
+            $response = $this->guest()->get("/?action=page&url=%2e%2e%2fchyrp-test-$token");
+            $this->assertStringNotContainsString("other template $token", $response->body);
+        } finally {
+            rename($template.'.test', $template);
+            unlink($other);
+            foreach ($this->ids('page', $token) as $id)
+                $this->deletePage($id);
+        }
+    }
 }

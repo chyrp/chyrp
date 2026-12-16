@@ -18,8 +18,9 @@
             if (Route::current()->action != "theme_editor")
                 return;
 ?>
-        <link rel="stylesheet" href="<?php echo $config->chyrp_url; ?>/modules/theme_editor/lib/style.css" type="text/css" media="screen" />
-        <script src="<?php echo $config->chyrp_url; ?>/modules/theme_editor/lib/file_tree.js" type="text/javascript" charset="utf-8"></script>
+        <link rel="stylesheet" href="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/style.css'); ?>" type="text/css" media="screen" />
+        <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/file_tree.js'); ?>" type="text/javascript" charset="utf-8"></script>
+        <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/codemirror/editor.min.js'); ?>" type="text/javascript" charset="utf-8"></script>
 <?php
         }
 
@@ -32,11 +33,20 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
+            if (isset($_POST['folder']) and $_POST['folder'] !== basename(THEME_DIR))
+                error(__('Error'), __('Another theme has been enabled since you opened this file, so it wasn\'t saved.', 'theme_editor'));
+
             $path = self::path($_POST['cur_file'] ?? null);
-            if (!$path or !self::is_utf8(file_get_contents($path)) or !is_string($_POST['newcontent'] ?? null))
+            $current = $path ? file_get_contents($path) : '' ;
+            $content = filter_input(INPUT_POST, 'newcontent');
+            if (!$path or !self::is_utf8($current) or !is_string($content))
                 error(__('Error'), __("This file can't be edited here.", 'theme_editor'));
 
-            if (file_put_contents($path, $_POST['newcontent']) === false)
+            $content = str_replace("\r\n", "\n", $content);
+            if (strpos($current, "\r\n") !== false)
+                $content = str_replace("\n", "\r\n", $content);
+
+            if (file_put_contents($path, $content) === false)
                 error(__('Error'), __("The file couldn't be saved.", 'theme_editor'));
 
             Flash::notice(__('File Updated'), '/admin/?action=theme_editor&file='.urlencode($_POST['cur_file']));
@@ -70,6 +80,7 @@
             $file = $_GET['file'] ?? 'info.yaml';
             $path = self::path($file);
 
+            $context['editor']['folder'] = basename(THEME_DIR);
             $context['editor']['list_all'] = php_file_tree(THEME_DIR.'/', '?action=theme_editor&file=[link]', self::$extensions);
 
             if ($path) {

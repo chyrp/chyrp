@@ -11,7 +11,7 @@
                     </p>
                     <p>
                         <label for="description">${ "Description" | translate }</label>
-                        <textarea name="description" rows="2" cols="40">
+                        <textarea name="description" id="description" rows="2" cols="40">
 ${ site.description | escape(false, false, true) }</textarea>
                     </p>
                     <p>
@@ -21,10 +21,9 @@ ${ site.description | escape(false, false, true) }</textarea>
                     <p>
                         <label for="url">
                             ${ "Alternate URL" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
+                            <span class="sub">${ "(optional)" | translate } <a href="{% admin "help&id=alternate_urls" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a></span>
                         </label>
                         <input class="text" type="text" name="url" value="{% if site.url != site.chyrp_url %}${ site.url | escape }{% endif %}" id="url" />
-                        <a href="{% admin "help&id=alternate_urls" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
                         <small>
                             ${ "Enter an alternate address here if you want your homepage URL to be different from the URL where Chyrp is normally available." | translate }
                         </small>
@@ -37,7 +36,7 @@ ${ site.description | escape(false, false, true) }</textarea>
                         <label for="timezone">${ "What time is it?" | translate }</label>
                         <select name="timezone" id="timezone">
                         {% for zone in timezones %}
-                        <option value="$zone.name"${ zone.name | option_selected(site.timezone) }>${ zone.now | strftime("%m/%d/%y %H:%M" | translate) } &mdash; ${ zone.name | replace("_", " ") | replace("St ", "St. ") }</option>
+                        <option value="${ zone.name | escape(true, false) }"${ zone.name | option_selected(site.timezone) }>${ zone.now | strftime("%m/%d/%y %H:%M" | translate) } &mdash; ${ zone.name | replace("_", " ") | replace("St ", "St. ") | escape(true, false) }</option>
                         {% endfor %}
                         </select>
                     </p>
@@ -59,14 +58,11 @@ ${ site.description | escape(false, false, true) }</textarea>
                     </p>
                     <p>
                         <label for="check_updates">${ "Check for Updates?" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="check_updates" id="check_updates"${ site.check_updates | checked } />
-                        <small>
-                            ${ "Check for the availability of new Chyrp versions." | translate }
-                        </small>
+                        <span class="check"><input class="checkbox" type="checkbox" name="check_updates" id="check_updates"${ site.check_updates | checked } /> <label for="check_updates">${ "Check for the availability of new Chyrp versions." | translate }</label></span>
                     </p>
 
                     <p class="buttons">
-                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
+                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Update" | translate }</button>
                     </p>
 
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

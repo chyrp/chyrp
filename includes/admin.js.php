@@ -57,10 +57,18 @@ $(function(){
     Admin.init()
 
     if (Route.action == "delete_group")
-        $("form.confirm").submit(function(){
+        $("form.confirm").submit(function(event){
+            if ($(event.originalEvent.submitter).val() == "bollocks")
+                return
+
             if (!confirm("<?php echo __("You are a member of this group. Are you sure you want to delete it?"); ?>"))
                 return false
         })
+
+    // Choosing a user to move things to also chooses to move them.
+    $(".choice select").change(function(){
+        $(this).prev("label").find(":radio").prop("checked", true)
+    })
 
     // Remove things that only exist for JS-disabled users.
     $(".js_disabled").remove()

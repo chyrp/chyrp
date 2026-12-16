@@ -2,7 +2,7 @@
     class Submission extends Modules {
 
         static function __install() {
-            Group::add_permission("submit_article", "Submit Aritcles");
+            Group::add_permission('submit_article', 'Submit Articles');
             Route::current()->add("submit/", "submit");
         }
     
@@ -17,7 +17,7 @@
         }
 
         /**
-         * Function: submit
+         * Function: route_submit
          * Submits a post to the blog owner.
          */
         public function route_submit() {

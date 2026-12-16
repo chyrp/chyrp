@@ -43,6 +43,8 @@ Installation
 5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.
 6. Delete `install.php` once the installer says it's done.
 
+The installer refuses to run on a site that's already installed. To start over on purpose, delete `includes/config.yaml.php` first and use an empty database.
+
 Upgrading
 =========
 
@@ -55,6 +57,7 @@ Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [ch
 5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your uploaded files back into `uploads/`, keeping the `uploads/.htaccess` that comes with the release.
 6. Open `upgrade.php` in your browser and run the upgrader. It asks for the `secure_hashkey` value from `includes/config.yaml.php`.
 7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
+8. Delete `install.php` again; it came back with the new files.
 
 <sup>1</sup> Depending on the version you're upgrading from, any of these in `includes/`: `config.yaml.php`, `database.yaml.php`, `config.yml.php`, `database.yml.php`, `config.php`, `database.php`.
 
@@ -142,7 +145,7 @@ The first switch to PostgreSQL or SQLite installs Chyrp there with the login `ad
 | Command | What it does |
 |---|---|
 | `composer run build` | Copy the PHP packages' code into `includes/lib/packages/`. |
-| `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor) into `includes/lib/`. |
+| `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor, Pico CSS) into `includes/lib/`, and the Theme Editor's code editor (CodeMirror) into its module. |
 | `composer test` | Run the HTTP tests against a running site (see below). |
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
 | `composer run style` | Check PHP against [STYLE](STYLE); add `-- --diff=develop` to check only your changes, and `--fix` to fix what can be fixed automatically. CI checks the lines a pull request adds. |

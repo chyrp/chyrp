@@ -63,24 +63,15 @@
                     </p>
                     <p>
                         <label for="enable_ajax">${ "Enable Inline Post Management" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="enable_ajax" id="enable_ajax"${ site.enable_ajax | checked } />
-                        <small>
-                            ${ "Harness the power of AJAX for inline post/page editing." | translate }
-                        </small>
+                        <span class="check"><input class="checkbox" type="checkbox" name="enable_ajax" id="enable_ajax"${ site.enable_ajax | checked } /> <label for="enable_ajax">${ "Harness the power of AJAX for inline post/page editing." | translate }</label></span>
                     </p>
                     <p>
                         <label for="enable_wysiwyg">${ "Enable WYSIWYG Text Editor" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="enable_wysiwyg" id="enable_wysiwyg"${ site.enable_wysiwyg | checked } />
-                        <small>
-                            ${ "Use a visual WYSIWYG Text Editor." | translate }
-                        </small>
+                        <span class="check"><input class="checkbox" type="checkbox" name="enable_wysiwyg" id="enable_wysiwyg"${ site.enable_wysiwyg | checked } /> <label for="enable_wysiwyg">${ "Use a visual WYSIWYG Text Editor." | translate }</label></span>
                     </p>
                     <p>
                         <label for="enable_emoji">${ "Enable Unicode Emoticons" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="enable_emoji" id="enable_emoji"${ site.enable_emoji | checked } />
-                        <small>
-                            ${ "Use Unicode Emoticons." | translate }
-                        </small>
+                        <span class="check"><input class="checkbox" type="checkbox" name="enable_emoji" id="enable_emoji"${ site.enable_emoji | checked } /> <label for="enable_emoji">${ "Use Unicode Emoticons." | translate }</label></span>
                     </p>
                     <p>
                         <label for="default_post_status">${ "Default Post Status" | translate }</label>
@@ -97,11 +88,11 @@
                                 </optgroup>
                             {% endif %}
                         </select>
-
                     </p>
+
                     <p class="buttons">
                         <button type="submit" class="yay">
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Update" | translate }
                         </button>
                     </p>
 

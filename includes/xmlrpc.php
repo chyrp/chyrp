@@ -46,21 +46,12 @@
                              'mt.setPostCategories'      => 'this:mt_setPostCategories',
                              'mt.getRecentPostTitles'    => 'this:mt_getRecentPostTitles',
                              'mt.supportedTextFilters'   => 'this:mt_supportedTextFilters',
-                             'mt.getTrackbackPings'      => 'this:mt_getTrackbackPings',
-                             'mt.publishPost'            => 'this:mt_publishPost',
-                             'mt.getTagList'             => 'this:mt_getTagList',
                              'mt.supportedMethods'       => 'this:listMethods',
 
                              # Blogger
                              'blogger.deletePost'        => 'this:blogger_deletePost',
                              'blogger.getUserInfo'       => 'this:blogger_getUserInfo',
-                             'blogger.getUsersBlogs'     => 'this:blogger_getUsersBlogs',
-
-                             # Chyrp
-                             "chyrp.getRecentPosts"      => "this:chyrp_getRecentPosts",
-                             "chyrp.newPost"             => "this:chyrp_newPost",
-                             "chyrp.getPost"             => "this:chyrp_getPost",
-                             "chyrp.editPost"            => "this:chyrp_editPost");
+                             'blogger.getUsersBlogs'     => 'this:blogger_getUsersBlogs');
 
             Trigger::current()->filter($methods, "xmlrpc_methods");
 
@@ -70,6 +61,9 @@
         #
         # Function: pingback_ping
         # Receive and register pingbacks. Calls the @pingback@ trigger.
+        #
+        # Parameters:
+        #     $args - An array of the URL of the linking page and the URL it links to.
         #
         public function pingback_ping($args) {
             $config = Config::current();
@@ -147,6 +141,9 @@
         # Function: metaWeblog_getRecentPosts
         # Returns a list of the most recent posts.
         #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login, password and number of posts.
+        #
         public function metaWeblog_getRecentPosts($args) {
             $this->auth($args[1], $args[2]);
 
@@ -176,6 +173,9 @@
         # Function: metaWeblog_getCategories
         # Returns a list of all categories to which the post is assigned.
         #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login and password.
+        #
         public function metaWeblog_getCategories($args) {
             $this->auth($args[1], $args[2]);
 
@@ -186,6 +186,10 @@
         #
         # Function: metaWeblog_newMediaObject
         # Uploads a file to the server.
+        #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login, password and file.
+        #             The file is an array with its @name@ and contents (@bits@).
         #
         public function metaWeblog_newMediaObject($args) {
             $this->auth($args[1], $args[2]);
@@ -223,6 +227,9 @@
         # Function: metaWeblog_getPost
         # Retrieves a specified post.
         #
+        # Parameters:
+        #     $args - An array of the post ID, login and password.
+        #
         public function metaWeblog_getPost($args) {
             $this->auth($args[1], $args[2]);
             global $user;
@@ -251,6 +258,10 @@
         #
         # Function: metaWeblog_newPost
         # Creates a new post.
+        #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login, password and post content,
+        #             and whether to publish the post.
         #
         public function metaWeblog_newPost($args) {
             $this->auth($args[1], $args[2], 'add');
@@ -302,6 +313,10 @@
         #
         # Function: metaWeblog_editPost
         # Updates a specified post.
+        #
+        # Parameters:
+        #     $args - An array of the post ID, login, password and post content,
+        #             and whether to publish the post.
         #
         public function metaWeblog_editPost($args) {
             $this->auth($args[1], $args[2], 'edit');
@@ -358,6 +373,9 @@
         # Function: blogger_deletePost
         # Deletes a specified post.
         #
+        # Parameters:
+        #     $args - An array of the application key (not used), post ID, login and password.
+        #
         public function blogger_deletePost($args) {
             $this->auth($args[2], $args[3], 'delete');
             global $user;
@@ -377,6 +395,9 @@
         # Function: blogger_getUsersBlogs
         # Returns information about the Chyrp installation.
         #
+        # Parameters:
+        #     $args - An array of the application key (not used), login and password.
+        #
         public function blogger_getUsersBlogs($args) {
             $this->auth($args[1], $args[2]);
 
@@ -390,6 +411,9 @@
         #
         # Function: blogger_getUserInfo
         # Retrieves a specified user.
+        #
+        # Parameters:
+        #     $args - An array of the application key (not used), login and password.
         #
         public function blogger_getUserInfo($args) {
             $this->auth($args[1], $args[2]);
@@ -407,6 +431,9 @@
         #
         # Function: mt_getRecentPostTitles
         # Returns a bandwidth-friendly list of the most recent posts.
+        #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login, password and number of posts.
         #
         public function mt_getRecentPostTitles($args) {
             $this->auth($args[1], $args[2]);
@@ -428,6 +455,9 @@
         # Function: mt_getCategoryList
         # Returns a list of categories.
         #
+        # Parameters:
+        #     $args - An array of the blog ID (not used), login and password.
+        #
         public function mt_getCategoryList($args) {
             $this->auth($args[1], $args[2]);
 
@@ -438,6 +468,9 @@
         #
         # Function: mt_getPostCategories
         # Returns a list of all categories to which the post is assigned.
+        #
+        # Parameters:
+        #     $args - An array of the post ID, login and password.
         #
         public function mt_getPostCategories($args) {
             $this->auth($args[1], $args[2]);
@@ -458,6 +491,9 @@
         # Function: mt_setPostCategories
         # Sets the categories for a post.
         #
+        # Parameters:
+        #     $args - An array of the post ID, login, password and categories.
+        #
         public function mt_setPostCategories($args) {
             $this->auth($args[1], $args[2], 'edit');
             global $user;
@@ -466,7 +502,7 @@
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));
-            else if (!$post->deletable($user))
+            else if (!$post->editable($user))
                 return new IXR_Error(500, __("You don't have permission to edit this post."));
 
             Trigger::current()->call('mt_setPostCategories', $args[3], $post);
@@ -484,6 +520,9 @@
         #
         # Function: getRecentPosts
         # Returns an array of the most recent posts.
+        #
+        # Parameters:
+        #     $limit - Number of posts to return.
         #
         private function getRecentPosts($limit) {
             global $user;
@@ -513,6 +552,9 @@
         # Function: convertFromDateCreated
         # Converts an IXR_Date (in $args['dateCreated']) to SQL date format.
         #
+        # Parameters:
+        #     $args - The post content sent by the client.
+        #
         private function convertFromDateCreated($args) {
             if (array_key_exists('dateCreated', $args))
                 return when('Y-m-d H:i:s', $args['dateCreated']->getIso());
@@ -523,6 +565,11 @@
         #
         # Function: auth
         # Authenticates a given login and password, and checks for appropriate permission
+        #
+        # Parameters:
+        #     $login - The Login or e-mail address of the user.
+        #     $password - The user's password.
+        #     $do - What the user needs permission to do with posts or drafts: "add", "edit" or "delete".
         #
         private function auth($login, $password, $do = 'add') {
             if (!Config::current()->enable_xmlrpc)
@@ -543,6 +590,12 @@
         #
         # Function: error_handler
         #
+        # Parameters:
+        #     $errno - The level of the error.
+        #     $errstr - The error message.
+        #     $errfile - The file the error occurred in.
+        #     $errline - The line the error occurred on.
+        #
         public static function error_handler($errno, $errstr, $errfile, $errline) {
             if (!(error_reporting() & $errno)) return; # Suppressed or not reported.
             throw new ErrorException($errstr, 0, $errno, $errfile, $errline);
@@ -551,6 +604,9 @@
         #
         # Function: exception_handler
         # Answers with the message of an exception thrown in this file; any other is logged and answered without details.
+        #
+        # Parameters:
+        #     $exception - The exception that was thrown.
         #
         public static function exception_handler($exception) {
             if (get_class($exception) == 'Exception' and $exception->getFile() == __FILE__)

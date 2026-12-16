@@ -4,83 +4,99 @@
 
 {% block content %}
             <h1>${ "Are you sure you want to delete user &#8220;%s&#8221;?" | translate | format(user.login | escape) }</h1>
-            <form class="delete" action="{% admin "destroy_user" %}" method="post" accept-charset="utf-8">
+            <form class="split delete" action="{% admin "destroy_user" %}" method="post" accept-charset="utf-8">
                 <fieldset>
-                    <blockquote class="noitalic">
-                        <h2>${ "Information" | translate }</h2>
-                        <ul>
-                            {% if user.full_name %}
-                            <li><strong>${ "Full Name:" | translate }</strong> $user.full_name</li>
-                            {% endif %}
-                            <li><strong>${ "E-Mail:" | translate }</strong> $user.email</li>
-                            {% if user.website %}
-                            <li><strong>${ "Website:" | translate }</strong> <a href="${ user.website | escape }">${ user.website | escape }</a></li>
-                            {% endif %}
-                            <li><strong>${ "Group:" | translate }</strong> ${ user.group.name | escape }</li>
-                        </ul>
-                        <br />
-                        {% if user.posts %}
-                        <h2>${ "Posts:" | translate }</h2>
-                        <ul>
-                            {% for post in user.posts %}
+                    {% if user.full_name %}
+                    <p>
+                        <span class="label">${ "Full Name" | translate }</span>
+                        ${ user.full_name | escape }
+                    </p>
+                    {% endif %}
+                    <p>
+                        <span class="label">${ "E-Mail" | translate }</span>
+                        ${ user.email | escape }
+                    </p>
+                    {% if user.website %}
+                    <p>
+                        <span class="label">${ "Website" | translate }</span>
+                        <a href="${ user.website | escape }">${ user.website | escape }</a>
+                    </p>
+                    {% endif %}
+                    <p>
+                        <span class="label">${ "Group" | translate }</span>
+                        ${ user.group.name | escape }
+                    </p>
+                    {% if posts.count > 0 %}
+                    <div class="field">
+                        <span class="label">${ "Posts" | translate }</span>
+                        <ul class="plain">
+                            {% for post in posts.listed %}
                             <li><a href="$post.url">$post.title</a></li>
                             {% endfor %}
+                            {% if posts.more > 0 %}
+                            <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(posts.more) }</a></li>
+                            {% endif %}
                         </ul>
-                        <br />
-                        {% if users %}
-                        <h2 class="inline">
-                            <input type="radio" name="posts" value="move" id="posts_move" />
-                            ${ "Attribute posts to:" | translate }
-                        </h2>
-                        <select name="move_posts" id="move_posts" class="big2">
-                            {% for user in users %}
-                            <option value="$user.id">$user.full_name ($user.login)</option>
-                            {% endfor %}
-                        </select>
-                        <br />
-                        {% endif %}
-                        <h2 class="inline">
-                            <input type="radio" name="posts" value="delete" id="posts_delete" checked="checked" />
-                            ${ "Delete posts." | translate }
-                        </h2>
-                        <br />
-                        <br />
-                        {% endif %}
-                        {% if user.pages %}
-                        <h2>${ "Pages:" | translate }</h2>
-                        <ul>
-                            {% for page in user.pages %}
-                            <li><a href="$page.url">$page.title</a></li>
-                            {% endfor %}
-                        </ul>
-                        <br />
-                        {% if users %}
-                        <h2 class="inline">
-                            <input type="radio" name="pages" value="move" id="pages_move" />
-                            ${ "Attribute pages to:" | translate }
-                        </h2>
-                        <select name="move_pages" id="move_pages" class="big2">
-                            {% for user in users %}
-                            <option value="$user.id">$user.full_name ($user.login)</option>
-                            {% endfor %}
-                        </select>
-                        <br />
-                        {% endif %}
-                        <h2 class="inline">
-                            <input type="radio" name="pages" value="delete" id="pages_delete" checked="checked" />
-                            ${ "Delete pages." | translate }
-                        </h2>
-                        <br />
-                        <br />
-                        {% endif %}
-${ trigger.call("delete_user_form") }
-                    </blockquote>
-                    <br />
-
-                    <div class="center">
-                        <button name="destroy" value="indubitably" class="center boo">${ "DESTROY!" | translate }</button>
-                        <button name="destroy" value="bollocks" type="submit" class="yay">${ "Cancel" | translate }</button>
                     </div>
+                    {% endif %}
+                    {% if drafts.count > 0 %}
+                    <div class="field">
+                        <span class="label">${ "Drafts" | translate }</span>
+                        <ul class="plain">
+                            {% for post in drafts.listed %}
+                            <li><a href="$post.url">$post.title</a></li>
+                            {% endfor %}
+                            {% if drafts.more > 0 %}
+                            <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(drafts.more) }</a></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    {% if posts.count > 0 or drafts.count > 0 %}
+                    <div class="field choice">
+                        {% if users %}
+                        <div><label for="posts_move"><input type="radio" name="posts" value="move" id="posts_move" required="required" /> {% if posts.count > 0 and drafts.count > 0 %}${ "Attribute posts and drafts to:" | translate }{% elseif drafts.count > 0 %}${ "Attribute drafts to:" | translate }{% else %}${ "Attribute posts to:" | translate }{% endif %}</label>
+                        <select name="move_posts" id="move_posts" aria-label="{% if posts.count > 0 and drafts.count > 0 %}${ "Attribute posts and drafts to:" | translate }{% elseif drafts.count > 0 %}${ "Attribute drafts to:" | translate }{% else %}${ "Attribute posts to:" | translate }{% endif %}">
+                            {% for other in users %}
+                            <option value="$other.id"${ other.id | option_selected(visitor.id) }>{% if other.full_name %}${ other.full_name | escape } (${ other.login | escape }){% else %}${ other.login | escape }{% endif %}</option>
+                            {% endfor %}
+                        </select></div>
+                        {% endif %}
+                        <div><label for="posts_delete"><input type="radio" name="posts" value="delete" id="posts_delete" required="required" /> {% if posts.count > 0 and drafts.count > 0 %}${ "Delete posts and drafts." | translate }{% elseif drafts.count > 0 %}${ "Delete drafts." | translate }{% else %}${ "Delete posts." | translate }{% endif %}</label></div>
+                    </div>
+                    {% endif %}
+                    {% if user.pages %}
+                    <div class="field">
+                        <span class="label">${ "Pages" | translate }</span>
+                        <ul class="plain">
+                            {% for page in user.pages %}
+                            {% if loop.index <= 10 %}
+                            <li><a href="$page.url">$page.title</a></li>
+                            {% endif %}
+                            {% endfor %}
+                            {% if user.pages | length > 10 %}
+                            <li><a href="${ route.url("/admin/?action=manage_pages&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format((user.pages | length) - 10) }</a></li>
+                            {% endif %}
+                        </ul>
+                        <div class="choice">
+                            {% if users %}
+                            <label for="pages_move"><input type="radio" name="pages" value="move" id="pages_move" required="required" /> ${ "Attribute pages to:" | translate }</label>
+                            <select name="move_pages" id="move_pages" aria-label="${ "Attribute pages to:" | translate }">
+                                {% for other in users %}
+                                <option value="$other.id"${ other.id | option_selected(visitor.id) }>{% if other.full_name %}${ other.full_name | escape } (${ other.login | escape }){% else %}${ other.login | escape }{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                            <label for="pages_delete"><input type="radio" name="pages" value="delete" id="pages_delete" required="required" /> ${ "Delete pages." | translate }</label>
+                        </div>
+                    </div>
+                    {% endif %}
+${ trigger.call("delete_user_form") }
+
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
 
                     <input type="hidden" name="id" value="$user.id" id="id" />
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

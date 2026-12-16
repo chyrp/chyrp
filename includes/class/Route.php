@@ -143,8 +143,9 @@
          * parse_urls trigger.
          *
          * Parameters:
-         *     $url - The clean URL.
-         *     $use_chyrp_url - Use @Config.chyrp_url@ instead of @Config.url@, when the @$url@ begins with "/"?
+         *     $url - The clean URL. If it begins with "/", it's appended unchanged to @Config.url@, or to
+         *            @Config.chyrp_url@ in the admin area.
+         *     $controller - The controller the URL is for. Defaults to the current one.
          *
          * Returns:
          *     A clean or dirty URL, depending on @Config.clean_urls@.
@@ -225,6 +226,9 @@
         /**
          * Function: current
          * Returns a singleton reference to the current class.
+         *
+         * Parameters:
+         *     $controller - The controller to use. Required for the first call, not used after it.
          */
         public static function & current($controller = null) {
             static $instance = null;
