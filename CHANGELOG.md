@@ -16,6 +16,12 @@
   content settings. Existing sites keep their setting, and pingbacks from
   other sites don't depend on it
   ([#578](https://github.com/chyrp/chyrp/issues/578)).
+- Stardust's link for external blog editors (`rel="EditURI"`) is only there
+  when XML-RPC support is on, and `includes/rsd.php` answers 404 when it's
+  off. Theme authors can do the same by putting the link between
+  `{% if site.enable_xmlrpc %}` and `{% endif %}`. The `pingback` link
+  stays, because pingbacks don't depend on the setting
+  ([#581](https://github.com/chyrp/chyrp/issues/581)).
 
 ## 2.11.3 — 2026-12-16
 
