@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixes
+
+- Exporting posts works if there are none, or none that match the filter. Before,
+  it ended in an error ([#644](https://github.com/chyrp/chyrp/issues/644)).
+
 ### Other changes
 
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
