@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Security
+
+- The form for editing a comment on the site shows the commenter's name,
+  website and e-mail address as text. Before, a prepared name could run a
+  script for the moderator who clicked Edit (GHSA-COMMENT-FORM).
+- Submission saves only harmless HTML, always as a draft Text post, and
+  takes nothing but the title, the text, the name and the e-mail address
+  from the form. Before, a submission could contain scripts. Look through
+  drafts that came in through Submission before opening them on the site
+  (GHSA-SUBMISSION).
+- The Theme Editor no longer prints part of the page's address. Before, a
+  prepared link could run a script in the admin area (GHSA-THEME-EDITOR).
+- Text shown as text in a post, such as `&lt;em&gt;`, stays text when the
+  post is edited and saved, and in lists with both Read More and SmartyPants
+  enabled. Before, it became HTML, which could bring back what had been made
+  harmless in posts from feeds and submissions. The forms for pages,
+  comments, bios, the site's description, aggregates and theme files keep
+  their texts the same way (GHSA-ESCAPED-TEXT).
+
 ### Fixes
 
 - Submitting a post, or opening Write, for a feather that isn't enabled
@@ -22,7 +41,17 @@
   ([#553](https://github.com/chyrp/chyrp/issues/553)).
 - `Trigger::remove()` removes actions, so extensions can use it
   ([#548](https://github.com/chyrp/chyrp/issues/548)).
-* Export writes posts, pages and comments so that importing them gives back exactly the same texts. Entities such as `&nbsp;` made the file impossible to import, and escaped text such as `&lt;i&gt;` came back as a tag. (#554)
+- Export writes posts, pages and comments so that importing them gives back
+  exactly the same texts. Entities such as `&nbsp;` made the file impossible
+  to import, and escaped text such as `&lt;i&gt;` came back as a tag
+  ([#554](https://github.com/chyrp/chyrp/issues/554)).
+- Submission's form works again: it sends the security key, and its heading
+  and button have their texts ([#545](https://github.com/chyrp/chyrp/issues/545)).
+- Feeds stay valid when a post, a title or a name contains entities such as
+  `&nbsp;`, and text shown as text on the site, such as `&lt;i&gt;`, stays
+  text in feed readers ([#551](https://github.com/chyrp/chyrp/issues/551)).
+- Lists keep typographic quotes before the Read More link when SmartyPants
+  is enabled, and elements left open at that point are closed.
 
 ## 2.11.2 — 2026-12-16
 
