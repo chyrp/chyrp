@@ -27,9 +27,10 @@
                 <thead>
                     <tr class="head">
                         <th>${ "Name" | translate }</th>
+                        <th>${ "E-Mail" | translate }</th>
+                        <th>${ "Website" | translate }</th>
                         <th>${ "Group" | translate }</th>
                         <th>${ "Joined" | translate }</th>
-                        <th>${ "Website" | translate }</th>
                         ${ trigger.call("manage_users_column_header") }
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -44,9 +45,10 @@
                             $user.login
                             {% endif %}
                         </td>
+                        <td>{% if user.email != "" %}<a href="mailto:${ user.email | escape }">${ user.email | escape }</a>{% endif %}</td>
+                        <td>{% if user.website != "" %}<a href="${ user.website | escape }">${ user.website | escape }</a>{% endif %}</td>
                         <td>${ user.group.name | escape }</td>
                         <td>${ user.joined_at | strftime }</td>
-                        <td>{% if user.website != "" %}<a href="${ user.website | escape }">${ user.website | escape }</a>{% endif %}</td>
                         ${ trigger.call("manage_users_column", user) }
                         {% if user.editable and user.deletable %}
                         <td class="controls">${ user.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>
@@ -58,7 +60,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="5" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="7" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>
