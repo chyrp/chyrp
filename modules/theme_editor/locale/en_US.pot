@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 23:45+0000\n"
+"POT-Creation-Date: 2026-12-16 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -32,7 +32,11 @@ msgstr ""
 msgid "Theme Files"
 msgstr ""
 
-#: modules/theme_editor/pages/admin/theme_editor.twig:25
+#: modules/theme_editor/pages/admin/theme_editor.twig:18
+msgid "This file can't be edited here, because it isn't saved as UTF-8."
+msgstr ""
+
+#: modules/theme_editor/pages/admin/theme_editor.twig:29
 msgid "Update"
 msgstr ""
 

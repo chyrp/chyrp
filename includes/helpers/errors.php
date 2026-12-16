@@ -89,6 +89,19 @@
     }
 
     /**
+     * Function: exception_origin
+     * Returns the file and line an exception is about, as a step for <error>'s backtrace.
+     * Template syntax errors give the template's; others, where they were thrown.
+     *
+     * Parameters:
+     *     $exception - The exception.
+     */
+    function exception_origin($exception) {
+        return array('file' => $exception->filename ?? $exception->getFile(),
+                     'line' => $exception->lineno ?? $exception->getLine());
+    }
+
+    /**
      * Function: show_403
      * Shows an error message with a 403 HTTP header.
      *

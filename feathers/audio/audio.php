@@ -146,7 +146,7 @@
         public function add_option($options, $post = null) {
             if (isset($post) and $post->feather != "audio") return;
             elseif (Route::current()->action == "write_post")
-                if (!isset($_GET['feather']) and Config::current()->enabled_feathers[0] != "audio" or
+                if (!isset($_GET['feather']) and reset(Config::current()->enabled_feathers) != 'audio' or
                     isset($_GET['feather']) and $_GET['feather'] != "audio") return;
 
             $options[] = array("attr" => "from_url",

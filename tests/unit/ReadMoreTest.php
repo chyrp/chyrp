@@ -60,4 +60,27 @@ final class ReadMoreTest extends UnitTestCase {
         $this->assertStringNotContainsString('read_more', $html);
         $this->assertStringNotContainsString('e51b2b9a58824dd068d8777ec6e97e4d', $html);
     }
+
+    #[DataProvider('modes')]
+    public function testTheTextIsNotDecoded(bool $smartypants): void {
+        $start = '<p>Use &lt;b&gt; &amp;amp; <img src="a.png" alt="&quot;a&quot; &gt; b" /> caf&eacute;&nbsp;“é” 🎉 ';
+        $html = self::render($start.'<!--more(More &lt;i&gt;)--> hidden</p>', 'index', $smartypants);
+
+        $this->assertSame($start.'<a class="read_more" href="#">More &lt;i&gt;</a></p>', $html);
+    }
+
+    #[DataProvider('modes')]
+    public function testOpenElementsAreClosed(bool $smartypants): void {
+        $html = self::render('<div title="a > b"><ul><li>One<br>two</li><li><em>Three</em> <strong>four <!--more--> five</strong></li></ul></div>', 'index', $smartypants);
+
+        $this->assertStringEndsWith('<strong>four <a class="read_more" href="#">Read More &raquo;</a></strong></li></ul></div>', $html);
+        $this->assertStringNotContainsString('five', $html);
+    }
+
+    #[DataProvider('modes')]
+    public function testOnlyTheFirstMarkerCounts(bool $smartypants): void {
+        $html = self::render("<p>One <!--more(First (1))--></p>\n\n<p>Two <!--more(Second)--></p>\n\n<p>f(g(h(x))))</p>", 'index', $smartypants);
+
+        $this->assertSame('<p>One <a class="read_more" href="#">First (1)</a></p>', $html);
+    }
 }

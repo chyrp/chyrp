@@ -822,6 +822,6 @@
             $config = Config::current();
 
             foreach ($post->tags as $tag => $clean)
-                echo '        <category scheme="'.$config->url.'/tag/" term="'.fix($clean, true).'" label="'.fix($tag, true)."\" />\n";
+                echo '        <category scheme="'.fix_xml($config->url).'/tag/" term="'.fix_xml($clean).'" label="'.fix_xml($tag)."\" />\n";
         }
     }

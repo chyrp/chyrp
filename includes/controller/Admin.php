@@ -156,9 +156,10 @@
             if (empty($config->enabled_feathers))
                 error(__("No Feathers"), __("Please install a feather or two in order to add a post."));
 
-            Trigger::current()->filter($options, array("write_post_options", "post_options"));
-
             fallback($_GET['feather'], reset($config->enabled_feathers));
+            $this->check_feather($_GET['feather']);
+
+            Trigger::current()->filter($options, array("write_post_options", "post_options"));
 
             $post = new stdClass();
             $post->status = isset($config->default_post_status) ? $config->default_post_status : 'public';
@@ -169,6 +170,18 @@
                                  "feathers" => Feathers::$instances,
                                  'feather' => Feathers::$instances[$_GET['feather']],
                                  'post' => $post));
+        }
+
+        /**
+         * Function: check_feather
+         * Shows an error page when a feather isn't enabled.
+         *
+         * Parameters:
+         *     $feather - The folder name of the feather.
+         */
+        private function check_feather($feather) {
+            if (!is_string($feather) or !isset(Feathers::$instances[$feather]))
+                error(__('Feather Not Enabled'), __('This kind of post can\'t be written because its feather isn\'t enabled.'));
         }
 
         /**
@@ -186,6 +199,9 @@
 
             if (!isset($_POST['draft']) and !$visitor->group->can("add_post"))
                 $_POST['draft'] = 'true';
+
+            fallback($_POST['feather'], '');
+            $this->check_feather($_POST['feather']);
 
             $post = Feathers::$instances[$_POST['feather']]->submit();
 
@@ -995,16 +1011,15 @@
 
                 $posts_atom = '<?xml version="1.0" encoding="utf-8"?>'."\r";
                 $posts_atom.= '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">'."\r";
-                $posts_atom.= '    <title>'.fix($config->name).' Posts</title>'."\r";
-                $posts_atom.= '    <subtitle>'.fix($config->description).'</subtitle>'."\r";
+                $posts_atom.= '    <title>'.xml_text($config->name).' Posts</title>'."\r";
+                $posts_atom.= '    <subtitle>'.xml_text($config->description).'</subtitle>'."\r";
                 $posts_atom.= '    <id>tag:'.parse_url($config->url, PHP_URL_HOST).','.date("Y", $latest_timestamp).':Chyrp</id>'."\r";
                 $posts_atom.= '    <updated>'.date("c", $latest_timestamp).'</updated>'."\r";
                 $posts_atom.= '    <link href="'.$config->url.'" rel="self" type="application/atom+xml" />'."\r";
                 $posts_atom.= '    <generator uri="https://chyrp.net/" version="'.CHYRP_VERSION.'">Chyrp</generator>'."\r";
 
                 foreach ($posts as $post) {
-                    $title = fix($post->title(), false);
-                    fallback($title, ucfirst($post->feather)." Post #".$post->id);
+                    $title = xml_text(oneof($post->title(), ucfirst($post->feather).' Post #'.$post->id));
 
                     $updated = ($post->updated) ? $post->updated_at : $post->created_at ;
 
@@ -1020,23 +1035,23 @@
                     $posts_atom.= '        <published>'.when("c", $post->created_at).'</published>'."\r";
                     $posts_atom.= '        <link href="'.fix($trigger->filter($url, "post_export_url", $post)).'" />'."\r";
                     $posts_atom.= '        <author chyrp:user_id="'.$post->user_id.'">'."\r";
-                    $posts_atom.= '            <name>'.fix(oneof($post->user->full_name, $post->user->login)).'</name>'."\r";
+                    $posts_atom.= '            <name>'.xml_text(oneof($post->user->full_name, $post->user->login)).'</name>'."\r";
 
                     if (!empty($post->user->website))
-                        $posts_atom.= '            <uri>'.fix($post->user->website).'</uri>'."\r";
+                        $posts_atom.= '            <uri>'.xml_text($post->user->website).'</uri>'."\r";
 
-                    $posts_atom.= '            <chyrp:login>'.fix($post->user->login).'</chyrp:login>'."\r";
+                    $posts_atom.= '            <chyrp:login>'.xml_text($post->user->login).'</chyrp:login>'."\r";
                     $posts_atom.= '        </author>'."\r";
                     $posts_atom.= '        <content>'."\r";
 
                     foreach ($post->attributes as $key => $val)
                         if ($key != 'pending_trackbacks')
-                            $posts_atom.= '            <'.$key.'>'.fix($val).'</'.$key.'>'."\r";
+                            $posts_atom.= '            <'.$key.'>'.xml_text($val).'</'.$key.'>'."\r";
 
                     $posts_atom.= '        </content>'."\r";
 
                     foreach (array("feather", "clean", "url", "pinned", "status") as $attr)
-                        $posts_atom.= '        <chyrp:'.$attr.'>'.fix($post->$attr).'</chyrp:'.$attr.'>'."\r";
+                        $posts_atom.= '        <chyrp:'.$attr.'>'.xml_text($post->$attr).'</chyrp:'.$attr.'>'."\r";
 
                     $trigger->filter($posts_atom, "posts_export", $post);
 
@@ -1061,8 +1076,8 @@
 
                 $pages_atom = '<?xml version="1.0" encoding="utf-8"?>'."\r";
                 $pages_atom.= '<feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">'."\r";
-                $pages_atom.= '    <title>'.fix($config->name).' Pages</title>'."\r";
-                $pages_atom.= '    <subtitle>'.fix($config->description).'</subtitle>'."\r";
+                $pages_atom.= '    <title>'.xml_text($config->name).' Pages</title>'."\r";
+                $pages_atom.= '    <subtitle>'.xml_text($config->description).'</subtitle>'."\r";
                 $pages_atom.= '    <id>tag:'.parse_url($config->url, PHP_URL_HOST).','.date("Y", $latest_timestamp).':Chyrp</id>'."\r";
                 $pages_atom.= '    <updated>'.date("c", $latest_timestamp).'</updated>'."\r";
                 $pages_atom.= '    <link href="'.$config->url.'" rel="self" type="application/atom+xml" />'."\r";
@@ -1077,23 +1092,23 @@
 
                     $url = $page->url();
                     $pages_atom.= '    <entry xml:base="'.fix($url).'" chyrp:parent_id="'.$page->parent_id.'">'."\r";
-                    $pages_atom.= '        <title type="html">'.fix($page->title).'</title>'."\r";
+                    $pages_atom.= '        <title type="html">'.xml_text($page->title).'</title>'."\r";
                     $pages_atom.= '        <id>tag:'.$tagged.'</id>'."\r";
                     $pages_atom.= '        <updated>'.when("c", $updated).'</updated>'."\r";
                     $pages_atom.= '        <published>'.when("c", $page->created_at).'</published>'."\r";
                     $pages_atom.= '        <link href="'.fix($trigger->filter($url, "page_export_url", $page)).'" />'."\r";
-                    $pages_atom.= '        <author chyrp:user_id="'.fix($page->user_id).'">'."\r";
-                    $pages_atom.= '            <name>'.fix(oneof($page->user->full_name, $page->user->login)).'</name>'."\r";
+                    $pages_atom.= '        <author chyrp:user_id="'.xml_text($page->user_id).'">'."\r";
+                    $pages_atom.= '            <name>'.xml_text(oneof($page->user->full_name, $page->user->login)).'</name>'."\r";
 
                     if (!empty($page->user->website))
-                        $pages_atom.= '            <uri>'.fix($page->user->website).'</uri>'."\r";
+                        $pages_atom.= '            <uri>'.xml_text($page->user->website).'</uri>'."\r";
 
-                    $pages_atom.= '            <chyrp:login>'.fix($page->user->login).'</chyrp:login>'."\r";
+                    $pages_atom.= '            <chyrp:login>'.xml_text($page->user->login).'</chyrp:login>'."\r";
                     $pages_atom.= '        </author>'."\r";
-                    $pages_atom.= '        <content type="html">'.fix($page->body).'</content>'."\r";
+                    $pages_atom.= '        <content type="html">'.xml_text($page->body).'</content>'."\r";
 
                     foreach (array("public", "show_in_list", "list_order", "clean", "url") as $attr)
-                        $pages_atom.= '        <chyrp:'.$attr.'>'.fix($page->$attr).'</chyrp:'.$attr.'>'."\r";
+                        $pages_atom.= '        <chyrp:'.$attr.'>'.xml_text($page->$attr).'</chyrp:'.$attr.'>'."\r";
 
 
                     $trigger->filter($pages_atom, "pages_export", $page);
@@ -2183,7 +2198,7 @@
                 call_user_func(array($class_name, "__uninstall"), false);
 
             $config->set(($type == "module" ? "enabled_modules" : "enabled_feathers"),
-                         array_diff($config->$enabled_array, array($_GET[$type])));
+                         array_values(array_diff($config->$enabled_array, array($_GET[$type]))));
 
             $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
             if ($type == "module")
@@ -2712,8 +2727,7 @@
                 } catch (Exception $e) {
                     $prettify = preg_replace("/([^:]+): (.+)/", "\\1: <code>\\2</code>", $e->getMessage());
                     $trace = debug_backtrace();
-                    $twig = array("file" => $e->filename, "line" => $e->lineno);
-                    array_unshift($trace, $twig);
+                    array_unshift($trace, exception_origin($e));
                     error(__("Error"), $prettify, $trace);
                 }
             }

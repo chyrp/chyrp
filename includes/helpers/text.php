@@ -82,6 +82,17 @@
     }
 
     /**
+     * Function: fix_xml
+     * Returns a string of HTML text as text for XML, which doesn't know HTML's named entities.
+     *
+     * Parameters:
+     *     $string - String to convert.
+     */
+    function fix_xml($string) {
+        return fix(html_entity_decode((string) $string, ENT_QUOTES | ENT_HTML5, 'utf-8'), true, true);
+    }
+
+    /**
      * Function: unfix
      * Returns the reverse of fix().
      *
@@ -90,6 +101,19 @@
      */
     function unfix($string) {
         return htmlspecialchars_decode($string, ENT_QUOTES);
+    }
+
+    /**
+     * Function: xml_text
+     * Returns a string as text for an XML file, which reads back exactly the same.
+     * Characters that XML doesn't allow are replaced.
+     *
+     * Parameters:
+     *     $string - The string.
+     */
+    function xml_text($string) {
+        $text = htmlspecialchars((string) $string, ENT_QUOTES | ENT_SUBSTITUTE | ENT_DISALLOWED | ENT_XML1, 'utf-8');
+        return str_replace("\r", '&#13;', $text);
     }
 
     /**
@@ -104,6 +128,32 @@
         $text = preg_replace("/<script[^>]*?>/i","&lt;script&gt;", $text);
         $text = preg_replace("/<\/script[^>]*?>/i","&lt;/script&gt;", $text);
         return $text;
+    }
+
+    /**
+     * Function: harmless_html
+     * Keeps only harmless HTML in a text for a post, also after Markdown or Textile.
+     * Text, lists, quotes, code, tables, links and images are kept.
+     *
+     * Parameters:
+     *     $value - The text to clean.
+     */
+    function harmless_html($value) {
+        $value = preg_replace(array('/<(script|style)\b.*?<\/\1\s*>/is', '/<(?![a-z\/!?])/i'), array('', '&lt;'), $value);
+        $value = safe_html(strip_tags((string) $value, '<a><abbr><b><blockquote><br><caption><cite><code><dd><del><dfn><div><dl><dt><em><figcaption><figure><h1><h2><h3><h4><h5><h6><hr><i><img><ins><kbd><li><mark><ol><p><pre><q><s><samp><small><span><strong><sub><sup><table><tbody><td><tfoot><th><thead><tr><u><ul><var>'));
+
+        $value = preg_replace_callback('/<[a-z\/][^>]*>|"/i', function($match) { return ($match[0] === '"') ? '&quot;' : $match[0]; }, $value);
+
+        # Read More's markers
+        $value = str_ireplace(array('&lt;!--', 'e51b2b9a58824dd068d8777ec6e97e4d'), array('&lt;&#33;--', ' '), $value);
+
+        # Markdown's links and attributes
+        if (preg_match('/\]\s*[\[(:]/', $value))
+            $value = str_replace('[', '&#91;', $value);
+        if (preg_match('/\{[^{}]*=/', $value))
+            $value = str_replace('{', '&#123;', $value);
+
+        return $value;
     }
 
     /**

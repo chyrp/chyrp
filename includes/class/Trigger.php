@@ -12,6 +12,10 @@
         # Keeps track of called Triggers.
         private $called = array();
 
+        # Array: $removed
+        # Keeps track of the actions taken out with <remove>.
+        private $removed = array();
+
         # Array: $exists
         # Caches trigger exist states.
         private $exists = array();
@@ -74,7 +78,7 @@
             }
 
             foreach (Modules::$instances as $module)
-                if (!in_array(array($module, $name), $this->called[$name]) and is_callable(array($module, $name)))
+                if (!in_array(array($module, $name), $this->called[$name]) and !$this->removed($name, $module) and is_callable(array($module, $name)))
                     $return = call_user_func_array(array($module, $name), $arguments);
 
             return $return;
@@ -123,7 +127,7 @@
                 }
 
             foreach (Modules::$instances as $module)
-                if (!in_array(array($module, $name), $this->called[$name]) and is_callable(array($module, $name))) {
+                if (!in_array(array($module, $name), $this->called[$name]) and !$this->removed($name, $module) and is_callable(array($module, $name))) {
                     $call = call_user_func_array(array($module, $name),
                                                  array_merge(array(&$target), $arguments));
                     $target = fallback($call, $target);
@@ -138,16 +142,29 @@
          *
          * Parameters:
          *     $trigger - The trigger to unregister from.
-         *     $action - The action name.
+         *     $action - The action's function, as it was registered.
          */
         public function remove($trigger, $action) {
-            foreach ($this->actions[$trigger] as $index => $func) {
-                if ($func == $action) {
-                    unset($this->actions[$trigger][$key]);
-                    return;
-                }
-            }
-            $this->actions[$trigger]["disabled"][] = $action;
+            $this->removed[$trigger][] = $action;
+            unset($this->exists[$trigger]);
+
+            if (!isset($this->priorities[$trigger]))
+                return;
+
+            foreach ($this->priorities[$trigger] as $index => $registered)
+                if ($registered['function'] === $action)
+                    unset($this->priorities[$trigger][$index]);
+
+            if (empty($this->priorities[$trigger]))
+                unset($this->priorities[$trigger]);
+        }
+
+        /**
+         * Function: removed
+         * Returns whether a module's method named after a trigger was taken out with <remove>.
+         */
+        private function removed($trigger, $module) {
+            return in_array(array($module, $trigger), $this->removed[$trigger] ?? array(), true);
         }
 
         /**
@@ -165,7 +182,7 @@
                 return $this->exists[$name];
 
             foreach (Modules::$instances as $module)
-                if (is_callable(array($module, $name)))
+                if (!$this->removed($name, $module) and is_callable(array($module, $name)))
                     return $this->exists[$name] = true;
 
             if (isset($this->priorities[$name]))

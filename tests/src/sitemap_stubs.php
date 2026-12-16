@@ -8,6 +8,7 @@
  * sitemap_urls filter the test sets.
  */
 
+#[\AllowDynamicProperties]
 class Config {
     public $url = 'https://blog.example.test';
     public $clean_urls = true;

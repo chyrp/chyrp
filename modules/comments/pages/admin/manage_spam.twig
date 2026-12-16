@@ -65,12 +65,14 @@
                 <br />
                 <div class="controls">
                     <h4>${ "With selected:" | translate("comments") }</h4>
+                    {% if visitor.group.can("edit_comment") %}
                     <button class="lite" name="deny">
                         <img src="$theme_url/images/icons/deny.svg" alt="deny" /> ${ "deny" | translate("comments") }
                     </button>
                     <button class="lite yay" name="approve">
                         <img src="$theme_url/images/icons/success.svg" alt="approve" /> ${ "approve" | translate("comments") }
                     </button>
+                    {% endif %}
                     <button class="lite boo" name="delete">
                         <img src="$theme_url/images/icons/delete.svg" alt="delete" /> ${ "delete" | translate("comments") }
                     </button>

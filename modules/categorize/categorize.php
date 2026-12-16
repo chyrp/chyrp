@@ -24,7 +24,7 @@
 
         public function feed_item($post) {
             if (!empty($post->category_id) OR $post->category != 0)
-               printf("\t<category term=\"%s\" />\n", Category::getCategory($post->category_id)->name);
+               printf("\t<category term=\"%s\" />\n", fix_xml(Category::getCategory($post->category_id)->name));
         }
 
         /* Begin XML-RPC Support */
