@@ -11,7 +11,8 @@
   and so does nginx for a site that isn't in a subfolder. Update first if your
   site runs on Caddy, or on a server or proxy that allows encoded slashes in
   addresses. If you can't update yet, have your web server refuse addresses
-  with an encoded slash or backslash.
+  with an encoded slash or backslash
+  ([GHSA-5v9f-6pp7-fw6c](https://github.com/chyrp/chyrp/security/advisories/GHSA-5v9f-6pp7-fw6c)).
 
 ### Fixes
 
