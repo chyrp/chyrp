@@ -91,7 +91,7 @@
                         </div>
                     </div>
                     {% endif %}
-${ trigger.call("delete_user_form") }
+${ trigger.call("delete_user_form", user) }
 
                     <p class="buttons">
                         <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>

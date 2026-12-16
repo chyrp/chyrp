@@ -1,0 +1,23 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Delete Messages" | translate("contact") }{% endblock %}
+
+{% block content %}
+            <h1>${ "Are you sure you want to delete this message?" | translate_plural("Are you sure you want to delete these %d messages?", messages | length, "contact") | format(messages | length) }</h1>
+            <form class="split delete" action="{% admin "destroy_message" %}" method="post" accept-charset="utf-8">
+                <fieldset>
+                    <ul class="plain">
+                        {% for message in messages %}
+                        <li>${ message.name | fallback(message.email) | escape(true, false, true) }, ${ message.created_at | strftime("%e %b %Y, %H:%M") }: ${ message.excerpt | escape(true, false, true) }<input type="hidden" name="id[]" value="$message.id" /></li>
+                        {% endfor %}
+                    </ul>
+                    <p>${ "This can't be undone. Copies in the mailbox they were e-mailed to stay there." | translate("contact") }</p>
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
+
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}

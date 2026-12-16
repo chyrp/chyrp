@@ -1,0 +1,9 @@
+tr.message.new td.main a { font-weight: bold; }
+.message_details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .5em 1.5em; margin: 0 0 1.5em; }
+.message_details dt { font-weight: bold; }
+.message_details dd { margin: 0; overflow-wrap: anywhere; }
+.message_text { max-width: 45em; margin-bottom: 1.5em; overflow-wrap: anywhere; }
+@media (max-width: 576px) {
+    .message_details { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .message_details dd { margin-bottom: .75em; }
+}

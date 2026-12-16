@@ -69,7 +69,7 @@ Extensions add functionality to Chyrp. There are four kinds: *feathers* (post ty
 Chyrp comes with:
 
 * **Feathers:** Text, Photo, Quote, Link, Video, Audio, Chat and File.
-* **Modules:** Aggregator, Attachments, Cacher, Categorize, Comment System, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
+* **Modules:** Aggregator, Attachments, Cacher, Categorize, Comment System, Contact, EmailBlog, Likes, Markdown, Paging, Read More, reCAPTCHA, Sitemap, SmartyPants, Submission, Tagginator, Textilize, Theme Editor and WordPress Post Types Importer.
 * **Theme:** Stardust+.
 
 ## Feathers
@@ -90,6 +90,16 @@ Modules add extra features.
 2. In the administration panel, go to *Extend* and drag it from the Disabled pane to the Enabled pane.
 
 Some modules conflict with each other because they do similar things; the Modules page marks them with red lines between them.
+
+### Contact
+
+The Contact module adds a "Contact" link to every page. It opens a small form for a name, an e-mail address and a message. Messages are e-mailed to you and saved under *Manage* → *Messages*, so nothing is lost if an e-mail fails. Under *Settings* → *Contact* you choose where they're sent, how many one visitor can send in an hour, and after how many days they're deleted.
+
+Visitors are told apart by the address that your web server reports. If your site is behind a proxy such as Cloudflare, set up the server to pass on the visitor's real address; otherwise many visitors share one limit.
+
+If your site already has a page with the address `contact`, its text stays and the form appears below it. To choose where the link goes in your own theme, put `${ trigger.call("contact_link") }` there; otherwise the module adds the link at the end of the page.
+
+The [filter list](https://github.com/chyrp/docs/blob/main/extending/filter-list.md#contact) explains how other modules can add forms and fields.
 
 ### Sitemap
 
