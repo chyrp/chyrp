@@ -409,6 +409,17 @@
     }
 
     /**
+     * Function: theme_firecrest_to_stardust
+     * Changes the theme from "firecrest" to "stardust" if Firecrest isn't there any more.
+     *
+     * Versions: 2.5 => 2.6
+     */
+    function theme_firecrest_to_stardust() {
+        if (Config::get('theme') == 'firecrest' and !file_exists(THEMES_DIR.'/firecrest/info.yaml'))
+            Config::set('theme', 'stardust', __('Changing the theme from Firecrest to Stardust...'));
+    }
+
+    /**
      * Function: default_db_adapter_to_mysql
      * Adds an "adapter" SQL setting if it doesn't exist, and sets it to "mysql".
      *
@@ -1649,6 +1660,7 @@
         update_protection();
 
         theme_default_to_stardust();
+        theme_firecrest_to_stardust();
 
         move_cascade_to_core();
 
