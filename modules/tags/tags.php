@@ -718,9 +718,9 @@
 ?>//<script>
             $(function(){
                 function scanTags(){
+                    var tags = $("#tags").val()
                     $(".tags_select a").each(function(){
-                        regexp = new RegExp("(, ?|^)"+ $(this).text() +"(, ?|$)", "g")
-                        if ($("#tags").val().match(regexp))
+                        if (tags && tag_pattern($(this).text()).test(tags))
                             $(this).addClass("tag_added")
                         else
                             $(this).removeClass("tag_added")
@@ -773,11 +773,14 @@
                 });
             })
 
+            function tag_pattern(name) {
+                return new RegExp("(, ?|^)"+ name.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&") +"(, ?|$)")
+            }
+
             function add_tag(name) {
-                if ($("#tags").val().match("(, |^)"+ name +"(, |$)")) {
-                    regexp = new RegExp("(, |^)"+ name +"(, |$)", "g")
-                    $("#tags").val($("#tags").val().replace(regexp, function(match, before, after){
-                        if (before == ", " && after == ", ")
+                if (tag_pattern(name).test($("#tags").val())) {
+                    $("#tags").val($("#tags").val().replace(tag_pattern(name), function(match, before, after){
+                        if (before && after)
                             return ", "
                         else
                             return ""
@@ -791,7 +794,7 @@
                     if ($("#tags").val() == "")
                         $("#tags").val(name)
                     else
-                        $("#tags").val($("#tags").val().replace(/(, ?)?$/, ", "+ name))
+                        $("#tags").val($("#tags").val().replace(/(, ?)?$/, "") +", "+ name)
 
                     $(".tags_select a").each(function(){
                         if ($(this).text() == name)
