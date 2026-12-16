@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Sites on MySQL or MariaDB with a table prefix show their pages again when
+  Categorize is enabled. Since 2.7.8 they showed a database error
+  ([#567](https://github.com/chyrp/chyrp/issues/567)).
+
 ## 2.11.3 — 2026-12-16
 
 ### Security
