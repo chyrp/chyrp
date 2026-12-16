@@ -21,7 +21,7 @@ final class PagesListTest extends TestCase {
         $this->assertStringContainsString($private, $admin, 'An administrator lost a private page from the page list.');
     }
 
-    public function testNotFoundPagesInTheAdminListOnlyWhatTheVisitorCanSee(): void {
+    public function testNotFoundPagesInTheAdminListNoPages(): void {
         $public = self::marker('listed-public-page');
         $private = self::marker('listed-private-page');
         $unlisted = self::marker('unlisted-page');
@@ -31,9 +31,8 @@ final class PagesListTest extends TestCase {
 
         foreach (array('/admin/?action=display', '/admin/?action=parse', '/admin/index.php/%2e%2e/') as $address) {
             $guest = $this->page($this->guest(), $address, 404)->body;
-            $this->assertStringContainsString($public, $guest);
-            $this->assertStringNotContainsString($private, $guest, "A guest sees a private page at $address.");
-            $this->assertStringNotContainsString($unlisted, $guest, "A guest sees an unlisted page at $address.");
+            foreach (array($public, $private, $unlisted) as $title)
+                $this->assertStringNotContainsString($title, $guest, "$address lists pages.");
         }
 
         $manage = $this->page($this->admin(), '/admin/?action=manage_pages')->body;
