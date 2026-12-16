@@ -278,9 +278,9 @@
             if (!$post->visible_to($visitor))
                 Flash::notice(__('Post updated.'), '/admin/?action=manage_posts');
 
-            Flash::notice(_f("Post updated. <a href=\"%s\">View Post &rarr;</a>",
+            Flash::notice(_f('Post updated. <a href="%s">View Post &rarr;</a>',
                              array($post->url())),
-                          "/admin/?action=manage_posts");
+                          '/admin/?action=manage_posts');
         }
 
         /**
