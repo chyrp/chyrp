@@ -55,7 +55,8 @@
                                 <a href="{% admin "help&id=aggregation_syntax" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
                             </span>
                         </label>
-                        <textarea class="code" name="data" rows="9" cols="50" id="data">${ aggregate.data | escape }</textarea>
+                        <textarea class="code" name="data" rows="9" cols="50" id="data">
+${ aggregate.data | escape(false, false, true) }</textarea>
                     </p>
 
                     <br />

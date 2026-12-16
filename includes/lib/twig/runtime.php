@@ -464,12 +464,12 @@ function twig_length_filter($thing) {
         return count($thing);
 }
 
-function twig_escape_filter($string, $quotes = true, $decode = true) {
+function twig_escape_filter($string, $quotes = true, $decode = true, $double = false) {
     if (!is_string($string)) # Certain post attributes might be parsed from YAML to an array,
         return $string;      # in which case the module provides a value. However, the attr
                              # is still passed to the "fallback" and "fix" filters when editing.
 
-    $safe = fix($string, $quotes);
+    $safe = fix($string, $quotes, $double);
     return $decode ? preg_replace("/&amp;(#?[A-Za-z0-9]+);/", "&\\1;", $safe) : $safe ;
 }
 

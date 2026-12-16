@@ -520,7 +520,7 @@ final class ImportTest extends TestCase {
             $form = $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body;
             $this->assertMatchesRegularExpression('~<option value="\d+" selected="selected">Friend</option>~', $form,
                                                   "The imported user isn't in the Friend group.");
-            $this->assertMatchesRegularExpression("~<textarea[^>]*name=\"bio\"[^>]*>Bio of $login</textarea>~", $form,
+            $this->assertMatchesRegularExpression("~<textarea[^>]*name=\"bio\"[^>]*>\n?Bio of $login</textarea>~", $form,
                                                   "The imported user's bio wasn't kept.");
             $this->assertMatchesRegularExpression("~<input[^>]*name=\"website\" value=\"http://$login\\.example\\.test/\"~", $form,
                                                   "The imported user's website wasn't kept.");

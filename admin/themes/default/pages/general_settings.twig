@@ -11,7 +11,8 @@
                     </p>
                     <p>
                         <label for="description">${ "Description" | translate }</label>
-                        <textarea name="description" rows="2" cols="40">${ site.description | escape(false, false) }</textarea>
+                        <textarea name="description" rows="2" cols="40">
+${ site.description | escape(false, false, true) }</textarea>
                     </p>
                     <p>
                         <label for="chyrp_url">${ "Chyrp URL" | translate }</label>
