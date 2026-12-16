@@ -17,13 +17,15 @@ final class GroupPostsTest extends TestCase {
         'remover' => ['view_site', 'view_private', 'delete_post'],
         'editor' => ['view_site', 'add_post', 'edit_post'],
         'friend' => ['view_site', 'add_post', 'view_private', 'view_scheduled'],
-        'deleter' => ['view_site', 'delete_user'],
+        'deleter' => ['view_site', 'view_private', 'delete_user'],
+        'commenter' => ['view_site', 'add_post', 'view_private', 'edit_post', 'add_comment'],
     ];
 
     private string $token;
     private array $passwords = [];
     private array $groups = [];
     private array $users = [];
+    private bool $comments_enabled_here = false;
 
     protected function setUp(): void {
         $this->token = bin2hex(random_bytes(4));
@@ -31,6 +33,8 @@ final class GroupPostsTest extends TestCase {
 
     protected function tearDown(): void {
         $this->restoreXmlRpc();
+        if ($this->comments_enabled_here)
+            $this->admin()->get('/admin/?action=disable&module=comments&hash='.$this->hash());
         parent::tearDown();
     }
 
@@ -135,15 +139,42 @@ final class GroupPostsTest extends TestCase {
         $this->assertStringContainsString('1 that you can\'t view', $page);
 
         $this->setXmlRpc(true);
-        foreach (['keeper' => true, 'editor' => false, 'friend' => false] as $name => $seen) {
-            $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.getPost</methodName><params>';
-            foreach ([(string) $id, "chyrp-test-$name-$this->token", $this->passwords[$name]] as $value)
-                $xml .= "<param><value><string>$value</string></value></param>";
-            $body = $this->guest()->postRaw('/includes/xmlrpc.php', $xml.'</params></methodCall>', 'text/xml')->body;
-            $this->assertSame($seen, str_contains($body, "Words $this->token."), "XML-RPC, $name: ".substr($body, 0, 300));
-        }
+        foreach (['keeper' => true, 'editor' => false, 'friend' => false] as $name => $seen)
+            foreach (['getPost' => [$id], 'getRecentPosts' => ['1', 50]] as $method => $values) {
+                $login = ["chyrp-test-$name-$this->token", $this->passwords[$name]];
+                $xml = "<?xml version=\"1.0\"?><methodCall><methodName>metaWeblog.$method</methodName><params>";
+                foreach ([$values[0], ...$login, ...array_slice($values, 1)] as $value)
+                    $xml .= "<param><value><string>$value</string></value></param>";
+                $body = $this->guest()->postRaw('/includes/xmlrpc.php', $xml.'</params></methodCall>', 'text/xml')->body;
+                $this->assertSame($seen, str_contains($body, "Words $this->token."), "$method, $name: ".substr($body, 0, 300));
+                if ($method == 'getRecentPosts')
+                    $this->assertStringNotContainsString('<fault>', $body, "$method, $name");
+            }
 
         $this->deletePost($id);
         $this->assertFalse($this->listed($people['keeper'], $title));
+    }
+
+    public function testCommentsAreForPostsThatTheSiteShows(): void {
+        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=comments&amp;')) {
+            $this->assertSame(302, $this->admin()->get('/admin/?action=enable&module=comments&hash='.$this->hash())->status);
+            $this->comments_enabled_here = true;
+        }
+        $title = self::marker('for a group');
+        $id = $this->write($this->person('writer'), $title);
+        $commenter = $this->person('commenter');
+        $comment = fn(string $path) => $commenter->post($path, [
+            'post_id' => (string) $id, 'body' => "Comment $this->token.", 'author' => 'Chyrp test',
+            'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+        ]);
+        $this->assertStringContainsString('"comment_id"', $comment('/?action=add_comment')->body, 'A public post takes no comment.');
+
+        $this->save($this->admin(), $id, $title, '{'.$this->groups['writer'].'}');
+        $this->assertTrue($this->listed($commenter, $title));
+        foreach (['/?action=add_comment', '/admin/?action=add_comment'] as $path)
+            $this->assertSame(403, $comment($path)->status, $path);
+        $this->assertStringContainsString("action=edit_post&amp;id=$id#comments\">1</a>",
+                                          $this->page($commenter, '/admin/?action=manage_posts&query='.$this->token)->body);
+        $this->deletePost($id);
     }
 }
