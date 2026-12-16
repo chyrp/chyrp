@@ -70,8 +70,8 @@ final class UserDraftsTest extends TestCase {
         $posts = count($statuses) - (int) $drafts;
 
         $page = $this->confirmation();
-        $this->assertSame($drafts, str_contains($page, 'Drafts:'));
-        $this->assertSame($posts > 0, str_contains($page, 'Posts:'));
+        $this->assertSame($drafts, str_contains($page, '<span class="label">Drafts</span>'));
+        $this->assertSame($posts > 0, str_contains($page, '<span class="label">Posts</span>'));
         $this->assertStringContainsString($drafts ? ($posts ? 'Delete posts and drafts.' : 'Delete drafts.') : 'Delete posts.', $page);
         $this->assertDoesNotMatchRegularExpression('~name="posts"[^>]* checked~', $page, 'A choice is made already.');
         $listed = count(array_filter($titles, fn($title) => str_contains($page, $title)));
@@ -103,7 +103,7 @@ final class UserDraftsTest extends TestCase {
     public function testAUserWithoutPostsIsDeletedWithoutAQuestion(): void {
         $page = $this->confirmation();
         $this->assertStringNotContainsString('name="posts"', $page);
-        $this->assertStringNotContainsString('Drafts:', $page);
+        $this->assertStringNotContainsString('>Drafts<', $page);
 
         $this->destroyUser([]);
         $this->assertFalse($this->userExists());

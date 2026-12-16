@@ -18,6 +18,13 @@
 - Stylesheets and scripts get a new address when their file changes, so visitors
   don't see an updated site with the old styles. Modules and themes that print
   their own tags can use `asset_url()`, also as a filter in templates (#602).
+- The admin has a new design, built on Pico CSS. It follows the system's light
+  or dark mode, and a button next to Log Out switches between them. All pages
+  fit phones (#255).
+- A group's permissions are sorted by what they are about, with columns for
+  viewing, adding, editing and deleting (#255).
+- Manage Pages shows whether a page is public or private, and the tables in the
+  admin show short dates, with the exact time when you point at them (#255).
 
 ### Fixes
 

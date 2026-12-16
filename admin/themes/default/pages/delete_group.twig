@@ -4,54 +4,64 @@
 
 {% block content %}
             <h1>${ "Are you sure you want to delete the &#8220;%s&#8221; group?" | translate | format(group.name | escape) }</h1>
-            <form class="delete{% if group.id == visitor.group.id %} confirm{% endif %}" action="{% admin "destroy_group" %}" method="post" accept-charset="utf-8">
+            <form class="split delete{% if group.id == visitor.group.id %} confirm{% endif %}" action="{% admin "destroy_group" %}" method="post" accept-charset="utf-8">
                 <fieldset>
-                    <blockquote class="noitalic">
+                    <p>
+                        <span class="label">${ "Members" | translate }</span>
                         {% if group.members %}
-                        <h2>${ "Members:" | translate }</h2>
-                        <ul>
-                            {% for member in group.members %}
-                            <li>${ member.full_name | fallback(member.login) }</li>
-                            {% endfor %}
-                        </ul>
-                        <br />
-                        {% if groups %}
-                        <h2 class="inline">${ "Move members to:" | translate }</h2>
-                        <select name="move_group" id="move_group" class="big2">
-                            {% for group in groups %}
-                            <option value="$group.id"${ group.id | option_selected(site.default_group) }>${ group.name | escape }</option>
-                            {% endfor %}
-                        </select>
-                        <br />
+                        {% for member in group.members %}{% if loop.index <= 10 %}{% if not loop.first %}, {% endif %}${ member.full_name | fallback(member.login) | escape }{% endif %}{% endfor %}
+                        {% if group.size > 10 %}
+                        <a href="${ route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)) }">${ "and %d more" | translate | format(group.size - 10) }</a>
                         {% endif %}
-                        <br />
+                        {% else %}
+                        ${ "This group has no members." | translate }
                         {% endif %}
-                        {% if group.id == site.default_group and groups %}
-                        <h2 class="inline">${ "New default group:" | translate }</h2>
-                        <select name="default_group" id="default_group" class="big2">
-                            {% for group in groups %}
-                            <option value="$group.id"${ group.id | option_selected(site.default_group) }>${ group.name | escape }</option>
+                    </p>
+                    {% if group.members and groups %}
+                    <p>
+                        <label for="move_group">${ "Move members to" | translate }</label>
+                        <select name="move_group" id="move_group" required="required">
+                            {% if group.id == site.default_group %}
+                            <option value="">${ "Choose a group&hellip;" | translate }</option>
+                            {% endif %}
+                            {% for other in groups %}
+                            <option value="$other.id"${ other.id | option_selected(site.default_group) }>${ other.name | escape }</option>
                             {% endfor %}
                         </select>
-                        <br />
-                        <br />
+                        {% if group.id == visitor.group.id %}
+                        <small>${ "You are a member of this group. Afterwards you can only do what the new group may do." | translate }</small>
                         {% endif %}
-                        {% if group.id == site.guest_group and groups %}
-                        <h2 class="inline">${ "New &#8220;guest&#8221; group:" | translate }</h2>
-                        <select name="guest_group" id="guest_group" class="big2">
-                            {% for group in groups %}
-                            <option value="$group.id"${ group.id | option_selected(site.default_group) }>${ group.name | escape }</option>
+                    </p>
+                    {% endif %}
+                    {% if group.id == site.default_group and groups %}
+                    <p>
+                        <label for="default_group">${ "New default group" | translate }</label>
+                        <select name="default_group" id="default_group" required="required">
+                            <option value="">${ "Choose a group&hellip;" | translate }</option>
+                            {% for other in groups %}
+                            <option value="$other.id">${ other.name | escape }</option>
                             {% endfor %}
                         </select>
-                        <br />
-                        <br />
-                        {% endif %}
-                    </blockquote>
+                        <small>${ "New users join this group." | translate }</small>
+                    </p>
+                    {% endif %}
+                    {% if group.id == site.guest_group and groups %}
+                    <p>
+                        <label for="guest_group">${ "New &#8220;guest&#8221; group" | translate }</label>
+                        <select name="guest_group" id="guest_group" required="required">
+                            <option value="">${ "Choose a group&hellip;" | translate }</option>
+                            {% for other in groups %}
+                            <option value="$other.id">${ other.name | escape }</option>
+                            {% endfor %}
+                        </select>
+                        <small>${ "Visitors who aren't logged in can do what this group may do." | translate }</small>
+                    </p>
+                    {% endif %}
 
-                    <div class="center">
-                        <button name="destroy" value="indubitably" class="center boo">${ "DESTROY!" | translate }</button>
-                        <button name="destroy" value="bollocks" type="submit" class="yay">${ "Cancel" | translate }</button>
-                    </div>
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
 
                     <input type="hidden" name="id" value="$group.id" id="id" />
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

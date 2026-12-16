@@ -8,6 +8,7 @@
     "build": "node tools/build.js"
   },
   "devDependencies": {
+    "@picocss/pico": "2.1.1",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-image": "3.35.1",
     "@tiptap/pm": "3.35.1",

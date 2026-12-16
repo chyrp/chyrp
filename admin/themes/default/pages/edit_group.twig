@@ -12,20 +12,8 @@
                         <input class="text" type="text" name="name" value="${ group.name | escape }" id="name" />
                     </p>
 
-                    <h2>${ "Permissions" | translate }</h2>
-                    <p id="toggler">
-
-                    </p>
-                    <hr class="js_enabled" />
-                    {% for permission in permissions %}
-                    <p>
-                        <label for="permission_$permission.id">${ permission.name | translate | escape }</label>
-                        <input class="checkbox" type="checkbox" name="permissions[$permission.id]" id="permission_$permission.id"{% if group.can(permission.id) %} checked="checked"{% endif %} />
-                    </p>
-                    {% endfor %}
-                    <br />
-
-                    <p>
+{% include "partials/permission_fields.twig" %}
+                    <p class="buttons">
                         <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
                     </p>
 

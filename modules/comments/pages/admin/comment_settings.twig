@@ -6,8 +6,8 @@
             <form id="comment_settings" class="split" action="{% admin "comment_settings" %}" method="post">
                 <fieldset>
                     <p>
-                        <label for="akismet_api_key">${ "Akismet API Key" | translate("comments") }</label>
-                        <input class="text" type="text" name="akismet_api_key" value="${ site.akismet_api_key | escape }" id="akismet_api_key" /> <span class="sub">${ "(recommended)" | translate }</span>
+                        <label for="akismet_api_key">${ "Akismet API Key" | translate("comments") } <span class="sub">${ "(recommended)" | translate }</span></label>
+                        <input class="text" type="text" name="akismet_api_key" value="${ site.akismet_api_key | escape }" id="akismet_api_key" />
                         <small>${ "A very good spam blocker. Get an API key from <a href=\"http://akismet.com/\">Akismet.com</a>." | translate("comments") }</small>
                     </p>
                     <p>
@@ -17,12 +17,11 @@
                     </p>
                     <p>
                         <label for="allow_nested_comments">${ "Allow Nested Comments" | translate("comments") }</label>
-                        <input type="checkbox" class="checkbox" name="allow_nested_comments"${ site.allow_nested_comments | checked } /> ${ "enabled" | translate("comments") }
-                        <small>${ "Enables replying to a comment" | translate("comments") }</small>
+                        <span class="check"><input type="checkbox" class="checkbox" name="allow_nested_comments" id="allow_nested_comments"${ site.allow_nested_comments | checked } /> <label for="allow_nested_comments">${ "Enables replying to a comment" | translate("comments") }</label></span>
                     </p>
                     <p>
                         <label for="default_comment_status">${ "Default Comment Status" | translate("comments") }</label>
-                        <select name="default_comment_status">
+                        <select name="default_comment_status" id="default_comment_status">
                             <option value="approved"${ "approved" | option_selected(site.default_comment_status) }>${ "Approved" | translate("comments") }</option>
                             <option value="denied"${ "denied" | option_selected(site.default_comment_status) }>${ "Denied" | translate("comments") }</option>
                             <option value="spam"${ "spam" | option_selected(site.default_comment_status) }>${ "Spam" | translate("aggregator") }</option>
@@ -31,7 +30,7 @@
                     <p>
                         <label for="hold_pings">${ "Hold trackbacks and pingbacks for approval" | translate("comments") }</label>
                         <input type="hidden" name="hold_pings" value="0" />
-                        <input type="checkbox" class="checkbox" name="hold_pings" value="1" id="hold_pings"${ hold_pings | checked } /> ${ "enabled" | translate("comments") }
+                        <span class="check"><input type="checkbox" class="checkbox" name="hold_pings" value="1" id="hold_pings"${ hold_pings | checked } /> <label for="hold_pings">${ "enabled" | translate("comments") }</label></span>
                         <small>${ "If this is off, they appear on your site straight away." | translate("comments") }</small>
                     </p>
                     <p>
@@ -39,8 +38,12 @@
                         <input class="text" type="text" name="comments_per_page" value="${ site.comments_per_page | escape }" size="2" id="comments_per_page" />
                     </p>
                     <p>
-                        <label for="auto_reload_comments">${ "Reload Comments Every %s Seconds" | translate("comments") | format("<input class=\"text\" type=\"text\" name=\"auto_reload_comments\" value=\"" ~ site.auto_reload_comments | escape ~ "\" size=\"2\" id=\"auto_reload_comments\" />") }</label>
-                        <input type="checkbox" class="checkbox" name="enable_reload_comments"${ site.enable_reload_comments | checked } /> ${ "enabled" | translate("comments") }
+                        <label for="enable_reload_comments">${ "Reload Comments" | translate("comments") }</label>
+                        <span class="check"><input type="checkbox" class="checkbox" name="enable_reload_comments" id="enable_reload_comments"${ site.enable_reload_comments | checked } /> <label for="enable_reload_comments">${ "Show new comments without reloading the page" | translate("comments") }</label></span>
+                    </p>
+                    <p>
+                        <label for="auto_reload_comments">${ "Look for New Ones" | translate("comments") }</label>
+                        ${ "every %s seconds" | translate("comments") | format("<input class=\"text\" type=\"text\" name=\"auto_reload_comments\" value=\"" ~ site.auto_reload_comments | escape ~ "\" size=\"3\" id=\"auto_reload_comments\" />") }
                     </p>
 
                     <p class="buttons">

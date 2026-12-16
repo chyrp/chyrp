@@ -55,8 +55,8 @@ final class UsernameCaseTest extends TestCase {
         $this->createUser($login, 'Friend', true);
 
         $body = $this->page($this->admin(), '/admin/?action=manage_groups&search='.strtoupper($login))->body;
-        $this->assertStringContainsString('&#8220;Friend&#8221;', $body,
-                                          "The group search didn't find a username in another letter case.");
+        $this->assertMatchesRegularExpression('~&#8220;<a [^>]*>Friend</a>&#8221;~', $body,
+                                              "The group search didn't find a username in another letter case.");
     }
 
     public function testTheAuthorKeywordFindsAUsernameInAnotherCase(): void {
