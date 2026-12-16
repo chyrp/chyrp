@@ -10,6 +10,9 @@
 - Modules and feathers on phones: the Enable and Disable buttons are beside the
   name, descriptions use the full width, the details icon is easier to tap, and
   the list of disabled ones is only as long as it needs to be.
+- The feed of a post that doesn't exist, or that the visitor can't see, shows the
+  "not found" page. With the Comments module enabled, it ended in a PHP error
+  (#609).
 
 ## 2.13.0 — 2026-12-16
 
