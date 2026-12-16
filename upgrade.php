@@ -1150,22 +1150,6 @@
     }
 
     /**
-     * Function: add_view_page_permission
-     * Adds the "View Pages" permission to the Groups table.
-     *
-     * Versions: 2.5 => Chyrp 2.6
-     */
-    function add_view_page_permission() {
-        if (SQL::current()->count("permissions", array("id" => "view_page", "group_id" => 0)))
-            return; # Permission already exists.
-
-        echo _f("Inserting permission \"%s\"...", "View Pages").
-            test(SQL::current()->insert("permissions",
-                                             array("id" => "view_page",
-                                                   "name" => "View Pages")));
-    }
-
-    /**
      * Function: add_user_bio_column
      * Adds the @bio@ column on the "users" table.
      *
@@ -1273,6 +1257,36 @@
             echo __('Removing the permissions of deleted groups...').
                  test($sql->query('DELETE FROM __permissions
                                    WHERE group_id <> 0 AND group_id NOT IN (SELECT id FROM __groups)'));
+    }
+
+    /**
+     * Function: add_view_permissions
+     * Adds the "View Scheduled Posts" and "View Pages" permissions and gives them to the administrators' groups:
+     * the ones that can enable extensions, edit groups and view private posts. "View Pages" is also given to
+     * them if it's there already but no group has it, because older versions added it like that.
+     *
+     * Versions: 2.4 => 2.5 and 2.5 => 2.6
+     */
+    function add_view_permissions() {
+        $sql = SQL::current();
+
+        foreach (array('view_scheduled' => 'View Scheduled Posts', 'view_page' => 'View Pages') as $id => $name) {
+            $exists = $sql->count('permissions', array('id' => $id, 'group_id' => 0));
+            if (!$exists)
+                echo _f('Inserting permission "%s"...', array($name)).
+                     test($sql->insert('permissions', array('id' => $id, 'name' => $name, 'group_id' => 0)));
+
+            if (($exists and $id != 'view_page') or $sql->count('permissions', array('id' => $id, 'group_id not' => 0)))
+                continue;
+
+            $groups = array();
+            foreach (array('toggle_extensions', 'edit_group', 'view_private') as $permission)
+                $groups[] = array_column($sql->select('permissions', 'group_id', array('id' => $permission, 'group_id not' => 0))->fetchAll(), 'group_id');
+
+            foreach (array_intersect(...$groups) as $group_id)
+                echo _f('Giving the permission "%s" to group %d...', array($name, $group_id)).
+                     test($sql->insert('permissions', array('id' => $id, 'name' => $name, 'group_id' => $group_id)));
+        }
     }
 
     /**
@@ -1728,8 +1742,6 @@
 
         pages_public_column();
 
-        add_view_page_permission();
-
         add_user_bio_column();
 
         add_user_avatar_column();
@@ -1743,6 +1755,8 @@
         remove_dropbox();
 
         remove_orphaned_permissions();
+
+        add_view_permissions();
 
         fix_session_owners();
 
