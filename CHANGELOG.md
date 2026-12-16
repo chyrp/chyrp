@@ -27,6 +27,8 @@
   (#609).
 - Two dots in a row in an address or a search, such as `wait...`, no longer show
   a page with only "GTFO." (#613).
+- Visits at the same moment, right after the template cache was emptied, for
+  example by `upgrade.php`, no longer end in an error (#572).
 
 ## 2.13.0 — 2026-12-16
 
