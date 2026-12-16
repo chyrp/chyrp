@@ -114,7 +114,7 @@
 
             # Searching
             if ($route->arg[0] == "search") {
-                if (isset($route->arg[1]))
+                if (isset($route->arg[1]) and !isset($_GET['query']))
                     $_GET['query'] = $route->arg[1];
 
                 return $route->action = "search";
@@ -331,7 +331,7 @@
         public function search() {
             fallback($_GET['query'], "");
             $config = Config::current();
-            $_GET['query'] = strip_tags($_GET['query']);
+            $_GET['query'] = is_string($_GET['query']) ? strip_tags($_GET['query']) : '' ;
 
             if ($config->clean_urls and
                 substr_count($_SERVER['REQUEST_URI'], "?") and
