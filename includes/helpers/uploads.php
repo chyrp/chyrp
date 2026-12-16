@@ -230,3 +230,24 @@
 
         return rmdir($dir);
     }
+
+    /**
+     * Function: store_file
+     * Writes a file in one step, so that other requests find the whole file or none.
+     *
+     * Parameters:
+     *     $path - The file to write.
+     *     $write - A function that writes to the path it's given, and returns whether it could.
+     *
+     * Returns:
+     *     Whether the file was stored.
+     */
+    function store_file($path, $write) {
+        $temporary = dirname($path).'/new_'.bin2hex(random_bytes(16)).'.cache';
+
+        if (@$write($temporary) and @rename($temporary, $path))
+            return true;
+
+        @unlink($temporary);
+        return false;
+    }

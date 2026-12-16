@@ -159,10 +159,9 @@
         foreach (array_slice(array_keys($stored), 0, max(count($stored) - 49, 0)) as $file)
             @unlink(INCLUDES_DIR.'/caches/'.$file);
 
-        if ($done == 'imagejpeg')
-            $done($thumbnail, $cache_file, $quality);
-        else
-            $done($thumbnail, $cache_file);
+        store_file($cache_file, function($file) use ($done, $thumbnail, $quality) {
+            return ($done == 'imagejpeg') ? $done($thumbnail, $file, $quality) : $done($thumbnail, $file) ;
+        });
     }
 
     # Serve the image.
