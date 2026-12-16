@@ -7,6 +7,16 @@
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
   with its plugins and the Akismet client. Before, their files only named the
   licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- Translations are read with a class of Chyrp's own instead of php-gettext, a bit
+  faster and with less memory
+  ([#638](https://github.com/chyrp/chyrp/issues/638)).
+
+### For authors of themes and modules
+
+- The classes `gettext_reader`, `StringReader`, `FileReader` and
+  `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
+  `_p()` and `load_translator()` work as before.
+- `__()` also translates the singular of a text that has a plural form.
 
 ## 2.15.0 — 2026-12-16
 
