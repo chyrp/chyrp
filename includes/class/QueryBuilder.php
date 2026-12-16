@@ -211,6 +211,11 @@
         /**
          * Function: build_where
          * Creates a WHERE query.
+         *
+         * Parameters:
+         *     $conds - Conditions to select by.
+         *     $tables - Tables to tablefy with.
+         *     &$params - An associative array of parameters used in the query.
          */
         public static function build_where($conds, $tables = null, &$params = array()) {
             $conds = (array) $conds;

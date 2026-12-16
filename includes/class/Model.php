@@ -32,6 +32,9 @@
          * Function: __get
          * Automatically handle model relationships when grabbing attributes of an object.
          *
+         * Parameters:
+         *     $name - Name of the attribute to get.
+         *
          * Returns:
          *     @mixed@
          */
@@ -411,6 +414,9 @@
         /**
          * Function: deletable
          * Checks if the <User> can delete the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function deletable(?User $user = null) {
             if ($this->no_results)
@@ -425,6 +431,9 @@
         /**
          * Function: editable
          * Checks if the <User> can edit the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function editable(?User $user = null) {
             if ($this->no_results)

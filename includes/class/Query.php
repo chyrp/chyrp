@@ -188,6 +188,9 @@
         /**
          * Function: fetchAll
          * Returns an array of every result.
+         *
+         * Parameters:
+         *     $style - The PDO fetch mode. Not used with MySQLi.
          */
         public function fetchAll($style = null) {
             switch($this->sql->method) {
@@ -226,6 +229,9 @@
         /**
          * Function: handle
          * Handles exceptions thrown by failed queries.
+         *
+         * Parameters:
+         *     $error - The exception that was thrown.
          */
         public function handle($error) {
             $this->sql->error = $error;

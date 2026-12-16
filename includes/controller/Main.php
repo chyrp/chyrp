@@ -54,6 +54,9 @@
         /**
          * Function: parse
          * Determines the action.
+         *
+         * Parameters:
+         *     $route - The <Route> to set the action of.
          */
         public function parse($route) {
             $config = Config::current();
@@ -386,6 +389,10 @@
         /**
          * Function: view
          * Views a post.
+         *
+         * Parameters:
+         *     $attrs - The values of the attributes in the post URL setting, by name.
+         *              If not specified, the post is found by @$_GET['url']@.
          */
         public function view($attrs = null, $args = array()) {
             if (isset($attrs))
@@ -421,6 +428,10 @@
         /**
          * Function: page
          * Handles page viewing.
+         *
+         * Parameters:
+         *     $urls - The unique URLs of the page's parents and of the page itself, in order.
+         *             If not specified, the page is found by @$_GET['url']@.
          */
         public function page($urls = null) {
             if (isset($urls)) { # Viewing with clean URLs, e.g. /parent/child/child-of-child/
@@ -815,6 +826,9 @@
         /**
          * Function: feed
          * Grabs posts for the feed.
+         *
+         * Parameters:
+         *     $posts - An array of posts, or a <Paginator> of them. Defaults to the latest public posts.
          */
         public function feed($posts = null) {
             $result = SQL::current()->select("posts",
@@ -941,6 +955,11 @@
         /**
          * Function: resort
          * Queue a failpage in the event that none of the routes are successful.
+         *
+         * Parameters:
+         *     $file - The template file to display, or an array of files to try.
+         *     $context - The context to be supplied to Twig.
+         *     $title - The title for the page.
          */
         public function resort($file, $context, $title = null) {
             $this->fallback = array($file, $context, $title);

@@ -484,6 +484,10 @@
         /**
          * Function: current
          * Returns a singleton reference to the current connection.
+         *
+         * Parameters:
+         *     $settings - If specified, a new connection is returned instead: an array of settings to use if the
+         *                 config has none, or @true@ to ignore errors.
          */
         public static function & current($settings = false) {
             if ($settings) {

@@ -250,6 +250,9 @@
      * Function: normalize
      * Attempts to normalize all newlines and whitespace into single spaces.
      *
+     * Parameters:
+     *     $string - The string to normalize.
+     *
      * Returns:
      *     The normalized string.
      */
@@ -597,6 +600,9 @@
     /**
      * Function: comma_sep
      * Convert a comma-seperated string into an array of the listed values.
+     *
+     * Parameters:
+     *     $string - The comma-separated string.
      */
     function comma_sep($string) {
         $commas = explode(",", $string);

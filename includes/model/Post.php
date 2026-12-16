@@ -33,6 +33,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $post_id - The ID of the post to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -105,6 +110,12 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *     $debug - Not used.
+         *
          * See Also:
          *     <Model::search>
          */
@@ -451,6 +462,10 @@
 
         /**
          * Function: delete
+         *
+         * Parameters:
+         *     $id - The ID of the post to delete.
+         *
          * See Also:
          *     <Model::destroy>
          */
@@ -463,6 +478,9 @@
         /**
          * Function: deletable
          * Checks if the <User> can delete the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function deletable(?User $user = null) {
             if ($this->no_results)
@@ -480,6 +498,9 @@
         /**
          * Function: editable
          * Checks if the <User> can edit the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function editable(?User $user = null) {
             if ($this->no_results)
@@ -784,6 +805,10 @@
         /**
          * Function: from_url
          * Attempts to grab a post from its clean URL.
+         *
+         * Parameters:
+         *     $attrs - The values of the attributes in the post URL setting, by name. Defaults to @$_GET@.
+         *     $options - An array of options for the instantiation of the post.
          */
         static function from_url($attrs = null, $options = array()) {
             fallback($attrs, $_GET);
@@ -869,6 +894,12 @@
 
         /**
          * Function: featured_image
+         *
+         * Parameters:
+         *     $width - Maximum width of the image, in pixels.
+         *     $order - Which of the uploaded images in the post's body to select, starting at 0.
+         *     $html - Return an image tag? If @false@, only the address of the image is returned.
+         *
          * Returns:
          *     A selected post image. Usage: $post->featured_image
          */

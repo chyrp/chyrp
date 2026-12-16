@@ -155,6 +155,9 @@
     /**
      * Function: time_in_timezone
      * Returns the appropriate time() for representing a timezone.
+     *
+     * Parameters:
+     *     $timezone - The timezone to get the time of, e.g. "Europe/Berlin".
      */
     function time_in_timezone($timezone) {
         $orig = get_timezone();
@@ -264,6 +267,9 @@
     /**
      * Function: now
      * Alias to strtotime, for prettiness like now("+1 day").
+     *
+     * Parameters:
+     *     $when - A date/time string.
      */
     function now($when) {
         return strtotime($when);

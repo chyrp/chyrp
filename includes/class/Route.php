@@ -226,6 +226,9 @@
         /**
          * Function: current
          * Returns a singleton reference to the current class.
+         *
+         * Parameters:
+         *     $controller - The controller to use. Required for the first call, not used after it.
          */
         public static function & current($controller = null) {
             static $instance = null;

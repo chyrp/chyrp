@@ -14,6 +14,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $user_id - The ID of the user to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -28,6 +33,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */

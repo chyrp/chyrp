@@ -80,6 +80,12 @@
     /**
      * Function: error_panicker
      * Exits and states where the error occurred.
+     *
+     * Parameters:
+     *     $errno - The level of the error.
+     *     $message - The error message.
+     *     $file - The file the error occurred in.
+     *     $line - The line the error occurred on.
      */
     function error_panicker($errno, $message, $file, $line) {
         if (!(error_reporting() & $errno))
