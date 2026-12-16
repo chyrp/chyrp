@@ -216,7 +216,7 @@
 
             $enabled_array = ($type == "module") ? "enabled_modules" : "enabled_feathers" ;
             $config->set($enabled_array,
-                         array_diff($config->$enabled_array, array($_POST['extension'])));
+                         array_values(array_diff($config->$enabled_array, array($_POST['extension']))));
 
             exit('{ "notifications": [] }');
 

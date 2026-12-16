@@ -7,13 +7,7 @@
             $this->prepare_cache_updaters();
 
             $config = Config::current();
-            $config->cache_exclude = (array) $config->cache_exclude;
 
-            if (!empty($config->cache_exclude))
-                foreach ($config->cache_exclude as &$exclude)
-                    if (substr($exclude, 7) != "http://")
-                        $exclude = $config->url."/".ltrim($exclude, "/");
-        
             if(count((array)$config->cache_memcached_hosts) > 0){
               $this->cacher = new MemCacher(self_url(), $config);
             }else{
@@ -38,11 +32,47 @@
             $config->remove("cache_memcached_hosts");
         }
 
+        /**
+         * Function: excluded
+         * Returns whether an address is in the list of URLs to leave out of the cache.
+         *
+         * Parameters:
+         *     $address - The address to look for.
+         */
+        static function excluded($address) {
+            $config = Config::current();
+
+            foreach ((array) $config->cache_exclude as $exclude) {
+                $exclude = trim($exclude);
+                while (preg_match('/^'.preg_quote($config->url, '/').'\/+https?:\/\//i', $exclude))
+                    $exclude = ltrim(substr($exclude, strlen($config->url)), '/');
+
+                if ($exclude === '')
+                    continue;
+
+                if (!preg_match('/^https?:\/\//i', $exclude))
+                    $exclude = $config->url.'/'.ltrim($exclude, '/');
+
+                if (preg_replace('/^https?:/i', '', $exclude) === preg_replace('/^https?:/i', '', $address))
+                    return true;
+            }
+
+            return false;
+        }
+
+        /**
+         * Function: personal
+         * Returns whether pages can show something only this visitor may see: a user's pages, or a guest's own comments.
+         */
+        static function personal() {
+            return (logged_in() or !empty($_SESSION['comments']));
+        }
+
         public function route_init($route) {
             if (!empty($_POST) or
-                logged_in() or
+                self::personal() or
                 !($route->controller instanceof MainController) or
-                in_array($this->url, Config::current()->cache_exclude) or
+                self::excluded(self_url()) or
                 $this->cancelled or
                 !$this->cacher->url_available() or
                 Flash::exists())
@@ -58,8 +88,8 @@
 
         public function end($route) {
             if (!($route->controller instanceof MainController) or
-                logged_in() or
-                in_array($this->url, Config::current()->cache_exclude) or
+                self::personal() or
+                self::excluded(self_url()) or
                 $this->cancelled or
                 $this->cacher->url_available() or
                 Flash::exists())

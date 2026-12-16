@@ -139,7 +139,7 @@
         public function add_option($options, $post = null) {
             if (isset($post) and $post->feather != "photo") return;
             elseif (Route::current()->action == "write_post")
-                if (!isset($_GET['feather']) and Config::current()->enabled_feathers[0] != "photo" or
+                if (!isset($_GET['feather']) and reset(Config::current()->enabled_feathers) != 'photo' or
                     isset($_GET['feather']) and $_GET['feather'] != "photo") return;
 
             $options[] = array("attr" => "option[alt_text]",

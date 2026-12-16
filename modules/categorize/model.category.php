@@ -99,9 +99,7 @@
         }
 
         static function uninstallCategorize() {
-            if ($confirm) {
-                SQL::current()->query("DROP TABLE __categorize");
-                SQL::current()->delete("post_attributes", "name = 'category_id'");
-            }
+            SQL::current()->query('DROP TABLE __categorize');
+            SQL::current()->delete('post_attributes', "name = 'category_id'");
         }
     }

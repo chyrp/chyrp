@@ -68,6 +68,30 @@ final class TagNamesTest extends TestCase {
         $this->deletePost($id);
     }
 
+    public function testSavingAPostUnchangedKeepsItsTags(): void {
+        $token = bin2hex(random_bytes(4));
+        $tags = "R&amp;B &lt;i&gt; \"live\" it's $token, caf&eacute; é 🎉 a < b $token";
+        $title = self::marker('tag bytes');
+        $id = $this->createPost($title, 'A post to tag.', 'public', ['tags' => $tags]);
+        try {
+            foreach (['admin', 'theme', 'admin', 'theme', 'admin'] as $form) {
+                $html = ($form == 'admin') ?
+                    $this->page($this->admin(), "/admin/?action=edit_post&id=$id")->body :
+                    $this->admin()->post('/includes/ajax.php', ['action' => 'edit_post', 'id' => (string) $id])->body;
+                $this->assertSame(1, preg_match('~<input [^>]*name="tags" value="([^"]*)"~', $html, $field));
+                $shown = html_entity_decode($field[1], ENT_QUOTES | ENT_HTML5);
+                $this->assertSame($tags, $shown, "The $form form doesn't show the tags as they're stored.");
+
+                $this->assertSame(302, $this->admin()->post('/admin/?action=update_post', [
+                    'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'body' => 'A post to tag.', 'status' => 'public',
+                    'slug' => '', 'tags' => $shown,
+                ])->status);
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testSlugsAreEncodedInLinks(): void {
         $token = bin2hex(random_bytes(4));
         $id = $this->createPost(self::marker('tag slug'), 'A post to tag.', 'public',

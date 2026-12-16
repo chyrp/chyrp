@@ -22,7 +22,8 @@
                     </p>
                     <p>
                         <label for="bio">${ "Bio" | translate }</label>
-                        <textarea name="bio" rows="3" cols="40" id="bio">${ user.bio | escape(false, false) }</textarea>
+                        <textarea name="bio" rows="3" cols="40" id="bio">
+${ user.bio | escape(false, false, true) }</textarea>
                     </p>
                     <p>
                         <label for="approved">${ "Approved?" | translate }</label>

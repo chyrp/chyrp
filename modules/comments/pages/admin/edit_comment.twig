@@ -8,7 +8,8 @@
                 <fieldset>
                     <p>
                         <label for="body">${ "Body" | translate }</label>
-                        <textarea class="wide preview_me" rows="12" name="body" id="body" cols="50">${ comment.body | escape }</textarea>
+                        <textarea class="wide preview_me" rows="12" name="body" id="body" cols="50">
+${ comment.body | escape(false, false, true) }</textarea>
                     </p>
 
                     <div class="buttons">
@@ -23,15 +24,15 @@
                     <div id="more_options" class="more_options js_disabled">
                         <p>
                             <label for="author">${ "Author" | translate }</label>
-                            <input class="text" type="text" name="author" value="${ comment.author | escape }" id="author" />
+                            <input class="text" type="text" name="author" value="${ comment.author | escape(true, false, true) }" id="author" />
                         </p>
                         <p>
                             <label for="author_email">${ "Author E-Mail" | translate }</label>
-                            <input class="text" type="text" name="author_email" value="${ comment.author_email | escape }" id="author_email" />
+                            <input class="text" type="text" name="author_email" value="${ comment.author_email | escape(true, false, true) }" id="author_email" />
                         </p>
                         <p>
                             <label for="author_url">${ "Author Website" | translate }</label>
-                            <input class="text" type="text" name="author_url" value="${ comment.author_url | escape }" id="author_url" />
+                            <input class="text" type="text" name="author_url" value="${ comment.author_url | escape(true, false, true) }" id="author_url" />
                         </p>
                         <p>
                             <label for="notify">${ "Notify the Author of Replies" | translate("comments") }</label>

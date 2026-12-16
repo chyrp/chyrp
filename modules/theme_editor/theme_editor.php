@@ -29,10 +29,10 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            if (isset($_POST['file']) and isset($_POST['newcontent'])) {
+            if (!empty($_POST['file']) and isset($_POST['newcontent'])) {
                 $done = file_put_contents($_POST['file'], $_POST['newcontent']);
                 if (!empty($done))
-                    Flash::notice(__("File Updated"), "/admin/?action=theme_editor&file=".$_POST['cur_file']);
+                    Flash::notice(__('File Updated'), '/admin/?action=theme_editor&file='.urlencode($_POST['cur_file'] ?? ''));
             }
         }
 
@@ -48,8 +48,13 @@
 
             if (isset($cur_file) and is_file($cur_file)) {
                 $context["editor"]["file_name"] = $file;
-                $context["editor"]["file_path"] = $cur_file;
-                $context["editor"]["file_content"] = htmlentities(file_get_contents($cur_file));
+                $content = file_get_contents($cur_file);
+
+                if (preg_match('//u', $content)) {
+                    $context['editor']['file_path'] = $cur_file;
+                    $context['editor']['file_content'] = $content;
+                } else
+                    $context['editor']['not_utf8'] = true;
             }
 
             return $context;

@@ -1,7 +1,7 @@
 <form action="<?php echo url("submit"); ?>" enctype="multipart/form-data" accept-charset="utf-8" method="post" class="regular_post" onsubmit="if (! document.getElementById('confirm_submit_tos').checked) { alert('You must accept the Terms of Submission.'); return false; } else return true;">
         
     <span id="post_type_title" style="position: relative; font-size: 20px;">
-    <?php __("Submit a Text Post", "submission"); ?>
+    <?php echo __('Submit a Text Post', 'submission'); ?>
     </span>
     
     <div id="form_container">
@@ -20,21 +20,9 @@
     </label>
     <br>
 
-    <input type="text" value="Name (required)" maxlength="25" name="name" id="name"
-                    onfocus="if (this.value == 'Name (required)') {
-                                this.value = '';
-                             }" onblur="if (this.value == '') {
-                                          this.value = 'Name (required)';
-                                        }">
-    <input type="text" value="Email (required)" maxlength="100" name="email" id="email"
-                    onfocus="if (this.value == 'Email (required)') {
-                                this.value = '';
-                             }" onblur="if (this.value == '') {
-                                         this.value = 'Email (required)';
-                                       }">
+    <input type="text" placeholder="<?php echo fix(__('Name (required)', 'submission'), true); ?>" maxlength="25" name="name" id="name" required>
+    <input type="email" placeholder="<?php echo fix(__('Email (required)', 'submission'), true); ?>" maxlength="100" name="email" id="email" required>
     <br>
-    <p><button name="submit" type="submit" id="submit"><?php __("Submit", "submission"); ?></button></p>
-    <input type="hidden" name="status" value="draft" id="draft" />
-    <input type="hidden" name="feather" value="text" id="feather" />
-    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+    <p><button name="submit" type="submit" id="submit"><?php echo __('Submit', 'submission'); ?></button></p>
+    <input type="hidden" name="hash" value="<?php echo fix(Config::current()->secure_hashkey, true); ?>" id="hash" />
 </form>

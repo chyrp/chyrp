@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 23:45+0000\n"
+"POT-Creation-Date: 2026-12-16 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -133,7 +133,7 @@ msgid "A ping from that URL is already registered."
 msgstr ""
 
 #: modules/comments/comments.php:325
-#: modules/comments/comments.php:499
+#: modules/comments/comments.php:503
 msgid "Comments"
 msgstr ""
 
@@ -151,23 +151,27 @@ msgstr ""
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:404
+#: modules/comments/comments.php:397
+msgid "You do not have sufficient privileges to moderate comments."
+msgstr ""
+
+#: modules/comments/comments.php:408
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:425
+#: modules/comments/comments.php:429
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:441
+#: modules/comments/comments.php:445
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:455
+#: modules/comments/comments.php:459
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:700
+#: modules/comments/comments.php:704
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
@@ -176,25 +180,25 @@ msgstr ""
 msgid "Body"
 msgstr ""
 
-#: modules/comments/edit_form.php:13
+#: modules/comments/edit_form.php:14
 msgid "Author URL"
 msgstr ""
 
-#: modules/comments/edit_form.php:17
+#: modules/comments/edit_form.php:18
 msgid "Author E-Mail"
 msgstr ""
 
-#: modules/comments/edit_form.php:23
+#: modules/comments/edit_form.php:24
 #: modules/comments/pages/admin/comment_settings.twig:26
 msgid "Approved"
 msgstr ""
 
-#: modules/comments/edit_form.php:24
+#: modules/comments/edit_form.php:25
 #: modules/comments/pages/admin/comment_settings.twig:27
 msgid "Denied"
 msgstr ""
 
-#: modules/comments/edit_form.php:25
+#: modules/comments/edit_form.php:26
 msgid "Spam"
 msgstr ""
 
@@ -276,7 +280,7 @@ msgstr ""
 msgid "Are you sure you want to delete this comment?"
 msgstr ""
 
-#: modules/comments/pages/admin/edit_comment.twig:37
+#: modules/comments/pages/admin/edit_comment.twig:38
 msgid "Notify the Author of Replies"
 msgstr ""
 
@@ -312,22 +316,22 @@ msgstr ""
 msgid "With selected:"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:75
-#: modules/comments/pages/admin/manage_spam.twig:69
+#: modules/comments/pages/admin/manage_comments.twig:76
+#: modules/comments/pages/admin/manage_spam.twig:70
 msgid "deny"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:78
-#: modules/comments/pages/admin/manage_spam.twig:72
+#: modules/comments/pages/admin/manage_comments.twig:79
+#: modules/comments/pages/admin/manage_spam.twig:73
 msgid "approve"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:81
+#: modules/comments/pages/admin/manage_comments.twig:82
 msgid "mark as spam"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:84
-#: modules/comments/pages/admin/manage_spam.twig:75
+#: modules/comments/pages/admin/manage_comments.twig:86
+#: modules/comments/pages/admin/manage_spam.twig:77
 msgid "delete"
 msgstr ""
 
