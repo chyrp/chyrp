@@ -16,8 +16,17 @@
     --chyrp-header: #24272d;
     --chyrp-header-tab: #33373f;
     --chyrp-boo: #c62828;
-    --chyrp-boo-hover: #a51d1d;
     --chyrp-boo-text: #b71c1c;
+    --chyrp-button: #f1f1f1;
+    --chyrp-button-border: #ccc;
+    --chyrp-button-hover: #e4e5e7;
+    --chyrp-button-text: #333;
+    --chyrp-button-yay: #ebfae4;
+    --chyrp-button-yay-border: #b5d3ab;
+    --chyrp-button-yay-text: #2b4a20;
+    --chyrp-button-boo: #faebe4;
+    --chyrp-button-boo-border: #dfb9ae;
+    --chyrp-button-boo-text: #6b2a1c;
     --chyrp-enabled: color-mix(in srgb, #2e9b4f 14%, transparent);
     --chyrp-enabled-item: color-mix(in srgb, #2e9b4f 8%, transparent);
     --chyrp-disabled: color-mix(in srgb, #d32f2f 12%, transparent);
@@ -32,6 +41,16 @@
         --chyrp-header: #0b0d11;
         --chyrp-header-tab: #1d2129;
         --chyrp-boo-text: #ff8a80;
+        --chyrp-button: #2a303c;
+        --chyrp-button-border: #434b5b;
+        --chyrp-button-hover: #363e4d;
+        --chyrp-button-text: #dfe3ea;
+        --chyrp-button-yay: #1c3318;
+        --chyrp-button-yay-border: #3b6431;
+        --chyrp-button-yay-text: #c5e6b9;
+        --chyrp-button-boo: #3b1f1c;
+        --chyrp-button-boo-border: #75403a;
+        --chyrp-button-boo-text: #f5c4bb;
     }
 }
 [data-theme="dark"] {
@@ -40,6 +59,16 @@
     --chyrp-header: #0b0d11;
     --chyrp-header-tab: #1d2129;
     --chyrp-boo-text: #ff8a80;
+    --chyrp-button: #2a303c;
+    --chyrp-button-border: #434b5b;
+    --chyrp-button-hover: #363e4d;
+    --chyrp-button-text: #dfe3ea;
+    --chyrp-button-yay: #1c3318;
+    --chyrp-button-yay-border: #3b6431;
+    --chyrp-button-yay-text: #c5e6b9;
+    --chyrp-button-boo: #3b1f1c;
+    --chyrp-button-boo-border: #75403a;
+    --chyrp-button-boo-text: #f5c4bb;
 }
 /* @end */
 
@@ -279,34 +308,45 @@ button.lite, .button.lite, button.inline {
 a.button, .button {
     display: inline-block;
     padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
-    border: var(--pico-border-width) solid var(--pico-secondary-border);
+    border: var(--pico-border-width) solid var(--pico-border-color);
     border-radius: var(--pico-border-radius);
-    background: var(--pico-secondary-background);
-    color: var(--pico-secondary-inverse);
     font-weight: var(--pico-font-weight);
     line-height: var(--pico-line-height);
     text-decoration: none;
     cursor: pointer;
 }
-a.button:hover, .button:hover { background: var(--pico-secondary-hover-background); }
-a.button.yay, .button.yay {
-    border-color: var(--pico-primary-border);
-    background: var(--pico-primary-background);
-    color: var(--pico-primary-inverse);
+:is(button, .button, .next_page, .prev_page) {
+    --pico-background-color: var(--chyrp-button);
+    --pico-border-color: var(--chyrp-button-border);
+    --pico-color: var(--chyrp-button-text);
+    border-color: var(--pico-border-color);
+    background: var(--pico-background-color);
+    color: var(--pico-color);
 }
-a.button.yay:hover, .button.yay:hover { background: var(--pico-primary-hover-background); }
-button.boo, .button.boo, a.button.boo {
+:is(button, .button, .next_page, .prev_page):is(:hover, :active, .selected) {
+    --pico-background-color: var(--chyrp-button-hover);
+    --pico-border-color: var(--chyrp-button-border);
+    --pico-color: var(--chyrp-button-text);
+}
+:is(button, .button).yay {
+    --pico-background-color: var(--chyrp-button-yay);
+    --pico-border-color: var(--chyrp-button-yay-border);
+    --pico-color: var(--chyrp-button-yay-text);
+}
+:is(button, .button).yay:is(:hover, :active) {
+    --pico-background-color: var(--pico-primary-background);
+    --pico-border-color: var(--pico-primary-border);
+    --pico-color: var(--pico-primary-inverse);
+}
+:is(button, .button).boo {
+    --pico-background-color: var(--chyrp-button-boo);
+    --pico-border-color: var(--chyrp-button-boo-border);
+    --pico-color: var(--chyrp-button-boo-text);
+}
+:is(button, .button).boo:is(:hover, :active) {
     --pico-background-color: var(--chyrp-boo);
     --pico-border-color: var(--chyrp-boo);
     --pico-color: #fff;
-    background: var(--chyrp-boo);
-    border-color: var(--chyrp-boo);
-    color: #fff;
-}
-button.boo:is(:hover, :focus, :active), .button.boo:is(:hover, :focus, :active) {
-    --pico-background-color: var(--chyrp-boo-hover);
-    --pico-border-color: var(--chyrp-boo-hover);
-    background: var(--chyrp-boo-hover);
 }
 button[type="submit"] { width: auto; }
 button.right, .button.right { margin-inline-start: .5rem; }
@@ -315,7 +355,7 @@ button.right, .button.right { margin-inline-start: .5rem; }
 .pagination .pages { order: 2; color: var(--pico-muted-color); font-size: .9rem; }
 a.next_page, a.prev_page {
     padding: .3rem .8rem;
-    border: var(--pico-border-width) solid var(--pico-primary-border);
+    border: var(--pico-border-width) solid var(--pico-border-color);
     border-radius: var(--pico-border-radius);
     text-decoration: none;
 }
