@@ -28,6 +28,15 @@
 - Subscribers are emailed about a comment even if the moderator who approves it
   can't view the post.
 
+### Upgrading
+
+- Permissions for "own" posts, drafts and comments, such as Edit Own Comments,
+  no longer do anything for the guest group. Chyrp can't tell one guest from
+  another, so they covered what every guest had sent in. People who should be
+  able to change what they wrote need an account.
+- Editors that use XML-RPC can only open posts that their user can view in the
+  admin. Authors need View Own Drafts to open their drafts.
+
 ## 2.13.1 — 2026-12-16
 
 ### Security
