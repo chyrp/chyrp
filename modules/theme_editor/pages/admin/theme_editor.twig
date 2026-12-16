@@ -14,6 +14,9 @@
     <form class="split" action="{% admin "theme_editor" %}" method="post">
     <fieldset>
         <h2>${ theme.name~": <strong>"~(editor.file_name | escape(true, false, true))~"</strong>" | translate("theme_editor") }</h2>
+        {% if editor.not_utf8 %}
+        <p>${ "This file can't be edited here, because it isn't saved as UTF-8." | translate("theme_editor") }</p>
+        {% else %}
         <textarea cols="100" rows="20" name="newcontent" id="newcontent" tabindex="1">
 ${ editor.file_content | escape(false, false, true) }</textarea>
         <input type="hidden" name="file" value="${ editor.file_path | escape(true, false, true) }" />
@@ -26,6 +29,7 @@ ${ editor.file_content | escape(false, false, true) }</textarea>
             ${ "Update" | translate("theme_editor") }
             </button>
         </p>
+        {% endif %}
         </fieldset>
     </form>
 </div>
