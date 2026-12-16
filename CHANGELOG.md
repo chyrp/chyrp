@@ -15,6 +15,8 @@
   modules add ([#547](https://github.com/chyrp/chyrp/issues/547)).
 - Categorize removes its categories from the database when you choose that
   while disabling it ([#549](https://github.com/chyrp/chyrp/issues/549)).
+- Errors in templates no longer log two extra PHP warnings
+  ([#550](https://github.com/chyrp/chyrp/issues/550)).
 
 ## 2.11.2 — 2026-12-16
 
