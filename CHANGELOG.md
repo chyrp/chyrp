@@ -19,6 +19,8 @@
 - The feed of a post that doesn't exist, or that the visitor can't see, shows the
   "not found" page. With the Comments module enabled, it ended in a PHP error
   (#609).
+- Visits at the same moment, right after the template cache was emptied, for
+  example by `upgrade.php`, no longer end in an error (#572).
 
 ## 2.13.0 — 2026-12-16
 

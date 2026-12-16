@@ -118,21 +118,28 @@ class Twig_BaseLoader
             if (!file_exists($fn))
                 throw new Twig_TemplateNotFound($name);
             $cache_fn = $this->getCacheFilename($name);
-            if (!file_exists($cache_fn) ||
-                filemtime($cache_fn) < filemtime($fn)) {
-                twig_load_compiler();
-                $fp = @fopen($cache_fn, 'wb');
-                if (!$fp) {
-                    $this->evalTemplate($name, $fn);
-                    return $cls;
-                }
-                $compiler = new Twig_FileCompiler($fp);
-                $this->compileTemplate($name, $compiler, $fn);
-                fclose($fp);
-            }
-            include $cache_fn;
+            if (@filemtime($cache_fn) >= filemtime($fn) ||
+                $this->writeCache($cache_fn, $this->compileTemplate($name, NULL, $fn)))
+                @include $cache_fn;
+            if (!class_exists($cls, false))
+                $this->evalTemplate($name, $fn);
         }
         return $cls;
+    }
+
+    /**
+     * Write a compiled template to the cache.  Other requests see the
+     * whole file or none.
+     */
+    private function writeCache($cache_fn, $code)
+    {
+        $new_fn = $this->cache . '/twig_' . bin2hex(random_bytes(16)) . '.cache';
+        if (@file_put_contents($new_fn, $code) === strlen($code) &&
+            @rename($new_fn, $cache_fn))
+            return true;
+
+        @unlink($new_fn);
+        return false;
     }
 
     public function compileTemplate($name, $compiler=NULL, $fn=NULL)
