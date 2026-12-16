@@ -1,0 +1,391 @@
+<?php
+
+namespace Chyrp\Tests\Http;
+
+use Chyrp\Tests\Client;
+use Chyrp\Tests\Response;
+use Chyrp\Tests\TestCase;
+
+/** The Contact module: its link, form, checks, saved messages and permission. The module is enabled for each test if it isn't. */
+final class ContactTest extends TestCase {
+    private const MAILPIT = 'http://localhost:8025/api/v1';
+
+    private string $token;
+    /** @var string[] */
+    private array $enabled_here = [];
+    /** @var string[] */
+    private array $settings;
+
+    protected function setUp(): void {
+        $this->token = bin2hex(random_bytes(4));
+        $this->enable('contact');
+
+        $page = $this->page($this->admin(), '/admin/?action=contact_settings');
+        foreach (['contact_email', 'contact_limit', 'contact_keep_days'] as $setting)
+            $this->settings[$setting] = (string) $page->inputValue($setting);
+        $this->set(['contact_limit' => '0']);
+    }
+
+    protected function tearDown(): void {
+        $this->set([]);
+        foreach ($this->enabled_here as $module)
+            $this->admin()->get("/admin/?action=disable&module=$module&hash=".$this->hash());
+    }
+
+    private function enable(string $module): void {
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, "action=disable&amp;module=$module&amp;"))
+            return;
+
+        $this->assertSame(302, $this->admin()->get("/admin/?action=enable&module=$module&hash=".$this->hash())->status);
+        $this->enabled_here[] = $module;
+    }
+
+    private function set(array $settings): void {
+        $response = $this->admin()->post('/admin/?action=contact_settings', ['hash' => $this->hash()] + $settings + $this->settings);
+        $this->assertSame(302, $response->status);
+    }
+
+    /** The hidden fields of the form on a page. */
+    private function form(Client $client, string $path = '/?action=contact'): array {
+        $page = $this->page($client, $path);
+        $this->assertSame(1, substr_count($page->body, '<form class="contact"'), "There isn't one contact form at $path.");
+        return ['hash' => $page->inputValue('hash'), 'time' => $page->inputValue('time'), 'form' => $page->inputValue('form'),
+                'page' => html_entity_decode($page->inputValue('page'), ENT_QUOTES), 'homepage' => ''];
+    }
+
+    private function entered(string $message, string $email = 'visitor@example.test', string $name = ''): array {
+        return ['contact[name]' => $name, 'contact[email]' => $email, 'contact[message]' => $message];
+    }
+
+    private function send(Client $client, array $fields, ?array $form = null): Response {
+        if (!isset($form)) {
+            $form = $this->form($client);
+            usleep(3_100_000);
+        }
+        return $client->post('/?action=contact', $fields + $form);
+    }
+
+    /** The IDs of the saved messages with this text. */
+    private function saved(string $text): array {
+        preg_match_all('~<tr id="message_(\d+)"~', $this->page($this->admin(), '/admin/?action=manage_messages&query='.urlencode($text))->body, $m);
+        return $m[1];
+    }
+
+    private function remove(array $ids): void {
+        $fields = ['hash' => $this->hash(), 'destroy' => 'indubitably'];
+        foreach ($ids as $index => $id)
+            $fields["id[$index]"] = $id;
+        $this->assertSame(302, $this->admin()->post('/admin/?action=destroy_message', $fields)->status);
+    }
+
+    public function testTheLinkAndTheForm(): void {
+        $guest = $this->guest();
+        $this->assertSame(1, substr_count($this->page($guest, '/')->body, 'class="contact_link"'), "The home page doesn't have one link.");
+
+        $page = $this->page($guest, '/?action=contact');
+        $this->assertStringContainsString('no-store', (string) $page->header('cache-control'));
+        $this->assertStringContainsString('(optional)', $page->body);
+        $this->assertStringNotContainsString('contact_problems', $page->body);
+
+        $dialog = $this->page($guest, '/?action=contact&dialog=1')->body;
+        $this->assertStringContainsString('<form class="contact"', $dialog);
+        $this->assertStringNotContainsString('<html', $dialog);
+
+        $this->assertSame(404, $guest->get('/?action=contact&form=nothing')->status);
+        $this->assertSame(404, $guest->get('/?action=contact&form[]=contact')->status);
+        $this->assertSame(404, $guest->get('/contact/team/')->status);
+    }
+
+    public function testAMessageIsSavedExactly(): void {
+        $guest = $this->guest();
+        $guest->sendHeader('Referer: '.$guest->url('/?action=archive&a=1'));
+        $message = "Hello $this->token <script>alert(1)</script> &amp; \\ :name\nünï";
+        $response = $this->send($guest, $this->entered($message, 'visitor@example.test', "Zoë <b>\r\nBcc: other@example.test"));
+        $this->assertSame(302, $response->status);
+        $this->assertStringContainsString('Your message has been sent.', $guest->follow($response)->body);
+
+        $ids = $this->saved($this->token);
+        $this->assertCount(1, $ids);
+        $list = $this->page($this->admin(), '/admin/?action=manage_messages')->body;
+        $this->assertStringNotContainsString('<script>alert', $list);
+        $this->assertMatchesRegularExpression('~<tr id="message_'.$ids[0].'" class="message new~', $list);
+
+        $view = $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body;
+        $this->assertStringContainsString("Hello $this->token &lt;script&gt;alert(1)&lt;/script&gt; &amp;amp; \\ :name<br />\nünï", $view);
+        $this->assertStringContainsString('Zoë &lt;b&gt; Bcc: other@example.test', $view);
+        $this->assertStringContainsString('href="'.htmlspecialchars($guest->url('/?action=archive&a=1')).'"', $view);
+        $this->assertStringContainsString('href="mailto:visitor@example.test?subject=', $view);
+        $this->assertDoesNotMatchRegularExpression('~<tr id="message_'.$ids[0].'" class="message new~',
+                                                   $this->page($this->admin(), '/admin/?action=manage_messages')->body);
+        $this->remove($ids);
+        $this->assertSame([], $this->saved($this->token));
+    }
+
+    public function testWhatIsRefused(): void {
+        $guest = $this->guest();
+        $form = $this->form($guest);
+        $good = $this->entered("Refused $this->token");
+
+        $response = $this->send($guest, $good, $form);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('That was very quick.', $response->body);
+        $this->assertSame($form['time'], $response->inputValue('time'), 'A form that was sent too quickly starts waiting again.');
+        usleep(3_100_000);
+
+        [$time, $signature] = explode('-', $form['time']);
+        $cases = [
+            'the honeypot' => [['homepage' => 'https://example.test/'], 'has to stay empty'],
+            'a wrong key' => [['hash' => 'wrong'], 'open for too long'],
+            'a changed time' => [['time' => ($time - 100)."-$signature"], 'open for too long'],
+            'no time' => [['time' => ''], 'open for too long'],
+            'no message' => [['contact[message]' => " \n "], 'Write a message.'],
+            'no address' => [['contact[email]' => ''], 'Enter your e-mail address'],
+            'a wrong address' => [['contact[email]' => 'visitor'], 'such as name@example.com'],
+            'two addresses' => [['contact[email]' => 'a@example.test,b@example.test'], 'such as name@example.com'],
+            'a header' => [['contact[email]' => "a@example.test\r\nBcc: b@example.test"], 'such as name@example.com'],
+            'a long message' => [['contact[message]' => str_repeat('ü', 10001)], 'at most 10000 characters'],
+        ];
+        foreach ($cases as $case => [$fields, $problem]) {
+            $response = $this->send($guest, $fields + $good, $form);
+            $this->assertSame(422, $response->status, "A message with $case was accepted.");
+            $this->assertStringContainsString($problem, $response->body, "The wrong reason was given for $case.");
+            $this->assertSame([], $response->phpErrors());
+        }
+
+        unset($form['homepage']);
+        $this->assertSame(422, $this->send($guest, $good, $form)->status, 'A message without the hidden field was accepted.');
+
+        $elsewhere = $this->guest();
+        $elsewhere->sendHeader('Origin: https://example.test');
+        $this->assertSame(403, $this->send($elsewhere, $good, $form + ['homepage' => ''])->status, 'A message from another site was accepted.');
+        $this->assertSame([], $this->saved("Refused $this->token"));
+
+        $response = $this->send($guest, ['contact[email]' => 'visitor'] + $this->entered('1 < 2 &amp; 3'), $form + ['homepage' => '']);
+        $this->assertStringContainsString('1 &lt; 2 &amp;amp; 3</textarea>', $response->body, 'What was typed changed.');
+    }
+
+    public function testTheSendingLimit(): void {
+        $guest = $this->guest();
+        $form = $this->form($guest);
+        usleep(3_100_000);
+        $before = count($this->saved('visitor@example.test'));
+        $this->set(['contact_limit' => (string) ($before + 2)]);
+
+        for ($number = 1; $number <= 2; $number++)
+            $this->assertSame(302, $this->send($guest, $this->entered("Limit $this->token"), $form)->status);
+
+        $response = $this->send($this->guest(), $this->entered("Limit $this->token"), $form);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('several messages in the last hour', $response->body);
+
+        $ids = $this->saved("Limit $this->token");
+        $this->assertCount(2, $ids);
+        $this->remove($ids);
+    }
+
+    public function testOnlyManagersSeeMessages(): void {
+        $this->assertSame(302, $this->send($this->guest(), $this->entered("Private $this->token"))->status);
+        $ids = $this->saved($this->token);
+
+        $password = bin2hex(random_bytes(8));
+        $clients = ['guest' => $this->guest()];
+        foreach (['writer' => ['view_site', 'add_post', 'change_settings'], 'reader' => ['view_site', 'add_post', 'manage_messages']] as $who => $permissions) {
+            $this->createGroup("Chyrp test $who $this->token", $permissions);
+            $this->createUser("chyrp-test-$who-$this->token", "Chyrp test $who $this->token", true, $password);
+            $clients[$who] = $this->login("chyrp-test-$who-$this->token", $password);
+        }
+
+        foreach (['guest', 'writer'] as $who) {
+            foreach (['manage_messages', "view_message&id=$ids[0]", "delete_message&id=$ids[0]"] as $action)
+                $this->assertStringNotContainsString($this->token, strstr($clients[$who]->get("/admin/?action=$action")->body, '<div id="content"') ?: '', "A $who sees $action.");
+        }
+        $fields = ['id[0]' => $ids[0], 'destroy' => 'indubitably'];
+        $this->assertSame(403, $clients['writer']->post('/admin/?action=destroy_message', $fields + ['hash' => $this->hash($clients['writer'])])->status);
+
+        $reader = $clients['reader'];
+        $this->assertStringContainsString("Private $this->token", $this->page($reader, '/admin/?action=manage_messages')->body);
+        $this->assertSame(403, $reader->get('/admin/?action=contact_settings')->status);
+        $this->assertSame(403, $reader->post('/admin/?action=destroy_message', $fields)->status, 'Deleting worked without the security key.');
+        $reader->get("/admin/?action=destroy_message&id=$ids[0]&destroy=indubitably");
+        $this->assertSame($ids, $this->saved($this->token), 'A GET deleted the message.');
+
+        $confirm = $this->page($reader, "/admin/?action=delete_message&id[]=$ids[0]")->body;
+        $this->assertStringContainsString("Private $this->token", $confirm);
+        $this->assertSame(302, $reader->post('/admin/?action=destroy_message', $fields + ['hash' => $this->hash($reader)])->status);
+        $this->assertSame([], $this->saved($this->token));
+    }
+
+    public function testASitesOwnContactPage(): void {
+        $guest = $this->guest();
+        $title = self::marker('own contact');
+        $fields = ['hash' => $this->hash(), 'title' => $title, 'body' => "Our address: $this->token.", 'parent_id' => '0',
+                   'show_in_list' => 'on', 'slug' => 'contact'];
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', $fields + ['public' => 'on'])->status);
+        $page = $this->findId('page', $title);
+        try {
+            foreach (['/contact/', '/?action=contact', '/?action=page&url=contact'] as $path) {
+                $body = $this->page($guest, $path)->body;
+                $this->assertStringContainsString("Our address: $this->token.", $body, "The site's page isn't at $path.");
+                $this->assertSame(1, substr_count($body, '<form class="contact"'), "The form isn't below the site's page at $path.");
+                $this->assertLessThan(strpos($body, '<form class="contact"'), strpos($body, $this->token));
+            }
+            $response = $this->send($guest, $this->entered(''), $this->form($guest));
+            $this->assertStringContainsString("Our address: $this->token.", $response->body);
+
+            $child = self::marker('contact team');
+            $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', ['title' => $child, 'body' => "Team $this->token.", 'parent_id' => (string) $page,
+                                                                                   'slug' => "team-$this->token", 'public' => 'on'] + $fields)->status);
+            $body = $this->page($guest, "/contact/team-$this->token/")->body;
+            $this->deletePage($this->findId('page', $child));
+            $this->assertStringContainsString("Team $this->token.", $body, 'A page below the contact page is gone.');
+            $this->assertStringNotContainsString('<form class="contact"', $body);
+
+            $this->assertSame(302, $this->admin()->post('/admin/?action=update_page', $fields + ['id' => (string) $page])->status);
+            $restore = $this->changeGuests([], ['view_page']);
+            try {
+                foreach (['/contact/', '/?action=contact'] as $path) {
+                    $body = $this->page($guest, $path)->body;
+                    $this->assertStringContainsString('<form class="contact"', $body);
+                    $this->assertStringNotContainsString($this->token, $body, "A private page is shown at $path.");
+                    $this->assertStringNotContainsString(self::token($title), $body, "A private page's title is shown at $path.");
+                }
+            } finally {
+                $restore();
+            }
+        } finally {
+            $this->deletePage($page);
+        }
+
+        $parent = $this->createPage(self::marker('contact parent'), 'Parent.');
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', ['parent_id' => (string) $parent, 'public' => 'on'] + $fields)->status);
+        $page = $this->findId('page', $title);
+        foreach (['/contact/', '/?action=page&url=contact'] as $path) {
+            $body = $this->page($guest, $path)->body;
+            $this->assertStringContainsString("Our address: $this->token.", $body);
+            $this->assertStringContainsString('<form class="contact"', $body);
+        }
+        $this->deletePage($page);
+        $this->deletePage($parent);
+
+        foreach (['/contact/', '/?action=contact'] as $path)
+            $this->assertStringContainsString('<h1>Contact</h1>', $this->page($guest, $path)->body);
+
+        $title = self::marker('contact us');
+        $fields = ['title' => $title, 'slug' => "contact-us-$this->token", 'public' => 'on'] + $fields;
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', $fields)->status);
+        $page = $this->findId('page', $title);
+        $body = $this->page($guest, "/?action=page&url=contact-us-$this->token")->body;
+        $this->deletePage($page);
+        $this->assertStringContainsString("Our address: $this->token.", $body);
+        $this->assertStringNotContainsString('<form class="contact"', $body);
+    }
+
+    public function testAPostKeepsItsAddress(): void {
+        $routes = $this->page($this->admin(), '/admin/?action=route_settings');
+        $before = ['post_url' => html_entity_decode($routes->inputValue('post_url'), ENT_QUOTES)];
+        if (preg_match('~id="clean_urls" checked~', $routes->body))
+            $before['clean_urls'] = 'on';
+
+        $save = fn(array $fields) => $this->assertSame(302, $this->admin()->post('/admin/?action=route_settings', $fields + ['hash' => $this->hash()])->status);
+        $guest = $this->guest();
+        $link = function() use ($guest): string {
+            preg_match('~class="contact_link" href="([^"]*)"~', $this->page($guest, '/')->body, $m);
+            return $m[1] ?? '';
+        };
+        $save(['clean_urls' => 'on', 'post_url' => '(url)/']);
+        try {
+            $this->assertSame($guest->url('/contact/'), $link());
+            $this->form($guest, '/contact/');
+
+            $post = $this->createPost(self::marker('post at contact'), "Post $this->token.", 'public', ['slug' => 'contact']);
+            $this->assertSame($guest->url('/?action=contact'), $link());
+            $body = $this->page($guest, '/contact/')->body;
+            $this->assertStringContainsString("Post $this->token.", $body);
+            $this->assertStringNotContainsString('<form class="contact"', $body, "The form took the post's address.");
+            $this->form($guest, '/?action=contact');
+            $this->deletePost($post);
+            $this->assertSame($guest->url('/contact/'), $link());
+        } finally {
+            $save($before);
+        }
+    }
+
+    public function testStoredPages(): void {
+        $this->enable('cacher');
+        $visitor = $this->guest();
+        $stamps = [];
+        for ($visit = 1; $visit <= 4; $visit++) {
+            $home = $this->page($visitor, '/')->body;
+            $stamps[] = $this->form($visitor)['time'];
+            $this->form($visitor, '/?action=contact&dialog=1');
+            usleep(1_050_000);
+        }
+        $this->assertStringContainsString('data-contact=', $home);
+        $this->assertStringNotContainsString('<form class="contact"', $home);
+        $this->assertCount(4, array_unique($stamps), 'The form was stored.');
+
+        $this->assertSame(302, $this->send($visitor, $this->entered("Cached $this->token"))->status);
+        $ids = $this->saved($this->token);
+        $this->assertCount(1, $ids);
+        $this->remove($ids);
+    }
+
+    public function testAPageStoredBeforeTheModuleWasEnabled(): void {
+        $this->enable('cacher');
+        $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=contact&hash='.$this->hash())->status);
+        $guest = $this->guest();
+        $title = self::marker('stored contact');
+        $fields = ['hash' => $this->hash(), 'title' => $title, 'body' => "Stored $this->token.", 'parent_id' => '0', 'public' => 'on', 'slug' => 'contact'];
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', $fields)->status);
+        try {
+            for ($visit = 1; $visit <= 3; $visit++)
+                $this->assertStringNotContainsString('<form class="contact"', $this->page($guest, '/contact/')->body);
+
+            $this->assertSame(302, $this->admin()->get('/admin/?action=enable&module=contact&hash='.$this->hash())->status);
+            for ($visit = 1; $visit <= 2; $visit++)
+                $this->form($guest, '/contact/');
+        } finally {
+            $this->deletePage($this->findId('page', $title));
+        }
+    }
+
+    public function testDeletingAUser(): void {
+        $password = bin2hex(random_bytes(8));
+        $this->createGroup("Chyrp test group $this->token", ['view_site']);
+        foreach (['keep', 'delete'] as $choice) {
+            $user = $this->createUser("chyrp-test-$choice-$this->token", "Chyrp test group $this->token", true, $password);
+            $client = $this->login("chyrp-test-$choice-$this->token", $password);
+            $this->assertStringContainsString("value=\"chyrp-test-$choice-$this->token@example.test\"", $this->page($client, '/?action=contact')->body);
+            $this->assertSame(302, $this->send($client, $this->entered("User $choice $this->token"))->status);
+            $ids = $this->saved("User $choice $this->token");
+            $this->assertStringContainsString("chyrp-test-$choice-$this->token</dd>", $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body);
+
+            $this->assertStringContainsString('name="contact_messages" value="delete"', $this->page($this->admin(), "/admin/?action=delete_user&id=$user")->body);
+            $response = $this->admin()->post('/admin/?action=destroy_user', ['id' => (string) $user, 'hash' => $this->hash(), 'destroy' => 'indubitably',
+                                                                           'contact_messages' => $choice]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame(($choice == 'keep') ? $ids : [], $this->saved("User $choice $this->token"));
+        }
+
+        $this->assertStringNotContainsString('Logged in as', $this->page($this->admin(), '/admin/?action=view_message&id='.$this->saved("User keep $this->token")[0])->body);
+        $this->remove($this->saved("User keep $this->token"));
+    }
+
+    public function testTheEmail(): void {
+        $mail = fn(string $path) => json_decode((string) @file_get_contents(self::MAILPIT.$path, false, stream_context_create(['http' => ['timeout' => 3]])), true);
+        if (!$mail('/info'))
+            $this->markTestSkipped('Needs Mailpit at '.self::MAILPIT.'.');
+
+        $this->set(['contact_limit' => '0', 'contact_email' => "owner-$this->token@example.test"]);
+        $this->assertSame(302, $this->send($this->guest(), $this->entered("Mailed $this->token\r\nBcc: no@example.test", "visitor-$this->token@example.test", "Zoë\r\nCc: no@example.test"))->status);
+        $this->remove($this->saved($this->token));
+
+        $found = $mail('/search?query='.urlencode('"Mailed '.$this->token.'"'))['messages'] ?? [];
+        $this->assertCount(1, $found);
+        $this->assertSame(["owner-$this->token@example.test"], array_column($found[0]['To'], 'Address'));
+        $this->assertSame(["visitor-$this->token@example.test"], array_column($found[0]['ReplyTo'], 'Address'));
+        $this->assertNotSame("visitor-$this->token@example.test", $found[0]['From']['Address']);
+        $this->assertSame([], array_merge($found[0]['Cc'] ?? [], $found[0]['Bcc'] ?? []));
+        $this->assertStringContainsString('Zoë Cc: no@example.test', $mail('/message/'.$found[0]['ID'])['Text']);
+    }
+}

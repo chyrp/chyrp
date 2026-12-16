@@ -1,0 +1,219 @@
+<?php
+
+namespace Chyrp\Tests\Unit;
+
+use Chyrp\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+
+/** The Contact module's forms, mails and stored messages. Each test runs in its own process with its own stand-ins (contact_stubs.php). */
+#[RunTestsInSeparateProcesses]
+#[RequiresPhpExtension('pdo_sqlite')]
+final class ContactFormTest extends UnitTestCase {
+    protected function setUp(): void {
+        $level = error_reporting(E_ALL & ~E_DEPRECATED);
+        self::load('class/Model.php');
+        require_once __DIR__.'/../src/contact_stubs.php';
+        self::load('class/SQL.php');
+        require_once self::ROOT.'/modules/contact/contact.php';
+        error_reporting($level);
+
+        \SQL::current()->connect();
+        \SQL::current()->query('CREATE TABLE permissions (id VARCHAR(100), name VARCHAR(100), group_id INTEGER)');
+        foreach ([[1, 'change_settings'], [2, 'view_site']] as [$group, $permission])
+            \SQL::current()->insert('permissions', ['id' => $permission, 'name' => $permission, 'group_id' => $group]);
+        \Contact::__install();
+        (new \Contact)->__init();
+
+        \Config::current()->name = 'Küste &amp; Meer';
+        \Config::current()->email = 'site@example.test';
+        \Config::current()->enable_recaptcha = false;
+        $this->filter('send_mail', fn() => 'contact_test_mail');
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.7';
+    }
+
+    private function filter(string $name, \Closure $filter): void {
+        \Trigger::current()->filters[$name] = $filter;
+    }
+
+    /** @return array{0: bool, 1: \ContactForm} */
+    private function read(array $entered, string $name = 'contact', array $post = []): array {
+        $form = \ContactForm::get($name);
+        $entered += ['name' => 'Ada', 'email' => 'ada@example.test', 'message' => 'Hello'];
+        return [$form->read($post + ['contact' => $entered, 'time' => $form->stamp(time() - 10), 'homepage' => '', 'hash' => 'key']), $form];
+    }
+
+    private static function rows(): array {
+        return \SQL::current()->select('contact_messages', '*', null, 'id ASC')->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public static function addresses(): array {
+        return [['ada@example.test', true], ['ada+tag@example.test', true], ['', false], ['ada', false], ["ada@example.test\n", false],
+                ["ada@example.test\r\nBcc: x@example.test", false], ['"a b"@example.test', false], ['"a,x@example.test,"@example.test', false],
+                ['Ada <ada@example.test>', false], ['a@example.test, b@example.test', false], [['ada@example.test'], false]];
+    }
+
+    #[DataProvider('addresses')]
+    public function testAddress(mixed $address, bool $valid): void {
+        $this->assertSame($valid, \ContactForm::address($address));
+    }
+
+    public function testText(): void {
+        $this->assertSame('a b c', \ContactForm::text(" a\r\nb\t\0c "));
+        $this->assertSame("a\nb\n\tc", \ContactForm::text("a\r\nb\r\tc\x08", true));
+        $this->assertTrue(mb_check_encoding(\ContactForm::text("a\xFFb"), 'UTF-8'));
+        $this->assertSame('', \ContactForm::text(['a']));
+        $this->assertSame('gpj.exe', \ContactForm::text("\u{202E}gpj.exe"));
+    }
+
+    public function testOnlyThisSitesPagesAreNoted(): void {
+        $this->assertSame('https://example.test/blog/?a=1', \ContactForm::local('https://example.test/blog/?a=1#top'));
+        $this->assertSame('https://example.test/chyrp/x', \ContactForm::local('https://example.test/chyrp/x'));
+        $this->assertSame('https://example.test/blog/?action=x&b=2', \ContactForm::local('https://example.test/blog/?action=x&token=abc&b=2&hash=def'));
+        $this->assertSame('https://example.test/blog/', \ContactForm::local('https://example.test/blog/?token=abc'));
+        foreach (['https://example.test/blogger', 'https://example.org/blog/', 'javascript:alert(1)', '/blog/', '', ['x'],
+                  'https://example.test/blog/'.str_repeat('a', 2000)] as $address)
+            $this->assertSame('', \ContactForm::local($address));
+    }
+
+    public function testTheSignedTime(): void {
+        $form = \ContactForm::get('contact');
+        $this->assertSame(60, $form->age($form->stamp(time() - 60)));
+        foreach ([$form->stamp(time() + 60), $form->stamp(time() - 86500), time().'-', time().'-0', '', null, ['x']] as $stamp)
+            $this->assertNull($form->age($stamp));
+
+        $this->filter('contact_forms', fn($forms) => $forms + ['quote' => ['title' => 'Quote']]);
+        $this->assertNull(\ContactForm::get('quote')->age($form->stamp(time() - 60)), "One form's time was accepted for another form.");
+        $this->assertStringNotContainsString('key', \ContactForm::$key);
+    }
+
+    public function testAMessageIsSavedAndMailed(): void {
+        [$good, $form] = $this->read(['name' => "Zoë\r\nBcc: x@example.test", 'message' => ":name\r\n<b>&amp;</b>"], 'contact', ['page' => 'https://example.test/blog/a']);
+        $this->assertTrue($good);
+        $form->send();
+
+        $row = self::rows()[0];
+        $this->assertSame(['contact', 'Zoë Bcc: x@example.test', 'ada@example.test', ":name\n<b>&amp;</b>", '[]', 'https://example.test/blog/a', 1, 0],
+                          [$row['form'], $row['name'], $row['email'], $row['message'], $row['fields'], $row['page'], (int) $row['emailed'], (int) $row['seen']]);
+        $this->assertStringNotContainsString('192.0.2.7', implode(' ', $row));
+
+        $mail = \ContactMails::$mails[0];
+        $this->assertSame('site@example.test', $mail['to']);
+        $this->assertSame('New message on Küste & Meer', mb_decode_mimeheader($mail['subject']));
+        $this->assertSame(['From: site@example.test', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8',
+                           'Content-Transfer-Encoding: quoted-printable', 'Reply-To: ada@example.test'], explode("\r\n", $mail['headers']));
+        $this->assertStringContainsString("\r\n\r\n:name\r\n<b>&amp;</b>\r\n", $mail['body']);
+        $this->assertSame(['add_contact_message', 'contact_sent'], array_column(\Trigger::current()->calls, 0));
+    }
+
+    public function testAFailedMailIsNoted(): void {
+        foreach ([false, new \RuntimeException('No mail server')] as $answer) {
+            \ContactMails::$answer = $answer;
+            $log = ini_set('error_log', '/dev/null');
+            $this->read([])[1]->send();
+            ini_set('error_log', (string) $log);
+        }
+        $this->assertSame([0, 0], array_map('intval', array_column(self::rows(), 'emailed')));
+        $this->assertCount(2, array_keys(array_column(\Trigger::current()->calls, 0), 'contact_sent'));
+    }
+
+    public function testOtherModulesAddFormsFieldsAndRecipients(): void {
+        $this->filter('contact_forms', fn($forms) => $forms + ['quote' => ['title' => 'Ask for a quote'], 'Not valid' => ['title' => 'x']]);
+        $this->filter('contact_fields', fn($fields, $form) => $form == 'quote' ? $fields + [
+            'topic' => ['label' => 'Topic', 'type' => 'select', 'options' => ['sales' => 'Sales', 'help' => 'Help'], 'required' => true],
+            'company' => ['label' => 'Company', 'max' => 5],
+            'terms' => ['label' => 'Call me', 'type' => 'checkbox'],
+            'Bad name' => ['label' => 'x'],
+        ] : $fields);
+        $choices = null;
+        $this->filter('contact_recipients', function($addresses, $form, $given) use (&$choices) {
+            $choices = $given;
+            return ($given['topic'] ?? '') == 'sales' ? ['sales@example.test', "x@example.test\nBcc: y@example.test", 'sales@example.test', 7] : $addresses;
+        });
+        $this->filter('contact_mail', fn($mail, $message) => ['subject' => "Quote\r\nBcc: z@example.test", 'headers' => 'X: y', 'to' => 'x@example.test'] + $mail);
+
+        $this->assertNull(\ContactForm::get('Not valid'));
+        $this->assertSame(['name', 'email', 'message'], array_keys(\ContactForm::get('contact')->fields));
+        $this->assertSame(['name', 'email', 'message', 'topic', 'company', 'terms'], array_keys(\ContactForm::get('quote')->fields));
+
+        foreach ([[], ['topic' => 'other'], ['topic' => ['sales']], ['topic' => 'sales', 'company' => 'abcdef']] as $entered)
+            $this->assertFalse($this->read($entered, 'quote')[0]);
+
+        [$good, $form] = $this->read(['topic' => 'sales', 'company' => 'Ünï', 'terms' => 'anything'], 'quote');
+        $this->assertTrue($good);
+        $message = $form->send();
+        $this->assertSame(['topic' => 'sales', 'terms' => '1'], $choices, 'Typed values were passed on for choosing recipients.');
+        $this->assertSame([['label' => 'Topic', 'value' => 'sales', 'text' => 'Sales'], ['label' => 'Company', 'value' => 'Ünï', 'text' => 'Ünï'],
+                           ['label' => 'Call me', 'value' => '1', 'text' => 'Yes']], $message->answers());
+
+        $this->assertSame(['sales@example.test'], array_column(\ContactMails::$mails, 'to'));
+        $this->assertSame('Quote Bcc: z@example.test', \ContactMails::$mails[0]['subject']);
+        $this->assertStringNotContainsString('X: y', \ContactMails::$mails[0]['headers']);
+        $this->assertStringContainsString("Topic: Sales\r\n", \ContactMails::$mails[0]['body']);
+    }
+
+    public function testOtherModulesAddErrors(): void {
+        $this->filter('contact_errors', fn($errors, $values, $form) => $values['message'] == 'spam' ? ['message' => 'No.'] + $errors : $errors);
+        $this->assertTrue($this->read([])[0]);
+        [$good, $form] = $this->read(['message' => 'spam']);
+        $this->assertFalse($good);
+        $this->assertSame(['message' => 'No.'], $form->errors);
+    }
+
+    public function testTheLimitCountsOneVisitor(): void {
+        for ($number = 1; $number <= 5; $number++)
+            $this->read([])[1]->send();
+        $this->assertTrue(\ContactForm::limited());
+        $_SERVER['REMOTE_ADDR'] = '::ffff:192.0.2.7';
+        $this->assertTrue(\ContactForm::limited(), 'The same IPv4 address, written as IPv6, has its own limit.');
+
+        $_SERVER['REMOTE_ADDR'] = '::ffff:192.0.2.8';
+        $this->assertFalse(\ContactForm::limited(), 'Another visitor was stopped.');
+
+        $_SERVER['REMOTE_ADDR'] = '2001:db8:1:2::1';
+        $sender = \ContactForm::senders();
+        $_SERVER['REMOTE_ADDR'] = '2001:db8:1:2:ffff::9';
+        $this->assertSame($sender, \ContactForm::senders(), 'Addresses of the same network count separately.');
+
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.7';
+        \SQL::current()->update('contact_messages', ['id' => 1], ['created_at' => date('Y-m-d H:i:s', time() - 3700)]);
+        $this->assertFalse(\ContactForm::limited(), 'Messages from more than an hour ago count.');
+    }
+
+    public function testOldMessagesAreDeleted(): void {
+        $add = fn(int $days) => \ContactMessage::add(['message' => "$days days", 'sender' => 'x', 'created_at' => date('Y-m-d H:i:s', time() - $days * 86400 - 60)]);
+        foreach ([0, 1, 179, 180, 400] as $days)
+            $add($days);
+
+        \Config::current()->contact_keep_days = 0;
+        \ContactMessage::expire();
+        $this->assertSame(['0 days', '1 days', '179 days', '180 days', '400 days'], array_column(self::rows(), 'message'));
+        $this->assertSame(['x', '', '', '', ''], array_column(self::rows(), 'sender'));
+
+        \Config::current()->contact_keep_days = 180;
+        \ContactMessage::expire();
+        $this->assertSame(['0 days', '1 days', '179 days'], array_column(self::rows(), 'message'));
+        $this->assertCount(2, array_keys(array_column(\Trigger::current()->calls, 0), 'delete_contact_message'));
+    }
+
+    public function testTheExcerpt(): void {
+        $message = new \ContactMessage(0);
+        foreach (["a\n b" => 'a b', str_repeat('漢', 80) => str_repeat('漢', 80), str_repeat('漢', 81) => str_repeat('漢', 77).'...'] as $text => $excerpt) {
+            $message->message = $text;
+            $this->assertSame($excerpt, $message->excerpt());
+        }
+    }
+
+    public function testUninstalling(): void {
+        $permissions = fn() => \SQL::current()->select('permissions', 'group_id', ['id' => 'manage_messages'], 'group_id ASC')->fetchAll(\PDO::FETCH_COLUMN);
+        $this->assertSame([0, 1], array_map('intval', $permissions()), "The permission isn't given to the groups that can change settings.");
+        \Contact::__uninstall(false);
+        $this->assertSame([], self::rows());
+        $this->assertSame([], $permissions());
+        $this->assertFalse(isset(\Config::current()->contact_limit));
+        \Contact::__install();
+        \Contact::__uninstall(true);
+        $this->assertSame(0, (int) \SQL::current()->query("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'contact%'")->fetchColumn());
+    }
+}
