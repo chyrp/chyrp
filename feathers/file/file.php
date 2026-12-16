@@ -65,7 +65,7 @@
         public function add_option($options, $post = null) {
             if (isset($post) and $post->feather != "file") return;
             elseif (Route::current()->action == "write_post")
-                if (!isset($_GET['feather']) and Config::current()->enabled_feathers[0] != "file" or
+                if (!isset($_GET['feather']) and reset(Config::current()->enabled_feathers) != 'file' or
                     isset($_GET['feather']) and $_GET['feather'] != "file") return;
 
             $options[] = array("attr" => "option[source]",

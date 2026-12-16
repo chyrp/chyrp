@@ -2199,7 +2199,7 @@
                 call_user_func(array($class_name, "__uninstall"), false);
 
             $config->set(($type == "module" ? "enabled_modules" : "enabled_feathers"),
-                         array_diff($config->$enabled_array, array($_GET[$type])));
+                         array_values(array_diff($config->$enabled_array, array($_GET[$type]))));
 
             $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
             if ($type == "module")
