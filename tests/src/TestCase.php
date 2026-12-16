@@ -18,6 +18,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     /** @var string[] Names of the files in uploads/ to delete after the test. */
     private array $uploads = [];
 
+    /** Whether XML-RPC support was on before the test changed it. */
+    private ?bool $xmlrpc_before = null;
+
     protected static function baseUrl(): string {
         return rtrim((string) getenv('CHYRP_TEST_URL'), '/');
     }
@@ -92,6 +95,38 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
+    /** Turns XML-RPC support on or off in the content settings; it's set back after the test. */
+    protected function setXmlRpc(bool $on): void {
+        $form = new \DOMDocument();
+        @$form->loadHTML('<?xml encoding="utf-8">'.$this->page($this->admin(), '/admin/?action=content_settings')->body);
+        $xpath = new \DOMXPath($form);
+
+        $fields = [];
+        foreach ($xpath->query('//form[@id="content_settings"]//input[@type="checkbox"][@checked]') as $input)
+            $fields[$input->getAttribute('name')] = 'on';
+        foreach ($xpath->query('//form[@id="content_settings"]//input[not(@type="checkbox")]') as $input)
+            $fields[$input->getAttribute('name')] = $input->getAttribute('value');
+        foreach ($xpath->query('//form[@id="content_settings"]//select') as $select)
+            $fields[$select->getAttribute('name')] = $xpath->evaluate('string(.//option[@selected]/@value)', $select);
+
+        $before = isset($fields['enable_xmlrpc']);
+        if ($before === $on)
+            return;
+
+        unset($fields['enable_xmlrpc']);
+        $response = $this->admin()->post('/admin/?action=content_settings', $fields + ($on ? ['enable_xmlrpc' => 'on'] : []));
+        $this->assertSame(302, $response->status, "XML-RPC support couldn't be turned ".($on ? 'on.' : 'off.'));
+        $this->xmlrpc_before ??= $before;
+    }
+
+    #[After]
+    protected function restoreXmlRpc(): void {
+        if ($this->xmlrpc_before !== null)
+            $this->setXmlRpc($this->xmlrpc_before);
+
+        $this->xmlrpc_before = null;
+    }
+
     /** Uploads a file with XML-RPC's metaWeblog.newMediaObject and returns the parsed response (faults included). */
     protected function uploadMediaOverXmlRpc(string $name, string $bits): \SimpleXMLElement {
         $login = getenv('CHYRP_TEST_LOGIN');
@@ -99,6 +134,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         if (!$login or $password === false)
             $this->markTestSkipped('Set CHYRP_TEST_LOGIN and CHYRP_TEST_PASSWORD to run admin tests.');
 
+        $this->setXmlRpc(true);
         $xml = '<?xml version="1.0"?><methodCall><methodName>metaWeblog.newMediaObject</methodName><params>'.
                '<param><value><string>1</string></value></param>'.
                '<param><value><string>'.htmlspecialchars($login).'</string></value></param>'.

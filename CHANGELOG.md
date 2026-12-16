@@ -11,6 +11,11 @@
   Cacher's cache, so services that add scripts to web pages leave them
   alone. A feed without comments no longer dates from 1970
   ([#576](https://github.com/chyrp/chyrp/issues/576)).
+- New installs leave XML-RPC support off. If you write with an external
+  blog editor such as MarsEdit, turn on "Enable XML-RPC Support" in the
+  content settings. Existing sites keep their setting, and pingbacks from
+  other sites don't depend on it
+  ([#578](https://github.com/chyrp/chyrp/issues/578)).
 
 ## 2.11.3 — 2026-12-16
 
