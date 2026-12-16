@@ -26,6 +26,13 @@
   in `C:\notes` or `\frac{1}{2}`. Before, one was removed each time you saved.
   Passwords with a backslash keep working, also those set before this version
   (#558).
+- Every text can be used in a setting. One that ended in `}`, such as a
+  description of `frac{1}{2}`, stopped the whole site, and texts such as
+  `"quoted"`, `[text]` or `true` came back changed (#606).
+- Saving a setting keeps what another request saved at the same time, and
+  nobody can read a half-written settings file (#607).
+- An empty or damaged `includes/config.yaml.php` gives a message that says so.
+- `upgrade.php` works for sites with `?>` in a setting.
 - The Theme Editor saves files exactly as they are. Before, saving removed
   backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
   stylesheet, and changed all line endings to the Windows kind.
