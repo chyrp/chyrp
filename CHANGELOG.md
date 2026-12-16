@@ -7,6 +7,8 @@
 - Submitting a post, or opening Write, for a feather that isn't enabled
   shows an error page instead of a fatal error
   ([#544](https://github.com/chyrp/chyrp/issues/544)).
+- Write shows the first feather's own options after another feather was
+  disabled ([#542](https://github.com/chyrp/chyrp/issues/542)).
 
 ## 2.11.2 — 2026-12-16
 
