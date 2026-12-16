@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- After changing the theme, pages no longer mix templates of the old and the new
+  theme for a moment, or until PHP is restarted on servers where opcache never
+  checks files for changes
+  ([#643](https://github.com/chyrp/chyrp/issues/643)).
 - Sites that were first installed with a version before 2.5 get the permission
   "View Scheduled Posts" when they're upgraded. Without it, not even
   administrators saw scheduled posts. Administrators also get "View Pages", which
