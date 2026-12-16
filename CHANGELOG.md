@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Thumbnails are stored in one step, so nobody gets a picture that's still being
+  written ([#630](https://github.com/chyrp/chyrp/issues/630)).
+
 ## 2.14.0 — 2026-12-16
 
 ### Features
