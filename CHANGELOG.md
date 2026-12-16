@@ -23,6 +23,7 @@
 - `Trigger::remove()` removes actions, so extensions can use it
   ([#548](https://github.com/chyrp/chyrp/issues/548)).
 * Export writes posts, pages and comments so that importing them gives back exactly the same texts. Entities such as `&nbsp;` made the file impossible to import, and escaped text such as `&lt;i&gt;` came back as a tag. (#554)
+* Export writes posts, pages and comments so that importing them gives back exactly the same texts. Entities such as `&nbsp;` made the file impossible to import, and escaped text such as `&lt;i&gt;` came back as a tag. (#554)
 
 ## 2.11.2 — 2026-12-16
 
