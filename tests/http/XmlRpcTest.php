@@ -256,6 +256,20 @@ final class XmlRpcTest extends TestCase {
         $this->assertStringNotContainsString('<fault>', $this->request('metaWeblog.getRecentPosts', $recent));
     }
 
+    public function testTheLinkForEditorsFollowsTheSetting(): void {
+        foreach ([true, false] as $on) {
+            $this->setXmlRpc($on);
+            $home = $this->page($this->guest(), '/')->body;
+            $this->assertSame($on, str_contains($home, 'rel="EditURI"'), 'The link for editors is wrong with XML-RPC '.($on ? 'on.' : 'off.'));
+            $this->assertStringContainsString('rel="pingback"', $home);
+
+            $response = $this->page($this->guest(), '/includes/rsd.php', $on ? 200 : 404);
+            $this->assertSame($on, str_contains($response->body, '/includes/xmlrpc.php'));
+            if ($on)
+                $this->assertNotFalse(@simplexml_load_string(trim($response->body)), 'The answer is not well-formed XML.');
+        }
+    }
+
     public function testErrorsDoNotShowDetails(): void {
         $answer = $this->request('pingback.ping', []);
         $this->assertStringContainsString('<fault>', $answer);
