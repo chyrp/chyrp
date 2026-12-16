@@ -545,14 +545,22 @@
         #
         public static function error_handler($errno, $errstr, $errfile, $errline) {
             if (!(error_reporting() & $errno)) return; # Suppressed or not reported.
-            throw new Exception(sprintf("%s in %s on line %s", $errstr, $errfile, $errline));
+            throw new ErrorException($errstr, 0, $errno, $errfile, $errline);
         }
 
         #
         # Function: exception_handler
+        # Answers with the message of an exception thrown in this file; any other is logged and answered without details.
         #
         public static function exception_handler($exception) {
-            $ixr_error = new IXR_Error(500, $exception->getMessage());
+            if (get_class($exception) == 'Exception' and $exception->getFile() == __FILE__)
+                $message = $exception->getMessage();
+            else {
+                error_log('XML-RPC: '.strtok($exception->getMessage(), "\n").' ('.$exception->getFile().':'.$exception->getLine().')');
+                $message = __('The request failed because of an error on the server.');
+            }
+
+            $ixr_error = new IXR_Error(500, $message);
             echo $ixr_error->getXml();
         }
 

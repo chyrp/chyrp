@@ -240,4 +240,13 @@ final class XmlRpcTest extends TestCase {
             $this->deleteGroup($group);
         }
     }
+
+    public function testErrorsDoNotShowDetails(): void {
+        $answer = $this->request('pingback.ping', []);
+        $this->assertStringContainsString('<fault>', $answer);
+        $this->assertStringNotContainsString('.php', $answer, 'The answer shows a file of the site.');
+        $this->assertStringNotContainsString('array key', $answer, 'The answer shows a PHP warning.');
+
+        $this->assertStringContainsString('Login incorrect.', $this->request('metaWeblog.getRecentPosts', ['1', 'chyrp-test-nobody', 'wrong', '1']));
+    }
 }
