@@ -454,7 +454,11 @@
             if (!$page->public and !$visitor->group->can("view_page"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to view this page."));
 
-            $this->display(array("pages/page", "pages/".$page->url), array("page" => $page), $page->title);
+            $templates = array('pages/page');
+            if (preg_match('/^[^\/\\\\\0]+$/', $page->url))
+                $templates[] = 'pages/'.$page->url;
+
+            $this->display($templates, array('page' => $page), $page->title);
         }
 
         /**
