@@ -72,4 +72,50 @@ final class CategorizeTest extends TestCase {
                 $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
         }
     }
+
+    public function testNamesAreShownAsText(): void {
+        $token = bin2hex(random_bytes(4));
+        $this->assertSame(302, $this->add("Tom & <b data-marker=\"$token\">x</b>", "chyrp-test-$token")->status);
+        preg_match('~edit_category&amp;id=(\d+)(?!.*edit_category&amp;id=)~s', $this->page($this->admin(), '/admin/?action=manage_category')->body, $category);
+        $title = self::marker('category name');
+        $id = $this->createPost($title, 'A post in a category.', 'public', ['option[category_id]' => $category[1]]);
+        try {
+            foreach (['/admin/?action=manage_category', '/admin/?action=manage_posts&query='.self::token($title), '/?action=view&url=chyrp-test-category-name-'.self::token($title)] as $path) {
+                $body = $this->page($this->admin(), $path)->body;
+                $this->assertStringContainsString('Tom &amp; &lt;b data-marker', $body, $path);
+                $this->assertStringNotContainsString('<b data-marker', $body, $path);
+            }
+        } finally {
+            $this->deletePost($id);
+            $this->admin()->get("/admin/?action=delete_category&id=$category[1]&hash=".$this->hash());
+        }
+    }
+
+    public function testImportedCategoriesGetAPlainAddress(): void {
+        foreach (['plain-%d0%bf-' => '~^plain-%d0%bf-TOKEN$~', 'x" data-marker="1" ' => '~^x-data-marker[a-z0-9-]*TOKEN$~'] as $address => $saved) {
+            $token = bin2hex(random_bytes(4));
+            $title = self::marker('category import');
+            $this->assertSame(302, $this->admin()->post('/admin/?action=import_wordpress', [
+                'hash' => $this->hash(), 'media_url' => '',
+                'xml_file' => new \CURLStringFile('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" '.
+                    'xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" '.
+                    'xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Test</title><generator>https://wordpress.org/?v=6.7</generator>'.
+                    "<item><title>$title</title><category domain=\"category\" nicename=\"".htmlspecialchars($address.$token)."\"><![CDATA[Imported $token]]></category>".
+                    '<content:encoded><![CDATA[Body]]></content:encoded><wp:post_date>2019-05-06 07:08:09</wp:post_date><wp:post_name>chyrp-test-'.self::token($title).
+                    '</wp:post_name><wp:status>publish</wp:status><wp:post_type>post</wp:post_type></item></channel></rss>', 'wordpress.xml', 'text/xml'),
+            ])->status);
+
+            $post = $this->findId('post', $title);
+            $ids = $this->ids($token);
+            try {
+                $this->assertCount(1, $ids);
+                $this->assertMatchesRegularExpression(str_replace('TOKEN', $token, $saved),
+                                                      (string) $this->page($this->admin(), "/admin/?action=edit_category&id=$ids[0]")->inputValue('clean'));
+            } finally {
+                $this->deletePost($post);
+                foreach ($ids as $category)
+                    $this->admin()->get("/admin/?action=delete_category&id=$category&hash=".$this->hash());
+            }
+        }
+    }
 }

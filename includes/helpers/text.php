@@ -147,10 +147,10 @@
         # Read More's markers
         $value = str_ireplace(array('&lt;!--', 'e51b2b9a58824dd068d8777ec6e97e4d'), array('&lt;&#33;--', ' '), $value);
 
-        # Markdown's links and attributes
+        # Markdown's links and attributes, and Textile's styles
         if (preg_match('/\]\s*[\[(:]/', $value))
             $value = str_replace('[', '&#91;', $value);
-        if (preg_match('/\{[^{}]*=/', $value))
+        if (preg_match('/\{[^{}]*[=:&]/', $value))
             $value = str_replace('{', '&#123;', $value);
 
         return $value;

@@ -1,14 +1,14 @@
-# Chyrp v2.11 Translation File.
+# Chyrp v2.12 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.11 package.
+# This file is distributed under the same license as the Chyrp v2.12 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.11\n"
+"Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 02:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -66,85 +66,90 @@ msgstr ""
 msgid "You do not have sufficient privileges to edit this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:405
+#: modules/aggregator/aggregator.php:374
+#: modules/aggregator/aggregator.php:421
+msgid "Aggregate not found."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:408
 msgid "Aggregate updated."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:410
-#: modules/aggregator/aggregator.php:427
+#: modules/aggregator/aggregator.php:413
+#: modules/aggregator/aggregator.php:435
 msgid "An ID is required to delete an aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:413
-#: modules/aggregator/aggregator.php:436
+#: modules/aggregator/aggregator.php:416
+#: modules/aggregator/aggregator.php:444
 msgid "You do not have sufficient privileges to delete this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:441
+#: modules/aggregator/aggregator.php:449
 msgid "Aggregate and its posts deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:443
+#: modules/aggregator/aggregator.php:451
 msgid "Aggregate deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:461
+#: modules/aggregator/aggregator.php:469
 msgid "Post Values"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:463
+#: modules/aggregator/aggregator.php:471
 msgid "Use <a href=\"http://yaml.org/\">YAML</a> to specify what post attribute holds what value of the feed entry."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:465
+#: modules/aggregator/aggregator.php:473
 msgid "Only text, lists, quotes, code, tables, links and images are kept from the HTML in a value."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:467
+#: modules/aggregator/aggregator.php:475
 msgid "XPath"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:469
+#: modules/aggregator/aggregator.php:477
 msgid "You can use XPath to navigate the feed and find the correct attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:471
+#: modules/aggregator/aggregator.php:479
 msgid "Attributes"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:473
+#: modules/aggregator/aggregator.php:481
 msgid "To get the attribute of an element, use XPath to find it and the <code>.attr[]</code> syntax to grab an attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:475
+#: modules/aggregator/aggregator.php:483
 msgid "Functions"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:477
+#: modules/aggregator/aggregator.php:485
 msgid "To call a function and use its return value for the post's value, use <code>call:</code>. Separate arguments with <code> || </code>."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:478
+#: modules/aggregator/aggregator.php:486
 msgid "These functions can be used:"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:479
+#: modules/aggregator/aggregator.php:487
 msgid "The Aggregator module provides a couple helper functions:"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:480
+#: modules/aggregator/aggregator.php:488
 msgid "To upload an image from the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:481
+#: modules/aggregator/aggregator.php:489
 msgid "To get the URL of an image in the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:483
+#: modules/aggregator/aggregator.php:491
 msgid "Example"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:484
+#: modules/aggregator/aggregator.php:492
 msgid "From the Photo feather:"
 msgstr ""
 

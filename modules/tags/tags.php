@@ -163,11 +163,23 @@
 
             $sql = SQL::current();
 
+            $visitor = Visitor::current();
+            $visible = Post::statuses($visitor->group->can('view_draft') ? array('draft') : array());
+            if ($visitor->group->can('view_own_draft'))
+                $visible.= " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')';
+
             $tags = array();
             $names = array();
-            foreach($sql->select("post_attributes",
-                                 "*",
-                                 array("name" => "tags"))->fetchAll() as $tag) {
+            foreach($sql->select('posts',
+                                 'post_attributes.value',
+                                 array('post_attributes.name' => 'tags', $visible),
+                                 null,
+                                 array(),
+                                 null,
+                                 null,
+                                 null,
+                                 array(array('table' => 'post_attributes',
+                                             'where' => 'post_id = posts.id')))->fetchAll() as $tag) {
                 $post_tags = self::load_tags($tag['value']);
 
                 $tags = array_merge($tags, $post_tags);
@@ -201,7 +213,6 @@
             fallback($_GET['query'], "");
             list($where, $params) = keywords($_GET['query'], 'post_attributes.value LIKE :query OR url LIKE :query', 'posts');
 
-            $visitor = Visitor::current();
             if (!$visitor->group->can("view_draft", "edit_draft", "edit_post", "delete_draft", "delete_post"))
                 $where["user_id"] = $visitor->id;
 

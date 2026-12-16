@@ -41,7 +41,7 @@
                                 <input type="checkbox" name="comment[$comment.id]" value="" id="comment_checkbox_$comment.id" />
                             </td>
                             <td class="main"><a href="$comment.post.url#comment_$comment.id">${ comment.post.title | truncate }</a></td>
-                            <td>${ comment.user.full_name | fallback(comment.user.login) | fallback(comment.author) }</td>
+                            <td>${ comment.user.full_name | fallback(comment.user.login) | fallback(comment.author) }{% if comment.type == "trackback" %} <span class="sub">(${ "Trackback" | translate("comments") })</span>{% elseif comment.type == "pingback" %} <span class="sub">(${ "Pingback" | translate("comments") })</span>{% endif %}</td>
                             <td>${ comment.created_at | strftime }</td>
                             ${ trigger.call("manage_comments_column", comment) }
                             {% if comment.editable and comment.deletable %}

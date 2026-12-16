@@ -100,6 +100,7 @@ final class EmailLoginTest extends TestCase {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
         $this->createUser($login, 'Admin', true, $password);
+        $this->setXmlRpc(true);
 
         $xml = '<?xml version="1.0"?><methodCall><methodName>blogger.getUserInfo</methodName><params>'.
                '<param><value><string></string></value></param>'.

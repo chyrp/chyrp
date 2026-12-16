@@ -33,4 +33,12 @@ final class AdminPagesTest extends TestCase {
         $this->assertSame(200, $bundle->status);
         $this->assertStringContainsString('ChyrpEditor', $bundle->body);
     }
+
+    public function testUnknownPagesDoNotShowTheServersFolders(): void {
+        foreach ([$this->guest(), $this->admin()] as $client) {
+            $body = $client->get('/admin/?action=chyrp_test_missing')->body;
+            $this->assertStringContainsString('admin/themes/default/pages/chyrp_test_missing.twig', $body);
+            $this->assertStringNotContainsString('/admin/themes/default/pages/chyrp_test_missing.twig', $body);
+        }
+    }
 }

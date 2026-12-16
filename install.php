@@ -150,7 +150,7 @@
             $config->set("uploads_path", "/uploads/");
             $config->set("enable_trackbacking", true);
             $config->set("send_pingbacks", false);
-            $config->set("enable_xmlrpc", true);
+            $config->set('enable_xmlrpc', false);
             $config->set("enable_ajax", true);
             $config->set("enable_wysiwyg", true);
             $config->set("enable_emoji", true);

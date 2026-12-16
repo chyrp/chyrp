@@ -136,4 +136,35 @@ final class TagNamesTest extends TestCase {
         $this->assertSame("two lines $token", $this->storedTags($id));
         $this->deletePost($id);
     }
+
+    public function testManageTagsLeavesOutPostsTheUserCannotSee(): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $group = $this->createGroup("Chyrp test writers $token", ['view_site', 'add_draft', 'view_own_draft', 'edit_own_draft', 'edit_own_post']);
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        $ids = [];
+        foreach (['public', 'private', 'draft'] as $status)
+            $ids[$status] = $this->createPost(self::marker("tags $status"), 'A tagged post.', $status, ['tags' => "$status$token"]);
+        try {
+            $writer = $this->login("chyrp-test-$token", $password);
+            $hash = $this->hash($writer);
+            $title = self::marker('tags own');
+            $now = date('Y-m-d H:i:s');
+            $this->assertSame(302, $writer->post('/admin/?action=add_post', [
+                'feather' => 'text', 'hash' => $hash, 'title' => $title, 'body' => 'Own.', 'draft' => 'true', 'status' => 'draft',
+                'slug' => '', 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '', 'tags' => "own$token",
+            ])->status);
+            $ids['own'] = $this->findId('post', $title);
+
+            foreach (['writer' => [$writer, ['public', 'own']], 'admin' => [$this->admin(), ['public', 'private', 'draft', 'own']]] as $who => [$client, $seen]) {
+                $body = $this->page($client, '/admin/?action=manage_tags')->body;
+                foreach (array_keys($ids) as $name)
+                    $this->assertSame(in_array($name, $seen), str_contains($body, $name.$token), "The $who and the tag of the $name post.");
+            }
+        } finally {
+            array_map($this->deletePost(...), $ids);
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
 }

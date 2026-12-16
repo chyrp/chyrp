@@ -16,11 +16,12 @@
         <h2>${ theme.name~": <strong>"~(editor.file_name | escape(true, false, true))~"</strong>" | translate("theme_editor") }</h2>
         {% if editor.not_utf8 %}
         <p>${ "This file can't be edited here, because it isn't saved as UTF-8." | translate("theme_editor") }</p>
+        {% elseif not editor.editable %}
+        <p>${ "This file can't be edited here." | translate("theme_editor") }</p>
         {% else %}
         <textarea cols="100" rows="20" name="newcontent" id="newcontent" tabindex="1">
 ${ editor.file_content | escape(false, false, true) }</textarea>
-        <input type="hidden" name="file" value="${ editor.file_path | escape(true, false, true) }" />
-        <input type="hidden" name="cur_file" value="${ editor.file_name | fallback("info.yaml") | escape(true, false, true) }" />
+        <input type="hidden" name="cur_file" value="${ editor.file_name | escape(true, false, true) }" />
         <input type="hidden" name="theme" value="$theme.name" />
         <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
         <div class="clear"></div>

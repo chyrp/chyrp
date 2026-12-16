@@ -88,15 +88,14 @@
             if(DEBUG)
                 error_log("Memcache: From cache, modified at " . $hash['timestamp'] . " - " . $this->user_url_key);
 
-            $cache = array('contents' => $hash['value'], 'headers' => array());
-            return $cache;
+            return array('contents' => $hash['value'], 'headers' => Cacher::headers($hash['value']));
         }
 
         public function set($value){
             $hash = array( 'timestamp' => time(), 'value' => $value );
             $result = $this->memcache->set($this->user_url_key, $hash, false, Config::current()->cache_expire);
             if(!$result){
-              exit("Memcache: set failed for " . $this->user_url_key);
+              error_log('Memcache: set failed for ' . $this->user_url_key);
             }
         }
 

@@ -14,9 +14,9 @@
                     <p>
                         <label for="group">${ "Group" | translate }</label>
                         <select name="group" id="group">
-                            <option value="$default_group.id">$default_group.name</option>
+                            <option value="$default_group.id">${ default_group.name | escape }</option>
                             {% for group in groups %}
-                            <option value="$group.id">$group.name</option>
+                            <option value="$group.id">${ group.name | escape }</option>
                             {% endfor %}
                         </select>
                     </p>

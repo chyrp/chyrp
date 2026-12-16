@@ -1,5 +1,88 @@
 # Changelog
 
+## 2.12.0 — 2026-12-16
+
+**Run `upgrade.php` after updating.** It adds a column to the comments and the
+two new settings described below. Until you run it, your site doesn't accept
+trackbacks or pingbacks.
+
+### Security
+
+- Trackbacks and pingbacks wait for your approval in Manage Comments, where
+  they're marked as "Trackback" or "Pingback". Before, anyone could put text
+  and a link on your posts this way, also where guests may not comment. Now
+  they're refused there. Those already published stay published. To show them
+  straight away again, turn off "Hold trackbacks and pingbacks for approval"
+  in the comment settings. Edit Comment has one "Approved" status for all of
+  them, and exports say which type each comment is
+  ([GHSA-6q98-wm5p-6mc6](https://github.com/chyrp/chyrp/security/advisories/GHSA-6q98-wm5p-6mc6)).
+- EmailBlog saves posts sent by email as drafts, and keeps only harmless
+  HTML. Before, anyone who knew the address and the subject could publish a
+  post with scripts in it. To publish them straight away again, turn off
+  "Save posts sent by email as drafts" in EmailBlog's settings. These posts
+  now belong to the site's first user instead of whoever visited the site
+  when the email was fetched, and their addresses no longer contain spaces.
+  The settings no longer show the saved password
+  ([GHSA-qjh8-rgpv-4f38](https://github.com/chyrp/chyrp/security/advisories/GHSA-qjh8-rgpv-4f38)).
+- Importing from WordPress, Movable Type and Textpattern no longer publishes
+  what wasn't public. If you imported a site before, check it once:
+  1. Open Manage → Posts and look for posts you had in the trash, as drafts,
+     scheduled or with a password. Set them to draft or private, or delete
+     them.
+  2. Open Manage → Pages and look for pages that weren't public on the old
+     site. Pages have no setting to hide them, so delete them, after copying
+     what you want to keep into a draft.
+  3. If you imported from Movable Type with Chyrp 2.7.6 or later, open Manage
+     → Users and check the group of the imported authors. Those who could
+     create blogs in Movable Type got the same group as the person who ran
+     the import, usually Admin. Now they get the default group
+  ([GHSA-p674-969p-g28c](https://github.com/chyrp/chyrp/security/advisories/GHSA-p674-969p-g28c)).
+- The Theme Editor only opens and saves text files of the current theme.
+  Before, someone who may change settings could reach other files
+  ([GHSA-mfr2-pp67-8565](https://github.com/chyrp/chyrp/security/advisories/GHSA-mfr2-pp67-8565)).
+- The names of a post's options are checked before they're saved. Before, an
+  author could add elements to the export of their own post.
+- Permissions from an imported groups file need a plain id, links imported
+  from WordPress need a web address, and a prepared comment in a WordPress
+  export can't get itself approved during the import.
+- Names of categories, groups and permissions are shown as text, and
+  categories imported from WordPress get a plain address.
+- Manage Tags leaves out the tags of posts you may not see.
+- Textile can't add styles to text from feeds, submissions and emails.
+- Deleting a post from the site, previewing a theme and clearing the cache
+  need the security key. Scripts in themes that send `delete_post` to
+  `includes/ajax.php` themselves have to send `hash` too, with the value from
+  the page's `chyrp-hash` meta tag.
+- Error messages no longer name the folders on the server.
+- Akismet is asked over an encrypted connection.
+
+### Fixes
+
+- Denying, approving or marking several comments as spam clears their posts
+  from Cacher's cache.
+- The Photo feather no longer looks up Flickr pages for the bookmarklet, which
+  had stopped working. Pictures opened by their own address still work.
+- A failed write to Memcache no longer ends the page, and a link to an
+  aggregate that doesn't exist shows an error.
+- Sites on MySQL or MariaDB with a table prefix show their pages again when
+  Categorize is enabled. Since 2.7.8 they showed a database error
+  ([#567](https://github.com/chyrp/chyrp/issues/567)).
+- The comments feeds are sent as feeds instead of web pages, also from
+  Cacher's cache, so services that add scripts to web pages leave them
+  alone. A feed without comments no longer dates from 1970
+  ([#576](https://github.com/chyrp/chyrp/issues/576)).
+- New installs leave XML-RPC support off. If you write with an external
+  blog editor such as MarsEdit, turn on "Enable XML-RPC Support" in the
+  content settings. Existing sites keep their setting, and pingbacks from
+  other sites don't depend on it
+  ([#578](https://github.com/chyrp/chyrp/issues/578)).
+- Stardust's link for external blog editors (`rel="EditURI"`) is only there
+  when XML-RPC support is on, and `includes/rsd.php` answers 404 when it's
+  off. Theme authors can do the same by putting the link between
+  `{% if site.enable_xmlrpc %}` and `{% endif %}`. The `pingback` link
+  stays, because pingbacks don't depend on the setting
+  ([#581](https://github.com/chyrp/chyrp/issues/581)).
+
 ## 2.11.3 — 2026-12-16
 
 ### Security

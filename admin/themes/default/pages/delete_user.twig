@@ -16,7 +16,7 @@
                             {% if user.website %}
                             <li><strong>${ "Website:" | translate }</strong> <a href="${ user.website | escape }">${ user.website | escape }</a></li>
                             {% endif %}
-                            <li><strong>${ "Group:" | translate }</strong> $user.group.name</li>
+                            <li><strong>${ "Group:" | translate }</strong> ${ user.group.name | escape }</li>
                         </ul>
                         <br />
                         {% if user.posts %}
