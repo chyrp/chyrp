@@ -20,6 +20,7 @@
 ?>
         <link rel="stylesheet" href="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/style.css'); ?>" type="text/css" media="screen" />
         <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/file_tree.js'); ?>" type="text/javascript" charset="utf-8"></script>
+        <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/codemirror/editor.min.js'); ?>" type="text/javascript" charset="utf-8"></script>
 <?php
         }
 

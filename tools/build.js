@@ -51,6 +51,29 @@ async function buildEditor() {
     console.log(`tiptap/editor.min.js: ${packages.size} packages`);
 }
 
+// modules/theme_editor/lib/codemirror/: the code editor of the Theme Editor module.
+async function buildCodeEditor() {
+    const out = join(root, "modules", "theme_editor", "lib", "codemirror");
+    mkdirSync(out, { recursive: true });
+    const result = await build({
+        entryPoints: [join(root, "tools", "code-editor", "index.js")],
+        outfile: join(out, "editor.min.js"),
+        bundle: true,
+        minify: true,
+        format: "iife",
+        target: "es2020",
+        legalComments: "none",
+        metafile: true,
+        banner: { js: "/* Chyrp code editor, built from tools/code-editor with CodeMirror. Licences: LICENSES.txt */" },
+        logLevel: "warning",
+    });
+
+    const packages = new Set(Object.keys(result.metafile.inputs).map(packageOf).filter(Boolean));
+    writeFileSync(join(out, "LICENSES.txt"),
+        "Third-party code bundled into editor.min.js\n\n" + licenses(packages));
+    console.log(`codemirror/editor.min.js: ${packages.size} packages`);
+}
+
 function version(name) {
     return JSON.parse(readFileSync(join(root, "node_modules", name, "package.json"), "utf8")).version;
 }
@@ -114,6 +137,7 @@ function buildPico() {
 }
 
 await buildEditor();
+await buildCodeEditor();
 buildJQuery();
 await buildPlugins();
 buildSimpleCss();
