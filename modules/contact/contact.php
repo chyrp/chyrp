@@ -270,11 +270,6 @@
             return $pages;
         }
 
-        static function admin_determine_action($action) {
-            if ($action == 'manage' and Visitor::current()->group->can('manage_messages'))
-                return 'manage_messages';
-        }
-
         static function settings_nav($navs) {
             if (Visitor::current()->group->can('change_settings'))
                 $navs['contact_settings'] = array('title' => __('Contact', 'contact'));

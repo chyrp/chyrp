@@ -866,13 +866,6 @@
             return $possibilities;
         }
 
-        public function determine_action($action) {
-            if ($action != "manage") return;
-
-            if (Comment::any_editable() or Comment::any_deletable())
-                return "manage_comments";
-        }
-
         public function route_comments_rss() {
             header("HTTP/1.1 301 Moved Permanently");
             redirect("comments_feed/");
