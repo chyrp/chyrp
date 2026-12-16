@@ -636,6 +636,15 @@
         }
 
         /**
+         * Function: with_filters
+         * Returns the post with its text filtered, loading it again if this one isn't. Drafts are
+         * included for visitors who can view them.
+         */
+        private function with_filters() {
+            return $this->filtered ? $this : new self($this->id, array('drafts' => true)) ;
+        }
+
+        /**
          * Function: title_from_excerpt
          * Generates an acceptable Title from the post's excerpt.
          *
@@ -646,9 +655,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $excerpt = $post->excerpt();
             Trigger::current()->filter($excerpt, "title_from_excerpt");
@@ -671,9 +678,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $title = Feathers::$instances[$this->feather]->title($post);
             return Trigger::current()->filter($title, "title", $post);
@@ -688,9 +693,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $excerpt = Feathers::$instances[$this->feather]->excerpt($post);
             return Trigger::current()->filter($excerpt, "excerpt", $post);
@@ -705,9 +708,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $feed_content = Feathers::$instances[$this->feather]->feed_content($post);
             return Trigger::current()->filter($feed_content, "feed_content", $post);

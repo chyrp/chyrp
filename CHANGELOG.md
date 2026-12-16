@@ -6,6 +6,7 @@
 
 - A template with an `{% if %}` that isn't closed shows an error with its line.
   Before, pages that use it didn't finish loading (#618).
+- The edit page of a draft shows its title (#620).
 
 ## 2.13.1 — 2026-12-16
 
