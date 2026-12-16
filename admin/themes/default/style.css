@@ -326,7 +326,7 @@ input.file { border: 0; }
         max-width: calc(var(--chyrp-label-space) + 40rem);
         padding-inline-start: var(--chyrp-label-space);
     }
-    form.split fieldset > p > label,
+    form.split fieldset > p > :is(label, .label),
     form.split fieldset > p > a.help {
         float: left;
         clear: left;
@@ -338,6 +338,7 @@ input.file { border: 0; }
         padding-top: calc(var(--pico-form-element-spacing-vertical) + var(--pico-border-width));
         font-weight: 600;
     }
+    form.split fieldset > p > .label { font-weight: 600; }
     form.split fieldset > p > label .sub { display: block; }
     form.split fieldset > p > :is(input[type="checkbox"], input[type="radio"]) { margin-top: .65rem; }
 }
