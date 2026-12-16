@@ -89,7 +89,7 @@
             $visitor = Visitor::current();
 
             if ($type == 'comment')
-                $status = ($post->user_id == $visitor->id) ? 'approved' : $config->default_comment_status ;
+                $status = $visitor->owns($post) ? 'approved' : $config->default_comment_status ;
             else
                 $status = self::holds_pings() ? 'denied' : $type ;
 
@@ -283,7 +283,7 @@
                 return false;
 
             fallback($user, Visitor::current());
-            return ($user->group->can("edit_comment") or ($user->group->can("edit_own_comment") and $user->id == $this->user_id));
+            return ($user->group->can('edit_comment') or ($user->group->can('edit_own_comment') and $user->owns($this)));
         }
 
         public function deletable(?User $user = null) {
@@ -291,7 +291,7 @@
                 return false;
 
             fallback($user, Visitor::current());
-            return ($user->group->can("delete_comment") or ($user->group->can("delete_own_comment") and $user->id == $this->user_id));
+            return ($user->group->can('delete_comment') or ($user->group->can('delete_own_comment') and $user->owns($this)));
         }
 
         /**
@@ -306,7 +306,7 @@
                 return true;
 
             # Can they edit their own comments, and do they have any?
-            if ($visitor->group->can("edit_own_comment") and
+            if (logged_in() and $visitor->group->can('edit_own_comment') and
                 SQL::current()->count("comments", array("user_id" => $visitor->id)))
                 return true;
 
@@ -325,7 +325,7 @@
                 return true;
 
             # Can they delete their own comments, and do they have any?
-            if ($visitor->group->can("delete_own_comment") and
+            if (logged_in() and $visitor->group->can('delete_own_comment') and
                 SQL::current()->count("comments", array("user_id" => $visitor->id)))
                 return true;
 
@@ -502,14 +502,17 @@
          *     $email - The new comment author's email address
          */
         static function notify($author, $body, $post, $email = '') {
-            $post = new Post($post);
+            $post = new Post($post, array('where' => array('status IS NOT NULL')));
+            if ($post->no_results)
+                return;
+
             $emails = SQL::current()->select("comments",
-                                             "author_email",
+                                             array('author_email', 'user_id'),
                                              array('notify' => 1,
                                                    'post_id' => $post->id,
                                                    'status' => 'approved'))->fetchAll();
 
-            $list = self::recipients(array_column($emails, 'author_email'), $email);
+            $list = self::recipients(array_column(self::readers($emails, $post), 'author_email'), $email);
 
             if (empty($list))
                 return;
@@ -551,6 +554,36 @@
          */
         static function is_shown($status) {
             return !in_array($status, array('spam', 'denied'));
+        }
+
+        /**
+         * Function: readers
+         * Returns the subscribers who can still view the post.
+         *
+         * Parameters:
+         *     $subscribers - Rows with the @user_id@ of each subscriber, 0 for guests.
+         *     $post - The <Post>.
+         */
+        static function readers($subscribers, $post) {
+            $readers = array();
+            $can_view = array();
+
+            foreach ($subscribers as $subscriber) {
+                $id = (int) $subscriber['user_id'];
+
+                if (!isset($can_view[$id])) {
+                    $user = new User($id);
+                    if ($user->no_results or !$user->approved)
+                        $user = User::guest();
+
+                    $can_view[$id] = $post->visible_to($user);
+                }
+
+                if ($can_view[$id])
+                    $readers[] = $subscriber;
+            }
+
+            return $readers;
         }
 
         /**

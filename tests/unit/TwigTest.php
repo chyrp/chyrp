@@ -170,6 +170,11 @@ final class TwigTest extends UnitTestCase {
             'unknown directive' =>  ["a\nb\n{% endif %}", 'unknown directive', 3],
             'after a comment' =>    ["{# one\ntwo #}\n{% for x in %}", 'unexpected token', 3],
             'unclosed comment' =>   ["a\n{# never closed", 'unclosed comment', 2],
+            'unclosed if' =>        ["a\n{% if name %}\nb", 'unclosed if', 2],
+            'unclosed else' =>      ["{% if name %}\na\n{% else %}\nb", 'unclosed if', 1],
+            'unclosed elseif' =>    ["{% if name %}\na\n{% elseif x %}\nb", 'unclosed if', 1],
+            'unclosed outer if' =>  ["{% if name %}\n{% if x %}a{% endif %}\nb", 'unclosed if', 1],
+            'unclosed inner if' =>  ["{% if name %}\n{% if x %}a\n{% endif %}", 'unclosed if', 1],
             'after a long tag' =>   ["{% if a\nand b\n%}\n{% endif %}{% endif %}", 'unknown directive', 4],
         ];
     }

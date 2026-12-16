@@ -164,15 +164,12 @@
             $sql = SQL::current();
 
             $visitor = Visitor::current();
-            $visible = Post::statuses($visitor->group->can('view_draft') ? array('draft') : array());
-            if ($visitor->group->can('view_own_draft'))
-                $visible.= " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')';
 
             $tags = array();
             $names = array();
             foreach($sql->select('posts',
                                  'post_attributes.value',
-                                 array('post_attributes.name' => 'tags', $visible),
+                                 array('post_attributes.name' => 'tags', Post::visible(true)),
                                  null,
                                  array(),
                                  null,
@@ -413,10 +410,17 @@
             $attributes = null;
             foreach ($tags as $name) {
                 $rows = array();
-                foreach ($sql->select('post_attributes',
-                                      array('value', 'post_id'),
-                                      array('name' => 'tags',
-                                            'value like' => self::yaml_matches($name)))->fetchAll() as $row)
+                foreach ($sql->select('posts',
+                                      array('post_attributes.value', 'post_attributes.post_id'),
+                                      array('post_attributes.name' => 'tags',
+                                            'post_attributes.value like' => self::yaml_matches($name),
+                                            Post::statuses(),
+                                            Post::feathers()),
+                                      null,
+                                      array(),
+                                      null, null, null,
+                                      array(array('table' => 'post_attributes',
+                                                  'where' => 'post_id = posts.id')))->fetchAll() as $row)
                     $rows[$row['post_id']] = $row;
 
                 $attributes = isset($attributes) ? array_intersect_key($attributes, $rows) : $rows;

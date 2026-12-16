@@ -234,7 +234,7 @@
             $this->auth($args[1], $args[2]);
             global $user;
 
-            $post = new Post($args[0], array('filter' => false));
+            $post = $this->post($args[0]);
             if ($post->no_results)
                 return new IXR_Error(500, __('Post not found.'));
 
@@ -322,8 +322,9 @@
             $this->auth($args[1], $args[2], 'edit');
             global $user;
 
-            if (!Post::exists($args[0]))
-                return new IXR_Error(500, __("Post not found."));
+            $post = $this->post($args[0]);
+            if ($post->no_results)
+                return new IXR_Error(500, __('Post not found.'));
 
             # Support for extended body
             $body = $args[3]['description'];
@@ -337,15 +338,13 @@
             if (trim($body) === '')
                 return new IXR_Error(500, __("Body can't be blank."));
 
-            $post = new Post($args[0], array('filter' => false));
-
             # More specific permission check
             if (!$post->editable($user))
                 return new IXR_Error(500, __("You don't have permission to edit this post."));
 
             # Enforce post status when necessary
             if (!$user->group->can('edit_post') and
-                !($user->group->can('edit_own_post') and $post->user_id == $user->id))
+                !($user->group->can('edit_own_post') and $user->owns($post)))
                 $status = 'draft';
             else if ($post->status !== 'public' and $post->status !== 'draft')
                 $status = $post->status;
@@ -380,7 +379,7 @@
             $this->auth($args[2], $args[3], 'delete');
             global $user;
 
-            $post = new Post($args[1], array('filter' => false));
+            $post = $this->post($args[1]);
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));
@@ -476,7 +475,7 @@
             $this->auth($args[1], $args[2]);
             global $user;
 
-            $post = new Post($args[0], array('filter' => false));
+            $post = $this->post($args[0]);
             if ($post->no_results)
                 return new IXR_Error(500, __('Post not found.'));
 
@@ -498,7 +497,7 @@
             $this->auth($args[1], $args[2], 'edit');
             global $user;
 
-            $post = new Post($args[0], array('filter' => false));
+            $post = $this->post($args[0]);
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));
@@ -518,6 +517,18 @@
         }
 
         #
+        # Function: post
+        # Returns a post, without results if the user can't view it.
+        #
+        # Parameters:
+        #     $id - The ID of the post.
+        #
+        private function post($id) {
+            global $user;
+            return new Post($id, array('where' => array(Post::visible(true, $user)), 'filter' => false));
+        }
+
+        #
         # Function: getRecentPosts
         # Returns an array of the most recent posts.
         #
@@ -530,12 +541,7 @@
             if (!in_array(XML_RPC_FEATHER, Config::current()->enabled_feathers))
                 throw new Exception(_f("The %s feather is not enabled.", array(XML_RPC_FEATHER)));
 
-            $where = array('feather' => XML_RPC_FEATHER);
-
-            if ($user->group->can('view_own_draft', 'view_draft'))
-                $where['status'] = array('public', 'draft');
-            else
-                $where['status'] = 'public';
+            $where = array('feather' => XML_RPC_FEATHER, Post::visible(true, $user));
 
             if (!$user->group->can('view_draft', 'edit_draft', 'edit_post', 'delete_draft', 'delete_post'))
                 $where['user_id'] = $user->id;

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 14:53+0000\n"
+"POT-Creation-Date: 2026-12-16 16:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -28,45 +28,45 @@ msgid "Category"
 msgstr ""
 
 #: modules/categorize/categorize.php:167
-#: modules/categorize/categorize.php:181
+#: modules/categorize/categorize.php:183
 msgid "Invalid Category"
 msgstr ""
 
-#: modules/categorize/categorize.php:192
+#: modules/categorize/categorize.php:189
 #, php-format
 msgid "Posts in category %s"
 msgstr ""
 
-#: modules/categorize/categorize.php:234
+#: modules/categorize/categorize.php:231
 #: modules/categorize/pages/admin/manage_category.twig:7
 msgid "Categories"
 msgstr ""
 
-#: modules/categorize/categorize.php:247
-#: modules/categorize/categorize.php:256
-#: modules/categorize/categorize.php:280
-#: modules/categorize/categorize.php:308
+#: modules/categorize/categorize.php:244
+#: modules/categorize/categorize.php:253
+#: modules/categorize/categorize.php:277
+#: modules/categorize/categorize.php:305
 msgid "You do not have sufficient privileges to manage categories."
 msgstr ""
 
-#: modules/categorize/categorize.php:268
+#: modules/categorize/categorize.php:265
 msgid "Category added."
 msgstr ""
 
-#: modules/categorize/categorize.php:270
-#: modules/categorize/categorize.php:294
+#: modules/categorize/categorize.php:267
+#: modules/categorize/categorize.php:291
 msgid "A category with that URL already exists."
 msgstr ""
 
-#: modules/categorize/categorize.php:283
+#: modules/categorize/categorize.php:280
 msgid "An ID is required to edit a category."
 msgstr ""
 
-#: modules/categorize/categorize.php:292
+#: modules/categorize/categorize.php:289
 msgid "Category updated."
 msgstr ""
 
-#: modules/categorize/categorize.php:314
+#: modules/categorize/categorize.php:311
 msgid "Category deleted."
 msgstr ""
 

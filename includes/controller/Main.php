@@ -379,7 +379,8 @@
 
             $posts = new Paginator(Post::find(array("placeholders" => true,
                                                     "where" => array("status" => "draft",
-                                                                     "user_id" => $visitor->id))),
+                                                                     'user_id' => $visitor->id,
+                                                                     Post::visible(true)))),
                                    $this->post_limit);
 
             $this->display(array("pages/drafts", "pages/index"),

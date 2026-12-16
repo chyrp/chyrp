@@ -1,12 +1,51 @@
 # Changelog
 
+## 2.13.2 — 2026-12-16
+
+### Security
+
+- The links to the next and previous post leave out drafts that the visitor
+  can't view.
+- Guests no longer count as the authors of posts and comments by other guests:
+  articles sent in through the Submission module follow the same rules for them
+  as any other post, and their comments on those articles wait for approval.
+- XML-RPC shows, changes and deletes only posts that the user can view in the
+  admin.
+- Tags and categories that are used only on hidden posts aren't shown, and their
+  pages say that they're invalid.
+- New comments are emailed only to subscribers who can still view the post.
+- On a site that guests can't view, trackback addresses no longer show the
+  addresses of posts.
+- The Cacher module clears its pages when a group's permissions change.
+
+### Fixes
+
+- A template with an `{% if %}` that isn't closed shows an error with its line.
+  Before, pages that use it didn't finish loading (#618).
+- The edit page of a draft shows its title (#620).
+- Adding a post with tags no longer ends in a database error if its author can't
+  view it, such as a private post by someone without View Private Posts.
+- Subscribers are emailed about a comment even if the moderator who approves it
+  can't view the post.
+
+### Upgrading
+
+- Permissions for "own" posts, drafts and comments, such as Edit Own Comments,
+  no longer do anything for the guest group. Chyrp can't tell one guest from
+  another, so they covered what every guest had sent in. People who should be
+  able to change what they wrote need an account.
+- Editors that use XML-RPC can only open posts that their user can view in the
+  admin. Authors need View Own Drafts to open their drafts.
+
 ## 2.13.1 — 2026-12-16
 
 ### Security
 
 - Requests for some addresses made Chyrp use all the memory PHP allows. They now
-  show the "not found" page.
-- Error pages in the admin no longer use the public theme's pages.
+  show the "not found" page
+  ([GHSA-r8gf-76v6-vg34](https://github.com/chyrp/chyrp/security/advisories/GHSA-r8gf-76v6-vg34)).
+- Error pages in the admin no longer use the public theme's pages
+  ([GHSA-qgx6-m9hg-7c5x](https://github.com/chyrp/chyrp/security/advisories/GHSA-qgx6-m9hg-7c5x)).
 
 ### Fixes
 

@@ -118,4 +118,27 @@ final class CategorizeTest extends TestCase {
             }
         }
     }
+
+    public function testACategoryOfHiddenPostsIsUnknown(): void {
+        $token = 'chyrptest'.bin2hex(random_bytes(4));
+        $this->assertSame(302, $this->add($token)->status);
+        $category = max($this->ids($token));
+        $title = self::marker('category');
+        $posts = [];
+        try {
+            $posts[] = $this->createPost($title, 'Text.', 'private', ['option[category_id]' => (string) $category]);
+            $page = $this->guest()->get("/?action=category&name=$token")->body;
+            $this->assertStringContainsString('Invalid Category', $page);
+            $this->assertStringNotContainsString($title, $page);
+            $this->assertStringContainsString($title, $this->page($this->admin(), "/?action=category&name=$token")->body);
+
+            $posts[] = $this->createPost("$title shown", 'Text.', 'public', ['option[category_id]' => (string) $category]);
+            $page = $this->page($this->guest(), "/?action=category&name=$token")->body;
+            $this->assertStringContainsString("$title shown", $page);
+            $this->assertStringNotContainsString('Invalid Category', $page);
+        } finally {
+            array_map($this->deletePost(...), $posts);
+            $this->admin()->post('/admin/?action=delete_category', ['hash' => $this->hash(), 'id' => (string) $category, 'delete' => '1']);
+        }
+    }
 }

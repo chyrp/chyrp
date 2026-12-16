@@ -4,7 +4,7 @@
 
     Route::current(MainController::current());
 
-    if (!$config->enable_trackbacking)
+    if (!$config->enable_trackbacking or !$visitor->group->can('view_site'))
         exit;
 
     $post = new Post($_GET['id']);

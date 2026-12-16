@@ -186,10 +186,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
      */
     protected function createPost(string $title, string $body, string $status = 'public', array $fields = []): int {
         $now = date('Y-m-d H:i:s');
-        $response = $this->admin()->post('/admin/?action=add_post', [
-            'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body,
+        $response = $this->admin()->post('/admin/?action=add_post', $fields + [
+            'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body, 'slug' => '',
             'status' => $status, 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
-        ] + $fields + ['slug' => '']);
+        ]);
         $this->assertSame(302, $response->status, "Creating post \"$title\" didn't redirect.");
         return $this->remember('post', $this->findId('post', $title));
     }
@@ -332,7 +332,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     public static function tearDownAfterClass(): void {
         if (self::$admin === null or self::$hash === null)
             return;
-        foreach (self::$created as [$type, $id])
+        foreach (array_reverse(self::$created) as [$type, $id])
             self::$admin->post("/admin/?action=destroy_$type",
                                ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         self::$created = [];

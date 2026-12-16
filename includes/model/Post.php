@@ -58,19 +58,8 @@
                 if (empty($options['all_feathers']))
                     $options['where'][] = self::feathers();
 
-                if (!$has_status) {
-                    $visitor = Visitor::current();
-                    $private = (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_draft")) ?
-                                   self::statuses(array("draft")) :
-                                   self::statuses() ;
-
-                    if (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_own_draft")) {
-                        $private.= " OR (status = 'draft' AND user_id = :visitor_id)";
-                        $options["params"][":visitor_id"] = $visitor->id;
-                    }
-
-                    $options["where"][] = $private;
-                }
+                if (!$has_status)
+                    $options['where'][] = self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -133,19 +122,8 @@
             if (!XML_RPC) {
                 $options["where"][] = self::feathers();
 
-                if (!$has_status) {
-                    $visitor = Visitor::current();
-                    $private = (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_draft")) ?
-                                   self::statuses(array("draft")) :
-                                   self::statuses() ;
-
-                    if (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_own_draft")) {
-                        $private.= " OR (status = 'draft' AND user_id = :visitor_id)";
-                        $options["params"][":visitor_id"] = $visitor->id;
-                    }
-
-                    $options["where"][] = $private;
-                }
+                if (!$has_status)
+                    $options['where'][] = self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -256,14 +234,15 @@
                                    "name"    => $name,
                                    "value"   => $value));
 
-            $post = new self($id, array("drafts" => true));
+            $post = new self($id, array('where' => array('status IS NOT NULL'), 'all_feathers' => true));
 
             if ($post->status == 'public')
                 $post->send_pings($trackbacks, $pingbacks);
             elseif (trim($trackbacks) !== '')
                 $sql->insert('post_attributes', array('post_id' => $id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
 
-            $post->redirect = isset($_POST['bookmarklet']) ? url("/admin/?action=bookmarklet&done") : $post->url() ;
+            $post->redirect = isset($_POST['bookmarklet']) ? url('/admin/?action=bookmarklet&done') :
+                              ($post->visible_to(Visitor::current()) ? $post->url() : false);
 
             $trigger->call("add_post", $post, $options);
 
@@ -447,7 +426,7 @@
          *     $pingbacks - Send pingbacks?
          */
         public function send_pings($trackbacks = '', $pingbacks = true) {
-            if ($this->no_results or $this->status != 'public')
+            if ($this->no_results or $this->status != 'public' or !in_array($this->feather, Config::current()->enabled_feathers))
                 return;
 
             $urls = array_diff(array_unique(array_map('strip_tags', array_map('trim', explode(',', (string) $trackbacks)))), array(''));
@@ -491,8 +470,8 @@
                 return true;
 
             return ($this->status == "draft" and $user->group->can("delete_draft")) or
-                   ($user->group->can("delete_own_post") and $this->user_id == $user->id) or
-                   (($user->group->can("delete_own_draft") and $this->status == "draft") and $this->user_id == $user->id);
+                   ($user->group->can('delete_own_post') and $user->owns($this)) or
+                   (($user->group->can('delete_own_draft') and $this->status == 'draft') and $user->owns($this));
         }
 
         /**
@@ -511,8 +490,8 @@
                 return true;
 
             return ($this->status == "draft" and $user->group->can("edit_draft")) or
-                   ($user->group->can("edit_own_post") and $this->user_id == $user->id) or
-                   (($user->group->can("edit_own_draft") and $this->status == "draft") and $this->user_id == $user->id);
+                   ($user->group->can('edit_own_post') and $user->owns($this)) or
+                   (($user->group->can('edit_own_draft') and $this->status == 'draft') and $user->owns($this));
         }
 
         /**
@@ -531,6 +510,9 @@
             if ($visitor->group->can("edit_draft") and
                 $sql->count("posts", array("status" => "draft")))
                 return true;
+
+            if (!logged_in())
+                return false;
 
             # Can they edit their own posts, and do they have any?
             if ($visitor->group->can("edit_own_post") and
@@ -561,6 +543,9 @@
             if ($visitor->group->can("delete_draft") and
                 $sql->count("posts", array("status" => "draft")))
                 return true;
+
+            if (!logged_in())
+                return false;
 
             # Can they delete their own posts, and do they have any?
             if ($visitor->group->can("delete_own_post") and
@@ -636,6 +621,15 @@
         }
 
         /**
+         * Function: with_filters
+         * Returns the post with its text filtered, loading it again if this one isn't. Drafts are
+         * included for visitors who can view them.
+         */
+        private function with_filters() {
+            return $this->filtered ? $this : new self($this->id, array('drafts' => true)) ;
+        }
+
+        /**
          * Function: title_from_excerpt
          * Generates an acceptable Title from the post's excerpt.
          *
@@ -646,9 +640,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $excerpt = $post->excerpt();
             Trigger::current()->filter($excerpt, "title_from_excerpt");
@@ -671,9 +663,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $title = Feathers::$instances[$this->feather]->title($post);
             return Trigger::current()->filter($title, "title", $post);
@@ -688,9 +678,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $excerpt = Feathers::$instances[$this->feather]->excerpt($post);
             return Trigger::current()->filter($excerpt, "excerpt", $post);
@@ -705,9 +693,7 @@
             if ($this->no_results)
                 return false;
 
-            # Excerpts are likely to have some sort of markup module applied to them;
-            # if the current instantiation is not filtered, make one that is.
-            $post = ($this->filtered) ? $this : new Post($this->id) ;
+            $post = $this->with_filters();
 
             $feed_content = Feathers::$instances[$this->feather]->feed_content($post);
             return Trigger::current()->filter($feed_content, "feed_content", $post);
@@ -725,10 +711,8 @@
             if (isset($this->next))
                 return $this->next;
 
-            return $this->next = new self(null, array("where" => array("created_at <" => $this->created_at,
-                                                                       $this->status == "draft" ?
-                                                                           self::statuses(array("draft")) :
-                                                                           self::statuses()),
+            return $this->next = new self(null, array('where' => array('created_at <' => $this->created_at,
+                                                                       self::visible($this->status == 'draft')),
                                                       "order" => "created_at DESC, id DESC"));
         }
 
@@ -744,10 +728,8 @@
             if (isset($this->prev))
                 return $this->prev;
 
-            return $this->prev = new self(null, array("where" => array("created_at >" => $this->created_at,
-                                                                       ($this->status == "draft" ?
-                                                                           self::statuses(array("draft")) :
-                                                                           self::statuses())),
+            return $this->prev = new self(null, array('where' => array('created_at >' => $this->created_at,
+                                                                       self::visible($this->status == 'draft')),
                                                       "order" => "created_at ASC, id ASC"));
         }
 
@@ -844,26 +826,65 @@
 
         /**
          * Function: statuses
-         * Returns a SQL query "chunk" for the "status" column permissions of the current user.
+         * Returns a SQL query "chunk" for the "status" column permissions of a user.
          *
          * Parameters:
          *     $start - An array of additional statuses to allow; "registered_only", "private" and "scheduled" are added deterministically.
+         *     $user - The <User>. Defaults to the <Visitor>.
          */
-        static function statuses($start = array()) {
-            $visitor = Visitor::current();
+        static function statuses($start = array(), ?User $user = null) {
+            fallback($user, Visitor::current());
 
             $statuses = array_merge(array("public"), $start);
 
-            if (logged_in())
+            if (!empty($user->id))
                 $statuses[] = "registered_only";
 
-            if ($visitor->group->can("view_private"))
+            if ($user->group->can('view_private'))
                 $statuses[] = "private";
 
-            if ($visitor->group->can("view_scheduled"))
+            if ($user->group->can('view_scheduled'))
                 $statuses[] = "scheduled";
 
-            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$visitor->group->id."}%') OR (posts.status LIKE '%{%' AND posts.user_id = ".$visitor->id.")";
+            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$user->group->id."}%')".
+                   (!empty($user->id) ? " OR (posts.status LIKE '%{%' AND posts.user_id = ".(int) $user->id.')' : '');
+        }
+
+        /**
+         * Function: visible
+         * Returns a SQL query "chunk" for the posts a user can view.
+         *
+         * Parameters:
+         *     $drafts - Include the drafts they can view: everyone's, only their own, or none?
+         *     $user - The <User>. Defaults to the <Visitor>.
+         */
+        static function visible($drafts = false, ?User $user = null) {
+            fallback($user, Visitor::current());
+
+            if (!$drafts)
+                return self::statuses(array(), $user);
+
+            if ($user->group->can('view_draft'))
+                return self::statuses(array('draft'), $user);
+
+            return self::statuses(array(), $user).
+                   ((!empty($user->id) and $user->group->can('view_own_draft')) ?
+                       " OR (posts.status = 'draft' AND posts.user_id = ".(int) $user->id.')' :
+                       '');
+        }
+
+        /**
+         * Function: visible_to
+         * Checks if a user can view the post.
+         *
+         * Parameters:
+         *     $user - The <User>.
+         */
+        public function visible_to($user) {
+            if ($this->no_results or !$user->group->can('view_site'))
+                return false;
+
+            return (bool) SQL::current()->count('posts', array('id' => $this->id, self::visible(true, $user)));
         }
 
         /**

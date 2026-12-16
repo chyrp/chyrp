@@ -23,7 +23,7 @@ final class CommentAddTest extends UnitTestCase {
         error_reporting($level);
 
         if (!class_exists(\Post::class))
-            class_alias(get_class(new class { public int $id = 1; }), 'Post');
+            class_alias(get_class(new class { public int $id = 1; public bool $no_results = false; }), 'Post');
 
         \Config::current()->guest_group = 5;
         \SQL::current()->connect();

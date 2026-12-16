@@ -46,6 +46,18 @@ final class PostFeathersTest extends UnitTestCase {
         $this->assertSame('quote', $post->feather);
     }
 
+    public function testADisabledFeathersPostSendsNoPings(): void {
+        \Config::current()->set('send_pingbacks', false);
+        $post = new \Post(1, ['where' => ['status IS NOT NULL'], 'all_feathers' => true, 'filter' => false]);
+        $error = null;
+        try {
+            $post->send_pings('http://1.1.1.1:1/trackback');
+        } catch (\Throwable $error) {
+        }
+
+        $this->assertNull($error, 'A ping was sent: '.$error?->getMessage());
+    }
+
     public function testFeaturedImageKeepsItsAltText(): void {
         $config = \Config::current();
         $config->set('chyrp_url', 'https://blog.example.test');

@@ -523,6 +523,29 @@
         }
 
         /**
+         * Function: guest
+         * Returns a user who isn't logged in, with the group for guests.
+         */
+        static function guest() {
+            $guest = new self(0);
+            $guest->id = 0;
+            $guest->group = new Group(Config::current()->guest_group);
+
+            return $guest;
+        }
+
+        /**
+         * Function: owns
+         * Checks if the user wrote a post or comment. Guests never did, because they all have the same ID.
+         *
+         * Parameters:
+         *     $item - The <Post> or <Comment>.
+         */
+        public function owns($item) {
+            return (!empty($this->id) and $item->user_id == $this->id);
+        }
+
+        /**
          * Function: group
          * Returns a user's group. Example: $user->group->can("do_something")
          *

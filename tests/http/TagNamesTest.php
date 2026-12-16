@@ -167,4 +167,25 @@ final class TagNamesTest extends TestCase {
             $this->deleteGroup($group);
         }
     }
+
+    public function testTagsOfHiddenPostsStayUnknown(): void {
+        $tag = 'chyrptest'.bin2hex(random_bytes(4));
+        $title = self::marker('hidden tag');
+        $id = $this->createPost($title, 'Text.', 'draft', ['tags' => $tag]);
+        try {
+            foreach ([$tag, substr($tag, 0, -2).'%'] as $name) {
+                $page = $this->guest()->get('/?action=tag&name='.urlencode($name))->body;
+                $this->assertStringContainsString('Invalid Tag', $page, "The tag of a draft was found as \"$name\".");
+                $this->assertStringNotContainsString($title, $page);
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+
+        $id = $this->createPost($title, 'Text.', 'public', ['tags' => $tag]);
+        $page = $this->page($this->guest(), "/?action=tag&name=$tag")->body;
+        $this->deletePost($id);
+        $this->assertStringContainsString($title, $page);
+        $this->assertStringNotContainsString('Invalid Tag', $page);
+    }
 }

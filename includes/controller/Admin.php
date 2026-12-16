@@ -264,7 +264,7 @@
 
             $visitor = Visitor::current();
             if (!$visitor->group->can('edit_post') and
-                !($visitor->group->can('edit_own_post') and $post->user_id == $visitor->id))
+                !($visitor->group->can('edit_own_post') and $visitor->owns($post)))
                 $_POST['status'] = 'draft';
 
             Feathers::$instances[$post->feather]->update($post);
