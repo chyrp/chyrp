@@ -60,6 +60,8 @@
             else
                 $matches[] = $query;
 
+        $backslash = (SQL::current()->adapter == 'sqlite') ? '\\' : '\\\\' ;
+
         $times = array("year", "month", "day", "hour", "minute", "second");
 
         foreach ($matches as $match) {
@@ -103,13 +105,13 @@
                 $where[$test] = $equals;
             elseif ($table == 'posts') {
                 $where['post_attributes.name'] = $test;
-                $where['post_attributes.value like'] = '%'.$equals.'%';
+                $where['post_attributes.value like'] = '%'.str_replace('\\', $backslash, $equals).'%';
             }
         }
 
         if (!empty($search)) {
             $where[] = $plain;
-            $params[":query"] = "%".join(" ", $search)."%";
+            $params[':query'] = '%'.str_replace('\\', $backslash, join(' ', $search)).'%';
         }
 
         $keywords = array($where, $params);

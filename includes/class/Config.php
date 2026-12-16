@@ -25,12 +25,21 @@
 
             $this->yaml = YAML::load($contents);
 
+            # Backwards-compatibility:
+            # Chyrp 2.12 and earlier removed backslashes from settings when reading them.
+            if (empty($this->yaml['exact_settings']))
+                foreach ($this->yaml as $setting => $value)
+                    if (is_string($value))
+                        $this->yaml[$setting] = stripslashes($value);
+
+            $this->yaml['exact_settings'] = true;
+
             $arrays = array("enabled_modules", "enabled_feathers", "routes");
             foreach ($this->yaml as $setting => $value)
                 if (in_array($setting, $arrays) and empty($value))
                     $this->$setting = array();
                 elseif (!is_int($setting))
-                    $this->$setting = (is_string($value)) ? stripslashes($value) : $value ;
+                    $this->$setting = $value;
 
             fallback($this->url, $this->chyrp_url);
         }
@@ -48,16 +57,9 @@
             if (isset($this->$setting) and $this->$setting == $value and !$overwrite)
                 return false;
 
-            if (isset($this->file) and file_exists($this->file)) {
-                $contents = str_replace("<?php header(\"Status: 403\"); exit(\"Access denied.\"); ?>\n",
-                                        "",
-                                        file_get_contents($this->file));
-
-                $this->yaml = YAML::load($contents);
-            }
-
             # Add the setting
             $this->yaml[$setting] = $this->$setting = $value;
+            $this->yaml['exact_settings'] = true;
 
             if (class_exists("Trigger"))
                 Trigger::current()->call("change_setting", $setting, $value, $overwrite);
@@ -84,14 +86,6 @@
          *     $setting - The name of the setting to remove.
          */
         public function remove($setting) {
-            if (isset($this->file) and file_exists($this->file)) {
-                $contents = str_replace("<?php header(\"Status: 403\"); exit(\"Access denied.\"); ?>\n",
-                                        "",
-                                        file_get_contents($this->file));
-
-                $this->yaml = YAML::load($contents);
-            }
-
             # Add the setting
             unset($this->yaml[$setting]);
 

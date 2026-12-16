@@ -134,20 +134,20 @@
             fallback($_GET['title']);
             fallback($_GET['selection']);
 
-            $page_title = fix(stripslashes($_GET['title']), true, true);
-            $page_url = web_address(stripslashes($_GET['url']));
+            $page_title = fix($_GET['title'], true, true);
+            $page_url = web_address($_GET['url']);
             $page_link = $page_url ? '<a href="'.fix($page_url, true, true).'">'.$page_title.'</a>' : $page_title;
 
             $this->display("bookmarklet",
                            array("done" => isset($_GET['done']),
                                  "feathers" => Feathers::$instances,
                                  "selected_feather" => Feathers::$instances[$feather],
-                                 "args" => array("url" => stripslashes($_GET['url']),
-                                                 "page_url" => stripslashes($_GET['url']),
+                                 'args' => array('url' => $_GET['url'],
+                                                 'page_url' => $_GET['url'],
                                                  'page_link' => '(via '.$page_link.')',
-                                                 "title" => stripslashes($_GET['title']),
-                                                 "page_title" => stripslashes($_GET['title']),
-                                                 "selection" => stripslashes($_GET['selection']))));
+                                                 'title' => $_GET['title'],
+                                                 'page_title' => $_GET['title'],
+                                                 'selection' => $_GET['selection'])));
         }
 
         /**
