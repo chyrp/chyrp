@@ -17,8 +17,8 @@
                     </p>
                      <p>
                         <label for="pass">${ "Email Password" | translate("emailblog") }</label>
-                        <input class="text" type="text" name="pass" value="${ site.emailblog_pass | escape }" id="email" />
-                        <small>${ "Password to the above email address" | translate("emailblog") }</small>
+                        <input class="text" type="password" name="pass" value="" id="pass" autocomplete="new-password" />
+                        <small>${ "Password to the above email address. Leave this blank to keep the saved one." | translate("emailblog") }</small>
                     </p>
                     <p>
                         <label for="subjpass">${ "Email Filter" | translate("emailblog") }</label>
@@ -30,6 +30,12 @@
                         <label for="minutes">${ "Check for new Messages Every __ Minutes" | translate("emailblog") }</label>
                         <input class="text" type="text" name="minutes" value="${ site.emailblog_minutes | escape }" id="email" />
                         <small>${ "Decreasing the time between will result in faster posting but a slower site." | translate("emailblog") }</small>
+                    </p>
+                    <p>
+                        <label for="drafts">${ "Save posts sent by email as drafts" | translate("emailblog") }</label>
+                        <input type="hidden" name="drafts" value="0" />
+                        <input type="checkbox" class="checkbox" name="drafts" value="1" id="drafts"${ emailblog_drafts | checked } /> ${ "enabled" | translate("emailblog") }
+                        <small>${ "If this is off, they are published straight away." | translate("emailblog") }</small>
                     </p>
 
                     <p class="buttons">

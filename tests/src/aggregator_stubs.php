@@ -25,6 +25,10 @@ class Post {
     public static function add(...$arguments) {
         self::$added[] = $arguments;
     }
+
+    public static function check_url($url) {
+        return $url;
+    }
 }
 
 class Trigger {
