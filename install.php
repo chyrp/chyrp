@@ -26,8 +26,7 @@
     require_once INCLUDES_DIR."/helpers.php";
     require_once INCLUDES_DIR.'/helpers/schema.php';
 
-    require_once INCLUDES_DIR."/lib/gettext/gettext.php";
-    require_once INCLUDES_DIR."/lib/gettext/streams.php";
+    require_once INCLUDES_DIR.'/class/Translation.php';
     require_once INCLUDES_DIR."/lib/YAML.php";
     require_once INCLUDES_DIR."/lib/PasswordHash.php";
 
