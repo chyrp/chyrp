@@ -11,8 +11,9 @@
       CHYRP_TEST_LOGIN     An administrator's username; tests that need it are skipped without it.
       CHYRP_TEST_PASSWORD  That administrator's password.
 
-    Tests create their own posts and pages and delete them afterwards. They never
-    change settings or touch content they didn't create.
+    `ddev chyrp-test` runs the HTTP tests on a new site that's deleted afterwards.
+    On an existing site, tests delete what they create, but some switch modules on
+    and off or change settings, and a test that fails can leave things behind.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
