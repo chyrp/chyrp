@@ -12,11 +12,13 @@ cache too.
 - `install.php` doesn't run on a site that's already installed. Before, if the
   file was still on the server, anyone could install Chyrp again over a site
   without an `.htaccess` file, as is normal with nginx and Caddy, and choose a
-  new administrator's password. If you can't update yet, delete `install.php`.
+  new administrator's password. If you can't update yet, delete `install.php`
+  ([GHSA-qjhc-c8hm-6327](https://github.com/chyrp/chyrp/security/advisories/GHSA-qjhc-c8hm-6327)).
 - `includes/lib/gz.php` only serves Chyrp's own scripts and the `.js` files of
   this site's themes. Before, anyone could use it to make the server fetch files
   from FTP addresses, also inside its own network, and to read files in other
-  folders named `themes` on the same server if they knew the full path.
+  folders named `themes` on the same server if they knew the full path
+  ([GHSA-gcpq-2fm7-c7q4](https://github.com/chyrp/chyrp/security/advisories/GHSA-gcpq-2fm7-c7q4)).
 - A page's slug can't choose a template outside the theme's `pages` folder.
   This only concerned themes without a `pages/page.twig`.
 - Changing a post's category over XML-RPC needs the permission to edit that
