@@ -1774,7 +1774,7 @@
                         $author['author_url'],
                         null,
                         true,
-                        ($author['author_can_create_blog'] == '1' ? $visitor->group : null),
+                        $config->default_group,
                         $author['author_created_on'],
                         false
                     );

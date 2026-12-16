@@ -83,6 +83,22 @@ final class ImportDatabaseTest extends TestCase {
         }
     }
 
+    public function testMovableTypeAuthorsGetTheDefaultGroup(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $this->db->execute_query('INSERT INTO mt_author VALUES (1, ?, ?, ?, ?, ?, 1, NOW())',
+                                 [$login, "Nick $login", "http://$login.example.test/", "$login@example.test", password_hash(random_bytes(8), PASSWORD_BCRYPT)]);
+        $this->import('movabletype');
+
+        $row = $this->db->query("SHOW TABLES LIKE '%users'")->fetch_row();
+        $user = $this->db->execute_query("SELECT id, group_id FROM $row[0] WHERE login = ?", [$login])->fetch_assoc();
+        $this->assertNotNull($user, "The author wasn't imported.");
+        $this->deleteUser((int) $user['id']);
+
+        $settings = $this->page($this->admin(), '/admin/?action=user_settings')->body;
+        preg_match('~<select name="default_group".*?<option value="(\d+)" selected="selected">~s', $settings, $group);
+        $this->assertSame($group[1], (string) $user['group_id']);
+    }
+
     public function testTextpatternKeepsHiddenArticlesHidden(): void {
         $expected = $ids = [];
         foreach ([1 => false, 2 => false, 3 => false, 4 => true, 5 => true, 9 => false] as $status => $visible) {
