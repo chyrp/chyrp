@@ -18,6 +18,7 @@ final class StylesheetsTest extends UnitTestCase {
 
         $this->dir = sys_get_temp_dir().'/chyrp-test-'.bin2hex(random_bytes(4));
         mkdir($this->dir);
+        define('MAIN_DIR', $this->dir);
         define('THEME_DIR', $this->dir);
         define('THEME_URL', 'https://blog.example.test/themes/test');
         \Config::current()->chyrp_url = 'https://blog.example.test';

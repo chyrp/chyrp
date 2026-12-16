@@ -11,6 +11,22 @@
     if (substr_count($_GET['file'], "..") > 0 )
         exit("GTFO.");
 
+    # Constant: MAIN_DIR
+    # Absolute path to the Chyrp root
+    define('MAIN_DIR', dirname(__DIR__, 2));
+
+    $file = (strpos($_GET['file'], '/themes/') === 0) ? MAIN_DIR.$_GET['file'] : $_GET['file'];
+    $modified = is_file($file) ? filemtime($file) : false;
+
+    if ($modified) {
+        header('Last-Modified: '.gmdate('D, d M Y H:i:s', $modified).' GMT');
+
+        if (isset($_SERVER['HTTP_IF_MODIFIED_SINCE']) and strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE']) === $modified) {
+            http_response_code(304);
+            exit;
+        }
+    }
+
     if (extension_loaded('zlib') and USE_ZLIB and !ini_get("zlib.output_compression")) {
         ob_start("ob_gzhandler");
         header("Content-Encoding: gzip");
@@ -19,21 +35,9 @@
 
     header("Content-Type: application/x-javascript");
 
-    if (strpos($_GET['file'], "/themes/") === 0) {
-        # Constant: MAIN_DIR
-        # Absolute path to the Chyrp root
-        define('MAIN_DIR', dirname(__DIR__, 2));
-
-        header("Last-Modified: ".@date("r", filemtime(MAIN_DIR.$_GET['file'])));
-
-        if (file_exists(MAIN_DIR.$_GET['file']))
-            readfile(MAIN_DIR.$_GET['file']);
-        else
-            echo "alert('File not found: ".addslashes($_GET['file'])."')";
-    } elseif (file_exists($_GET['file'])) {
-        header("Last-Modified: ".@date("r", filemtime($_GET['file'])));
-        readfile($_GET['file']);
-    } else
+    if ($modified)
+        readfile($file);
+    else
         echo "alert('File not found: ".addslashes($_GET['file'])."')";
 
     ob_end_flush();
