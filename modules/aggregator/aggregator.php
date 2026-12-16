@@ -1,7 +1,6 @@
 <?php
     class Aggregator extends Modules {
         const CALL = '/call:(?<function>[^\(]+)\((?<arguments>(?:[^()]++|\((?&arguments)\))*)\)/';
-        const TAGS = '<a><abbr><b><blockquote><br><caption><cite><code><dd><del><dfn><div><dl><dt><em><figcaption><figure><h1><h2><h3><h4><h5><h6><hr><i><img><ins><kbd><li><mark><ol><p><pre><q><s><samp><small><span><strong><sub><sup><table><tbody><td><tfoot><th><thead><tr><u><ul><var>';
         const FEED_VALUE = 'feed(?<path>\[(?:[^\[\]]++|(?&path))*\])(?:\.attr\[(?<attribute>[^\]]+)\])?';
 
         public function __construct() {
@@ -124,21 +123,7 @@
             } elseif (!is_string($value))
                 return $value;
 
-            $value = preg_replace(array('/<(script|style)\b.*?<\/\1\s*>/is', '/<(?![a-z\/!?])/i'), array('', '&lt;'), $value);
-            $value = safe_html(strip_tags((string) $value, self::TAGS));
-
-            $value = preg_replace_callback('/<[a-z\/][^>]*>|"/i', function($match) { return ($match[0] === '"') ? '&quot;' : $match[0]; }, $value);
-
-            # Read More's markers
-            $value = str_ireplace(array('&lt;!--', 'e51b2b9a58824dd068d8777ec6e97e4d'), array('&lt;&#33;--', ' '), $value);
-
-            # Markdown's links and attributes
-            if (preg_match('/\]\s*[\[(:]/', $value))
-                $value = str_replace('[', '&#91;', $value);
-            if (preg_match('/\{[^{}]*=/', $value))
-                $value = str_replace('{', '&#123;', $value);
-
-            return $value;
+            return harmless_html($value);
         }
 
         public function admin_manage_aggregates($admin) {
