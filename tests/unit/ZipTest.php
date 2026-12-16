@@ -213,6 +213,7 @@ final class ZipTest extends UnitTestCase {
     public function testWithoutZlib(): void {
         $code = 'require $argv[1]; $zip = new Zip(); $zip->add("a.txt", str_repeat("a", 5000)); echo base64_encode($zip->contents());';
         $output = shell_exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, '-d', 'disable_functions=deflate_init', '-r', $code, realpath(self::ROOT.'/includes/class/Zip.php')])));
+        $this->assertNotEmpty($output, 'PHP without zlib gave no zip file.');
         $entry = $this->read(base64_decode($output, true))['a.txt'];
         $this->assertSame(str_repeat('a', 5000), $entry['content']);
         $this->assertFalse($entry['deflated']);
