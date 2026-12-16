@@ -19,6 +19,7 @@
     --chyrp-yay-text: #33790f;
     --chyrp-boo: #c62828;
     --chyrp-boo-text: #b71c1c;
+    --chyrp-header-selected: var(--pico-color);
     --chyrp-tab: #dcdfe4;
     --chyrp-tab-hover: #e6e8ec;
     --chyrp-tab-text: #555b67;
@@ -49,6 +50,7 @@
         --chyrp-header-tab: #1d2129;
         --chyrp-yay-text: #4eb31b;
         --chyrp-boo-text: #ff8a80;
+        --chyrp-header-selected: #fff;
         --chyrp-tab: #1f242e;
         --chyrp-tab-hover: #282e3a;
         --chyrp-tab-text: #a4acba;
@@ -73,6 +75,7 @@
     --chyrp-header-tab: #1d2129;
     --chyrp-yay-text: #4eb31b;
     --chyrp-boo-text: #ff8a80;
+    --chyrp-header-selected: #fff;
     --chyrp-tab: #1f242e;
     --chyrp-tab-hover: #282e3a;
     --chyrp-tab-text: #a4acba;
@@ -145,7 +148,7 @@ body {
 #header #navigation a:hover { color: #fff; }
 #header #navigation li.selected a {
     background: var(--chyrp-card);
-    color: var(--pico-color);
+    color: var(--chyrp-header-selected);
 }
 
 #welcome {
