@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- The links in the Theme Editor's list of files are also right if the path of the
+  site's folder contains the theme's name
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
 - After changing the theme, pages no longer mix templates of the old and the new
   theme for a moment, or until PHP is restarted on servers where opcache never
   checks files for changes
@@ -14,6 +17,9 @@
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
   with its plugins and the Akismet client. Before, their files only named the
   licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The Theme Editor's list of files is Chyrp's own code now. It works without
+  JavaScript, and leaves out links that lead out of the theme
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
 - The zip file of an export is written with a class of Chyrp's own instead of the
   one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
 
@@ -21,6 +27,8 @@
 
 - The class `ZipFile` is gone, with `includes/lib/zip.php`. Exports use the new
   class `Zip`. The `export` filter works as before.
+- The functions `php_file_tree()` and `php_file_tree_dir()` of the Theme Editor
+  are gone.
 
 ## 2.15.0 — 2026-12-16
 
