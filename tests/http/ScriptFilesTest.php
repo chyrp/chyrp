@@ -37,5 +37,9 @@ final class ScriptFilesTest extends TestCase {
         $this->assertSame('Access Denied.', $this->script('/themes/stardust/chyrp-test-scripts/test.php'));
         $this->assertSame('Access Denied.', $this->script('/themes/stardust/info.yaml'));
         $this->assertSame('Access Denied.', $this->script('x&file[]=jquery.js'));
+        $this->assertSame('GTFO.', $this->script('/themes/stardust/chyrp-test-scripts/test.php%00.js'));
+
+        symlink(realpath(self::FOLDER).'/test.php', self::FOLDER.'/link.js');
+        $this->assertStringNotContainsString('marker', $this->script('/themes/stardust/chyrp-test-scripts/link.js'));
     }
 }

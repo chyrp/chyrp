@@ -8,7 +8,7 @@
         (!in_array($_GET['file'], explode(" ", $valid_files)) and !preg_match('/^\/themes\/.+\.js$/D', $_GET['file'])))
         exit("Access Denied.");
 
-    if (substr_count($_GET['file'], "..") > 0 )
+    if (substr_count($_GET['file'], '..') > 0 or strpos($_GET['file'], "\0") !== false)
         exit("GTFO.");
 
     # Constant: MAIN_DIR
@@ -16,7 +16,7 @@
     define('MAIN_DIR', dirname(__DIR__, 2));
 
     $file = (strpos($_GET['file'], '/themes/') === 0) ? MAIN_DIR.$_GET['file'] : $_GET['file'];
-    $modified = is_file($file) ? filemtime($file) : false;
+    $modified = (is_file($file) and pathinfo((string) realpath($file), PATHINFO_EXTENSION) == 'js') ? filemtime($file) : false;
 
     if ($modified) {
         header('Last-Modified: '.gmdate('D, d M Y H:i:s', $modified).' GMT');
