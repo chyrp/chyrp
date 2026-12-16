@@ -11,14 +11,22 @@
   as any other post, and their comments on those articles wait for approval.
 - XML-RPC shows, changes and deletes only posts that the user can view in the
   admin.
-- The page of a tag that's used only on hidden posts says the tag is invalid.
+- Tags and categories that are used only on hidden posts aren't shown, and their
+  pages say that they're invalid.
 - New comments are emailed only to subscribers who can still view the post.
+- On a site that guests can't view, trackback addresses no longer show the
+  addresses of posts.
+- The Cacher module clears its pages when a group's permissions change.
 
 ### Fixes
 
 - A template with an `{% if %}` that isn't closed shows an error with its line.
   Before, pages that use it didn't finish loading (#618).
 - The edit page of a draft shows its title (#620).
+- Adding a post with tags no longer ends in a database error if its author can't
+  view it, such as a private post by someone without View Private Posts.
+- Subscribers are emailed about a comment even if the moderator who approves it
+  can't view the post.
 
 ## 2.13.1 — 2026-12-16
 
