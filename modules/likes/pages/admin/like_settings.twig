@@ -25,7 +25,7 @@
                     <div class="field">
                         <span class="label">${ "Like Texts" | translate("likes") }</span>
                         {% for key, val in site.module_like.likeText | items %}
-                        <input class="text" type="text" name="likeText-$key" value="$val" aria-label="${ "Like Texts" | translate("likes") }" />
+                        <input class="text" type="text" name="likeText-$key" value="${ val | escape(true, false, true) }" aria-label="${ "Like Texts" | translate("likes") }" />
                         {% endfor %}
                     </div>
                     <p class="buttons">
