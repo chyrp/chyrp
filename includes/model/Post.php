@@ -59,7 +59,7 @@
                     $options['where'][] = self::feathers();
 
                 if (!$has_status)
-                    $options['where'][] = self::visible(!empty($options['drafts']));
+                    $options['where'][] = (ADMIN and !empty($options['drafts'])) ? self::manageable() : self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -123,7 +123,7 @@
                 $options["where"][] = self::feathers();
 
                 if (!$has_status)
-                    $options['where'][] = self::visible(!empty($options['drafts']));
+                    $options['where'][] = (ADMIN and !empty($options['drafts'])) ? self::manageable() : self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -874,6 +874,23 @@
         }
 
         /**
+         * Function: manageable
+         * Returns a SQL query "chunk" for the posts a user can view in the admin: those of <visible>, and posts
+         * for any group if they can view private posts and also edit or delete posts.
+         *
+         * Parameters:
+         *     $user - The <User>. Defaults to the <Visitor>.
+         */
+        static function manageable(?User $user = null) {
+            fallback($user, Visitor::current());
+
+            return self::visible(true, $user).
+                   (($user->group->can('view_private') and $user->group->can('edit_post', 'delete_post')) ?
+                       " OR posts.status LIKE '%{%'" :
+                       '');
+        }
+
+        /**
          * Function: visible_to
          * Checks if a user can view the post.
          *
@@ -885,6 +902,30 @@
                 return false;
 
             return (bool) SQL::current()->count('posts', array('id' => $this->id, self::visible(true, $user)));
+        }
+
+        /**
+         * Function: manageable_by
+         * Checks if a user can view the post in the admin.
+         *
+         * Parameters:
+         *     $user - The <User>.
+         */
+        public function manageable_by($user) {
+            return (!$this->no_results and
+                    SQL::current()->count('posts', array('id' => $this->id, self::manageable($user))));
+        }
+
+        /**
+         * Function: admin_url
+         * Returns the address to link to in the admin: the post's own, or the page to edit or delete it if the
+         * visitor can view it only in the admin.
+         */
+        public function admin_url() {
+            if (strpos((string) $this->status, '{') === false or $this->visible_to(Visitor::current()))
+                return $this->url();
+
+            return Config::current()->chyrp_url.'/admin/?action='.($this->editable() ? 'edit_post' : 'delete_post').'&amp;id='.$this->id;
         }
 
         /**

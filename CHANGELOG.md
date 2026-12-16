@@ -13,6 +13,25 @@
 - The Likes module's cookie has a random value. Before, it was made from the
   visitor's IP address and the time
   ([#629](https://github.com/chyrp/chyrp/issues/629)).
+- A post that's limited to other groups no longer disappears from the
+  administrator's admin
+  ([#622](https://github.com/chyrp/chyrp/issues/622)).
+- Saving a post that you can't view afterwards says so.
+- Deleting a user says how many of their posts aren't listed, because you can't
+  view them or their feather is disabled.
+
+### Upgrading
+
+- Administrators see posts in the admin that are limited to other groups, also in
+  exports and over XML-RPC. This goes for everyone who has View Private Posts and
+  also Edit Posts or Delete Posts. The site itself shows these posts to the same
+  people as before.
+
+### For authors of themes and modules
+
+- In the admin, link to a post with `$post.admin_url` instead of `$post.url`. It's
+  the same address, except for posts that the visitor can only open in the admin:
+  it leads to the page for editing or deleting those.
 
 ## 2.14.0 — 2026-12-16
 
