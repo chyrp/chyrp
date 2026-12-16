@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixes
+
+- After changing the theme, pages no longer mix templates of the old and the new
+  theme for a moment, or until PHP is restarted on servers where opcache never
+  checks files for changes
+  ([#643](https://github.com/chyrp/chyrp/issues/643)).
+
 ### Other changes
 
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
