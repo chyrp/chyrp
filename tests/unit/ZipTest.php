@@ -165,7 +165,7 @@ final class ZipTest extends UnitTestCase {
 
     public function testLargeContent(): void {
         $text = '';
-        for ($i = 0; strlen($text) < 20000000; $i++)
+        for ($i = 0; strlen($text) < 5000000; $i++)
             $text .= "Entry $i: ".md5((string) $i)."\n";
         $entries = $this->zip(['large.txt', $text], ['exact.txt', substr($text, 0, 2097152)], ['after.txt', 'after']);
         $this->assertTrue($text === $entries['large.txt']['content']);

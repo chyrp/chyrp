@@ -4,6 +4,12 @@
 
 ### Fixes
 
+- The Theme Editor module lists the theme's files only on its own page. Before, it
+  did so on every page of the admin
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The links in the Theme Editor's list of files are also right if the path of the
+  site's folder contains the theme's name
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
 - Exporting posts works if there are none, or none that match the filter. Before,
   it ended in an error ([#644](https://github.com/chyrp/chyrp/issues/644)).
 - After changing the theme, pages no longer mix templates of the old and the new
@@ -21,6 +27,9 @@
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
   with its plugins and the Akismet client. Before, their files only named the
   licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The Theme Editor's list of files is Chyrp's own code now. It works without
+  JavaScript, and leaves out links that lead out of the theme
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
 - Translations are read with a class of Chyrp's own instead of php-gettext, a bit
   faster and with less memory
   ([#638](https://github.com/chyrp/chyrp/issues/638)).
@@ -37,6 +46,8 @@
 
 - The class `ZipFile` is gone, with `includes/lib/zip.php`. Exports use the new
   class `Zip`. The `export` filter works as before.
+- The functions `php_file_tree()` and `php_file_tree_dir()` of the Theme Editor
+  are gone.
 - The classes `gettext_reader`, `StringReader`, `FileReader` and
   `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
   `_p()` and `load_translator()` work as before.
