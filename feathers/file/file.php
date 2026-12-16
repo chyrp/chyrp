@@ -16,7 +16,8 @@
                                   'type' => 'text',
                                   'label' => __('Title', 'file'),
                                   'optional' => true,
-                                  'preview' => true));
+                                  'preview' => true,
+                                  'bookmarklet' => 'title'));
             $this->setField(array('attr' => 'filename',
                                   'type' => 'file',
                                   'label' => __('File', 'file'),
@@ -34,7 +35,7 @@
                                   "label" => __("Caption", "file"),
                                   "optional" => true,
                                   "preview" => true,
-                                  ));
+                                  'bookmarklet' => 'page_link'));
 
             $extensions = feather_enabled('photo') ?
                               array_diff($this->extensions, array('jpg', 'jpeg', 'png', 'gif', 'bmp')) :
