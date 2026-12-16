@@ -41,4 +41,17 @@ final class WordpressTypeImportTest extends UnitTestCase {
         $this->assertStringContainsString('<iframe src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"', $result['content']['embed']);
         $this->assertSame('A short film.', $result['content']['caption']);
     }
+
+    public function testLinkPostsNeedAWebAddress(): void {
+        self::load('helpers/http.php');
+        \Config::current()->set('enabled_feathers', ['text', 'link']);
+        $import = (new \ReflectionClass(\WordpressTypeImport::class))->newInstanceWithoutConstructor();
+
+        foreach (['https://example.org/?a=1&amp;b=2' => 'link', 'javascript:marker' => 'text', 'data:text/html,marker' => 'text', '/relative' => 'text'] as $address => $feather) {
+            $content = ['content' => ['title' => 'A link', 'body' => "<p>See href=\"$address\" here</p> More."], 'feather' => 'text'];
+            $result = $import->import_wordpress_post_link($content, new \SimpleXMLElement('<item/>'));
+            $this->assertSame($feather, $result['feather'], $address);
+            $this->assertSame($feather === 'link' ? $address : null, $result['content']['source'] ?? null);
+        }
+    }
 }

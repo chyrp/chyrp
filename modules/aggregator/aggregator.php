@@ -370,6 +370,9 @@
 
             $config = Config::current();
 
+            if (!is_string($_GET['id']) or !isset($config->aggregates[$_GET['id']]))
+                error(__('Error'), __('Aggregate not found.', 'aggregator'));
+
             $aggregate = $config->aggregates[$_GET['id']];
 
             if (empty($_POST))
@@ -412,7 +415,12 @@
             if (!Visitor::current()->group->can("delete_aggregate"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this aggregate.", "aggregator"));
 
-            $aggregate = Config::current()->aggregates[$_GET['id']];
+            $config = Config::current();
+
+            if (!is_string($_GET['id']) or !isset($config->aggregates[$_GET['id']]))
+                error(__('Error'), __('Aggregate not found.', 'aggregator'));
+
+            $aggregate = $config->aggregates[$_GET['id']];
 
             $admin->context["aggregate"] = array("name" => $_GET['id'],
                                                  "url" => $aggregate["url"]);

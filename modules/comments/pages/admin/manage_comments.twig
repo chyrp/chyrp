@@ -45,7 +45,7 @@
                                 <a href="$comment.post.url#comment_$comment.id">${ comment.post.title | truncate }</a>
                                 {% endif %}
                             </td>
-                            <td>${ comment.user.full_name | fallback(comment.user.login) | fallback(comment.author) }</td>
+                            <td>${ comment.user.full_name | fallback(comment.user.login) | fallback(comment.author) }{% if comment.type == "trackback" %} <span class="sub">(${ "Trackback" | translate("comments") })</span>{% elseif comment.type == "pingback" %} <span class="sub">(${ "Pingback" | translate("comments") })</span>{% endif %}</td>
                             <td>${ comment.created_at | strftime }</td>
                             <td>${ comment.status | capitalize | translate("comments") }</td>
                             ${ trigger.call("manage_comments_column", comment) }

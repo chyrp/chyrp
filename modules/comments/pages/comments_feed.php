@@ -12,10 +12,12 @@
 
     fallback($title, _f("Comments at &#8220;%s&#8221;", array(fix($config->name)), "comments"));
 
-    $latest_timestamp = 0;
+    $latest_timestamp = (empty($comments)) ? (isset($post->created_at) ? strtotime($post->created_at) : time()) : 0 ;
     foreach ($comments as $comment)
         if (strtotime($comment->created_at) > $latest_timestamp)
             $latest_timestamp = strtotime($comment->created_at);
+
+    header('Content-Type: application/atom+xml; charset=UTF-8');
 
     echo "<".'?xml version="1.0" encoding="utf-8"?'.">\r";
 ?>

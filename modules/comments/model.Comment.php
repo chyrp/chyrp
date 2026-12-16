@@ -24,6 +24,7 @@
             if ($this->no_results)
                 return;
 
+            $this->type = self::known_type($this->type ?? $this->status);
             $this->body_unfiltered = $this->body;
             $group = ($this->user_id and !$this->user->no_results) ?
                          $this->user->group :
@@ -36,7 +37,7 @@
             $trigger->filter($this, "comment");
 
             if ($this->filtered) {
-                if (($this->status != "pingback" and $this->status != "trackback") and !$group->can("code_in_comments"))
+                if ($this->type == 'comment' and !$group->can('code_in_comments'))
                     $this->body = strip_tags($this->body, "<".join("><", Config::current()->allowed_comment_html).">");
 
                 $this->body_unfiltered = $this->body;
@@ -76,21 +77,21 @@
          *     $post - The <Post> they're commenting on.
          *     $parent - The <Comment> they're replying to.
          *     $notify - Notification on follow-up comments.
-         *     $type - The type of comment. Optional, used for trackbacks/pingbacks.
+         *     $type - "trackback" or "pingback" for pings. Optional.
          */
         static function create($body, $author, $url, $email, $post, $parent, $notify, $type = null) {
-            if (!self::user_can($post) and !in_array($type, array('trackback', 'pingback')))
+            $type = self::known_type($type);
+            if (!(($type == 'comment') ? self::user_can($post) : self::accepts_pings($post)))
                 return;
 
             $config = Config::current();
             $route = Route::current();
             $visitor = Visitor::current();
 
-            if (!$type) {
-                $status = ($post->user_id == $visitor->id) ? "approved" : $config->default_comment_status ;
-                $type = "comment";
-            } else
-                $status = $type;
+            if ($type == 'comment')
+                $status = ($post->user_id == $visitor->id) ? 'approved' : $config->default_comment_status ;
+            else
+                $status = self::holds_pings() ? 'denied' : $type ;
 
             if (!empty($config->akismet_api_key)) {
                 $akismet = new Akismet($config->url, $config->akismet_api_key);
@@ -115,7 +116,10 @@
                               $post->id,
                               $visitor->id,
                               $parent,
-                              $notify);
+                              $notify,
+                              null,
+                              null,
+                              $type);
 
                     if ($type != 'comment')
                         return;
@@ -132,7 +136,10 @@
                                          $post->id,
                                          $visitor->id,
                                          $parent,
-                                         $notify);
+                                         $notify,
+                                         null,
+                                         null,
+                                         $type);
 
                     if ($type != 'comment')
                         return $comment;
@@ -153,7 +160,10 @@
                                      $post->id,
                                      $visitor->id,
                                      $parent,
-                                     $notify);
+                                     $notify,
+                                     null,
+                                     null,
+                                     $type);
 
                 if ($type != 'comment')
                     return $comment;
@@ -183,9 +193,12 @@
          *     $notify - Notification on follow-up comments.
          *     $created_at - The new comment's "created" timestamp.
          *     $updated_at - The new comment's "last updated" timestamp.
+         *     $type - "comment", "trackback" or "pingback". Optional, taken from the status if it's missing.
          */
-        static function add($body, $author, $url, $email, $ip, $agent, $status, $post, $user_id, $parent, $notify, $created_at = null, $updated_at = null) {
+        static function add($body, $author, $url, $email, $ip, $agent, $status, $post, $user_id, $parent, $notify, $created_at = null, $updated_at = null, $type = null) {
             $url = self::website($url);
+            $type = self::known_type($type ?? $status);
+            $status = self::status_for($status, $type);
 
             $values = array('body' => sanitize_html($body),
                             'author' => strip_tags($author),
@@ -202,6 +215,9 @@
 
             if (!empty($updated_at) and $updated_at != '0000-00-00 00:00:00')
                 $values['updated_at'] = $updated_at;
+
+            if ($type != 'comment' and self::stores_types())
+                $values['type'] = $type;
 
             $sql = SQL::current();
             $sql->insert('comments', $values);
@@ -221,6 +237,8 @@
         }
 
         public function update($body, $author, $url, $email, $status, $notify, $timestamp, $update_timestamp = true) {
+            $status = self::status_for($status, $this->type);
+
             $sql = SQL::current();
             $sql->update("comments",
                          array("id" => $this->id),
@@ -234,6 +252,22 @@
                                "updated_at" => ($update_timestamp) ? datetime() : $this->updated_at));
 
             Trigger::current()->call("update_comment", $this, $body, $author, $url, $email, $status, $notify, $timestamp, $update_timestamp);
+        }
+
+        /**
+         * Function: moderate
+         * Changes only the comment's status, and calls the @update_comment@ trigger like <update>.
+         *
+         * Parameters:
+         *     $status - The new status.
+         */
+        public function moderate($status) {
+            $status = self::status_for($status, $this->type);
+
+            SQL::current()->update('comments', array('id' => $this->id), array('status' => $status));
+
+            Trigger::current()->call('update_comment', $this, $this->body, $this->author, $this->author_url, $this->author_email,
+                                                       $status, $this->notify, $this->created_at, false);
         }
 
         static function delete($comment_id) {
@@ -346,6 +380,89 @@
                    !($post->comment_status == "closed" or
                     ($post->comment_status == "registered_only" and !logged_in()) or
                     ($post->comment_status == "private" and !$visitor->group->can("add_comment_private")));
+        }
+
+        /**
+         * Function: known_type
+         * Returns "trackback" or "pingback" if that's the given type, otherwise "comment".
+         *
+         * Parameters:
+         *     $type - The type, or the status of a comment without one.
+         */
+        static function known_type($type) {
+            return in_array((string) $type, array('trackback', 'pingback'), true) ? (string) $type : 'comment' ;
+        }
+
+        /**
+         * Function: status_for
+         * Returns the status to save for a comment of the given type: shown trackbacks and pingbacks have their type as status.
+         *
+         * Parameters:
+         *     $status - The chosen status.
+         *     $type - The comment's type.
+         */
+        static function status_for($status, $type) {
+            if (!in_array((string) $status, array('approved', 'trackback', 'pingback'), true))
+                return $status;
+
+            return ($type == 'comment') ? 'approved' : $type ;
+        }
+
+        /**
+         * Function: known_status
+         * Returns the status if it's one of Chyrp's, otherwise the fallback.
+         *
+         * Parameters:
+         *     $status - The status from a form or file.
+         *     $fallback - The status to use instead of an unknown one.
+         */
+        static function known_status($status, $fallback = 'denied') {
+            $known = array('approved', 'denied', 'spam', 'trackback', 'pingback');
+
+            return (is_scalar($status) and in_array((string) $status, $known, true)) ? (string) $status : $fallback ;
+        }
+
+        /**
+         * Function: holds_pings
+         * Returns whether trackbacks and pingbacks wait for approval.
+         */
+        static function holds_pings() {
+            $config = Config::current();
+
+            return (!isset($config->hold_pings) or $config->hold_pings);
+        }
+
+        /**
+         * Function: stores_types
+         * Returns whether the comments table has the type column, which upgrade.php adds.
+         */
+        static function stores_types() {
+            static $stores_types = null;
+
+            if ($stores_types === null)
+                try {
+                    $stores_types = (bool) SQL::current()->query('SELECT type FROM __comments WHERE id = 0', array(), true);
+                } catch (Exception $error) {
+                    $stores_types = false;
+                }
+
+            return $stores_types;
+        }
+
+        /**
+         * Function: accepts_pings
+         * Returns whether the post can get trackbacks and pingbacks: only where guests may comment.
+         *
+         * Parameters:
+         *     $post - The <Post> they link to.
+         */
+        static function accepts_pings($post) {
+            if ((!empty($post->comment_status) and $post->comment_status != 'open') or $post->no_results)
+                return false;
+
+            $guests = new Group(Config::current()->guest_group);
+
+            return (!$guests->no_results and $guests->can('add_comment') and self::stores_types());
         }
 
         static function user_count($user_id) {

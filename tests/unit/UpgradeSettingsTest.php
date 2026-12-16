@@ -7,6 +7,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /** upgrade.php and the module upgraders add every setting a fresh install writes, with the install's default. */
 final class UpgradeSettingsTest extends UnitTestCase {
+    /** Settings whose default differs between new installs and upgrades. */
+    private const OTHER_WHEN_UPGRADING = ['enable_xmlrpc'];
+
     private const SITE_SPECIFIC = ['name', 'description', 'url', 'email', 'default_group', 'guest_group'];
 
     public static function upgraders(): array {
@@ -62,11 +65,16 @@ final class UpgradeSettingsTest extends UnitTestCase {
         $fallbacks = self::fallbacks($upgrader);
         $different = [];
         foreach (self::installed($file, $method) as $setting => $default)
-            if (isset($fallbacks[$setting]) and self::literal($default) and self::literal($fallbacks[$setting]) and
+            if (!in_array($setting, self::OTHER_WHEN_UPGRADING) and isset($fallbacks[$setting]) and self::literal($default) and self::literal($fallbacks[$setting]) and
                 eval("return $default;") !== eval("return {$fallbacks[$setting]};"))
                 $different[] = $setting;
 
         $this->assertSame([], $different, "$upgrader adds these settings with another default than $file.");
+    }
+
+    public function testXmlRpcIsOffOnNewInstallsOnly(): void {
+        $this->assertSame('false', self::installed('install.php', null)['enable_xmlrpc']);
+        $this->assertSame('true', self::fallbacks('upgrade.php')['enable_xmlrpc']);
     }
 
     public function testInstallSettingsAreFound(): void {

@@ -115,7 +115,7 @@
 
         public function manage_posts_column($post) {
             echo (isset($post->category->name) && $post->category->id != FALSE)
-                ? "<td>" . $post->category->name . "</td>"
+                ? '<td>' . fix($post->category->name, true) . '</td>'
                 : "<td>&nbsp;</td>";
         }
 
@@ -337,6 +337,9 @@
                     if (!$category || !isset($category->id)) {
 
                         // add new category to store
+
+                        if (!preg_match('/^[a-z0-9_%-]+$/iD', $catclean))
+                            $catclean = sanitize($catclean);
 
                         SQL::current()->insert(
                                             "categorize",

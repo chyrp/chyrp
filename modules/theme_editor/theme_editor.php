@@ -2,6 +2,9 @@
     require_once("lib/file_tree.php");
 
     class ThemeEditor extends Modules {
+        # Array: $extensions
+        # The types of files that can be edited.
+        private static $extensions = array('css', 'js', 'php', 'pot', 'twig', 'yaml');
 
         public function extend_nav($navs) {
             if (Visitor::current()->group->can("toggle_extensions"))
@@ -29,29 +32,52 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            if (!empty($_POST['file']) and isset($_POST['newcontent'])) {
-                $done = file_put_contents($_POST['file'], $_POST['newcontent']);
-                if (!empty($done))
-                    Flash::notice(__('File Updated'), '/admin/?action=theme_editor&file='.urlencode($_POST['cur_file'] ?? ''));
-            }
+            $path = self::path($_POST['cur_file'] ?? null);
+            if (!$path or !self::is_utf8(file_get_contents($path)) or !is_string($_POST['newcontent'] ?? null))
+                error(__('Error'), __("This file can't be edited here.", 'theme_editor'));
+
+            if (file_put_contents($path, $_POST['newcontent']) === false)
+                error(__('Error'), __("The file couldn't be saved.", 'theme_editor'));
+
+            Flash::notice(__('File Updated'), '/admin/?action=theme_editor&file='.urlencode($_POST['cur_file']));
+        }
+
+        /**
+         * Function: path
+         * Returns the full path of a file in the theme's folder, or false if it's elsewhere or of another type.
+         *
+         * Parameters:
+         *     $file - The path of the file from the theme's folder.
+         */
+        private static function path($file) {
+            if (!is_string($file) or strpos($file, "\0") !== false)
+                return false;
+
+            $theme = realpath(THEME_DIR);
+            $path = realpath(THEME_DIR.'/'.$file);
+
+            if (!$theme or !$path or strpos($path, $theme.DIRECTORY_SEPARATOR) !== 0 or !is_file($path))
+                return false;
+
+            return in_array(pathinfo($path, PATHINFO_EXTENSION), self::$extensions) ? $path : false ;
+        }
+
+        private static function is_utf8($text) {
+            return (bool) preg_match('//u', $text);
         }
 
         static function admin_context($context) {
-            $theme = Config::current()->theme;
-            $theme_dir = THEME_DIR."/";
+            $file = $_GET['file'] ?? 'info.yaml';
+            $path = self::path($file);
 
-            $file = ltrim(isset($_GET['file']) ? $_GET['file'] : "info.yaml", "/");
-            $cur_file = $theme_dir.$file;
+            $context['editor']['list_all'] = php_file_tree(THEME_DIR.'/', '?action=theme_editor&file=[link]', self::$extensions);
 
-            $ext = array("css", "js", "php", "pot", "twig", "yaml");
-            $context["editor"]["list_all"] = php_file_tree($theme_dir, "?action=theme_editor&file=[link]", $ext);
+            if ($path) {
+                $context['editor']['file_name'] = ltrim($file, '/');
+                $content = file_get_contents($path);
 
-            if (isset($cur_file) and is_file($cur_file)) {
-                $context["editor"]["file_name"] = $file;
-                $content = file_get_contents($cur_file);
-
-                if (preg_match('//u', $content)) {
-                    $context['editor']['file_path'] = $cur_file;
+                if (self::is_utf8($content)) {
+                    $context['editor']['editable'] = true;
                     $context['editor']['file_content'] = $content;
                 } else
                     $context['editor']['not_utf8'] = true;

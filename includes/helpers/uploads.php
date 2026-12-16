@@ -106,7 +106,7 @@
         $file_clean = oneof($file_clean, 'file').($file_ext === '' ? '' : '.'.$file_ext);
         $filename = unique_filename($file_clean, $path);
 
-        $message = __("Couldn't upload file. CHMOD <code>".$dir."</code> to 777 and try again. If this problem persists, it's probably timing out; in which case, you must contact your system administrator to increase the maximum POST and upload sizes.");
+        $message = __("Couldn't upload file. CHMOD <code>".str_replace(MAIN_DIR.'/', '', $dir)."</code> to 777 and try again. If this problem persists, it's probably timing out; in which case, you must contact your system administrator to increase the maximum POST and upload sizes.");
 
         if ($put) {
             if (!@copy($file['tmp_name'], $dir."/".$filename))

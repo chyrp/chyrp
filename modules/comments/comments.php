@@ -19,6 +19,7 @@
                              author_ip VARCHAR(45) DEFAULT '',
                              author_agent VARCHAR(255) DEFAULT '',
                              status VARCHAR(32) default 'denied',
+                             type VARCHAR(32) DEFAULT 'comment',
                              post_id INTEGER DEFAULT 0,
                              user_id INTEGER DEFAULT 0,
                              parent_id INTEGER DEFAULT 0,
@@ -29,6 +30,7 @@
 
             $config = Config::current();
             $config->set("default_comment_status", "denied");
+            $config->set('hold_pings', true);
             $config->set("allowed_comment_html", array("strong", "em", "blockquote", "code", "pre", "a"));
             $config->set("comments_per_page", 25);
             $config->set("akismet_api_key", null);
@@ -51,6 +53,7 @@
 
             $config = Config::current();
             $config->remove("default_comment_status");
+            $config->remove('hold_pings');
             $config->remove("allowed_comment_html");
             $config->remove("comments_per_page");
             $config->remove("akismet_api_key");
@@ -107,7 +110,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
 
             $visitor = Visitor::current();
-            $status = ($visitor->group->can('edit_comment')) ? ($_POST['status'] ?? $comment->status) : $comment->status ;
+            $status = ($visitor->group->can('edit_comment')) ? Comment::known_status($_POST['status'] ?? null, $comment->status) : $comment->status ;
             $created_at = ($visitor->group->can('edit_comment') and !empty($_POST['created_at'])) ? datetime($_POST['created_at']) : $comment->created_at ;
             $notify = isset($_POST['notify']) ? (int) !empty($_POST['notify']) : (int) $comment->notify;
             $comment->update($_POST['body'],
@@ -233,7 +236,7 @@
             if ($post->no_results)
                 return false;
 
-            if (!empty($post->comment_status) and $post->comment_status != 'open')
+            if (!Comment::accepts_pings($post))
                 trackback_respond(true, __('You cannot comment on this post.', 'comments'));
 
             $source = Comment::website($url);
@@ -257,7 +260,7 @@
         }
 
         public function pingback($post, $to, $from, $title, $excerpt) {
-            if (!empty($post->comment_status) and $post->comment_status != 'open')
+            if (!Comment::accepts_pings($post))
                 return new IXR_Error(49, __('You cannot comment on this post.', 'comments'));
 
             $source = Comment::website($from);
@@ -293,7 +296,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
             if (empty($_POST))
-                return $admin->display("comment_settings");
+                return $admin->display('comment_settings', array('hold_pings' => Comment::holds_pings()));
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
@@ -305,6 +308,9 @@
                          $config->set("auto_reload_comments", $_POST['auto_reload_comments']),
                          $config->set("enable_reload_comments", isset($_POST['enable_reload_comments'])),
                          $config->set("allow_nested_comments", isset($_POST['allow_nested_comments'])));
+
+            if (isset($_POST['hold_pings']))
+                $set[] = $config->set('hold_pings', !empty($_POST['hold_pings']));
 
             if (!empty($_POST['akismet_api_key'])) {
                 $_POST['akismet_api_key'] = trim($_POST['akismet_api_key']);
@@ -411,7 +417,6 @@
             $false_positives = array();
             $false_negatives = array();
 
-            $sql = SQL::current();
             $config = Config::current();
 
             if (isset($_POST['deny'])) {
@@ -423,7 +428,7 @@
                     if ($comment->status == "spam")
                         $false_positives[] = $comment;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "denied"));
+                    $comment->moderate('denied');
                 }
 
                 Flash::notice(__("Selected comments denied.", "comments"));
@@ -438,7 +443,7 @@
                     if ($comment->status == "spam")
                         $false_positives[] = $comment;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "approved"));
+                    $comment->moderate('approved');
                     Comment::notify_approved($comment, $comment->status, 'approved');
                 }
 
@@ -451,7 +456,7 @@
                     if (!$comment->editable())
                         continue;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "spam"));
+                    $comment->moderate('spam');
 
                     $false_negatives[] = $comment;
                 }
@@ -614,13 +619,14 @@
                              (string) $comment->author->email,
                              $author->ip,
                              (string) $author->agent,
-                             $chyrp->status,
+                             Comment::known_status((string) $chyrp->status),
                              $post->id,
                              ($user_id ? $user_id : 0),
                              0,
                              0,
                              datetime($comment->published),
-                             ((string) $comment->published == (string) $comment->updated) ? null : datetime($comment->updated));
+                             ((string) $comment->published == (string) $comment->updated) ? null : datetime($comment->updated),
+                             isset($chyrp->type) ? (string) $chyrp->type : null);
             }
         }
 
@@ -667,7 +673,7 @@
                              $comment["email"],
                              $comment["ip"],
                              "",
-                             $status,
+                             Comment::known_status($status),
                              $post->id,
                              0,
                              0,
@@ -848,6 +854,7 @@
                 $atom.= "            </author>\r";
                 $atom.= '            <content>'.xml_text($comment->body)."</content>\r";
                 $atom.= '                <chyrp:status>'.xml_text($comment->status)."</chyrp:status>\r";
+                $atom.= '                <chyrp:type>'.xml_text($comment->type)."</chyrp:type>\r";
                 $atom.= "        </chyrp:comment>\r";
             }
 

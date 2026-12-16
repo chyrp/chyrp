@@ -6,6 +6,10 @@ use Chyrp\Tests\TestCase;
 
 /** The XML-RPC endpoint (includes/xmlrpc.php). */
 final class XmlRpcTest extends TestCase {
+    protected function setUp(): void {
+        $this->setXmlRpc(true);
+    }
+
     private function call(string $method, array $params = []): \SimpleXMLElement {
         $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
         foreach ($params as $param) {
@@ -238,6 +242,31 @@ final class XmlRpcTest extends TestCase {
             array_map($this->deletePost(...), $posts);
             $this->deleteUser($user);
             $this->deleteGroup($group);
+        }
+    }
+
+    public function testEditorsNeedTheSettingButPingbacksDoNot(): void {
+        $recent = ['1', getenv('CHYRP_TEST_LOGIN'), getenv('CHYRP_TEST_PASSWORD'), '1'];
+        $this->setXmlRpc(false);
+        $this->assertStringContainsString('XML-RPC support is disabled for this site.', $this->request('metaWeblog.getRecentPosts', $recent));
+        $this->assertStringContainsString("I can't find a post from that URL.", html_entity_decode(
+            $this->request('pingback.ping', ['http://source.invalid/', self::baseUrl().'/?action=view&url=chyrp-test-missing']), ENT_QUOTES));
+
+        $this->setXmlRpc(true);
+        $this->assertStringNotContainsString('<fault>', $this->request('metaWeblog.getRecentPosts', $recent));
+    }
+
+    public function testTheLinkForEditorsFollowsTheSetting(): void {
+        foreach ([true, false] as $on) {
+            $this->setXmlRpc($on);
+            $home = $this->page($this->guest(), '/')->body;
+            $this->assertSame($on, str_contains($home, 'rel="EditURI"'), 'The link for editors is wrong with XML-RPC '.($on ? 'on.' : 'off.'));
+            $this->assertStringContainsString('rel="pingback"', $home);
+
+            $response = $this->page($this->guest(), '/includes/rsd.php', $on ? 200 : 404);
+            $this->assertSame($on, str_contains($response->body, '/includes/xmlrpc.php'));
+            if ($on)
+                $this->assertNotFalse(@simplexml_load_string(trim($response->body)), 'The answer is not well-formed XML.');
         }
     }
 

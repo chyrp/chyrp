@@ -1,14 +1,14 @@
-# Chyrp v2.11 Translation File.
+# Chyrp v2.12 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.11 package.
+# This file is distributed under the same license as the Chyrp v2.12 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.11\n"
+"Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 02:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: modules/emailblog/emailblog.php:57
+#: modules/emailblog/emailblog.php:70
 #: modules/emailblog/info.yaml:1
 msgid "EmailBlog"
 msgstr ""
@@ -51,7 +51,7 @@ msgid "Email Password"
 msgstr ""
 
 #: modules/emailblog/pages/admin/emailblog_settings.twig:21
-msgid "Password to the above email address"
+msgid "Password to the above email address. Leave this blank to keep the saved one."
 msgstr ""
 
 #: modules/emailblog/pages/admin/emailblog_settings.twig:24
@@ -68,5 +68,17 @@ msgstr ""
 
 #: modules/emailblog/pages/admin/emailblog_settings.twig:32
 msgid "Decreasing the time between will result in faster posting but a slower site."
+msgstr ""
+
+#: modules/emailblog/pages/admin/emailblog_settings.twig:35
+msgid "Save posts sent by email as drafts"
+msgstr ""
+
+#: modules/emailblog/pages/admin/emailblog_settings.twig:37
+msgid "enabled"
+msgstr ""
+
+#: modules/emailblog/pages/admin/emailblog_settings.twig:38
+msgid "If this is off, they are published straight away."
 msgstr ""
 

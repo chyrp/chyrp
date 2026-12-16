@@ -110,4 +110,26 @@ final class SecurityKeyTest extends TestCase {
                 $this->assertStringContainsString('Invalid security key.', $response->body, "$action was accepted with $what.");
             }
     }
+
+    public function testPreviewingAThemeAndClearingTheCacheNeedTheKey(): void {
+        $cacher = !str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=cacher&amp;');
+        if ($cacher)
+            $this->assertSame(302, $this->admin()->get('/admin/?action=enable&module=cacher&hash='.$this->hash())->status);
+        try {
+            foreach (['preview_theme&theme=stardust', 'clear_cache'] as $action) {
+                $this->assertSame(403, $this->admin()->get("/admin/?action=$action")->status, $action);
+                $this->assertSame(403, $this->admin()->get("/admin/?action=$action&hash=wrong")->status, $action);
+            }
+
+            $this->assertSame(302, $this->admin()->get('/admin/?action=clear_cache&hash='.$this->hash())->status);
+            $this->assertStringContainsString('action=clear_cache&amp;hash='.$this->hash(), $this->page($this->admin(), '/admin/?action=cache_settings')->body);
+            foreach (['start', 'stop'] as $step)
+                $this->assertSame(302, $this->admin()->get('/admin/?action=preview_theme&theme=stardust&hash='.$this->hash())->status, $step);
+            $this->assertStringContainsString('"&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/magnifier.svg"',
+                                              file_get_contents(dirname(__DIR__, 2).'/admin/themes/default/pages/themes.twig'));
+        } finally {
+            if ($cacher)
+                $this->admin()->get('/admin/?action=disable&module=cacher&hash='.$this->hash());
+        }
+    }
 }

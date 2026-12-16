@@ -29,6 +29,12 @@
                         </select>
                     </p>
                     <p>
+                        <label for="hold_pings">${ "Hold trackbacks and pingbacks for approval" | translate("comments") }</label>
+                        <input type="hidden" name="hold_pings" value="0" />
+                        <input type="checkbox" class="checkbox" name="hold_pings" value="1" id="hold_pings"${ hold_pings | checked } /> ${ "enabled" | translate("comments") }
+                        <small>${ "If this is off, they appear on your site straight away." | translate("comments") }</small>
+                    </p>
+                    <p>
                         <label for="comments_per_page">${ "Comments Per Page" | translate("comments") }</label>
                         <input class="text" type="text" name="comments_per_page" value="${ site.comments_per_page | escape }" size="2" id="comments_per_page" />
                     </p>

@@ -355,7 +355,7 @@
 
                     foreach ($matches[1] as $id) {
                         $group = new Group($id);
-                        $groups[] = "<span class=\"group_prefix\">Group:</span> ".$group->name;
+                        $groups[] = '<span class="group_prefix">Group:</span> '.fix($group->name, true);
                         $groupClasses[] = "group-".$id;
                     }
 
@@ -1045,7 +1045,7 @@
                     $posts_atom.= '        <content>'."\r";
 
                     foreach ($post->attributes as $key => $val)
-                        if ($key != 'pending_trackbacks')
+                        if ($key != 'pending_trackbacks' and Post::is_attribute_name($key))
                             $posts_atom.= '            <'.$key.'>'.xml_text($val).'</'.$key.'>'."\r";
 
                     $posts_atom.= '        </content>'."\r";
@@ -1230,13 +1230,15 @@
             if (isset($_FILES['groups_file']) and $_FILES['groups_file']['error'] == 0) {
                 $import = YAML::load($_FILES['groups_file']['tmp_name']);
 
+                $is_permission = function($id) { return (bool) preg_match('/^[a-z0-9_]+$/iD', (string) $id); };
+
                 foreach ($import["groups"] as $name => $permissions)
                     if (!$sql->count("groups", array("name" => $name)))
-                        $trigger->call("import_chyrp_group", Group::add($name, (array) $permissions));
+                        $trigger->call('import_chyrp_group', Group::add($name, array_filter((array) $permissions, $is_permission)));
 
                 foreach ($import["permissions"] as $id => $name)
-                    if (!$sql->count("permissions", array("id" => $id)))
-                        $sql->insert("permissions", array("id" => $id, "name" => $name));
+                    if ($is_permission($id) and !$sql->count('permissions', array('id' => $id)))
+                        $sql->insert('permissions', array('id' => $id, 'name' => strip_tags((string) $name)));
             }
 
             if (isset($_FILES['users_file']) and $_FILES['users_file']['error'] == 0) {
@@ -1322,6 +1324,21 @@
         }
 
         /**
+         * Function: imported_status
+         * Returns the status for an imported post, which is a draft if the other site's status isn't known.
+         *
+         * Parameters:
+         *     $statuses - The other site's statuses and Chyrp's.
+         *     $status - The post's status on the other site.
+         *     $password - The password that the other site asks readers for, if any.
+         */
+        private static function imported_status($statuses, $status, $password = '') {
+            $status = $statuses[(string) $status] ?? 'draft';
+
+            return ($status == 'public' and trim((string) $password) !== '') ? 'private' : $status ;
+        }
+
+        /**
          * Function: import_wordpress
          * WordPress importing.
          */
@@ -1346,13 +1363,13 @@
             $trigger = Trigger::current();
 
             $stupid_xml = file_get_contents($_FILES['xml_file']['tmp_name']);
-            $sane_xml = preg_replace(array("/<wp:comment_content>/", "/<\/wp:comment_content>/"),
-                                     array("<wp:comment_content><![CDATA[", "]]></wp:comment_content>"),
-                                     $stupid_xml);
+            $sane_xml = $stupid_xml;
 
-            $sane_xml = str_replace(array("<![CDATA[<![CDATA[", "]]>]]>"),
-                                    array("<![CDATA[", "]]>"),
-                                    $sane_xml);
+            # Exports from old versions of WordPress have comments without CDATA.
+            if (strpos($sane_xml, '<wp:comment_content><![CDATA[') === false)
+                $sane_xml = str_replace(array('<wp:comment_content>', '</wp:comment_content>'),
+                                        array('<wp:comment_content><![CDATA[', ']]></wp:comment_content>'),
+                                        $sane_xml);
 
             $sane_xml = str_replace(array("xmlns:excerpt=\"http://wordpress.org/excerpt/1.0/\"",
                                           "xmlns:excerpt=\"http://wordpress.org/export/1.1/excerpt/\""),
@@ -1414,16 +1431,15 @@
 
                 $pinned = (isset($wordpress->is_sticky)) ? $wordpress->is_sticky : 0 ;
 
-                if (empty($wordpress->post_type) or $wordpress->post_type == "post") {
-                    $status_translate = array("publish" => "public",
-                                              "draft"   => "draft",
-                                              "private" => "private",
-                                              "static"  => "public",
-                                              "object"  => "public",
-                                              "inherit" => "public",
-                                              "future"  => "draft",
-                                              "pending" => "draft");
+                $status = self::imported_status(array('publish' => 'public',
+                                                      'private' => 'private',
+                                                      'static'  => 'public',
+                                                      'object'  => 'public',
+                                                      'inherit' => 'public'),
+                                                $wordpress->status,
+                                                $wordpress->post_password);
 
+                if (empty($wordpress->post_type) or $wordpress->post_type == "post") {
                     $data = array(
                                 "content" => array(
                                                 "title" => trim($item->title),
@@ -1461,7 +1477,7 @@
                                       $data["feather"],
                                       null,
                                       $pinned,
-                                      $status_translate[(string) $wordpress->status],
+                                      $status,
                                       (string) ($wordpress->post_date == "0000-00-00 00:00:00" ? datetime() : $wordpress->post_date),
                                       null,
                                       "",
@@ -1473,7 +1489,8 @@
                                       trim($content->encoded),
                                       null,
                                       0,
-                                      true,
+                                      ($status == 'public'),
+                                      false,
                                       0,
                                       $clean,
                                       Page::check_url($clean),
@@ -1689,7 +1706,7 @@
                                       "text",
                                       null,
                                       ($post["Status"] == "5"),
-                                      $status_translate[$post["Status"]],
+                                      self::imported_status($status_translate, $post['Status']),
                                       $post["Posted"],
                                       null,
                                       "",
@@ -1759,7 +1776,7 @@
                         $author['author_url'],
                         null,
                         true,
-                        ($author['author_can_create_blog'] == '1' ? $visitor->group : null),
+                        $config->default_group,
                         $author['author_created_on'],
                         false
                     );
@@ -1793,6 +1810,7 @@
                                           3 => "draft",
                                           4 => "draft");
 
+                $status = self::imported_status($status_translate, $post['entry_status']);
                 $clean = oneof($post["entry_basename"], sanitize($post["entry_title"]));
 
                 if (empty($post["entry_class"]) or $post["entry_class"] == "entry") {
@@ -1804,14 +1822,14 @@
                                           "text",
                                           @$users[$post["entry_author_id"]],
                                           false,
-                                          $status_translate[$post["entry_status"]],
+                                          $status,
                                           oneof(@$post["entry_authored_on"], @$post["entry_created_on"], datetime()),
                                           $post["entry_modified_on"],
                                           "",
                                           false);
                     $trigger->call('import_movabletype_post', $post, $new_post, $mysqli);
                 } elseif (@$post["entry_class"] == "page") {
-                    $new_page = Page::add($post["entry_title"], $body, null, 0, true, 0, $clean, Page::check_url($clean));
+                    $new_page = Page::add($post['entry_title'], $body, null, 0, ($status == 'public'), false, 0, $clean, Page::check_url($clean));
                     $trigger->call('import_movabletype_page', $post, $new_page, $mysqli);
                 }
             }
@@ -2297,6 +2315,9 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to preview themes."));
 
+            if (!valid_key($_GET))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to preview."));
 
@@ -2714,7 +2735,7 @@
                             $template = $path."/".$extension."/pages/admin/".$action.".twig";
 
                 if (!file_exists($template))
-                    error(__("Template Missing"), _f("Couldn't load template: <code>%s</code>", array($template)));
+                    error(__('Template Missing'), _f("Couldn't load template: <code>%s</code>", array(str_replace(MAIN_DIR.'/', '', $template))));
             }
 
             # Try the theme first

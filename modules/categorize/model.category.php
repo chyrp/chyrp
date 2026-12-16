@@ -42,7 +42,7 @@
                 "__categorize.name,__categorize.clean,__categorize.show_on_home,count(__categorize.id) AS total, ".Category::sqlconcat(array(':url','__categorize.clean'))." AS url",
                 array("post_attributes.post_id = posts.id",
                       "post_attributes.name = 'category_id'",
-                      'post_attributes.value = '.Category::sqlconcat(array('categorize.id', "''"))),
+                      'post_attributes.value = '.Category::sqlconcat(array('__categorize.id', "''"))),
                 "`__categorize.name` ASC", array(":url" => url("category/")),
                 NULL, NULL, array('__categorize.id', '__categorize.name', '__categorize.clean', '__categorize.show_on_home'))->fetchAll();
         }

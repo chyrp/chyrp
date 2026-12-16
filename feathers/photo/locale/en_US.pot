@@ -1,14 +1,14 @@
-# Chyrp v2.11 Translation File.
+# Chyrp v2.12 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.11 package.
+# This file is distributed under the same license as the Chyrp v2.12 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.11\n"
+"Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 02:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -27,9 +27,8 @@ msgid "A photo feather, allowing you to upload any type of picture, with a capti
 msgstr ""
 
 #: feathers/photo/photo.php:16
-#: feathers/photo/photo.php:42
-#: feathers/photo/photo.php:52
-#: feathers/photo/photo.php:156
+#: feathers/photo/photo.php:38
+#: feathers/photo/photo.php:142
 msgid "From URL?"
 msgstr ""
 
@@ -37,11 +36,11 @@ msgstr ""
 msgid "Caption"
 msgstr ""
 
-#: feathers/photo/photo.php:146
+#: feathers/photo/photo.php:132
 msgid "Alt-Text"
 msgstr ""
 
-#: feathers/photo/photo.php:151
+#: feathers/photo/photo.php:137
 msgid "Source"
 msgstr ""
 

@@ -71,4 +71,9 @@ final class TemplatesTest extends UnitTestCase {
         $unknown = array_values(array_diff(array_unique($m[1]), self::$module_filters));
         $this->assertSame([], $unknown, "$name uses filters that neither Twig nor any module provides.");
     }
+
+    public function testPermissionNamesAreEscaped(): void {
+        foreach (['new', 'edit'] as $form)
+            $this->assertStringContainsString('${ permission.name | translate | escape }', file_get_contents(self::ROOT."/admin/themes/default/pages/{$form}_group.twig"));
+    }
 }

@@ -1,5 +1,11 @@
 <?php
     require_once "common.php";
+
+    if (!$config->enable_xmlrpc) {
+        header('HTTP/1.1 404 Not Found');
+        exit('404 Not Found');
+    }
+
     header("Content-Type: text/xml; charset=utf-8", true);
 
     echo '<?xml version="1.0" encoding="utf-8"?'.">\n";

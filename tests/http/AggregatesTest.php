@@ -93,4 +93,14 @@ final class AggregatesTest extends TestCase {
             $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'delete_posts' => '', 'hash' => $this->hash()]);
         }
     }
+
+    public function testUnknownAggregatesShowAnError(): void {
+        foreach (['edit_aggregate', 'delete_aggregate'] as $action)
+            foreach (['&id='.urlencode('<b data-marker="1">'), '&id[]=1'] as $id) {
+                $response = $this->admin()->get("/admin/?action=$action$id");
+                $this->assertSame([], $response->phpErrors(), "$action$id");
+                $this->assertStringContainsString('Aggregate not found.', $response->body);
+                $this->assertStringNotContainsString('data-marker', $response->body);
+            }
+    }
 }

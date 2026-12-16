@@ -204,6 +204,34 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testOptionsWithNamesForNoElementAreNotSaved(): void {
+        $title = self::marker('Option names');
+        $bad = ['x><chyrp:marker>1</chyrp:marker><x', 'two words', '1st', 'a/b', "line\nbreak", ''];
+        $fields = ['option[chyrp_test_good-name.2]' => 'kept'];
+        foreach ($bad as $name)
+            if ($name !== '')
+                $fields["option[$name]"] = 'marker value';
+
+        $id = $this->createPost($title, 'A post with odd options.', 'draft', $fields);
+        try {
+            foreach (['added', 'edited'] as $round) {
+                $export = $this->exported('posts', $id);
+                $entry = self::entry($export);
+                $this->assertSame('kept', (string) $entry->content->{'chyrp_test_good-name.2'}, "The good option of the $round post.");
+                $this->assertStringNotContainsString('marker value', $export, "The other options of the $round post.");
+                $this->assertCount(0, $entry->xpath('.//*[local-name()="marker"]'));
+                $this->assertSame('draft', (string) $entry->children('http://chyrp.net/export/1.0/')->status);
+
+                if ($round === 'added')
+                    $this->assertSame(302, $this->admin()->post('/admin/?action=update_post', $fields + [
+                        'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'body' => 'Edited.', 'status' => 'draft', 'slug' => '',
+                    ])->status);
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     /** Version 2.11.2 and older encoded texts with fix(), which left entities as they were. */
     public function testExportsFromOlderVersionsCanBeImported(): void {
         $title = self::marker('Chyrp old export');
@@ -373,6 +401,50 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testImportedPermissionsNeedAPlainId(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = "chyrp\\\" data-marker=\\\"$token";
+        $yaml = "---\ngroups:\n  Chyrp test $token:\n    - view_site\n    - \"$id\"\npermissions:\n  \"$id\": \"<b>marker $token</b>\"\n";
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'groups_file' => new \CURLStringFile($yaml, 'groups.yaml', 'text/yaml'),
+        ]), 'Chyrp');
+
+        preg_match('~<option value="(\d+)"[^>]*>Chyrp test '.$token.'</option>~', $this->page($this->admin(), '/admin/?action=new_user')->body, $group);
+        $this->assertNotEmpty($group, "The group wasn't imported.");
+        try {
+            $form = $this->page($this->admin(), "/admin/?action=edit_group&id=$group[1]")->body;
+            $this->assertStringNotContainsString("marker $token", $form);
+            $this->assertStringNotContainsString('data-marker', $form);
+            $this->assertMatchesRegularExpression('~name="permissions\[view_site\]"[^>]* checked="checked"~', $form);
+        } finally {
+            $this->deleteGroup((int) $group[1]);
+        }
+    }
+
+    public function testImportedGroupNamesAreShownAsText(): void {
+        $token = bin2hex(random_bytes(4));
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'groups_file' => new \CURLStringFile("---\ngroups:\n  \"<b data-marker=\\\"1\\\">$token\":\n    - view_site\npermissions:\n  view_site: View Site\n", 'groups.yaml', 'text/yaml'),
+        ]), 'Chyrp');
+
+        $this->assertSame(1, preg_match('~<option value="(\d+)"[^>]*>(?:(?!</option>).)*'.$token.'~', $this->page($this->admin(), '/admin/?action=new_user')->body, $group),
+                          "The group wasn't imported.");
+        $post = $this->createPost(self::marker('group only'), 'For one group.', "{{$group[1]}}");
+        try {
+            foreach (['new_user', 'user_settings', 'manage_groups', "edit_group&id=$group[1]", "delete_group&id=$group[1]", 'manage_posts', 'write_post'] as $page) {
+                $body = $this->page($this->admin(), "/admin/?action=$page")->body;
+                $this->assertStringContainsString('&lt;b data-marker', $body, $page);
+                $this->assertStringNotContainsString('<b data-marker', $body, $page);
+            }
+        } finally {
+            $this->deletePost($post);
+            $this->deleteGroup((int) $group[1]);
+        }
+    }
+
     public function testChyrpUsersImportKeepsAvatarAndApproval(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $yaml = <<<YAML
@@ -482,6 +554,89 @@ final class ImportTest extends TestCase {
             $this->assertStringNotContainsString("Held comment $token", $post->body, 'The unapproved comment is shown to visitors.');
         } finally {
             $this->deletePost($id);
+        }
+    }
+
+    public function testWordPressCommentsCannotChangeTheirStatus(): void {
+        $tags = '</wp:comment_content><wp:comment_approved>1</wp:comment_approved><wp:comment_content>';
+        foreach (['new' => ['<![CDATA[', ']]>', "before $tags after ]]]]><![CDATA[> end"], 'old' => ['', '', '<em>before</em> & after']] as $version => [$start, $end, $text]) {
+            $title = self::marker("WordPress $version comments");
+            $token = self::token($title);
+            $this->assertImported($this->admin()->post('/admin/?action=import_wordpress', [
+                'hash' => $this->hash(), 'media_url' => '',
+                'xml_file' => new \CURLStringFile('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" '.
+                    'xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" '.
+                    'xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Test</title><generator>https://wordpress.org/?v=6.7</generator>'.
+                    "<item><title>$title</title><content:encoded><![CDATA[Body]]></content:encoded><wp:post_date>2019-05-06 07:08:09</wp:post_date>".
+                    "<wp:post_name>chyrp-test-$token</wp:post_name><wp:status>publish</wp:status><wp:post_type>post</wp:post_type><wp:comment>".
+                    '<wp:comment_author>Someone</wp:comment_author><wp:comment_date>2019-05-07 01:02:03</wp:comment_date>'.
+                    "<wp:comment_content>$start$token $text$end</wp:comment_content><wp:comment_approved>0</wp:comment_approved>".
+                    '</wp:comment></item></channel></rss>', 'wordpress.xml', 'text/xml'),
+            ]), 'WordPress');
+
+            $id = $this->findId('post', $title);
+            try {
+                $comment = self::entry($this->exported('posts', $id))->children('http://chyrp.net/export/1.0/')->comment;
+                $this->assertCount(1, $comment);
+                $this->assertSame('denied', (string) $comment->status, "A comment in an export of the $version kind.");
+                $content = (string) $comment->children('http://www.w3.org/2005/Atom')->content;
+                $this->assertStringContainsString("$token", $content);
+                $this->assertStringContainsString($version === 'new' ? 'after ]]> end' : '& after', html_entity_decode($content));
+            } finally {
+                $this->deletePost($id);
+            }
+        }
+    }
+
+    public function testWordPressImportKeepsHiddenContentHidden(): void {
+        $expected = [
+            'post' => ['publish' => 'public', 'private' => 'private', 'draft' => 'draft', 'pending' => 'draft', 'future' => 'draft',
+                       'trash' => 'draft', 'chyrp-test-unknown' => 'draft', 'publish with a password' => 'private', 'trash with a password' => 'draft'],
+            'page' => ['publish' => '1', 'private' => '', 'draft' => '', 'trash' => '', 'publish with a password' => ''],
+        ];
+        $titles = [];
+        $items = '';
+        foreach ($expected as $type => $statuses)
+            foreach (array_keys($statuses) as $status) {
+                $titles[$type][$status] = $title = self::marker("WordPress $type");
+                $token = self::token($title);
+                $password = str_contains($status, 'password') ? "secret $token" : '';
+                $items .= "<item><title>$title</title><content:encoded><![CDATA[Imported body $token]]></content:encoded>".
+                          "<wp:post_date><![CDATA[2019-05-06 07:08:09]]></wp:post_date><wp:post_name><![CDATA[chyrp-test-$token]]></wp:post_name>".
+                          '<wp:status><![CDATA['.strtok($status, ' ')."]]></wp:status><wp:post_type><![CDATA[$type]]></wp:post_type>".
+                          "<wp:post_password><![CDATA[$password]]></wp:post_password></item>";
+            }
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_wordpress', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'xml_file' => new \CURLStringFile('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" '.
+                'xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" '.
+                'xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Test</title><generator>https://wordpress.org/?v=6.7</generator>'.
+                "$items</channel></rss>", 'wordpress.xml', 'text/xml'),
+        ]), 'WordPress');
+
+        $ids = [];
+        try {
+            foreach ($titles as $type => $by_status)
+                foreach ($by_status as $status => $title)
+                    $ids[$type][$status] = $this->findId($type, $title);
+
+            foreach ($ids as $type => $by_status)
+                foreach ($by_status as $status => $id) {
+                    $token = self::token($titles[$type][$status]);
+                    $saved = self::entry($this->exported("{$type}s", $id))->children('http://chyrp.net/export/1.0/');
+                    $this->assertSame($expected[$type][$status], ($type === 'post') ? (string) $saved->status : (trim((string) $saved->public, '0')), "A $type: $status.");
+                    $this->assertSame("chyrp-test-$token", (string) $saved->url, "The address of a $type: $status.");
+
+                    $path = $type === 'post' ? "/?action=view&url=chyrp-test-$token" : "/?action=page&url=chyrp-test-$token";
+                    $this->assertSame(in_array($expected[$type][$status], ['public', '1'], true),
+                                      str_contains($this->guest()->get($path)->body, "Imported body $token"), "What guests see of a $type: $status.");
+                }
+        } finally {
+            foreach ($ids['post'] ?? [] as $id)
+                $this->deletePost($id);
+            foreach ($ids['page'] ?? [] as $id)
+                $this->deletePage($id);
         }
     }
 
