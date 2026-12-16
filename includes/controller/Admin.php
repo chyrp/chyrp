@@ -156,9 +156,10 @@
             if (empty($config->enabled_feathers))
                 error(__("No Feathers"), __("Please install a feather or two in order to add a post."));
 
-            Trigger::current()->filter($options, array("write_post_options", "post_options"));
-
             fallback($_GET['feather'], reset($config->enabled_feathers));
+            $this->check_feather($_GET['feather']);
+
+            Trigger::current()->filter($options, array("write_post_options", "post_options"));
 
             $post = new stdClass();
             $post->status = isset($config->default_post_status) ? $config->default_post_status : 'public';
@@ -169,6 +170,18 @@
                                  "feathers" => Feathers::$instances,
                                  'feather' => Feathers::$instances[$_GET['feather']],
                                  'post' => $post));
+        }
+
+        /**
+         * Function: check_feather
+         * Shows an error page when a feather isn't enabled.
+         *
+         * Parameters:
+         *     $feather - The folder name of the feather.
+         */
+        private function check_feather($feather) {
+            if (!is_string($feather) or !isset(Feathers::$instances[$feather]))
+                error(__('Feather Not Enabled'), __('This kind of post can\'t be written because its feather isn\'t enabled.'));
         }
 
         /**
@@ -186,6 +199,9 @@
 
             if (!isset($_POST['draft']) and !$visitor->group->can("add_post"))
                 $_POST['draft'] = 'true';
+
+            fallback($_POST['feather'], '');
+            $this->check_feather($_POST['feather']);
 
             $post = Feathers::$instances[$_POST['feather']]->submit();
 
