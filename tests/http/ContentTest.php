@@ -78,7 +78,7 @@ final class ContentTest extends TestCase {
         $this->assertSame(302, $response->status, "The writer couldn't save a draft.");
 
         $row = '~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), '~').
-               '[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~';
+               '[^<]*</a></td>\s*<td><time [^>]*>[^<]*</time></td>\s*<td>([^<]*)</td>~';
         preg_match($row, $this->page($this->admin(), '/admin/?action=manage_posts')->body, $m);
         $this->assertNotEmpty($m, "The draft isn't in Manage Posts.");
         $id = (int) $m[1];
@@ -111,7 +111,7 @@ final class ContentTest extends TestCase {
 
         $list = $this->page($this->admin(), '/admin/?action=manage_posts')->body;
         preg_match('~<tr id="post_(\d+)"[^>]*>\s*<td class="main"><a [^>]*>[^<]*'.preg_quote(self::token($title), '~').
-                   '[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~', $list, $m);
+                   '[^<]*</a></td>\s*<td><time [^>]*>[^<]*</time></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~', $list, $m);
         $this->assertNotEmpty($m, "The post isn't in Manage Posts.");
         $this->deletePost((int) $m[1]);
         $this->assertNotSame('', trim($m[2]), "user_id gave the post an author that doesn't exist.");

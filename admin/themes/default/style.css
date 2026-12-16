@@ -474,6 +474,7 @@ table th.header { cursor: pointer; }
 table th input { margin: 0; }
 td.main a, td.controls a { text-decoration: none; }
 td.center { text-align: center; }
+td time { white-space: nowrap; }
 td.controls { text-align: center; white-space: nowrap; font-size: .9rem; }
 td.controls img { max-width: none; }
 #content tr:is(.draft, .excerpt, .scheduled) td { background: var(--chyrp-pending); }

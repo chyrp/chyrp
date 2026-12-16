@@ -33,8 +33,8 @@
                 {% for page in pages.paginated %}
                     <tr id="page_$page.id" class="page{% if loop.last %} last{% endif %}">
                         <td class="main"><a href="$page.url">${ page.title | truncate }</a></td>
-                        <td>${ page.created_at | strftime }</td>
-                        <td>{% if page.updated %}${ page.updated_at | strftime }{% else %}<span class="sub">${ "never" | translate }</span>{% endif %}</td>
+                        <td><time datetime="${ page.created_at | date("c") }" title="${ page.created_at | strftime }">${ page.created_at | strftime("%e %b %Y") }</time></td>
+                        <td>{% if page.updated %}<time datetime="${ page.updated_at | date("c") }" title="${ page.updated_at | strftime }">${ page.updated_at | strftime("%e %b %Y") }</time>{% else %}<span class="sub">${ "never" | translate }</span>{% endif %}</td>
                         <td>$page.user.login</td>
                         ${ trigger.call("manage_pages_column", page) }
                         {% if page.editable and page.deletable %}

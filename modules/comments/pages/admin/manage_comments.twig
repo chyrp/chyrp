@@ -46,7 +46,7 @@
                                 {% endif %}
                             </td>
                             <td>${ comment.user.full_name | fallback(comment.user.login) | fallback(comment.author) }{% if comment.type == "trackback" %} <span class="sub">(${ "Trackback" | translate("comments") })</span>{% elseif comment.type == "pingback" %} <span class="sub">(${ "Pingback" | translate("comments") })</span>{% endif %}</td>
-                            <td>${ comment.created_at | strftime }</td>
+                            <td><time datetime="${ comment.created_at | date("c") }" title="${ comment.created_at | strftime }">${ comment.created_at | strftime("%e %b %Y, %H:%M") }</time></td>
                             <td>${ comment.status | capitalize | translate("comments") }</td>
                             ${ trigger.call("manage_comments_column", comment) }
                             {% if comment.editable and comment.deletable %}

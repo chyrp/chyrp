@@ -46,7 +46,7 @@
                         </td>
                         <td>{% if user.email != "" %}<a href="mailto:${ user.email | escape }">${ user.email | escape }</a>{% endif %}</td>
                         <td>${ user.group.name | escape }</td>
-                        <td>${ user.joined_at | strftime }</td>
+                        <td><time datetime="${ user.joined_at | date("c") }" title="${ user.joined_at | strftime }">${ user.joined_at | strftime("%e %b %Y") }</time></td>
                         ${ trigger.call("manage_users_column", user) }
                         {% if user.editable and user.deletable %}
                         <td class="controls">${ user.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>

@@ -44,7 +44,7 @@
                 {% for post in posts.paginated %}
                     <tr id="post_$post.id" class="post $post.status_class{% if loop.last %} last{% endif %}">
                         <td class="main"><a href="$post.url">${ post.title | truncate }</a></td>
-                        <td>${ post.created_at | strftime }</td>
+                        <td><time datetime="${ post.created_at | date("c") }" title="${ post.created_at | strftime }">${ post.created_at | strftime("%e %b %Y") }</time></td>
                         <td>$post.status_name</td>
                         <td>$post.author.name</td>
                         ${ trigger.call("manage_posts_column", post) }
