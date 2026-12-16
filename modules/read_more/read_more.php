@@ -29,23 +29,42 @@
             if (Route::current()->action == "view")
                 return preg_replace('/(<p>)?<a class="read_more" href="([^"]+)">e51b2b9a58824dd068d8777ec6e97e4d<\/a>\(\(\(more(\((.+)\))?\)\)\)(<\/p>(\n\n<\/p>(\n\n)?)?)?/', "", $text);
 
-            if (module_enabled('smartypants')) {
-                preg_match_all("/e51b2b9a58824dd068d8777ec6e97e4d(\(\(\(more(\((.+)\))?\)\)\))/",
-                               preg_replace("/<[^>]+>/", "", html_entity_decode(Smartypants::stupify($text), ENT_QUOTES, 'UTF-8')),
-                               $more, PREG_OFFSET_CAPTURE);
-                $body = truncate(html_entity_decode(Smartypants::stupify($text), ENT_QUOTES, 'UTF-8'), $more[1][0][1], "", true, true);
-            } else {
-                preg_match_all("/e51b2b9a58824dd068d8777ec6e97e4d(\(\(\(more(\((.+)\))?\)\)\))/",
-                               preg_replace("/<[^>]+>/", "", html_entity_decode(str_replace("&nbsp;", " ", $text), ENT_QUOTES, 'UTF-8')),
-                               $more, PREG_OFFSET_CAPTURE);
-                $body = truncate($text, $more[1][0][1], "", true, true);
-            }
-            if (isset($more[3][0][0]) and $more[3][0][0] !== '')
-                $string = $more[3][0][0];
+            list($start, $rest) = explode('e51b2b9a58824dd068d8777ec6e97e4d</a>', $text, 2) + array(1 => '');
+            if (!preg_match('/^\(\(\(more(?:\(([^\n]+?)\))?\)\)\)(?!\))/', $rest, $more))
+                return $text;
+
+            if (isset($more[1]) and trim(strip_tags($more[1])) !== '')
+                $string = strip_tags($more[1]);
             elseif (!isset($string) or $string instanceof Post) # If it's called from anywhere but Twig the post will be passed as a second argument.
                 $string = __("Read More &raquo;", "theme");
 
-            return str_replace("e51b2b9a58824dd068d8777ec6e97e4d", $string, $body);
+            return $start.$string.'</a>'.self::closing_tags($start.'</a>');
+        }
+
+        /**
+         * Function: closing_tags
+         * Returns the closing tags for the elements left open in a piece of HTML.
+         *
+         * Parameters:
+         *     $html - The HTML.
+         */
+        private static function closing_tags($html) {
+            $open = array();
+
+            preg_match_all('/<(\/?)([a-z][a-z0-9]*)\b(?:"[^"]*"|\'[^\']*\'|[^>"\'])*>/i', preg_replace('/<!--.*?-->/s', '', $html), $tags, PREG_SET_ORDER);
+            foreach ($tags as $tag) {
+                $name = strtolower($tag[2]);
+                if (in_array($name, array('area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr')) or
+                    substr($tag[0], -2) === '/>')
+                    continue;
+
+                if ($tag[1] === '')
+                    $open[] = $name;
+                elseif (($index = array_search($name, array_reverse($open, true), true)) !== false)
+                    $open = array_slice($open, 0, $index);
+            }
+
+            return $open ? '</'.implode('></', array_reverse($open)).'>' : '';
         }
 
         static function title_from_excerpt($text) {
