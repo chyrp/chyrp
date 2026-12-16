@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 14:53+0000\n"
+"POT-Creation-Date: 2026-12-16 16:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -116,7 +116,7 @@ msgstr ""
 #: includes/controller/Admin.php:2503
 #: includes/controller/Admin.php:2519
 #: includes/controller/Main.php:378
-#: includes/controller/Main.php:455
+#: includes/controller/Main.php:456
 #: includes/uploaded.php:5
 #: includes/uploader.php:5
 #: includes/uploader.php:8
@@ -522,7 +522,7 @@ msgid "Posts"
 msgstr ""
 
 #: admin/themes/default/pages/delete_user.twig:44
-#: includes/controller/Main.php:387
+#: includes/controller/Main.php:388
 #: includes/model/Group.php:227
 msgid "Drafts"
 msgstr ""
@@ -1009,7 +1009,7 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:30
 #: admin/themes/default/pages/manage_posts.twig:40
 #: admin/themes/default/pages/manage_users.twig:34
-#: includes/controller/Main.php:745
+#: includes/controller/Main.php:746
 msgid "Controls"
 msgstr ""
 
@@ -1592,17 +1592,17 @@ msgstr ""
 #: includes/controller/Admin.php:2368
 #: includes/controller/Admin.php:2798
 #: includes/controller/Main.php:313
-#: includes/controller/Main.php:412
-#: includes/controller/Main.php:534
-#: includes/controller/Main.php:600
-#: includes/controller/Main.php:603
-#: includes/controller/Main.php:614
-#: includes/controller/Main.php:634
-#: includes/controller/Main.php:689
-#: includes/controller/Main.php:704
-#: includes/controller/Main.php:790
-#: includes/controller/Main.php:795
-#: includes/controller/Main.php:955
+#: includes/controller/Main.php:413
+#: includes/controller/Main.php:535
+#: includes/controller/Main.php:601
+#: includes/controller/Main.php:604
+#: includes/controller/Main.php:615
+#: includes/controller/Main.php:635
+#: includes/controller/Main.php:690
+#: includes/controller/Main.php:705
+#: includes/controller/Main.php:791
+#: includes/controller/Main.php:796
+#: includes/controller/Main.php:956
 #: includes/helpers/content.php:90
 #: includes/helpers/uploads.php:113
 #: includes/helpers/uploads.php:115
@@ -1711,10 +1711,10 @@ msgstr ""
 #: includes/controller/Admin.php:312
 #: includes/xmlrpc.php:239
 #: includes/xmlrpc.php:306
-#: includes/xmlrpc.php:326
-#: includes/xmlrpc.php:386
-#: includes/xmlrpc.php:481
-#: includes/xmlrpc.php:504
+#: includes/xmlrpc.php:327
+#: includes/xmlrpc.php:385
+#: includes/xmlrpc.php:480
+#: includes/xmlrpc.php:503
 msgid "Post not found."
 msgstr ""
 
@@ -1786,46 +1786,46 @@ msgid "You do not have sufficient privileges to add users."
 msgstr ""
 
 #: includes/controller/Admin.php:582
-#: includes/controller/Main.php:538
+#: includes/controller/Main.php:539
 #: install.php:117
 msgid "Please enter a username for your account."
 msgstr ""
 
 #: includes/controller/Admin.php:585
-#: includes/controller/Main.php:540
+#: includes/controller/Main.php:541
 msgid "That username is already in use."
 msgstr ""
 
 #: includes/controller/Admin.php:588
-#: includes/controller/Main.php:543
+#: includes/controller/Main.php:544
 #: install.php:120
 msgid "Password cannot be blank."
 msgstr ""
 
 #: includes/controller/Admin.php:590
 #: includes/controller/Admin.php:668
-#: includes/controller/Main.php:545
-#: includes/controller/Main.php:710
+#: includes/controller/Main.php:546
+#: includes/controller/Main.php:711
 #: install.php:123
 msgid "Passwords do not match."
 msgstr ""
 
 #: includes/controller/Admin.php:593
-#: includes/controller/Main.php:548
-#: includes/controller/Main.php:713
+#: includes/controller/Main.php:549
+#: includes/controller/Main.php:714
 msgid "E-mail address cannot be blank."
 msgstr ""
 
 #: includes/controller/Admin.php:595
-#: includes/controller/Main.php:550
-#: includes/controller/Main.php:715
+#: includes/controller/Main.php:551
+#: includes/controller/Main.php:716
 msgid "Invalid e-mail address."
 msgstr ""
 
 #: includes/controller/Admin.php:597
 #: includes/controller/Admin.php:664
-#: includes/controller/Main.php:552
-#: includes/controller/Main.php:717
+#: includes/controller/Main.php:553
+#: includes/controller/Main.php:718
 msgid "That e-mail address is already in use."
 msgstr ""
 
@@ -2194,12 +2194,12 @@ msgid "Extend"
 msgstr ""
 
 #: includes/controller/Admin.php:2784
-#: includes/controller/Main.php:947
+#: includes/controller/Main.php:948
 msgid "Template Missing"
 msgstr ""
 
 #: includes/controller/Admin.php:2784
-#: includes/controller/Main.php:947
+#: includes/controller/Main.php:948
 #, php-format
 msgid "Couldn't load template: <code>%s</code>"
 msgstr ""
@@ -2230,149 +2230,149 @@ msgstr ""
 msgid "You do not have sufficient privileges to view drafts."
 msgstr ""
 
-#: includes/controller/Main.php:412
+#: includes/controller/Main.php:413
 msgid "The feather theme file for this post does not exist. The post cannot be displayed."
 msgstr ""
 
-#: includes/controller/Main.php:415
+#: includes/controller/Main.php:416
 msgid "This post is a draft."
 msgstr ""
 
-#: includes/controller/Main.php:421
+#: includes/controller/Main.php:422
 #, php-format
 msgid "This post is only visible by the following groups: %s."
 msgstr ""
 
-#: includes/controller/Main.php:455
+#: includes/controller/Main.php:456
 msgid "You do not have sufficient privileges to view this page."
 msgstr ""
 
-#: includes/controller/Main.php:473
+#: includes/controller/Main.php:474
 #, php-format
 msgid "We're sorry, but there was no <strong>\"%s\"</strong> author found."
 msgstr ""
 
-#: includes/controller/Main.php:519
+#: includes/controller/Main.php:520
 msgid "By browsing this website you are agreeing to our use of cookies."
 msgstr ""
 
-#: includes/controller/Main.php:531
+#: includes/controller/Main.php:532
 msgid "Registration Disabled"
 msgstr ""
 
-#: includes/controller/Main.php:531
+#: includes/controller/Main.php:532
 msgid "I'm sorry, but this site is not allowing registration."
 msgstr ""
 
-#: includes/controller/Main.php:534
-#: includes/controller/Main.php:600
-#: includes/controller/Main.php:634
-#: includes/controller/Main.php:790
+#: includes/controller/Main.php:535
+#: includes/controller/Main.php:601
+#: includes/controller/Main.php:635
+#: includes/controller/Main.php:791
 msgid "You're already logged in."
 msgstr ""
 
-#: includes/controller/Main.php:555
+#: includes/controller/Main.php:556
 msgid "Incorrect captcha code. Please try again."
 msgstr ""
 
-#: includes/controller/Main.php:575
+#: includes/controller/Main.php:576
 msgid "The email address you provided has been sent details to confirm registration."
 msgstr ""
 
-#: includes/controller/Main.php:577
+#: includes/controller/Main.php:578
 msgid "There was an error emailing the activation link to your email address."
 msgstr ""
 
-#: includes/controller/Main.php:586
+#: includes/controller/Main.php:587
 msgid "Registration successful."
 msgstr ""
 
-#: includes/controller/Main.php:591
+#: includes/controller/Main.php:592
 msgid "Register"
 msgstr ""
 
-#: includes/controller/Main.php:603
+#: includes/controller/Main.php:604
 msgid "No token found."
 msgstr ""
 
-#: includes/controller/Main.php:608
+#: includes/controller/Main.php:609
 msgid "A user with that email doesn't seem to exist in our database."
 msgstr ""
 
-#: includes/controller/Main.php:611
+#: includes/controller/Main.php:612
 msgid "Your account has already been activated."
 msgstr ""
 
-#: includes/controller/Main.php:614
+#: includes/controller/Main.php:615
 msgid "Invalid token."
 msgstr ""
 
-#: includes/controller/Main.php:625
+#: includes/controller/Main.php:626
 msgid "Your account is now active. Welcome aboard!"
 msgstr ""
 
-#: includes/controller/Main.php:663
+#: includes/controller/Main.php:664
 msgid "Incorrect username and/or password, please try again."
 msgstr ""
 
-#: includes/controller/Main.php:665
-#: includes/xmlrpc.php:584
+#: includes/controller/Main.php:666
+#: includes/xmlrpc.php:590
 msgid "Your account isn't active yet."
 msgstr ""
 
-#: includes/controller/Main.php:676
+#: includes/controller/Main.php:677
 msgid "Logged in."
 msgstr ""
 
-#: includes/controller/Main.php:680
+#: includes/controller/Main.php:681
 #: includes/pages/error.php:158
 msgid "Log In"
 msgstr ""
 
-#: includes/controller/Main.php:689
+#: includes/controller/Main.php:690
 msgid "You aren't logged in."
 msgstr ""
 
-#: includes/controller/Main.php:695
+#: includes/controller/Main.php:696
 msgid "Logged out."
 msgstr ""
 
-#: includes/controller/Main.php:704
+#: includes/controller/Main.php:705
 msgid "You must be logged in to access this area."
 msgstr ""
 
-#: includes/controller/Main.php:741
+#: includes/controller/Main.php:742
 msgid "Your profile has been updated."
 msgstr ""
 
-#: includes/controller/Main.php:756
+#: includes/controller/Main.php:757
 msgid "Invalid user specified."
 msgstr ""
 
-#: includes/controller/Main.php:757
-#: includes/controller/Main.php:781
+#: includes/controller/Main.php:758
+#: includes/controller/Main.php:782
 msgid "Lost Password"
 msgstr ""
 
-#: includes/controller/Main.php:766
-#: includes/controller/Main.php:800
+#: includes/controller/Main.php:767
+#: includes/controller/Main.php:801
 msgid "Lost Password Request"
 msgstr ""
 
-#: includes/controller/Main.php:773
+#: includes/controller/Main.php:774
 msgid "An e-mail has been sent to your e-mail address with a link that sends you a new password."
 msgstr ""
 
-#: includes/controller/Main.php:777
-#: includes/controller/Main.php:805
+#: includes/controller/Main.php:778
+#: includes/controller/Main.php:806
 msgid "E-Mail could not be sent. Your password hasn't changed."
 msgstr ""
 
-#: includes/controller/Main.php:795
+#: includes/controller/Main.php:796
 msgid "This link is invalid or has expired."
 msgstr ""
 
-#: includes/controller/Main.php:810
+#: includes/controller/Main.php:811
 #, php-format
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
@@ -2503,40 +2503,40 @@ msgid "Failed to write file."
 msgstr ""
 
 #: includes/xmlrpc.php:242
-#: includes/xmlrpc.php:344
-#: includes/xmlrpc.php:484
-#: includes/xmlrpc.php:506
+#: includes/xmlrpc.php:343
+#: includes/xmlrpc.php:483
+#: includes/xmlrpc.php:505
 msgid "You don't have permission to edit this post."
 msgstr ""
 
 #: includes/xmlrpc.php:280
-#: includes/xmlrpc.php:338
+#: includes/xmlrpc.php:339
 msgid "Body can't be blank."
 msgstr ""
 
-#: includes/xmlrpc.php:388
+#: includes/xmlrpc.php:387
 msgid "You don't have permission to delete this post."
 msgstr ""
 
-#: includes/xmlrpc.php:531
+#: includes/xmlrpc.php:542
 #, php-format
 msgid "The %s feather is not enabled."
 msgstr ""
 
-#: includes/xmlrpc.php:576
+#: includes/xmlrpc.php:582
 msgid "XML-RPC support is disabled for this site."
 msgstr ""
 
-#: includes/xmlrpc.php:581
+#: includes/xmlrpc.php:587
 msgid "Login incorrect."
 msgstr ""
 
-#: includes/xmlrpc.php:587
+#: includes/xmlrpc.php:593
 #, php-format
 msgid "You don't have permission to %s posts/drafts."
 msgstr ""
 
-#: includes/xmlrpc.php:616
+#: includes/xmlrpc.php:622
 msgid "The request failed because of an error on the server."
 msgstr ""
 
