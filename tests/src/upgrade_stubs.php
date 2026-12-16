@@ -17,6 +17,11 @@ class Config {
         return self::current()->$setting ?? null;
     }
 
+    public static function set($setting, $value, $message = null) {
+        self::current()->$setting = $value;
+        echo $message.test(true);
+    }
+
     public static function fallback($setting, $value) {
         if (!isset(self::current()->$setting))
             self::current()->$setting = $value;
