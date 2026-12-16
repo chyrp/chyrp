@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The admin on phones: the menu shows which page you're on and its arrow turns
+  when it's open. The bookmarklet no longer covers the menu; it's left out on
+  phones, where it can't be dragged to a bookmarks bar.
+- Modules and feathers on phones: the Enable and Disable buttons are beside the
+  name, descriptions use the full width, the details icon is easier to tap, and
+  the list of disabled ones is only as long as it needs to be.
+
 ## 2.13.0 — 2026-12-16
 
 **After updating, run `upgrade.php`, then delete `install.php`.** Updating puts
