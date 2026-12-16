@@ -229,9 +229,14 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
 @media (min-width: 800px) {
     #content { border-top-right-radius: var(--pico-border-radius); }
 }
+#header h1, #content :is(h1, h2, h3) {
+    font-family: "Palatino Linotype", "Chaparral Pro", Georgia, serif;
+    font-weight: normal;
+}
+#content :is(h1, h2, h3) .sub { font-family: var(--pico-font-family); }
 #content h1 { font-size: 1.75rem; color: var(--pico-muted-color); }
-#content h2 { font-size: 1.3rem; margin-bottom: .75rem; }
-#content h3 { font-size: 1.1rem; margin-bottom: .75rem; }
+#content h2 { font-size: 1.45rem; margin-bottom: .75rem; color: var(--pico-muted-color); }
+#content h3 { font-size: 1.2rem; margin-bottom: .75rem; }
 #content h4 { font-size: 1rem; }
 
 #footer {
