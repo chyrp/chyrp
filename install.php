@@ -45,12 +45,6 @@
     $default_timezone = oneof(ini_get("date.timezone"), "Atlantic/Reykjavik");
     set_timezone($default_timezone);
 
-    # Sanitize all input depending on magic_quotes_gpc's enabled status.
-    sanitize_input($_GET);
-    sanitize_input($_POST);
-    sanitize_input($_COOKIE);
-    sanitize_input($_REQUEST);
-
     $protocol = (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off" or $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://" ;
     $url = $protocol.$_SERVER['HTTP_HOST'].str_replace("/install.php", "", $_SERVER['REQUEST_URI']);
     $index = (parse_url($url, PHP_URL_PATH)) ? "/".trim(parse_url($url, PHP_URL_PATH), "/")."/" : "/" ;

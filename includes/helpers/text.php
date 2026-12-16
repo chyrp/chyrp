@@ -207,21 +207,6 @@
     }
 
     /**
-     * Function: sanitize_input
-     * Makes sure no inherently broken ideas such as magic_quotes break our application
-     *
-     * Parameters:
-     *     $data - The array to be sanitized, usually one of @$_GET@, @$_POST@, @$_COOKIE@, or @$_REQUEST@
-     */
-    function sanitize_input(&$data) {
-        foreach ($data as &$value)
-            if (is_array($value))
-                sanitize_input($value);
-            else
-                $value = stripslashes($value);
-    }
-
-    /**
      * Function: sanitize
      * Returns a sanitized string, typically for URLs.
      *

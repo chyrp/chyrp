@@ -22,6 +22,10 @@
 
 - XML-RPC only lists methods that Chyrp has (#595).
 - Stardust: the heart below a photo post doesn't get the photo's black frame.
+- Posts, pages, comments, settings and all other forms keep backslashes, such as
+  in `C:\notes` or `\frac{1}{2}`. Before, one was removed each time you saved.
+  Passwords with a backslash keep working, also those set before this version
+  (#558).
 - The Theme Editor saves files exactly as they are. Before, saving removed
   backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
   stylesheet, and changed all line endings to the Windows kind.

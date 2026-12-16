@@ -253,12 +253,6 @@
     # Initialize connection to SQL server.
     $sql->connect();
 
-    # Sanitize all input depending on magic_quotes_gpc's enabled status.
-    sanitize_input($_GET);
-    sanitize_input($_POST);
-    sanitize_input($_COOKIE);
-    sanitize_input($_REQUEST);
-
     # Begin the session.
     session();
 

@@ -73,6 +73,26 @@
          *     The <User>, or @false@ if the password doesn't match.
          */
         static function check($login, $password) {
+            # Backwards-compatibility:
+            # Chyrp 2.6 to 2.12 removed backslashes from new passwords.
+            if (is_string($password) and strpos($password, '\\') !== false)
+                return self::match($login, $password) ?: self::match($login, stripslashes($password));
+
+            return self::match($login, $password);
+        }
+
+        /**
+         * Function: match
+         * Finds the user that a Login or e-mail address and exactly this Password belong to.
+         *
+         * Parameters:
+         *     $login - The Login or e-mail address to check.
+         *     $password - The Password to check.
+         *
+         * Returns:
+         *     The <User>, or @false@ if the password doesn't match.
+         */
+        private static function match($login, $password) {
             foreach (self::candidates($login) as $check)
                 if (self::checkPassword($password, $check->password))
                     return $check;

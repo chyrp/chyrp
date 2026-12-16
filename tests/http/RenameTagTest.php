@@ -57,7 +57,7 @@ final class RenameTagTest extends TestCase {
 
     public function testRenamesTagsWithSpacesQuotesAndAmpersands(): void {
         $token = bin2hex(random_bytes(4));
-        foreach (["two words $token", "R&B $token", "\"quoted\" $token", "it's $token", "100% a_b $token"] as $name) {
+        foreach (["two words $token", "R&B $token", "\"quoted\" $token", "it's $token", "100% a_b $token", "C:\\notes\\ $token"] as $name) {
             $id = $this->createPost(self::marker('rename special'), 'A post.', 'public', ['tags' => $name]);
             $this->assertSame([$name], $this->storedTags($id));
 
