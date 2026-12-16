@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Links to pages work when another site adds a parameter after the slash, as in
+  `/about/?fbclid=abc`. Before, they showed a 404. Addresses like
+  `/search/?query=theme` and the links to the next and previous page work with
+  parameters too (#592).
+
 ## 2.12.0 — 2026-12-16
 
 **Run `upgrade.php` after updating.** It adds a column to the comments and the
