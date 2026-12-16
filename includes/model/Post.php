@@ -825,48 +825,50 @@
 
         /**
          * Function: statuses
-         * Returns a SQL query "chunk" for the "status" column permissions of the current user.
+         * Returns a SQL query "chunk" for the "status" column permissions of a user.
          *
          * Parameters:
          *     $start - An array of additional statuses to allow; "registered_only", "private" and "scheduled" are added deterministically.
+         *     $user - The <User>. Defaults to the <Visitor>.
          */
-        static function statuses($start = array()) {
-            $visitor = Visitor::current();
+        static function statuses($start = array(), ?User $user = null) {
+            fallback($user, Visitor::current());
 
             $statuses = array_merge(array("public"), $start);
 
-            if (logged_in())
+            if (!empty($user->id))
                 $statuses[] = "registered_only";
 
-            if ($visitor->group->can("view_private"))
+            if ($user->group->can('view_private'))
                 $statuses[] = "private";
 
-            if ($visitor->group->can("view_scheduled"))
+            if ($user->group->can('view_scheduled'))
                 $statuses[] = "scheduled";
 
-            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$visitor->group->id."}%')".
-                   (logged_in() ? " OR (posts.status LIKE '%{%' AND posts.user_id = ".(int) $visitor->id.')' : '');
+            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$user->group->id."}%')".
+                   (!empty($user->id) ? " OR (posts.status LIKE '%{%' AND posts.user_id = ".(int) $user->id.')' : '');
         }
 
         /**
          * Function: visible
-         * Returns a SQL query "chunk" for the posts the current user can view.
+         * Returns a SQL query "chunk" for the posts a user can view.
          *
          * Parameters:
          *     $drafts - Include the drafts they can view: everyone's, only their own, or none?
+         *     $user - The <User>. Defaults to the <Visitor>.
          */
-        static function visible($drafts = false) {
-            $visitor = Visitor::current();
+        static function visible($drafts = false, ?User $user = null) {
+            fallback($user, Visitor::current());
 
             if (!$drafts)
-                return self::statuses();
+                return self::statuses(array(), $user);
 
-            if ($visitor->group->can('view_draft'))
-                return self::statuses(array('draft'));
+            if ($user->group->can('view_draft'))
+                return self::statuses(array('draft'), $user);
 
-            return self::statuses().
-                   ((logged_in() and $visitor->group->can('view_own_draft')) ?
-                       " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')' :
+            return self::statuses(array(), $user).
+                   ((!empty($user->id) and $user->group->can('view_own_draft')) ?
+                       " OR (posts.status = 'draft' AND posts.user_id = ".(int) $user->id.')' :
                        '');
         }
 

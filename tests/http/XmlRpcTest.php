@@ -217,10 +217,97 @@ final class XmlRpcTest extends TestCase {
         $this->deletePost($id);
     }
 
+    private static function struct(array $values): string {
+        $members = '';
+        foreach ($values as $name => $value)
+            $members .= "<member><name>$name</name><value><string>".htmlspecialchars($value).'</string></value></member>';
+        return "<struct>$members</struct>";
+    }
+
+    /** Runs a test with a new user's login and password. */
+    private function writer(array $permissions, callable $test): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $group = $this->createGroup("Chyrp test writers $token", array_merge(['view_site'], $permissions));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test writers $token", true, $password);
+        try {
+            $test("chyrp-test-$token", $password, $group);
+        } finally {
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
+    public function testAnAuthorWorksOnTheirOwnPosts(): void {
+        $permissions = ['add_post', 'view_own_draft', 'edit_own_post', 'edit_own_draft', 'delete_own_post', 'delete_own_draft'];
+        $this->writer($permissions, function(string $login, string $password): void {
+            $title = self::marker('xmlrpc own');
+            $answer = $this->request('metaWeblog.newPost', ['1', $login, $password, ['title' => $title, 'description' => 'First words.'], '0']);
+            $this->assertSame(1, preg_match('~<(?:int|string)>(\d+)</~', $answer, $m), "The draft wasn't saved: $answer");
+            $address = '/?action=view&url='.trim(preg_replace('~[^a-z0-9]+~', '-', strtolower($title)), '-');
+
+            foreach (['0' => 'Second words.', '1' => 'Third words.'] as $publish => $words) {
+                foreach (['metaWeblog.getRecentPosts', 'mt.getRecentPostTitles'] as $method)
+                    $this->assertStringContainsString($title, $this->request($method, ['1', $login, $password, '10']), "$method left out the author's own post.");
+
+                $this->assertStringContainsString($title, $this->request('metaWeblog.getPost', [$m[1], $login, $password]));
+                $this->assertStringNotContainsString('<fault>', $this->request('mt.getPostCategories', [$m[1], $login, $password]));
+
+                $answer = $this->request('metaWeblog.editPost', [$m[1], $login, $password, ['title' => $title, 'description' => $words], (string) $publish]);
+                $this->assertStringNotContainsString('<fault>', $answer);
+                $this->assertStringContainsString($words, $this->request('metaWeblog.getPost', [$m[1], $login, $password]));
+                $this->assertSame($publish ? 200 : 404, $this->guest()->get($address)->status);
+            }
+
+            $this->assertStringNotContainsString('<fault>', $this->request('blogger.deletePost', ['', $m[1], $login, $password]));
+            $this->assertSame(404, $this->guest()->get($address)->status);
+        });
+    }
+
+    public function testPostsTheUserCantViewStayHidden(): void {
+        $permissions = ['add_post', 'view_own_draft', 'edit_post', 'delete_post'];
+        $this->writer($permissions, function(string $login, string $password, int $group): void {
+            $token = bin2hex(random_bytes(4));
+            $others = $this->createGroup("Chyrp test others $token", ['view_site']);
+            $posts = [];
+            try {
+                foreach (['draft', 'private', 'scheduled', '{'.$others.'}'] as $status) {
+                    $posts[] = $id = $this->createPost(self::marker("xmlrpc hidden $token"), "Hidden words $token.", $status,
+                                                       $status == 'scheduled' ? ['created_at' => '2035-01-01 12:00:00', 'original_time' => ''] : []);
+                    foreach (['metaWeblog.getRecentPosts', 'mt.getRecentPostTitles'] as $method) {
+                        $answer = $this->request($method, ['1', $login, $password, '50']);
+                        $this->assertStringNotContainsString('<fault>', $answer);
+                        $this->assertStringNotContainsString($token, $answer, "$method showed a $status post.");
+                    }
+
+                    foreach (['metaWeblog.getPost' => [$id, $login, $password], 'mt.getPostCategories' => [$id, $login, $password],
+                              'mt.setPostCategories' => [$id, $login, $password, []], 'blogger.deletePost' => ['', $id, $login, $password],
+                              'metaWeblog.editPost' => [$id, $login, $password, ['title' => 'Changed', 'description' => 'Changed.'], '0']] as $method => $params) {
+                        $answer = $this->request($method, $params);
+                        $this->assertStringContainsString('Post not found.', $answer, "$method answered for a $status post.");
+                        $this->assertStringNotContainsString($token, $answer);
+                    }
+
+                    $answer = $this->request('metaWeblog.getPost', [$id, getenv('CHYRP_TEST_LOGIN'), getenv('CHYRP_TEST_PASSWORD')]);
+                    $this->assertStringContainsString("Hidden words $token.", $answer, "The $status post was changed.");
+                    $this->deletePost($id);
+                    array_pop($posts);
+                }
+
+                $id = $posts[] = $this->createPost(self::marker("xmlrpc shown $token"), "Shown words $token.", '{'.$group.'}');
+                $this->assertStringContainsString("Shown words $token.", $this->request('metaWeblog.getPost', [$id, $login, $password]));
+                $this->assertStringContainsString("Shown words $token.", $this->request('metaWeblog.getRecentPosts', ['1', $login, $password, '50']));
+            } finally {
+                array_map($this->deletePost(...), $posts);
+                $this->deleteGroup($others);
+            }
+        });
+    }
+
     private function request(string $method, array $params): string {
         $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
         foreach ($params as $param)
-            $xml .= '<param><value><string>'.htmlspecialchars($param).'</string></value></param>';
+            $xml .= '<param><value>'.(is_array($param) ? self::struct($param) : '<string>'.htmlspecialchars($param).'</string>').'</value></param>';
         return $this->guest()->postRaw('/includes/xmlrpc.php', $xml.'</params></methodCall>', 'text/xml')->body;
     }
 
