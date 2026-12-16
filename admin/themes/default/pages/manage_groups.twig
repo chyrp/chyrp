@@ -30,9 +30,9 @@
                     {% if group.id == site.guest_group %}
                     ${ "&#8220;%s&#8221; is the group for guests." | translate | format(group.name | escape) }
                     {% elseif group.id == site.default_group %}
-                    ${ "&#8220;%s&#8221; is the default group and has %d <a href=\"%s\">member</a>." | translate_plural("&#8220;%s&#8221; is the default group and has %d <a href=\"%s\">members</a>.", group.size) | format(group.name | escape, group.size, route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode))) }
+                    ${ "&#8220;<a href=\"%s\">%s</a>&#8221; is the default group and has %d member." | translate_plural("&#8220;<a href=\"%s\">%s</a>&#8221; is the default group and has %d members.", group.size) | format(route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)), group.name | escape, group.size) }
                     {% else %}
-                    ${ "&#8220;%s&#8221; has %d <a href=\"%s\">member</a>." | translate_plural("&#8220;%s&#8221; has %d <a href=\"%s\">members</a>.", group.size) | format(group.name | escape, group.size, route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode))) }
+                    ${ "&#8220;<a href=\"%s\">%s</a>&#8221; has %d member." | translate_plural("&#8220;<a href=\"%s\">%s</a>&#8221; has %d members.", group.size) | format(route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)), group.name | escape, group.size) }
                     {% endif %}
                 </h1>
             </div>

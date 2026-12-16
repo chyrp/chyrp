@@ -1,15 +1,16 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${ site.locale | split("_") | first }" lang="${ site.locale | split("_") | first }">
+<!DOCTYPE html>
+<html lang="${ site.locale | split("_") | first }">
     <head>
-        <meta http-equiv="Content-type" content="$theme.type; charset=utf-8" />
+        <meta charset="utf-8" />
         <meta name="robots" content="noindex" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="chyrp-hash" content="$site.secure_hashkey" />
         <title>$site.name: {% block title %}$title{% endblock %}</title>
+{% include "partials/color_scheme.twig" %}
         <!-- stylesheets -->
         <link rel="shortcut icon" href="$site.url/favicon.ico" />
-        <link rel="stylesheet" href="${ (theme_url ~ '/style.css') | asset_url }" type="text/css" media="screen" title="no title" charset="utf-8" />
+        <link rel="stylesheet" href="${ (site.chyrp_url ~ '/includes/lib/pico.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
+        <link rel="stylesheet" href="${ (theme_url ~ '/style.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
 {% if site.enable_wysiwyg %}
         <link rel="stylesheet" href="${ (site.chyrp_url ~ '/includes/lib/tiptap/editor.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
 {% endif %}
@@ -42,6 +43,10 @@ ${ trigger.call("admin_head") }
         </div>
         <div id="welcome">
             <div class="column">
+                <button id="theme-toggle" type="button" title="${ "Dark mode" | translate }" aria-label="${ "Dark mode" | translate }" aria-pressed="false" hidden>
+                    <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                </button>
                 <a href="{% url "/?action=logout" %}" class="right">${ "Log Out &rsaquo;" | translate }</a>
                 ${ "Hello, %s!" | translate | format(visitor.full_name | split | first | fallback(visitor.login | fallback("Guest" | translate))) }
                 <a href="$site.url">${ "View Site &rsaquo;" | translate }</a>

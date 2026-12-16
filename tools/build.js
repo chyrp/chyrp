@@ -103,7 +103,18 @@ function buildSimpleCss() {
     console.log(`stardust/simple.css: Simple.css ${version("simpledotcss")}`);
 }
 
+// includes/lib/pico.css: Pico CSS (slate theme), which the admin builds on.
+function buildPico() {
+    const dir = join(root, "node_modules", "@picocss", "pico");
+    const css = readFileSync(join(dir, "css", "pico.slate.min.css"), "utf8");
+    const license = readFileSync(join(dir, "LICENSE.md"), "utf8").trim();
+    writeFileSync(join(lib, "pico.css"),
+        `/* Pico CSS ${version("@picocss/pico")} (slate), https://picocss.com\n\n${license.replaceAll("*/", "* /")}\n*/\n${css.replace(/^@charset "UTF-8";/, "").trim()}\n`);
+    console.log(`pico.css: Pico ${version("@picocss/pico")}`);
+}
+
 await buildEditor();
 buildJQuery();
 await buildPlugins();
 buildSimpleCss();
+buildPico();

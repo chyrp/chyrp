@@ -7,6 +7,8 @@
 ?>
 <!-- --><script>
 $(function(){
+    Theme.init()
+
     if (/(edit|write)_/.test(Route.action))
         Write.init()
 
@@ -16,62 +18,124 @@ $(function(){
     if (Route.action == "modules" || Route.action == "feathers")
         Extend.init()
 
-    // Open help text in an iframe overlay
-    $(".help").on("click", function(){
-        $("<div>", {
-            "id": "ChyrpHelp-div",
-            "role": "region",
-        }).css({
-            "display": "block",
-            "position": "fixed",
-            "width": "100%",
-            "height": "100%",
-            "top": "0px",
-            "left": "0px",
-            "background-color": "rgba(79, 79, 79, 0.5)"
-        }).append(
-            [$("<iframe>", {
-                "id": "ChyrpHelp-frame",
-                "src": $(this).attr("href"),
-                "role": "contentinfo",
-                "aria-label": "Help"
-            }).css({
-                "display": "block",
-                "position": "absolute",
-                "width": "80%",
-                "height": "80%",
-                "max-height": "640px",
-                "top": "10%",
-                "left": "10%",
-                "overflow-x": "hidden",
-                "overflow-y": "auto",
-                "border": "none",
-                "box-shadow": "0px 4px 16px 2px rgba(79, 79, 79, 0.5)"    
-            }),
-            $("<img>", {
-                "src": "<?php echo $config->chyrp_url."/admin/themes/".$config->admin_theme; ?>/images/icons/cancel.svg",
-                "alt": "<?php echo ( __("Cancel") ) ?>",
-                "role": "button",
-                "aria-label": "<?php echo ( __("Cancel") ) ?>"
-            }).css({
-                "display": "block",
-                "position": "absolute",
-                "width": "16px",
-                "height": "16px",
-                "top": "10%",
-                "right": "10%",
-                "padding-top": "8px",
-                "padding-right": "8px",
-                "cursor": "pointer"
-            }).click(function() {
-                $(this).parent().remove();
-            })]
-        ).click(function() {
-            $(this).remove();
-        }).insertAfter("#content");
-        return false;
-    });
+    Help.init()
 })
+
+var Help = {
+    box: null,
+    link: null,
+    init: function(){
+        $(document).on("pointerdown", ".help", function(){
+            $(this).data("was_open", Help.is_open(this))
+        }).on("click", ".help", function(event){
+            if (event.metaKey || event.ctrlKey || event.shiftKey)
+                return
+
+            event.preventDefault()
+
+            var was_open = $(this).data("was_open") || Help.is_open(this)
+            $(this).removeData("was_open")
+
+            if (was_open)
+                Help.box.hidePopover()
+            else
+                Help.open(this)
+        })
+        $(window).on("resize", function(){
+            if (Help.link && Help.is_open(Help.link))
+                Help.place()
+        })
+    },
+    is_open: function(link){
+        return Help.box !== null && Help.link === link && Help.box.matches(":popover-open")
+    },
+    open: function(link){
+        Help.link = link
+
+        $.get(link.href, function(html){
+            if (Help.link !== link)
+                return
+
+            var page = new DOMParser().parseFromString(html, "text/html")
+            var title = page.querySelector(".title")
+            var body = page.querySelector(".body")
+
+            if (!title || !body) {
+                location.href = link.href
+                return
+            }
+
+            if (Help.box === null)
+                Help.box = $("<div>", {
+                    "id": "help",
+                    "popover": "auto",
+                    "role": "dialog",
+                    "aria-labelledby": "help_title",
+                    "tabindex": "-1"
+                }).appendTo("body").get(0)
+
+            $(Help.box).empty().append($("<h2>", { "id": "help_title", "text": title.textContent }), body)
+            Help.box.showPopover()
+            Help.place()
+            Help.box.scrollTop = 0
+            Help.box.focus({ preventScroll: true })
+        }, "html").fail(function(){
+            location.href = link.href
+        })
+    },
+    place: function(){
+        var icon = Help.link.getBoundingClientRect()
+        var gap = 8
+        var width = Help.box.offsetWidth
+        var height = Help.box.offsetHeight
+        var left = Math.min(icon.left, document.documentElement.clientWidth - width - gap)
+        var top = icon.bottom + gap
+
+        if (top + height > window.innerHeight && icon.top - gap - height >= 0)
+            top = icon.top - gap - height
+
+        $(Help.box).css({
+            "left": Math.max(gap, left) + window.scrollX,
+            "top": top + window.scrollY
+        })
+    }
+}
+
+var Theme = {
+    root: document.documentElement,
+    system: window.matchMedia("(prefers-color-scheme: dark)"),
+    init: function(){
+        $("#theme-toggle").prop("hidden", false).click(function(){
+            Theme.set(Theme.current() == "dark" ? "light" : "dark")
+        })
+        this.system.addEventListener("change", this.update)
+        this.update()
+    },
+    preferred: function(){
+        return Theme.system.matches ? "dark" : "light"
+    },
+    current: function(){
+        return Theme.root.getAttribute("data-theme") || Theme.preferred()
+    },
+    set: function(theme){
+        if (theme == Theme.preferred())
+            Theme.root.removeAttribute("data-theme")
+        else
+            Theme.root.setAttribute("data-theme", theme)
+
+        try {
+            if (theme == Theme.preferred())
+                localStorage.removeItem("chyrp-admin-theme")
+            else
+                localStorage.setItem("chyrp-admin-theme", theme)
+        } catch (e) {}
+
+        Theme.update()
+    },
+    update: function(){
+        $("#theme-toggle").attr("aria-pressed", Theme.current() == "dark")
+    }
+}
 
 var Write = {
     init: function(){

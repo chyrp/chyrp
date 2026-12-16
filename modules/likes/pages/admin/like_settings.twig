@@ -7,36 +7,27 @@
                 <fieldset>
                     <p>
                         <label for="showOnFront">${ "Show On Front Page" | translate("likes") }</label>
-                        <input type="checkbox" class="checkbox" name="showOnFront"${ site.module_like.showOnFront | checked } /> ${ "enabled" | translate("likes") }
-                        <small>${ "Enables like functionality on front page posts." | translate("likes") }</small>
+                        <span class="check"><input type="checkbox" class="checkbox" name="showOnFront" id="showOnFront"${ site.module_like.showOnFront | checked } /> <label for="showOnFront">${ "Enables like functionality on front page posts." | translate("likes") }</label></span>
                     </p>
                     <p>
                         <label for="likeWithText">${ "Like With Text" | translate("likes") }</label>
-                        <input type="checkbox" class="checkbox" name="likeWithText"${ site.module_like.likeWithText | checked } /> ${ "enabled" | translate("likes") }
-                        <small>${ "Enables like with text links (i.e. Like/Unlike)." | translate("likes") }</small>
+                        <span class="check"><input type="checkbox" class="checkbox" name="likeWithText" id="likeWithText"${ site.module_like.likeWithText | checked } /> <label for="likeWithText">${ "Enables like with text links (i.e. Like/Unlike)." | translate("likes") }</label></span>
                     </p>
                     <p>
                         <label for="likeImage">${ "Like Button Image" | translate("likes") }</label>
-                        <select name="likeImage">
+                        <select name="likeImage" id="likeImage">
                             {% for key, val in modules['likes'].get_like_images | items %}
                             <option value="$val" ${ val | option_selected(site.module_like.likeImage) }>$key</option>
                             {% endfor %}
                         </select>
                         <img src="$site.module_like.likeImage" alt="${ "Likes Image" | translate("likes") }" />
                     </p>
-                    <p>
-                        <table>
-                        <tr valign="top">
-                        <label for="likeText">${ "Like Texts" | translate("likes") }</label>
-                        <td>{% for key, val in site.module_like.likeText | items %}
-                        	<div>
-                        	   <input style="border:solid 1px #ddd; width:350px;" type="text" name="likeText-$key" value="$val" />
-                        	</div>
-                        	{% endfor %}
-                        </td>
-                        </tr>
-                        </table>
-                    </p>
+                    <div class="field">
+                        <span class="label">${ "Like Texts" | translate("likes") }</span>
+                        {% for key, val in site.module_like.likeText | items %}
+                        <input class="text" type="text" name="likeText-$key" value="$val" aria-label="${ "Like Texts" | translate("likes") }" />
+                        {% endfor %}
+                    </div>
                     <p class="buttons">
                         <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
                     </p>

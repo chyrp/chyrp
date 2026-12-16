@@ -27,9 +27,9 @@
                 <thead>
                     <tr class="head">
                         <th>${ "Name" | translate }</th>
+                        <th>${ "E-Mail" | translate }</th>
                         <th>${ "Group" | translate }</th>
                         <th>${ "Joined" | translate }</th>
-                        <th>${ "Website" | translate }</th>
                         ${ trigger.call("manage_users_column_header") }
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -39,14 +39,14 @@
                     <tr id="user_$user.id" class="user{% if loop.last %} last{% endif %}">
                         <td class="main">
                             {% if user.full_name != "" %}
-                            <a href="mailto:${ user.email | escape }">$user.full_name</a> <span class="sub">($user.login)</span>
+                            $user.full_name <span class="sub">($user.login)</span>
                             {% else %}
-                            <a href="mailto:${ user.email | escape }">$user.login</a>
+                            $user.login
                             {% endif %}
                         </td>
+                        <td>{% if user.email != "" %}<a href="mailto:${ user.email | escape }">${ user.email | escape }</a>{% endif %}</td>
                         <td>${ user.group.name | escape }</td>
-                        <td>${ user.joined_at | strftime }</td>
-                        <td>{% if user.website != "" %}<a href="${ user.website | escape }">${ user.website | escape }</a>{% endif %}</td>
+                        <td><time datetime="${ user.joined_at | date("c") }" title="${ user.joined_at | strftime }">${ user.joined_at | strftime("%e %b %Y") }</time></td>
                         ${ trigger.call("manage_users_column", user) }
                         {% if user.editable and user.deletable %}
                         <td class="controls">${ user.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>
@@ -58,7 +58,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="5" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>

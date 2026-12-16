@@ -4,20 +4,32 @@
 .tags_select a {
     padding: .1em .4em;
     line-height: 2em;
-    border: .1em solid #DDDDA8;
-    background: #FFFFCA;
+    border: .1em solid var(--chyrp-tag-border, #DDDDA8);
+    background: var(--chyrp-tag, #FFFFCA);
     text-decoration: none;
     border-top-width: 0;
     border-left-width: 0;
-    color: #555;
+    color: var(--chyrp-tag-text, #555);
+}
+.tags_select a:hover,
+.tags_select a:focus-visible {
+    background: var(--chyrp-tag-hover, #FFF59D);
+    color: var(--chyrp-tag-hover-text, #222);
 }
 .tags_select a.tag_added {
-    background: #eee;
+    background: var(--chyrp-tag-plain, #eee);
     border-top-width: .1em;
     border-bottom: 0;
     border-left-width: .1em;
     border-right: 0;
-    border-color: #ddd;
+    border-color: var(--chyrp-tag-plain-border, #ddd);
+}
+.tags_select a.tag_added:hover,
+.tags_select a.tag_added:focus-visible,
+.tag_cloud span a.tag:hover,
+.tag_cloud span a.tag:focus-visible {
+    background: var(--chyrp-tag-plain-hover, #ddd);
+    color: var(--chyrp-tag-plain-hover-text, #444);
 }
 
 .tag_cloud {
@@ -32,17 +44,17 @@
     display: block;
     line-height: 2.5em;
     padding: 0 .75em;
-    background: #eee;
+    background: var(--chyrp-tag-plain, #eee);
     text-decoration: none;
     font-weight: bold;
-    color: #777;
+    color: var(--chyrp-tag-plain-text, #777);
     text-align: center;
 }
 .tag_cloud span .controls {
     opacity: 0;
     padding: .1em .25em;
     text-align: center;
-    background: #f9f9f9;
+    background: var(--chyrp-tag-row, #f9f9f9);
     -webkit-border-bottom-right-radius: .5em;
     -webkit-border-bottom-left-radius: .5em;
     -moz-border-radius-bottomright: .5em;
@@ -52,20 +64,29 @@
 .post_tags {
     list-style: none;
 }
+.detail .post_tags {
+    flex: 1 1 20em;
+    margin: 1em 0 0;
+    padding: 0;
+}
+.detail .post_tags + .pad {
+    flex: none;
+    margin-top: 1em;
+}
 .post_tags li {
     display: block;
     margin-bottom: .5em;
     padding: .75em;
 }
 .post_tags li.hover {
-    background: #eee !important;
+    background: var(--chyrp-tag-plain, #eee) !important;
 }
 .post_tags input,
 .post_tags h3 {
     margin: 0 .5em 0 .25em;
 }
 .post_tags li.odd {
-    background: #fafafa;
+    background: var(--chyrp-tag-row, #fafafa);
 }
 .post_tags li a.tag,
 .post_tags li a.edit_tag {
@@ -77,7 +98,7 @@
 .post_tags li a.tag {
     display: inline-block;
     padding: 0 .75em;
-    background: #e5e5e5;
+    background: var(--chyrp-tag-plain, #e5e5e5);
     -webkit-border-radius: .5em;
     -moz-border-radius: .5em;
 }
@@ -86,15 +107,15 @@
     position: relative;
     bottom: -.2em;
     padding: .5em .75em .4em;
-    background: #f0f0f0;
+    background: var(--chyrp-tag-plain, #f0f0f0);
     -webkit-border-radius: .5em;
     -moz-border-radius: .5em;
 }
 .post_tags li a.edit_tag:hover {
-    background: #f5f5f5;
+    background: var(--chyrp-tag-plain-hover, #f5f5f5);
 }
 .post_tags li a.tag:hover {
-    background: #f0f0f0;
+    background: var(--chyrp-tag-plain-hover, #f0f0f0);
 }
 
 /* @Conform style to core admin pages */

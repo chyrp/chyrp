@@ -126,7 +126,7 @@ final class XmlRpcTest extends TestCase {
                '</struct></value></param><param><value><boolean>1</boolean></value></param></params></methodCall>';
         $response = $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml');
 
-        $row = '~<tr id="post_'.$id.'"[^>]*>\s*<td class="main"><a [^>]*>[^<]*</a></td>\s*<td>[^<]*</td>\s*<td>([^<]*)</td>~';
+        $row = '~<tr id="post_'.$id.'"[^>]*>\s*<td class="main"><a [^>]*>[^<]*</a></td>\s*<td><time [^>]*>[^<]*</time></td>\s*<td>([^<]*)</td>~';
         preg_match($row, $this->page($this->admin(), '/admin/?action=manage_posts')->body, $m);
 
         $this->deletePost($id);

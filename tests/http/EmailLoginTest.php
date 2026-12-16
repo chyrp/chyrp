@@ -88,11 +88,11 @@ final class EmailLoginTest extends TestCase {
         $this->assertSame(302, $response->status, "The users couldn't be imported.");
 
         foreach ($logins as $login) {
-            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<a href="mailto:([^"]*)">'.$login.'</a>~',
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.$login.'\s*</td>\s*<td>(?:<a href="mailto:([^"]*)">)?~',
                        $this->page($this->admin(), '/admin/?action=manage_users&query='.$login)->body, $row);
             $this->assertNotEmpty($row, "The imported user $login isn't in Manage Users.");
             $this->deleteUser((int) $row[1]);
-            $this->assertSame('', $row[2], "The imported user $login kept the taken address.");
+            $this->assertSame('', $row[2] ?? '', "The imported user $login kept the taken address.");
         }
     }
 

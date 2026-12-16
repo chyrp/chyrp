@@ -11,7 +11,7 @@
                     </p>
                     <p>
                         <label for="description">${ "Description" | translate }</label>
-                        <textarea name="description" rows="2" cols="40">
+                        <textarea name="description" id="description" rows="2" cols="40">
 ${ site.description | escape(false, false, true) }</textarea>
                     </p>
                     <p>
@@ -21,10 +21,9 @@ ${ site.description | escape(false, false, true) }</textarea>
                     <p>
                         <label for="url">
                             ${ "Alternate URL" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
+                            <span class="sub">${ "(optional)" | translate } <a href="{% admin "help&id=alternate_urls" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a></span>
                         </label>
                         <input class="text" type="text" name="url" value="{% if site.url != site.chyrp_url %}${ site.url | escape }{% endif %}" id="url" />
-                        <a href="{% admin "help&id=alternate_urls" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
                         <small>
                             ${ "Enter an alternate address here if you want your homepage URL to be different from the URL where Chyrp is normally available." | translate }
                         </small>
@@ -59,10 +58,7 @@ ${ site.description | escape(false, false, true) }</textarea>
                     </p>
                     <p>
                         <label for="check_updates">${ "Check for Updates?" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="check_updates" id="check_updates"${ site.check_updates | checked } />
-                        <small>
-                            ${ "Check for the availability of new Chyrp versions." | translate }
-                        </small>
+                        <span class="check"><input class="checkbox" type="checkbox" name="check_updates" id="check_updates"${ site.check_updates | checked } /> <label for="check_updates">${ "Check for the availability of new Chyrp versions." | translate }</label></span>
                     </p>
 
                     <p class="buttons">
