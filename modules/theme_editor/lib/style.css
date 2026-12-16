@@ -5,7 +5,7 @@
 /* @group Files */
 #theme_files ul { margin: 0; padding: 0; }
 #theme_files li { margin: 0; padding: 0; list-style: none; }
-#theme_files details > ul { margin: .1rem 0 .4rem 1.05rem; padding-left: .6rem; border-left: 1px solid var(--pico-muted-border-color, #ddd); }
+#theme_files details > ul { margin-block: .1rem .4rem; margin-inline-start: 1.05rem; padding-inline-start: .6rem; border-inline-start: 1px solid var(--pico-muted-border-color, #ddd); }
 #theme_files details { margin: 0; }
 #theme_files :is(a, summary) {
     display: flex;
@@ -23,9 +23,9 @@
     text-decoration: none;
     overflow-wrap: anywhere;
 }
-#theme_files summary { margin: 0; outline: 0; font-weight: 500; transition: background-color var(--pico-transition), box-shadow var(--pico-transition); }
+#theme_files summary { margin: 0; font-weight: 500; transition: background-color var(--pico-transition), box-shadow var(--pico-transition); }
 #theme_files summary::after { content: none; }
-#theme_files summary:focus-visible { box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+#theme_files summary:focus-visible { outline: var(--pico-outline-width) solid transparent; box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
 #theme_files :is(a, summary):hover { background: var(--chyrp-table-hover, #f0f1f4); }
 #theme_files a.active { background: var(--chyrp-tab, #dcdfe4); font-weight: 600; }
 #theme_files a.active::before { color: inherit; }
