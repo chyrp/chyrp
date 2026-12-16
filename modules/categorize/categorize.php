@@ -338,6 +338,9 @@
 
                         // add new category to store
 
+                        if (!preg_match('/^[a-z0-9_%-]+$/iD', $catclean))
+                            $catclean = sanitize($catclean);
+
                         SQL::current()->insert(
                                             "categorize",
                                             array(
