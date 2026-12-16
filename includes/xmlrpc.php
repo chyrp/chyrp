@@ -505,7 +505,7 @@
                               array(
                                     'where'  => $where,
                                     'order'  => 'created_at DESC, id DESC',
-                                    'limit'  => $limit),
+                                    'limit'  => max(0, (int) $limit)),
                               array('filter' => false));
         }
 

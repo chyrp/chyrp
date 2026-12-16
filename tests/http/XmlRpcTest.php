@@ -199,4 +199,45 @@ final class XmlRpcTest extends TestCase {
 
         $this->deletePost($id);
     }
+
+    private function request(string $method, array $params): string {
+        $xml = '<?xml version="1.0"?><methodCall><methodName>'.$method.'</methodName><params>';
+        foreach ($params as $param)
+            $xml .= '<param><value><string>'.htmlspecialchars($param).'</string></value></param>';
+        return $this->guest()->postRaw('/includes/xmlrpc.php', $xml.'</params></methodCall>', 'text/xml')->body;
+    }
+
+    public function testTheNumberOfPostsIsOnlyANumber(): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $group = $this->createGroup("Chyrp test drafters $token", ['view_site', 'add_draft']);
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test drafters $token", true, $password);
+        $login = getenv('CHYRP_TEST_LOGIN');
+        $posts = [];
+        try {
+            foreach (['one', 'two', 'three'] as $name)
+                $posts[] = $this->createPost(self::marker("xmlrpc number $name"), 'One of three.');
+
+            foreach (['metaWeblog.getRecentPosts', 'mt.getRecentPostTitles'] as $method) {
+                $counts = [];
+                foreach (['2', '6', '6 chyrpmarker', 'chyrpmarker', '0', '-1'] as $number) {
+                    $answer = $this->request($method, ['1', $login, getenv('CHYRP_TEST_PASSWORD'), $number]);
+                    $this->assertStringNotContainsString('<fault>', $answer, "$method failed for \"$number\".");
+                    $counts[$number] = substr_count($answer, '<name>postid</name>');
+                }
+                $this->assertGreaterThan(0, $counts['2']);
+                $this->assertGreaterThan($counts['2'], $counts['6']);
+                $this->assertSame($counts['6'], $counts['6 chyrpmarker']);
+                $this->assertSame([0, 0, 0], [$counts['chyrpmarker'], $counts['0'], $counts['-1']]);
+
+                $answer = $this->request($method, ['1', "chyrp-test-$token", $password, '1 chyrpmarker']);
+                $this->assertStringNotContainsString('<fault>', $answer);
+                $this->assertStringNotContainsString('chyrpmarker', $answer, "$method put the text into the query.");
+            }
+        } finally {
+            array_map($this->deletePost(...), $posts);
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
 }
