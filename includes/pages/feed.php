@@ -7,14 +7,14 @@
     echo "<".'?xml version="1.0" encoding="utf-8"?'.">\r";
 ?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-    <title><?php echo fix($config->name.$title); ?></title>
+    <title><?php echo fix_xml($config->name.$title); ?></title>
 <?php if (!empty($config->description)): ?>
-    <subtitle><?php echo fix($config->description); ?></subtitle>
+    <subtitle><?php echo fix_xml($config->description); ?></subtitle>
 <?php endif; ?>
-    <id><?php echo fix(self_url()); ?></id>
+    <id><?php echo fix_xml(self_url()); ?></id>
     <updated><?php echo date("c", $latest_timestamp); ?></updated>
-    <link href="<?php echo fix(self_url(), true); ?>" rel="self" type="application/atom+xml" />
-    <link href="<?php echo fix($config->url, true); ?>" />
+    <link href="<?php echo fix_xml(self_url()); ?>" rel="self" type="application/atom+xml" />
+    <link href="<?php echo fix_xml($config->url); ?>" />
     <generator uri="https://chyrp.net/" version="<?php echo CHYRP_VERSION; ?>">Chyrp</generator>
 <?php
     foreach ($posts as $post) {
@@ -38,18 +38,18 @@
             $author = __("Guest");
 ?>
     <entry>
-        <title type="html"><?php echo fix(oneof($title, ucfirst($post->feather))); ?></title>
-        <id>tag:<?php echo $tagged; ?></id>
+        <title type="html"><?php echo fix(oneof($title, ucfirst($post->feather)), false, true); ?></title>
+        <id>tag:<?php echo fix_xml($tagged); ?></id>
         <updated><?php echo when("c", $updated); ?></updated>
         <published><?php echo when("c", $post->created_at); ?></published>
-        <link rel="alternate" type="<?php echo $theme->type; ?>" href="<?php echo fix($url, true); ?>" />
+        <link rel="alternate" type="<?php echo $theme->type; ?>" href="<?php echo fix_xml($url); ?>" />
         <author>
-            <name><?php echo fix($author); ?></name>
+            <name><?php echo fix_xml($author); ?></name>
 <?php if (!empty($post->user->website)): ?>
-            <uri><?php echo fix($post->user->website); ?></uri>
+            <uri><?php echo fix_xml($post->user->website); ?></uri>
 <?php endif; ?>
         </author>
-        <content type="html"><?php echo fix($post->feed_content()); ?></content>
+        <content type="html"><?php echo fix($post->feed_content(), false, true); ?></content>
 <?php $trigger->call("feed_item", $post); ?>
     </entry>
 <?php

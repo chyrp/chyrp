@@ -18,10 +18,10 @@
     echo "<".'?xml version="1.0" encoding="utf-8"?'.">\r";
 ?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-    <title><?php echo $title; ?></title>
-    <id><?php echo fix(self_url()); ?></id>
+    <title><?php echo fix_xml($title); ?></title>
+    <id><?php echo fix_xml(self_url()); ?></id>
     <updated><?php echo date("c", $latest_timestamp); ?></updated>
-    <link href="<?php echo fix(self_url(), true); ?>" rel="self" type="application/atom+xml" />
+    <link href="<?php echo fix_xml(self_url()); ?>" rel="self" type="application/atom+xml" />
     <generator uri="https://chyrp.net/" version="<?php echo CHYRP_VERSION; ?>">Chyrp</generator>
 <?php
     foreach ($comments as $comment) {
@@ -33,20 +33,20 @@
         $tagged = str_replace("#", "/", $tagged);
         $tagged = preg_replace("/(".preg_quote(parse_url($comment->post->url(), PHP_URL_HOST)).")/", "\\1,".when("Y-m-d", $updated).":", $tagged, 1);
 ?>
-    <entry xml:base="<?php echo $comment->post->url()."#comment_".$comment->id; ?>">
-        <title type="html"><?php echo fix($comment->post->title()); ?></title>
-        <id>tag:<?php echo $tagged; ?></id>
+    <entry xml:base="<?php echo fix_xml($comment->post->url().'#comment_'.$comment->id); ?>">
+        <title type="html"><?php echo fix($comment->post->title(), false, true); ?></title>
+        <id>tag:<?php echo fix_xml($tagged); ?></id>
         <updated><?php echo when("c", $updated); ?></updated>
         <published><?php echo when("c", $comment->created_at); ?></published>
-        <link href="<?php echo $comment->post->url()."#comment_".$comment->id; ?>" />
+        <link href="<?php echo fix_xml($comment->post->url().'#comment_'.$comment->id); ?>" />
         <author>
-            <name><?php echo fix($comment->author); ?></name>
+            <name><?php echo fix_xml($comment->author); ?></name>
 <?php if (!empty($comment->author_url)): ?>
-            <uri><?php echo fix($comment->author_url); ?></uri>
+            <uri><?php echo fix_xml($comment->author_url); ?></uri>
 <?php endif; ?>
         </author>
         <content type="html">
-            <?php echo fix($comment->body); ?>
+            <?php echo fix($comment->body, false, true); ?>
         </content>
 <?php $trigger->call("comments_feed_item", $comment->id); ?>
     </entry>

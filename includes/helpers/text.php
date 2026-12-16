@@ -82,6 +82,17 @@
     }
 
     /**
+     * Function: fix_xml
+     * Returns a string of HTML text as text for XML, which doesn't know HTML's named entities.
+     *
+     * Parameters:
+     *     $string - String to convert.
+     */
+    function fix_xml($string) {
+        return fix(html_entity_decode((string) $string, ENT_QUOTES | ENT_HTML5, 'utf-8'), true, true);
+    }
+
+    /**
      * Function: unfix
      * Returns the reverse of fix().
      *
