@@ -16,7 +16,7 @@ final class HelpersTest extends UnitTestCase {
     private const HELPERS = [
         '__', '_f', '_p', 'arr2xml', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'comma_sep',
         'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
-        'error_panicker', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'generate_captcha', 'get_gravatar',
+        'error_panicker', 'exception_origin', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'generate_captcha', 'get_gravatar',
         'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls', 'init_extensions', 'ip_in_range',
         'is_executable_extension', 'is_public_ip', 'is_upload_name', 'keywords', 'lang_code', 'list_notate',
         'load_translator', 'logged_in', 'match_it', 'module_enabled', 'normalize', 'now', 'oneof',

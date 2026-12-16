@@ -2728,8 +2728,7 @@
                 } catch (Exception $e) {
                     $prettify = preg_replace("/([^:]+): (.+)/", "\\1: <code>\\2</code>", $e->getMessage());
                     $trace = debug_backtrace();
-                    $twig = array("file" => $e->filename, "line" => $e->lineno);
-                    array_unshift($trace, $twig);
+                    array_unshift($trace, exception_origin($e));
                     error(__("Error"), $prettify, $trace);
                 }
             }
