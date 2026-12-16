@@ -927,7 +927,7 @@
 
             $file = ($file[0] == "/" or preg_match("/[a-zA-Z]:\\\/", $file)) ? $file : THEME_DIR."/".$file ;
             if (!file_exists($file.".twig"))
-                error(__("Template Missing"), _f("Couldn't load template: <code>%s</code>", array($file.".twig")));
+                error(__('Template Missing'), _f("Couldn't load template: <code>%s</code>", array(str_replace(MAIN_DIR.'/', '', $file.'.twig'))));
 
             try {
                 return $this->twig->getTemplate($file.".twig")->display($this->context);
