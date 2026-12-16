@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- The Theme Editor module lists the theme's files only on its own page. Before, it
+  did so on every page of the admin
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
 - The links in the Theme Editor's list of files are also right if the path of the
   site's folder contains the theme's name
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
