@@ -11,7 +11,7 @@ use Chyrp\Tests\TestCase;
  * enabled for the test if it isn't, and the test's file is deleted.
  */
 final class ThemeEditorTest extends TestCase {
-    private const TEXT = "\n# &lt;em&gt; &amp;amp; caf&eacute;&nbsp;<b title=\"a\">'é' 🎉</b> </textarea>\n\${ a | escape }\n";
+    private const TEXT = "\n# &lt;em&gt; &amp;amp; caf&eacute;&nbsp;<b title=\"a\">'é' 🎉</b> </textarea>\n\${ a | escape }\n\\t \\\\ \\e900\n";
 
     private bool $enabled_here = false;
     private string $name;
@@ -65,6 +65,19 @@ final class ThemeEditorTest extends TestCase {
         $this->assertSame(302, $response->status);
         $this->assertStringEndsWith('file='.urlencode($this->name), (string) $response->header('location'));
         $this->assertSame(self::TEXT, file_get_contents($path));
+    }
+
+    public function testAFileKeepsItsLineEndings(): void {
+        $path = $this->themeDir().'/'.$this->name;
+
+        foreach (["a {\n}\n", "a {\r\n}\r\n"] as $text) {
+            file_put_contents($path, $text);
+            $response = $this->admin()->post('/admin/?action=theme_editor', [
+                'hash' => $this->hash(), 'cur_file' => $this->name, 'newcontent' => "a {\r\n}\r\n",
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame($text, file_get_contents($path));
+        }
     }
 
     public function testAFileThatIsNotUtf8CannotBeEmptied(): void {

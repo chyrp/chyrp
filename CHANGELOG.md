@@ -25,10 +25,16 @@
   viewing, adding, editing and deleting (#255).
 - Manage Pages shows whether a page is public or private, and the tables in the
   admin show short dates, with the exact time when you point at them (#255).
+- The Theme Editor has syntax highlighting, also for Chyrp's template tags, line
+  numbers, undo and search (CodeMirror). It uses the full width and marks the
+  file you're editing in the list. Folders without files to edit are left out.
 
 ### Fixes
 
 - XML-RPC only lists methods that Chyrp has (#595).
+- The Theme Editor saves files exactly as they are. Before, saving removed
+  backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
+  stylesheet, and changed all line endings to the Windows kind.
 - Posts sent by e-mail (EmailBlog) keep their title. The subject password is
   taken out of it in any letter case, also from encoded subjects (#539).
 - The text of a new pingback keeps the space between two lines of the page it

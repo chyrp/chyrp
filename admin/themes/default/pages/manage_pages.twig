@@ -10,7 +10,7 @@
                     <div class="pad">
                         <h3>
                             ${ "Search&hellip;" | translate }
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         </h3>
                         <input class="text" type="text" name="query" value="${ GET.query | escape }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
                     </div>
@@ -40,11 +40,11 @@
                         <td>$page.user.login</td>
                         ${ trigger.call("manage_pages_column", page) }
                         {% if page.editable and page.deletable %}
-                        <td class="controls">${ page.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>
-                        <td class="controls">${ page.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate)) }</td>
+                        <td class="controls">${ page.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate)) }</td>
+                        <td class="controls">${ page.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate)) }</td>
                         {% else %}
-                        ${ page.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
-                        ${ page.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
+                        ${ page.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
+                        ${ page.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
                         {% endif %}
                     </tr>
                 {% else %}
@@ -87,13 +87,13 @@
                 </ul>
                 <div class="buttons mobile">
                     <button type="submit" class="yay">
-                        <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Reorder" | translate }
+                        <span class="icon icon-success" aria-hidden="true"></span>${ "Reorder" | translate }
                     </button>
                 </div>
                 <noscript>
                     <div class="buttons desktop">
                         <button type="submit" class="yay">
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Reorder" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Reorder" | translate }
                         </button>
                     </div>
                 </noscript>

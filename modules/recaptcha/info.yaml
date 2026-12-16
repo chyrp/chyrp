@@ -1,6 +1,6 @@
 name: reCAPTCHA
 url: https://chyrp.net
-version: 2.0
+version: 2.1
 description: Protect registration with Google reCAPTCHA v3 (invisible, score based). Set your keys under Settings → reCAPTCHA.
 author:
   name: Chyrp

@@ -19,8 +19,8 @@
                     </p>
 
                     <p class="buttons">
-                        <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
-                        <a class="button boo" href="{% admin "clear_cache&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/cancel.svg" alt="clear" />${ "Clear Cache" | translate }</a>
+                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Update" | translate }</button>
+                        <a class="button boo" href="{% admin "clear_cache&hash="~ site.secure_hashkey %}"><span class="icon icon-cancel" aria-hidden="true"></span>${ "Clear Cache" | translate }</a>
                     </p>
 
                     <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />

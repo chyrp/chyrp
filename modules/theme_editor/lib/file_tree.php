@@ -43,10 +43,10 @@ function php_file_tree_dir($directory, $return_link, $extensions = array(), $fir
         foreach( $file as $this_file ) {
             if( $this_file != "." && $this_file != ".." ) {
                 if( is_dir("$directory/$this_file") ) {
-                    # Directory
-                    $theme_file_tree .= "<li class=\"pft-dir\"><a href=\"#\">" . htmlspecialchars($this_file) . "</a>";
-                    $theme_file_tree .= php_file_tree_dir("$directory/$this_file", $return_link ,$extensions, false);
-                    $theme_file_tree .= "</li>";
+                    # Directory, unless it has no files to edit
+                    $children = php_file_tree_dir("$directory/$this_file", $return_link, $extensions, false);
+                    if (strpos($children, '<li') !== false)
+                        $theme_file_tree .= '<li class="pft-dir"><a href="#">'.htmlspecialchars($this_file).'</a>'.$children.'</li>';
                 } else {
                     # File - Get extension (prepend 'ext-' to prevent invalid classes from extensions that begin with numbers)
                     # $ext = "ext-" . substr($this_file, strrpos($this_file, ".") + 1);

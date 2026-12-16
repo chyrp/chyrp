@@ -14,9 +14,9 @@ ${ comment.body | escape(false, false, true) }</textarea>
 
                     <div class="buttons">
                         <button type="submit" class="yay right" accesskey="s">
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Save" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Save" | translate }
                         </button>
-                        ${ comment.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" />'~ ("Delete" | translate), null, null, "button boo right") }
+                        ${ comment.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~ ("Delete" | translate), null, null, "button boo right") }
                     </div>
 
                     <div class="clear"></div>

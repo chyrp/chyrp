@@ -8,7 +8,7 @@
                             {% endif %}
                             {% if field.help %}
                             <span class="sub">
-                                <a href="{% admin "help&id="~field.help %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                                <a href="{% admin "help&id="~field.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                             </span>
                             {% endif %}
                             {% if field.note %}
@@ -41,20 +41,20 @@
                         {% if route.action == "edit_post" %}
                         {% if visitor.group.can("add_post") and post.status == "draft" %}
                         <button type="submit" class="yay right" accesskey="s" id="publish" name="publish">
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Publish" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Publish" | translate }
                         </button>
                         {% endif %}
                         <button type="submit" class="right" accesskey="s" id="save">
-                            <img src="$theme_url/images/icons/save.svg" alt="success" />${ "Save" | translate }
+                            <span class="icon icon-save" aria-hidden="true"></span>${ "Save" | translate }
                         </button>
                         {% else %}
                         {% if visitor.group.can("add_post") %}
                         <button type="submit" class="yay right" accesskey="s" id="publish">
-                            <img src="$theme_url/images/icons/success.svg" alt="success" />${ "Publish" | translate }
+                            <span class="icon icon-success" aria-hidden="true"></span>${ "Publish" | translate }
                         </button>
                         {% endif %}
                         <button type="submit" class="right" accesskey="s" id="save" name="draft" value="true">
-                            <img src="$theme_url/images/icons/save.svg" alt="success" />${ "Save" | translate }
+                            <span class="icon icon-save" aria-hidden="true"></span>${ "Save" | translate }
                         </button>
                         {% endif %}
                     </div>
@@ -91,7 +91,7 @@
                         <p>
                             <label for="slug">
                                 ${ "Slug" | translate }
-                                <a href="{% admin "help&id=slugs" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                                <a href="{% admin "help&id=slugs" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                             </label>
                             <input class="text" type="text" name="slug" value="${ post.slug | escape }" id="slug" />
                         </p>
@@ -103,7 +103,7 @@
                         <p>
                             <label for="trackbacks">
                                 ${ "Trackbacks" | translate }
-                                <a href="{% admin "help&id=trackbacks" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                                <a href="{% admin "help&id=trackbacks" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                             </label>
 
                             <input class="text" type="text" name="trackbacks" value="${ post.pending_trackbacks | escape }" id="trackbacks" />
@@ -114,7 +114,7 @@
                                 $field.label
                                 {% if field.help %}
                                 <span class="sub">
-                                    <a href="{% admin "help&id="~field.help %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" /></a>
+                                    <a href="{% admin "help&id="~field.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                                 </span>
                                 {% endif %}
                                 {% if field.note %}
