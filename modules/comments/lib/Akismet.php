@@ -44,7 +44,7 @@ class Akismet
     $this->wordPressAPIKey = $wordPressAPIKey;
     
     // Set some default values
-    $this->apiPort = 80;
+    $this->apiPort = 443;
     $this->akismetServer = 'rest.akismet.com';
     $this->akismetVersion = '1.1';
     
@@ -290,7 +290,7 @@ class SocketWriteRead {
   public function send() {
     $this->response = '';
     
-    $fs = fsockopen($this->host, $this->port, $this->errorNumber, $this->errorString, 3);
+    $fs = fsockopen(($this->port == 443 ? 'ssl://' : '').$this->host, $this->port, $this->errorNumber, $this->errorString, 3);
     
     if($this->errorNumber != 0) {
       throw new Exception('Error connecting to host: ' . $this->host . ' Error number: ' . $this->errorNumber . ' Error message: ' . $this->errorString);
