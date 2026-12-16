@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Upgrading a 2.5 site works on SQLite and PostgreSQL. Before, the column for
+  users' bios couldn't be added
+  ([#652](https://github.com/chyrp/chyrp/issues/652)).
 - The Theme Editor module lists the theme's files only on its own page. Before, it
   did so on every page of the admin
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
