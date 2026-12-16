@@ -340,7 +340,11 @@ input.file { border: 0; }
     }
     form.split fieldset > :is(p, .field) > .label { font-weight: 600; }
     form.split fieldset > p > label .sub { display: block; }
-    form.split fieldset > p > :is(input[type="checkbox"], input[type="radio"]) { margin-top: .65rem; }
+    form.split fieldset > p:has(> :is(input[type="checkbox"], input[type="radio"], .check)) {
+        padding-top: calc(var(--pico-form-element-spacing-vertical) + var(--pico-border-width));
+    }
+    form.split fieldset > p:has(> :is(input[type="checkbox"], input[type="radio"], .check)) > label { padding-top: 0; }
+    form.split fieldset > p > select { width: auto; min-width: 14rem; max-width: 100%; }
 }
 form.split fieldset > p small { display: block; }
 form.split fieldset > .field { margin-bottom: var(--pico-typography-spacing-vertical); }
@@ -355,7 +359,11 @@ form.split .syntax code { display: inline-block; min-width: 6.5rem; margin-inlin
 form.split fieldset > p input.text:is([size="2"], [size="3"], [size="4"]) { width: auto; min-width: 5rem; }
 form.split fieldset > p > label input.text { margin: 0; }
 form.split fieldset > p > :is(input, select, textarea) { margin-bottom: .25rem; }
-form.split fieldset > p > small { margin-top: .25rem; }
+form.split fieldset > p small { margin: .25rem 0 0; }
+form.split small code { padding: 0; background: none; font-size: 1em; }
+form.split .check { display: flex; align-items: flex-start; gap: .25rem; }
+form.split .check input { flex-shrink: 0; margin-top: .125rem; }
+form.split .check label { margin: 0; }
 form .buttons { margin-top: 1.5rem; }
 :is(#write_form, #edit_form) p { margin-bottom: 1rem; }
 :is(#write_form, #edit_form) p > label { margin-bottom: .2rem; }

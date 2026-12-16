@@ -7,13 +7,11 @@
                 <fieldset>
                     <p>
                         <label for="showOnFront">${ "Show On Front Page" | translate("likes") }</label>
-                        <input type="checkbox" class="checkbox" name="showOnFront"${ site.module_like.showOnFront | checked } /> ${ "enabled" | translate("likes") }
-                        <small>${ "Enables like functionality on front page posts." | translate("likes") }</small>
+                        <span class="check"><input type="checkbox" class="checkbox" name="showOnFront" id="showOnFront"${ site.module_like.showOnFront | checked } /> <label for="showOnFront">${ "Enables like functionality on front page posts." | translate("likes") }</label></span>
                     </p>
                     <p>
                         <label for="likeWithText">${ "Like With Text" | translate("likes") }</label>
-                        <input type="checkbox" class="checkbox" name="likeWithText"${ site.module_like.likeWithText | checked } /> ${ "enabled" | translate("likes") }
-                        <small>${ "Enables like with text links (i.e. Like/Unlike)." | translate("likes") }</small>
+                        <span class="check"><input type="checkbox" class="checkbox" name="likeWithText" id="likeWithText"${ site.module_like.likeWithText | checked } /> <label for="likeWithText">${ "Enables like with text links (i.e. Like/Unlike)." | translate("likes") }</label></span>
                     </p>
                     <p>
                         <label for="likeImage">${ "Like Button Image" | translate("likes") }</label>

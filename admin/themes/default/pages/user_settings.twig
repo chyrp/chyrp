@@ -7,23 +7,19 @@
                 <fieldset>
                     <p>
                         <label for="can_register">${ "Registration" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="can_register" id="can_register"${ site.can_register | checked } />
-                        ${ "Allow people to register" | translate }
+                        <span class="check"><input class="checkbox" type="checkbox" name="can_register" id="can_register"${ site.can_register | checked } /> <label for="can_register">${ "Allow people to register" | translate }</label></span>
                     </p>
                     <p>
                         <label for="email_activation">${ "Activate by email" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="email_activation" id="email_activation"${ site.email_activation | checked } />
-                        ${ "Should users activate by email?" | translate }
+                        <span class="check"><input class="checkbox" type="checkbox" name="email_activation" id="email_activation"${ site.email_activation | checked } /> <label for="email_activation">${ "Should users activate by email?" | translate }</label></span>
                     </p>
                     <p>
                         <label for="enable_recaptcha">${ "Enable Recaptcha" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="enable_recaptcha" id="enable_recaptcha"${ site.enable_recaptcha | checked } />
-                        ${ "Use recaptcha to prevent bots from registering." | translate }
+                        <span class="check"><input class="checkbox" type="checkbox" name="enable_recaptcha" id="enable_recaptcha"${ site.enable_recaptcha | checked } /> <label for="enable_recaptcha">${ "Use recaptcha to prevent bots from registering." | translate }</label></span>
                     </p>
                     <p>
                         <label for="enable_gravatar">${ "Gravatar" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="enable_gravatar" id="enable_gravatar"${ site.enable_gravatar | checked } />
-                        ${ "Show a user's Gravatar where they have no avatar of their own." | translate }
+                        <span class="check"><input class="checkbox" type="checkbox" name="enable_gravatar" id="enable_gravatar"${ site.enable_gravatar | checked } /> <label for="enable_gravatar">${ "Show a user's Gravatar where they have no avatar of their own." | translate }</label></span>
                     </p>
                     <p>
                         <label for="gravatar_default">${ "Default Gravatar" | translate }</label>
