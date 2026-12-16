@@ -185,14 +185,6 @@ var Manage = {
             return parent_hash
         },
         prepare_reordering: function(){
-            $(".sort_pages li div").css({
-                background: "#f9f9f9",
-                padding: ".15em .5em",
-                marginBottom: ".5em",
-                border: "1px solid #ddd",
-                cursor: "move"
-            })
-
             $("ul.sort_pages").tree({
                 sortOn: "li",
                 dropOn: "li:not(.dragging) div",

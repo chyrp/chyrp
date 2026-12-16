@@ -643,6 +643,13 @@ ul.extend .disable_button { color: var(--chyrp-boo-text); }
 /* @group Page Reordering */
 ul.sort_pages, ul.sort_pages ul { margin: 0 0 0 1.5rem; padding: 0; }
 ul.sort_pages a { text-decoration: none; }
+ul.sort_pages li div {
+    margin-bottom: .5rem;
+    padding: .15rem .5rem;
+    border: var(--pico-border-width) solid var(--pico-muted-border-color);
+    background: var(--chyrp-card);
+    cursor: move;
+}
 ul.sort_pages .sort-placeholder {
     display: list-item !important;
     height: 1.8rem;
