@@ -1054,7 +1054,7 @@
                                               "order" => "id ASC"),
                                         array("filter" => false));
                 else
-                    $posts = new Paginator(array());
+                    $posts = array();
 
                 $latest_timestamp = 0;
                 foreach ($posts as $post)
