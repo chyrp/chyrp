@@ -1214,13 +1214,13 @@
 
             $trigger->filter($exports, "export");
 
-            require INCLUDES_DIR."/lib/zip.php";
+            require INCLUDES_DIR.'/class/Zip.php';
 
-            $zip = new ZipFile();
+            $zip = new Zip();
             foreach ($exports as $filename => $content)
-                $zip->addFile($content, $filename);
+                $zip->add($filename, $content);
 
-            $zip_contents = $zip->file();
+            $zip_contents = $zip->contents();
 
             $filename = sanitize(camelize($config->name), false, true)."_Export_".date("Y-m-d");
             header("Content-type: application/octet-stream");

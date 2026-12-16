@@ -7,6 +7,13 @@
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
   with its plugins and the Akismet client. Before, their files only named the
   licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The zip file of an export is written with a class of Chyrp's own instead of the
+  one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
+
+### For authors of themes and modules
+
+- The class `ZipFile` is gone, with `includes/lib/zip.php`. Exports use the new
+  class `Zip`. The `export` filter works as before.
 
 ## 2.15.0 — 2026-12-16
 
