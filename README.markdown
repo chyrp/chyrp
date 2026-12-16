@@ -142,7 +142,7 @@ The first switch to PostgreSQL or SQLite installs Chyrp there with the login `ad
 | Command | What it does |
 |---|---|
 | `composer run build` | Copy the PHP packages' code into `includes/lib/packages/`. |
-| `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor, Pico CSS) into `includes/lib/`. |
+| `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor, Pico CSS) into `includes/lib/`, and the Theme Editor's code editor (CodeMirror) into its module. |
 | `composer test` | Run the HTTP tests against a running site (see below). |
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
 | `composer run style` | Check PHP against [STYLE](STYLE); add `-- --diff=develop` to check only your changes, and `--fix` to fix what can be fixed automatically. CI checks the lines a pull request adds. |
