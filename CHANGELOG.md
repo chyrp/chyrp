@@ -20,6 +20,8 @@
 - Aggregator's image functions find pictures whatever the order of their
   attributes, and decode entities in their addresses
   ([#553](https://github.com/chyrp/chyrp/issues/553)).
+- `Trigger::remove()` removes actions, so extensions can use it
+  ([#548](https://github.com/chyrp/chyrp/issues/548)).
 
 ## 2.11.2 — 2026-12-16
 
