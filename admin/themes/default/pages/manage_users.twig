@@ -28,7 +28,6 @@
                     <tr class="head">
                         <th>${ "Name" | translate }</th>
                         <th>${ "E-Mail" | translate }</th>
-                        <th>${ "Website" | translate }</th>
                         <th>${ "Group" | translate }</th>
                         <th>${ "Joined" | translate }</th>
                         ${ trigger.call("manage_users_column_header") }
@@ -46,7 +45,6 @@
                             {% endif %}
                         </td>
                         <td>{% if user.email != "" %}<a href="mailto:${ user.email | escape }">${ user.email | escape }</a>{% endif %}</td>
-                        <td>{% if user.website != "" %}<a href="${ user.website | escape }">${ user.website | escape }</a>{% endif %}</td>
                         <td>${ user.group.name | escape }</td>
                         <td>${ user.joined_at | strftime }</td>
                         ${ trigger.call("manage_users_column", user) }
@@ -60,7 +58,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="7" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>
