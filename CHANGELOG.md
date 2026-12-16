@@ -36,11 +36,15 @@
 - Translations are read with a class of Chyrp's own instead of php-gettext, a bit
   faster and with less memory
   ([#638](https://github.com/chyrp/chyrp/issues/638)).
+- Chyrp has a new `favicon.ico`, also sharp in larger sizes.
 - The zip file of an export is written with a class of Chyrp's own instead of the
   one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
 
 ### Upgrading
 
+- `favicon.ico` is replaced with the new one. If you have your own, put it back
+  after copying the new files. If you prefer Chyrp's old one, rename
+  `favicon-classic.ico` to `favicon.ico`.
 - If "View Scheduled Posts" or "View Pages" is new on your site, the upgrade gives
   it only to administrators' groups: those with Toggle Extensions, Edit Groups and
   View Private Posts. You can tick it for other groups under Manage → Groups.
