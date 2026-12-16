@@ -46,21 +46,12 @@
                              'mt.setPostCategories'      => 'this:mt_setPostCategories',
                              'mt.getRecentPostTitles'    => 'this:mt_getRecentPostTitles',
                              'mt.supportedTextFilters'   => 'this:mt_supportedTextFilters',
-                             'mt.getTrackbackPings'      => 'this:mt_getTrackbackPings',
-                             'mt.publishPost'            => 'this:mt_publishPost',
-                             'mt.getTagList'             => 'this:mt_getTagList',
                              'mt.supportedMethods'       => 'this:listMethods',
 
                              # Blogger
                              'blogger.deletePost'        => 'this:blogger_deletePost',
                              'blogger.getUserInfo'       => 'this:blogger_getUserInfo',
-                             'blogger.getUsersBlogs'     => 'this:blogger_getUsersBlogs',
-
-                             # Chyrp
-                             "chyrp.getRecentPosts"      => "this:chyrp_getRecentPosts",
-                             "chyrp.newPost"             => "this:chyrp_newPost",
-                             "chyrp.getPost"             => "this:chyrp_getPost",
-                             "chyrp.editPost"            => "this:chyrp_editPost");
+                             'blogger.getUsersBlogs'     => 'this:blogger_getUsersBlogs');
 
             Trigger::current()->filter($methods, "xmlrpc_methods");
 

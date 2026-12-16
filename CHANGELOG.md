@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- XML-RPC only lists methods that Chyrp has (#595).
 ## 2.12.1 — 2026-12-16
 
 ### Security
