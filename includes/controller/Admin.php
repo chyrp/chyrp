@@ -1230,13 +1230,15 @@
             if (isset($_FILES['groups_file']) and $_FILES['groups_file']['error'] == 0) {
                 $import = YAML::load($_FILES['groups_file']['tmp_name']);
 
+                $is_permission = function($id) { return (bool) preg_match('/^[a-z0-9_]+$/iD', (string) $id); };
+
                 foreach ($import["groups"] as $name => $permissions)
                     if (!$sql->count("groups", array("name" => $name)))
-                        $trigger->call("import_chyrp_group", Group::add($name, (array) $permissions));
+                        $trigger->call('import_chyrp_group', Group::add($name, array_filter((array) $permissions, $is_permission)));
 
                 foreach ($import["permissions"] as $id => $name)
-                    if (!$sql->count("permissions", array("id" => $id)))
-                        $sql->insert("permissions", array("id" => $id, "name" => $name));
+                    if ($is_permission($id) and !$sql->count('permissions', array('id' => $id)))
+                        $sql->insert('permissions', array('id' => $id, 'name' => strip_tags((string) $name)));
             }
 
             if (isset($_FILES['users_file']) and $_FILES['users_file']['error'] == 0) {

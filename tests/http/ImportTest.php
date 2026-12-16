@@ -401,6 +401,28 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testImportedPermissionsNeedAPlainId(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = "chyrp\\\" data-marker=\\\"$token";
+        $yaml = "---\ngroups:\n  Chyrp test $token:\n    - view_site\n    - \"$id\"\npermissions:\n  \"$id\": \"<b>marker $token</b>\"\n";
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'groups_file' => new \CURLStringFile($yaml, 'groups.yaml', 'text/yaml'),
+        ]), 'Chyrp');
+
+        preg_match('~<option value="(\d+)"[^>]*>Chyrp test '.$token.'</option>~', $this->page($this->admin(), '/admin/?action=new_user')->body, $group);
+        $this->assertNotEmpty($group, "The group wasn't imported.");
+        try {
+            $form = $this->page($this->admin(), "/admin/?action=edit_group&id=$group[1]")->body;
+            $this->assertStringNotContainsString("marker $token", $form);
+            $this->assertStringNotContainsString('data-marker', $form);
+            $this->assertMatchesRegularExpression('~name="permissions\[view_site\]"[^>]* checked="checked"~', $form);
+        } finally {
+            $this->deleteGroup((int) $group[1]);
+        }
+    }
+
     public function testChyrpUsersImportKeepsAvatarAndApproval(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $yaml = <<<YAML
