@@ -138,7 +138,7 @@ class Twig_BaseLoader
         if (@file_put_contents($new_fn, $code) === strlen($code) &&
             @rename($new_fn, $cache_fn)) {
             $template = substr(basename($cache_fn), 0, -38);
-            foreach (preg_grep("/^$template/", scandir($this->cache)) as $file)
+            foreach (preg_grep("/^$template/", (array) scandir($this->cache)) as $file)
                 if ($file !== basename($cache_fn))
                     @unlink($this->cache . '/' . $file);
 
