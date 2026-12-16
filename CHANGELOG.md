@@ -10,6 +10,7 @@
 - The text of a new pingback keeps the space between two lines of the page it
   comes from (#596).
 - A post with the address `feed` has its own feed, like every other post (#597).
+- Cancel no longer asks whether you want to delete your own group (#598).
 
 ## 2.12.1 — 2026-12-16
 
