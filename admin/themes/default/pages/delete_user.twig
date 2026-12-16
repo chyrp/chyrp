@@ -19,18 +19,41 @@
                             <li><strong>${ "Group:" | translate }</strong> ${ user.group.name | escape }</li>
                         </ul>
                         <br />
-                        {% if user.posts %}
+                        {% if posts.count > 0 %}
                         <h2>${ "Posts:" | translate }</h2>
                         <ul>
-                            {% for post in user.posts %}
+                            {% for post in posts.listed %}
                             <li><a href="$post.url">$post.title</a></li>
                             {% endfor %}
+                            {% if posts.more > 0 %}
+                            <li>${ "and %d more" | translate | format(posts.more) }</li>
+                            {% endif %}
                         </ul>
                         <br />
+                        {% endif %}
+                        {% if drafts.count > 0 %}
+                        <h2>${ "Drafts:" | translate }</h2>
+                        <ul>
+                            {% for post in drafts.listed %}
+                            <li><a href="$post.url">$post.title</a></li>
+                            {% endfor %}
+                            {% if drafts.more > 0 %}
+                            <li>${ "and %d more" | translate | format(drafts.more) }</li>
+                            {% endif %}
+                        </ul>
+                        <br />
+                        {% endif %}
+                        {% if posts.count > 0 or drafts.count > 0 %}
                         {% if users %}
                         <h2 class="inline">
-                            <input type="radio" name="posts" value="move" id="posts_move" />
+                            <input type="radio" name="posts" value="move" id="posts_move" required="required" />
+                            {% if posts.count > 0 and drafts.count > 0 %}
+                            ${ "Attribute posts and drafts to:" | translate }
+                            {% elseif drafts.count > 0 %}
+                            ${ "Attribute drafts to:" | translate }
+                            {% else %}
                             ${ "Attribute posts to:" | translate }
+                            {% endif %}
                         </h2>
                         <select name="move_posts" id="move_posts" class="big2">
                             {% for user in users %}
@@ -40,8 +63,14 @@
                         <br />
                         {% endif %}
                         <h2 class="inline">
-                            <input type="radio" name="posts" value="delete" id="posts_delete" checked="checked" />
+                            <input type="radio" name="posts" value="delete" id="posts_delete" required="required" />
+                            {% if posts.count > 0 and drafts.count > 0 %}
+                            ${ "Delete posts and drafts." | translate }
+                            {% elseif drafts.count > 0 %}
+                            ${ "Delete drafts." | translate }
+                            {% else %}
                             ${ "Delete posts." | translate }
+                            {% endif %}
                         </h2>
                         <br />
                         <br />
@@ -56,7 +85,7 @@
                         <br />
                         {% if users %}
                         <h2 class="inline">
-                            <input type="radio" name="pages" value="move" id="pages_move" />
+                            <input type="radio" name="pages" value="move" id="pages_move" required="required" />
                             ${ "Attribute pages to:" | translate }
                         </h2>
                         <select name="move_pages" id="move_pages" class="big2">
@@ -67,7 +96,7 @@
                         <br />
                         {% endif %}
                         <h2 class="inline">
-                            <input type="radio" name="pages" value="delete" id="pages_delete" checked="checked" />
+                            <input type="radio" name="pages" value="delete" id="pages_delete" required="required" />
                             ${ "Delete pages." | translate }
                         </h2>
                         <br />
@@ -79,7 +108,7 @@ ${ trigger.call("delete_user_form") }
 
                     <div class="center">
                         <button name="destroy" value="indubitably" class="center boo">${ "DESTROY!" | translate }</button>
-                        <button name="destroy" value="bollocks" type="submit" class="yay">${ "Cancel" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
                     </div>
 
                     <input type="hidden" name="id" value="$user.id" id="id" />
