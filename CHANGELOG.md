@@ -9,6 +9,8 @@
   ([#544](https://github.com/chyrp/chyrp/issues/544)).
 - Write shows the first feather's own options after another feather was
   disabled ([#542](https://github.com/chyrp/chyrp/issues/542)).
+- Cacher leaves out the pages listed under Exclude URLs, given as paths or
+  as full addresses ([#546](https://github.com/chyrp/chyrp/issues/546)).
 
 ## 2.11.2 — 2026-12-16
 
