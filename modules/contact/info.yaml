@@ -1,0 +1,8 @@
+name: Contact
+url: https://chyrp.net/
+version: 2.0
+description: Adds a contact form to your site. Messages are sent to you by e-mail and saved in the admin.
+author:
+  name: Chyrp
+  url: https://chyrp.net/
+confirm: Do you want to delete the saved messages?

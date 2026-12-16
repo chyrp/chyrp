@@ -1,0 +1,25 @@
+.contact_dialog { box-sizing: border-box; width: min(34rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); margin: auto; padding: 1.5rem 1.75rem; overflow: auto; border: 1px solid var(--rule, #999); background: Canvas; color: CanvasText; text-align: start; }
+.contact_dialog::backdrop { background: #000; opacity: .55; }
+.contact_dialog h2 { margin: 0 0 .25rem; font-size: 1.6rem; }
+form.contact { max-width: 34rem; margin: 0; }
+form.contact .contact_intro { margin: 0 0 1.25rem; opacity: .85; }
+form.contact .contact_field { margin: 0 0 1rem; }
+form.contact .contact_field label { display: block; }
+form.contact .contact_field input[type="checkbox"] + label { display: inline; }
+form.contact .contact_optional { font-size: .8em; font-weight: normal; }
+form.contact .contact_field :is(input:not([type="checkbox"]), textarea, select) { box-sizing: border-box; width: 100%; max-width: none; margin: 0; }
+form.contact .contact_wrong :is(input, textarea, select) { border: 2px solid #c0392b; }
+form.contact .contact_error { margin: .3rem 0 0; font-size: .95em; }
+form.contact .contact_error::before { content: "\26A0\FE0E\00A0"; content: "\26A0\FE0E\00A0" / ""; }
+form.contact .contact_problems { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid #c0392b; border-inline-start-width: 5px; }
+form.contact .contact_problems p { margin: 0; }
+.contact .contact_actions { display: flex; gap: .75rem; margin: 0; }
+.contact .contact_actions button { margin: 0; }
+.contact .contact_actions .contact_close, .contact .contact_actions .contact_close:enabled:hover { border: 1px solid currentColor; background: none; color: inherit; }
+.contact_dialog .contact_actions { justify-content: flex-end; }
+.contact_done [role="status"] { margin: 1rem 0 1.25rem; outline: none; }
+.contact_fallback { clear: both; margin: 1rem; text-align: center; }
+@media (max-width: 720px) {
+    .contact_dialog { padding: 1.25rem; }
+    .contact .contact_actions button { flex: 1; }
+}

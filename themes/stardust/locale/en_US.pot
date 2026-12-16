@@ -1,14 +1,14 @@
-# Chyrp v2.13 Translation File.
+# Chyrp v2.14 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.13 package.
+# This file is distributed under the same license as the Chyrp v2.14 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.13\n"
+"Project-Id-Version: Chyrp v2.14\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 16:10+0000\n"
+"POT-Creation-Date: 2026-12-16 17:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -379,35 +379,35 @@ msgstr ""
 msgid "Dark mode"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:81
+#: themes/stardust/layouts/default.twig:82
 msgid "Stardust+ theme"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:86
+#: themes/stardust/layouts/default.twig:87
 msgid "Toggle"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:87
+#: themes/stardust/layouts/default.twig:88
 msgid "Stats"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:90
+#: themes/stardust/layouts/default.twig:91
 msgid "Queries:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:91
+#: themes/stardust/layouts/default.twig:92
 msgid "Load Time:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:91
+#: themes/stardust/layouts/default.twig:92
 msgid "seconds"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:94
+#: themes/stardust/layouts/default.twig:95
 msgid "Queries"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:99
+#: themes/stardust/layouts/default.twig:100
 #, php-format
 msgid "Called from <strong>%s</strong> on line <strong>%d</strong> at %ss."
 msgstr ""

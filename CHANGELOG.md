@@ -1,16 +1,51 @@
 # Changelog
 
+## 2.14.0 — 2026-12-16
+
+### Features
+
+- New Contact module, switched off by default: a "Contact" link on every page
+  opens a small form, also without JavaScript. Messages are e-mailed to you and
+  saved under Manage → Messages. Spam is kept out with a hidden field, a
+  minimum time, a limit per visitor and reCAPTCHA if it's on, and messages are
+  deleted after 180 days unless you change that
+  ([#623](https://github.com/chyrp/chyrp/issues/623)).
+- The `delete_user_form` trigger passes the user that's about to be deleted.
+
+### Security
+
+- Thumbnails are limited to sensible sizes. Before, a request could make Chyrp
+  create very large images, which takes a lot of memory, and store any number of
+  them.
+
+### Fixes
+
+- An image that doesn't exist shows "Image Not Found" again if the theme asks for
+  a width such as `250px`.
+- A thumbnail of a very wide or tall image no longer ends in an error if its
+  shorter side would be less than one pixel.
+
+### Upgrading
+
+- Thumbnails are stored under new names. `upgrade.php` removes the old ones.
+- `no_cache=true` in the address of a thumbnail only skips the stored thumbnail
+  and no longer deletes it. A thumbnail is renewed by itself when its original is
+  newer.
+
 ## 2.13.2 — 2026-12-16
 
 ### Security
 
 - The links to the next and previous post leave out drafts that the visitor
-  can't view.
+  can't view
+  ([GHSA-g3c2-jm25-rmf6](https://github.com/chyrp/chyrp/security/advisories/GHSA-g3c2-jm25-rmf6)).
 - Guests no longer count as the authors of posts and comments by other guests:
   articles sent in through the Submission module follow the same rules for them
-  as any other post, and their comments on those articles wait for approval.
+  as any other post, and their comments on those articles wait for approval
+  ([GHSA-838j-p9r4-h5xf](https://github.com/chyrp/chyrp/security/advisories/GHSA-838j-p9r4-h5xf)).
 - XML-RPC shows, changes and deletes only posts that the user can view in the
-  admin.
+  admin
+  ([GHSA-m6x3-3783-7q8h](https://github.com/chyrp/chyrp/security/advisories/GHSA-m6x3-3783-7q8h)).
 - Tags and categories that are used only on hidden posts aren't shown, and their
   pages say that they're invalid.
 - New comments are emailed only to subscribers who can still view the post.

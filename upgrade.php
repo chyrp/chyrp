@@ -1448,14 +1448,22 @@
     }
 
     /**
-     * Function: remove_unsafe_thumbnails
-     * Removes cached thumbnails that aren't images.
+     * Function: remove_old_thumbnails
+     * Removes cached thumbnails that aren't images, or have a name from before 2.14.
      */
-    function remove_unsafe_thumbnails() {
-        foreach ((array) glob(INCLUDES_DIR.'/caches/thumb_*') as $file)
-            if (!preg_match('/\.(gif|jpg|png|bmp)$/', $file))
-                echo _f('Removing <code>%s</code>...', array(htmlspecialchars('includes/caches/'.basename($file)))).
-                     test(@unlink($file));
+    function remove_old_thumbnails() {
+        $old = preg_grep('/^thumb_[0-9a-f]{32}_[0-9a-f]{32}\.(gif|jpg|png|bmp)$/',
+                         array_map('basename', (array) glob(INCLUDES_DIR.'/caches/thumb_*')), PREG_GREP_INVERT);
+        if (!$old)
+            return;
+
+        $removed = true;
+
+        foreach ($old as $file)
+            if (!@unlink(INCLUDES_DIR.'/caches/'.$file))
+                $removed = false;
+
+        echo __('Removing old thumbnails...').test($removed);
     }
 
     /**
@@ -1731,7 +1739,7 @@
 
         add_user_token_column();
 
-        remove_unsafe_thumbnails();
+        remove_old_thumbnails();
 
         remove_extension_manager();
 

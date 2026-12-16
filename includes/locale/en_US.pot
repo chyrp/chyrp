@@ -1,14 +1,14 @@
-# Chyrp v2.13 Translation File.
+# Chyrp v2.14 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.13 package.
+# This file is distributed under the same license as the Chyrp v2.14 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.13\n"
+"Project-Id-Version: Chyrp v2.14\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 16:10+0000\n"
+"POT-Creation-Date: 2026-12-16 17:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -218,7 +218,7 @@ msgstr ""
 
 #: admin/themes/default/pages/bookmarklet.twig:94
 #: install.php:668
-#: upgrade.php:1798
+#: upgrade.php:1806
 msgid "Done!"
 msgstr ""
 
@@ -3166,98 +3166,97 @@ msgstr ""
 msgid "Storing the owner of a session..."
 msgstr ""
 
-#: upgrade.php:1457
-#, php-format
-msgid "Removing <code>%s</code>..."
+#: upgrade.php:1466
+msgid "Removing old thumbnails..."
 msgstr ""
 
-#: upgrade.php:1475
+#: upgrade.php:1483
 msgid "Clearing the template cache..."
 msgstr ""
 
-#: upgrade.php:1485
+#: upgrade.php:1493
 msgid "Chyrp Upgrader"
 msgstr ""
 
-#: upgrade.php:1776
+#: upgrade.php:1784
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Module's upgrader..."
 msgstr ""
 
-#: upgrade.php:1788
+#: upgrade.php:1796
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Feather's upgrader..."
 msgstr ""
 
-#: upgrade.php:1801
+#: upgrade.php:1809
 msgid "What now?"
 msgstr ""
 
-#: upgrade.php:1803
+#: upgrade.php:1811
 msgid "Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1804
+#: upgrade.php:1812
 msgid "If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."
 msgstr ""
 
-#: upgrade.php:1805
+#: upgrade.php:1813
 msgid "When you are done, you can delete this file. It doesn't pose any real threat on its own, but you should delete it anyway, just to be sure."
 msgstr ""
 
-#: upgrade.php:1807
+#: upgrade.php:1815
 msgid "Tips"
 msgstr ""
 
-#: upgrade.php:1809
+#: upgrade.php:1817
 msgid "If the admin area looks weird, try clearing your cache."
 msgstr ""
 
-#: upgrade.php:1810
+#: upgrade.php:1818
 msgid "As of v2.0, Chyrp uses time zones to determine timestamps. Please set your installation to the correct timezone at <a href=\"admin/index.php?action=general_settings\">General Settings</a>."
 msgstr ""
 
-#: upgrade.php:1811
+#: upgrade.php:1819
 msgid "Check the group permissions &ndash; they might have changed, and certain Admin functionality would be disabled until you enabled the permissions for the particular groups. <a href=\"admin/index.php?action=manage_groups\">Manage Groups &rarr;</a>"
 msgstr ""
 
-#: upgrade.php:1813
+#: upgrade.php:1821
 msgid "All done!"
 msgstr ""
 
-#: upgrade.php:1815
+#: upgrade.php:1823
 msgid "Halt!"
 msgstr ""
 
-#: upgrade.php:1816
+#: upgrade.php:1824
 msgid "That button may look ready for a-clickin&rsquo;, but please take these preemptive measures before indulging:"
 msgstr ""
 
-#: upgrade.php:1818
+#: upgrade.php:1826
 msgid "<strong>Make a backup of your installation.</strong> You never know."
 msgstr ""
 
-#: upgrade.php:1819
+#: upgrade.php:1827
 msgid "Disable any third-party Modules and Feathers."
 msgstr ""
 
-#: upgrade.php:1820
+#: upgrade.php:1828
 msgid "Ensure that the Chyrp installation directory is writable by the server."
 msgstr ""
 
-#: upgrade.php:1822
+#: upgrade.php:1830
 msgid "If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1825
+#: upgrade.php:1833
 msgid "To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:"
 msgstr ""
 
-#: upgrade.php:1827
+#: upgrade.php:1835
 msgid "That is not this site&rsquo;s security key."
 msgstr ""
 
-#: upgrade.php:1831
+#: upgrade.php:1839
 msgid "Upgrade me!"
 msgstr ""
 
