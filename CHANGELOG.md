@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Exporting posts works if there are none, or none that match the filter. Before,
+  it ended in an error ([#644](https://github.com/chyrp/chyrp/issues/644)).
 - After changing the theme, pages no longer mix templates of the old and the new
   theme for a moment, or until PHP is restarted on servers where opcache never
   checks files for changes
