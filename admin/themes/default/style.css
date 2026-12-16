@@ -25,6 +25,7 @@
     --chyrp-tab-text: #555b67;
     --chyrp-table-head: #4b4f58;
     --chyrp-table-main: #f8f8f9;
+    --chyrp-title: #a3a7b0;
     --chyrp-button: #f1f1f1;
     --chyrp-button-border: #ccc;
     --chyrp-button-hover: #e4e5e7;
@@ -67,6 +68,7 @@
         --chyrp-tag-plain-hover: #384050;
         --chyrp-tag-plain-hover-text: #e0e3e7;
         --chyrp-tag-row: #1d222c;
+        --chyrp-title: #6c7485;
         --chyrp-button: #2a303c;
         --chyrp-button-border: #434b5b;
         --chyrp-button-hover: #363e4d;
@@ -103,6 +105,7 @@
     --chyrp-tag-plain-hover: #384050;
     --chyrp-tag-plain-hover-text: #e0e3e7;
     --chyrp-tag-row: #1d222c;
+    --chyrp-title: #6c7485;
     --chyrp-button: #2a303c;
     --chyrp-button-border: #434b5b;
     --chyrp-button-hover: #363e4d;
@@ -270,7 +273,7 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
     font-weight: normal;
 }
 #content :is(h1, h2, h3) .sub { font-family: var(--pico-font-family); }
-#content h1 { font-size: 1.75rem; color: var(--pico-muted-color); }
+#content h1 { margin-bottom: 1.75rem; font-size: 2rem; color: var(--chyrp-title); }
 #content h2 { font-size: 1.45rem; margin-bottom: .75rem; color: var(--pico-muted-color); }
 #content h3 { font-size: 1.2rem; margin-bottom: .75rem; }
 #content h4 { font-size: 1rem; }
@@ -356,6 +359,15 @@ button img, .button img, td.controls img, a.emblem img {
 }
 button img, .button img { margin-inline-end: .4em; }
 a.emblem { text-decoration: none; }
+#content :is(button, .button, .next_page, .prev_page):not(.chyrp-editor *) {
+    font-family: Verdana, Helvetica, Arial, sans-serif;
+    font-weight: bold;
+}
+#content :is(button, .button):not(.lite, .inline, .chyrp-editor *) {
+    padding: .7rem 1.1rem;
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
 button.lite, .button.lite, button.inline {
     padding: .3rem .6rem;
     font-size: .875rem;
@@ -442,8 +454,8 @@ td.controls { text-align: center; white-space: nowrap; font-size: .9rem; }
 td.controls img { max-width: none; }
 #content tr:is(.draft, .excerpt, .scheduled) td { background: var(--chyrp-pending); }
 tr.excerpt p { margin: 0; }
-.delete_link { color: var(--chyrp-boo-text); }
-.delete_link:hover { color: var(--chyrp-boo); }
+.delete_link:not(.button) { color: var(--chyrp-boo-text); }
+.delete_link:not(.button):hover { color: var(--chyrp-boo); }
 /* @end */
 
 /* @group Extend */
