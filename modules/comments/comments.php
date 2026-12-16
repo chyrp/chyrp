@@ -392,6 +392,10 @@
             if (!isset($_POST['comment']))
                 Flash::warning(__("No comments selected."), "/admin/?action=".$from);
 
+            if ((isset($_POST['deny']) or isset($_POST['approve']) or isset($_POST['spam'])) and
+                !Visitor::current()->group->can('edit_comment'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to moderate comments.', 'comments'));
+
             $comments = array_keys($_POST['comment']);
 
             if (isset($_POST['delete'])) {
