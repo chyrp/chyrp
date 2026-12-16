@@ -19,6 +19,9 @@
     --chyrp-yay-text: #33790f;
     --chyrp-boo: #c62828;
     --chyrp-boo-text: #b71c1c;
+    --chyrp-tab: #dcdfe4;
+    --chyrp-tab-hover: #e6e8ec;
+    --chyrp-tab-text: #555b67;
     --chyrp-table-head: #4b4f58;
     --chyrp-table-main: #f8f8f9;
     --chyrp-button: #f1f1f1;
@@ -46,6 +49,9 @@
         --chyrp-header-tab: #1d2129;
         --chyrp-yay-text: #4eb31b;
         --chyrp-boo-text: #ff8a80;
+        --chyrp-tab: #1f242e;
+        --chyrp-tab-hover: #282e3a;
+        --chyrp-tab-text: #a4acba;
         --chyrp-table-head: #2c323e;
         --chyrp-table-main: #1d222c;
         --chyrp-button: #2a303c;
@@ -67,6 +73,9 @@
     --chyrp-header-tab: #1d2129;
     --chyrp-yay-text: #4eb31b;
     --chyrp-boo-text: #ff8a80;
+    --chyrp-tab: #1f242e;
+    --chyrp-tab-hover: #282e3a;
+    --chyrp-tab-text: #a4acba;
     --chyrp-table-head: #2c323e;
     --chyrp-table-main: #1d222c;
     --chyrp-button: #2a303c;
@@ -127,9 +136,9 @@ body {
     border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0;
     background: var(--chyrp-header-tab);
     color: #d5d9e0;
+    font-family: "Palatino Linotype", "Chaparral Pro", Georgia, serif;
     font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: .12em;
+    letter-spacing: .2em;
     text-decoration: none;
     text-transform: uppercase;
 }
@@ -200,10 +209,12 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
     #sub-nav.flexnav {
         display: flex;
         flex-wrap: wrap;
-        gap: .25rem;
+        gap: .5rem;
         max-height: none;
     }
     #sub-nav a { border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0; }
+    #sub-nav li:not(.right, .selected) a { background: var(--chyrp-tab); color: var(--chyrp-tab-text); }
+    #sub-nav li:not(.right, .selected) a:hover { background: var(--chyrp-tab-hover); color: var(--pico-color); }
     #sub-nav li.right { float: none !important; order: 99; margin-inline-start: auto; }
     #sub-nav li.right { display: flex; align-items: center; gap: .4rem; color: var(--pico-muted-color); font-size: .9rem; }
     #sub-nav li.right a { padding-inline: 0; }
