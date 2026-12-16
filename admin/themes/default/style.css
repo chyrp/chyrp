@@ -25,6 +25,8 @@
     --chyrp-tab-text: #555b67;
     --chyrp-table-head: #4b4f58;
     --chyrp-table-main: #f8f8f9;
+    --chyrp-table-hover: #f0f1f4;
+    --chyrp-pending-hover: #dbe7fb;
     --chyrp-title: #a3a7b0;
     --chyrp-button: #f1f1f1;
     --chyrp-button-border: #ccc;
@@ -57,6 +59,8 @@
         --chyrp-tab-text: #a4acba;
         --chyrp-table-head: #2c323e;
         --chyrp-table-main: #1d222c;
+        --chyrp-table-hover: #262c38;
+        --chyrp-pending-hover: #22384f;
         --chyrp-tag: #35341f;
         --chyrp-tag-border: #4d4b2c;
         --chyrp-tag-text: #cfcb9c;
@@ -94,6 +98,8 @@
     --chyrp-tab-text: #a4acba;
     --chyrp-table-head: #2c323e;
     --chyrp-table-main: #1d222c;
+    --chyrp-table-hover: #262c38;
+    --chyrp-pending-hover: #22384f;
     --chyrp-tag: #35341f;
     --chyrp-tag-border: #4d4b2c;
     --chyrp-tag-text: #cfcb9c;
@@ -453,6 +459,9 @@ td.center { text-align: center; }
 td.controls { text-align: center; white-space: nowrap; font-size: .9rem; }
 td.controls img { max-width: none; }
 #content tr:is(.draft, .excerpt, .scheduled) td { background: var(--chyrp-pending); }
+#content table tbody tr:is(:hover, :has(+ .excerpt:hover)) td { background: var(--chyrp-table-hover); }
+#content table tbody tr:is(.draft, .excerpt, .scheduled):hover td,
+#content table tbody tr:hover + .excerpt td { background: var(--chyrp-pending-hover); }
 tr.excerpt p { margin: 0; }
 .delete_link:not(.button) { color: var(--chyrp-boo-text); }
 .delete_link:not(.button):hover { color: var(--chyrp-boo); }
