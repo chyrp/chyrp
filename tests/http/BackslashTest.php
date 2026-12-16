@@ -47,6 +47,15 @@ final class BackslashTest extends TestCase {
         $this->assertFalse($this->logsIn($login, $password.'\\x'));
     }
 
+    public function testALoginTypedWithOneFindsTheUserStoredWithoutIt(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $password = 'a\\b'.bin2hex(random_bytes(8));
+        $this->createUser($login, 'Friend', true, stripslashes($password));
+
+        $this->assertTrue($this->logsIn(substr_replace($login, '\\', 5, 0), $password));
+        $this->assertFalse($this->logsIn(substr_replace($login, '\\x', 5, 0), $password));
+    }
+
     public function testTheBookmarkletKeepsThem(): void {
         $body = $this->page($this->admin(), '/admin/?action=bookmarklet&title='.rawurlencode('C:\\notes').'&url=&selection='.rawurlencode('\\frac'))->body;
         $this->assertStringContainsString('C:\\notes', $body);
