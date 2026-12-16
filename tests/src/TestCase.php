@@ -332,7 +332,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     public static function tearDownAfterClass(): void {
         if (self::$admin === null or self::$hash === null)
             return;
-        foreach (self::$created as [$type, $id])
+        foreach (array_reverse(self::$created) as [$type, $id])
             self::$admin->post("/admin/?action=destroy_$type",
                                ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         self::$created = [];
