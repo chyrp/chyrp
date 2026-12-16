@@ -238,4 +238,19 @@ final class TrackbackTest extends TestCase {
         $this->assertCount(1, $feed->entry, "The export doesn't have just the post with $token.");
         return iterator_to_array($feed->entry[0]->children('chyrp', true)->comment, false);
     }
+
+    public function testAClosedSiteDoesntShowAddresses(): void {
+        $slug = 'chyrp-test-'.bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('closed'), 'Text.', 'public', ['slug' => $slug]);
+        $address = fn() => implode("\n", array_map('json_encode', (array) $this->guest()->get("/includes/trackback.php?id=$id")));
+        $this->assertStringContainsString($slug, $address());
+
+        $open = $this->changeGuests([], ['view_site']);
+        try {
+            $this->assertStringNotContainsString($slug, $address());
+        } finally {
+            $open();
+            $this->deletePost($id);
+        }
+    }
 }
