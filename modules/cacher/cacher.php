@@ -176,6 +176,9 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
+            if (!valid_key($_GET))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             $this->regenerate();
 
             Flash::notice(__("Cache cleared.", "cacher"), "/admin/?action=cache_settings");

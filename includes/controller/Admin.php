@@ -2315,6 +2315,9 @@
             if (!Visitor::current()->group->can("change_settings"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to preview themes."));
 
+            if (!valid_key($_GET))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             if (empty($_GET['theme']))
                 error(__("No Theme Specified"), __("You did not specify a theme to preview."));
 
