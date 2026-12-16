@@ -57,59 +57,65 @@
             if (in_array($route->action, array("__construct", "parse", "subnav_context", "display", "current")))
                 show_404();
 
-            if (empty($route->action) or $route->action == "write") {
-                # "Write > Post", if they can add posts or drafts.
-                if (($visitor->group->can("add_post") or $visitor->group->can("add_draft")) and
-                    !empty(Config::current()->enabled_feathers))
-                    return $route->action = "write_post";
+            $tabs = array('write', 'manage', 'settings', 'extend');
 
-                # "Write > Page", if they can add pages.
-                if ($visitor->group->can("add_page"))
-                    return $route->action = "write_page";
-                else
-                    show_403(__("Access Denied"), __("You do not have sufficient privileges to view this area."));
-            }
+            if (empty($route->action) or in_array($route->action, $tabs)) {
+                foreach (empty($route->action) ? $tabs : array($route->action) as $tab)
+                    if ($action = $this->first_page($tab))
+                        return $route->action = $action;
 
-            if (empty($route->action) or $route->action == "manage") {
-                # "Manage > Posts", if they can manage any posts.
-                if (Post::any_editable() or Post::any_deletable())
-                    return $route->action = "manage_posts";
-
-                # "Manage > Pages", if they can manage pages.
-                if ($visitor->group->can("edit_page") or $visitor->group->can("delete_page"))
-                    return $route->action = "manage_pages";
-
-                # "Manage > Users", if they can manage users.
-                if ($visitor->group->can("edit_user") or $visitor->group->can("delete_user"))
-                    return $route->action = "manage_users";
-
-                # "Manage > Groups", if they can manage groups.
-                if ($visitor->group->can("edit_group") or $visitor->group->can("delete_group"))
-                    return $route->action = "manage_groups";
-                else
-                    show_403(__("Access Denied"), __("You do not have sufficient privileges to view this area."));
-            }
-
-            if (empty($route->action) or $route->action == "settings") {
-                # "General Settings", if they can configure the installation.
-                if ($visitor->group->can("change_settings"))
-                    return $route->action = "general_settings";
-                else
-                    show_403(__("Access Denied"), __("You do not have sufficient privileges to view this area."));
-            }
-
-            if (empty($route->action) or $route->action == "extend") {
-                # "Modules", if they can can enable/disable extensions.
-                if ($visitor->group->can("toggle_extensions"))
-                    return $route->action = "modules";
-                else
-                    show_403(__("Access Denied"), __("You do not have sufficient privileges to view this area."));
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to view this area.'));
             }
 
             Trigger::current()->filter($route->action, "admin_determine_action");
 
             if (!isset($route->action))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to view this area."));
+        }
+
+        /**
+         * Function: first_page
+         * Returns the action of the first page of a tab that the visitor may use, or null if there's none. Core's
+         * pages come first, then those of modules.
+         *
+         * Parameters:
+         *     $tab - "write", "manage", "settings" or "extend".
+         */
+        private function first_page($tab) {
+            $group = Visitor::current()->group;
+
+            if ($tab == 'write') {
+                if ($group->can('add_post', 'add_draft') and !empty(Config::current()->enabled_feathers))
+                    return 'write_post';
+                if ($group->can('add_page'))
+                    return 'write_page';
+            } elseif ($tab == 'manage') {
+                if (Post::any_editable() or Post::any_deletable())
+                    return 'manage_posts';
+                if ($group->can('edit_page', 'delete_page'))
+                    return 'manage_pages';
+                if ($group->can('add_user', 'edit_user', 'delete_user'))
+                    return 'manage_users';
+                if ($group->can('add_group', 'edit_group', 'delete_group'))
+                    return 'manage_groups';
+            } elseif ($tab == 'settings' and $group->can('change_settings'))
+                return 'general_settings';
+            elseif ($tab == 'extend' and $group->can('toggle_extensions'))
+                return 'modules';
+
+            $trigger = Trigger::current();
+            $action = $tab;
+            $trigger->filter($action, 'admin_determine_action');
+            if (!empty($action) and $action != $tab)
+                return $action;
+
+            $navs = array();
+            $trigger->filter($navs, ($tab == 'write') ? array('admin_write_nav', 'write_nav') : $tab.'_nav');
+            foreach ($navs as $action => $nav)
+                if ((!isset($nav['show']) or $nav['show']) and preg_match('/^\w+$/', (string) $action))
+                    return $action;
+
+            return null;
         }
 
         /**
@@ -2734,8 +2740,10 @@
                           "settings" => array($visitor->group->can("change_settings")),
                           "extend" => array($visitor->group->can("toggle_extensions")));
 
-            foreach ($show as $name => &$arr)
+            foreach ($show as $name => &$arr) {
+                $arr[] = ($this->first_page($name) !== null);
                 $trigger->filter($arr, $name."_nav_show");
+            }
 
             $this->context["navigation"]["write"] = array("title" => __("Write"),
                                                           "show" => in_array(true, $show["write"]),
