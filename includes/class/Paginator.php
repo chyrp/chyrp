@@ -188,27 +188,7 @@
          *     $page - Page number to link to.
          */
         public function next_page_url($page = null) {
-            $config = Config::current();
-
-            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-            $request = $protocol.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
-
-            # Only used for adding to the end of the URL and clean URLs is off.
-            $mark = (substr_count($request, "?")) ? "&amp;" : "?" ;
-
-            fallback($page, $this->page + 1);
-
-            # No page is set, add it to the end.
-            if (!isset($_GET[$this->name]))
-                $url = ($config->clean_urls and !ADMIN) ?
-                       rtrim($request, "/")."/".$this->name."/".$page :
-                       $request.$mark.$this->name."=".$page ;
-            else
-                $url = ($config->clean_urls and !ADMIN) ?
-                       preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", '/'.$this->name.'/'.$page, $request, 1) :
-                       preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", '\\2'.$this->name.'='.$page, $request, 1) ;
-
-            return fix($url, true);
+            return $this->page_url(fallback($page, $this->page + 1));
         }
 
         /**
@@ -219,26 +199,34 @@
          *     $page - Page number to link to.
          */
         public function prev_page_url($page = null) {
-            $config = Config::current();
+            return $this->page_url(fallback($page, $this->page - 1));
+        }
 
-            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
-            $request = $protocol.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+        /**
+         * Function: page_url
+         * Returns the current URL with another page number.
+         *
+         * Parameters:
+         *     $page - Page number to link to.
+         */
+        private function page_url($page) {
+            $parts = explode('?', self_url(), 2);
+            $path = $parts[0];
+            $query = isset($parts[1]) ? '?'.$parts[1] : '' ;
+            $name = preg_quote($this->name, '/');
 
-            # Only used for adding to the end of the URL and clean URLs is off.
-            $mark = (substr_count($request, "?")) ? "&amp;" : "?" ;
+            if (Config::current()->clean_urls and !ADMIN and !preg_match('/[?&]action=/', $query)) {
+                $path = preg_replace("/\/{$name}\/[0-9]+/", '/'.$this->name.'/'.$page, $path, 1, $replaced);
 
-            fallback($page, $this->page - 1);
+                if (!$replaced)
+                    $path = rtrim($path, '/').'/'.$this->name.'/'.$page;
+            } else {
+                $query = preg_replace("/(\?|&){$name}=[0-9]+/", '\\1'.$this->name.'='.$page, $query, 1, $replaced);
 
-            # No page is set, add it to the end.
-            if (!isset($_GET[$this->name]))
-                $url = ($config->clean_urls and !ADMIN) ?
-                       rtrim($request, "/")."/".$this->name."/".$page :
-                       $request.$mark.$this->name."=".$page ;
-            else
-                $url = ($config->clean_urls and !ADMIN) ?
-                       preg_replace("/(\/{$this->name}\/([0-9]+)|$)/", '/'.$this->name.'/'.$page, $request, 1) :
-                       preg_replace("/((\?|&){$this->name}=([0-9]+)|$)/", '\\2'.$this->name.'='.$page, $request, 1) ;
+                if (!$replaced)
+                    $query.= ($query == '' ? '?' : '&').$this->name.'='.$page;
+            }
 
-            return fix($url, true);
+            return fix($path.$query, true);
         }
     }
