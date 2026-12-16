@@ -11,6 +11,8 @@
   comes from (#596).
 - A post with the address `feed` has its own feed, like every other post (#597).
 - Cancel no longer asks whether you want to delete your own group (#598).
+- Templates can use conditional expressions, such as
+  `${ post.pinned ? "Pinned" : "" }` (#600).
 
 ## 2.12.1 — 2026-12-16
 
