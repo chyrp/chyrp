@@ -7,6 +7,10 @@
 - Sites on MySQL or MariaDB with a table prefix show their pages again when
   Categorize is enabled. Since 2.7.8 they showed a database error
   ([#567](https://github.com/chyrp/chyrp/issues/567)).
+- The comments feeds are sent as feeds instead of web pages, also from
+  Cacher's cache, so services that add scripts to web pages leave them
+  alone. A feed without comments no longer dates from 1970
+  ([#576](https://github.com/chyrp/chyrp/issues/576)).
 
 ## 2.11.3 — 2026-12-16
 
