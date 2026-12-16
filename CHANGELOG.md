@@ -14,14 +14,16 @@ trackbacks or pingbacks.
   they're refused there. Those already published stay published. To show them
   straight away again, turn off "Hold trackbacks and pingbacks for approval"
   in the comment settings. Edit Comment has one "Approved" status for all of
-  them, and exports say which type each comment is.
+  them, and exports say which type each comment is
+  ([GHSA-6q98-wm5p-6mc6](https://github.com/chyrp/chyrp/security/advisories/GHSA-6q98-wm5p-6mc6)).
 - EmailBlog saves posts sent by email as drafts, and keeps only harmless
   HTML. Before, anyone who knew the address and the subject could publish a
   post with scripts in it. To publish them straight away again, turn off
   "Save posts sent by email as drafts" in EmailBlog's settings. These posts
   now belong to the site's first user instead of whoever visited the site
   when the email was fetched, and their addresses no longer contain spaces.
-  The settings no longer show the saved password.
+  The settings no longer show the saved password
+  ([GHSA-qjh8-rgpv-4f38](https://github.com/chyrp/chyrp/security/advisories/GHSA-qjh8-rgpv-4f38)).
 - Importing from WordPress, Movable Type and Textpattern no longer publishes
   what wasn't public. If you imported a site before, check it once:
   1. Open Manage → Posts and look for posts you had in the trash, as drafts,
@@ -33,9 +35,11 @@ trackbacks or pingbacks.
   3. If you imported from Movable Type with Chyrp 2.7.6 or later, open Manage
      → Users and check the group of the imported authors. Those who could
      create blogs in Movable Type got the same group as the person who ran
-     the import, usually Admin. Now they get the default group.
+     the import, usually Admin. Now they get the default group
+  ([GHSA-p674-969p-g28c](https://github.com/chyrp/chyrp/security/advisories/GHSA-p674-969p-g28c)).
 - The Theme Editor only opens and saves text files of the current theme.
-  Before, someone who may change settings could reach other files.
+  Before, someone who may change settings could reach other files
+  ([GHSA-mfr2-pp67-8565](https://github.com/chyrp/chyrp/security/advisories/GHSA-mfr2-pp67-8565)).
 - The names of a post's options are checked before they're saved. Before, an
   author could add elements to the export of their own post.
 - Permissions from an imported groups file need a plain id, links imported
