@@ -4,9 +4,11 @@
 
     $split_locale = explode("_", $config->locale);
 
-    fallback($comments, Comment::find(array("limit" => 20,
-                                            "where" => array("status != 'spam'",
-                                                             "status != 'denied'"))));
+    if (!isset($comments))
+        $comments = Comment::find(array('limit' => 20,
+                                        'where' => array("status != 'spam'",
+                                                         "status != 'denied'",
+                                                         'post_id IN (SELECT posts.id FROM __posts WHERE ('.Post::statuses().') AND '.Post::feathers().')')));
 
     fallback($title, _f("Comments at &#8220;%s&#8221;", array(fix($config->name)), "comments"));
 
