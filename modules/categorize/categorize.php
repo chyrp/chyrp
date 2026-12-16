@@ -175,17 +175,14 @@
             foreach ($attributes->fetchAll() as $index => $row)
                 $ids[] = $row["post_id"];
 
-            if (empty($ids))
+            $found = empty($ids) ? array(array()) : Post::find(array('placeholders' => true, 'where' => array('id' => $ids)));
+
+            if (empty($found[0]))
                 return $main->resort(array("pages/category", "pages/index"),
                                      array("reason" => "category_not_found"),
                                         __("Invalid Category", "categorize"));
 
-            $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                    "where" => array("id" => $ids))),
-                                   Config::current()->posts_per_page);
-
-            if (empty($posts))
-                return false;
+            $posts = new Paginator($found, Config::current()->posts_per_page);
 
             $main->display(array("pages/category", "pages/index"),
                            array("posts" => $posts, "category" => $category->name),
