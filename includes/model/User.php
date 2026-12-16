@@ -280,6 +280,7 @@
          *     $avatar - The new Avatar to set.
          *     $approved - The new Approved value to set.
          *     $group_id - The new <Group> to set.
+         *     $joined_at - The new Join Date to set.
          *
          * See Also:
          *     <add>

@@ -169,10 +169,10 @@
 
         /**
          * Function: exists
-         * Checks if there are any actions for a given $trigger.
+         * Checks if there are any actions for a given trigger.
          *
          * Parameters:
-         *     $trigger - The trigger name.
+         *     $name - The trigger name.
          *
          * Returns:
          *     @true@ or @false@

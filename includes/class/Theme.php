@@ -105,7 +105,7 @@
 
         /**
          * Function: recurse_pages
-         * Prepares the pages into <Theme.$pages_flat>.
+         * Prepares the pages into the theme's @pages_flat@ array.
          *
          * Parameters:
          *     $page - Page to start recursion at.
@@ -122,7 +122,7 @@
         }
 
         /**
-         * Function: archive_list
+         * Function: archives_list
          * Generates an array of all of the archives, by month.
          *
          * Parameters:

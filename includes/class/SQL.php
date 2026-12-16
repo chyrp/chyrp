@@ -200,7 +200,7 @@
 
         /**
          * Function: query
-         * Executes a query and increases <SQL->$queries>.
+         * Executes a query and increases <SQL.$queries>.
          * If the query results in an error, it will die and show the error.
          *
          * Parameters:

@@ -19,7 +19,7 @@
 
         # Boolean: $model
         # Should the <$array> items be treated as Models?
-        # In this case, <$array> should be in the form of array(<ids>, "ModelName")
+        # In this case, <$array> should be in the form of @array($ids, "ModelName")@
         public $model;
 
         # Integer: $total

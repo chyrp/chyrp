@@ -72,8 +72,8 @@
         }
 
         /**
-         * Gets the mail from the inbox
-         * Reads all the messages there, and adds posts based on them. Then it deletes the entire mailbox.
+         * Function: getMail
+         * Gets the messages with the subject password from the inbox, adds posts based on them and deletes them.
          */
         function getMail(){
             if (!empty($_POST))

@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Query
-     * Handles a query based on the <SQL.method>.
+     * Handles a query based on the <SQL.$method>.
      */
     #[\AllowDynamicProperties]
     class Query {
@@ -27,7 +27,7 @@
 
         /**
          * Function: __construct
-         * Creates a query based on the <SQL.interface>.
+         * Creates a query based on the <SQL.$method>.
          *
          * Parameters:
          *     $sql - <SQL> instance.

@@ -117,9 +117,6 @@
     /**
      * Function: show_404
      * Shows a 404 error message and immediately exits.
-     *
-     * Parameters:
-     *     $scope - An array of values to extract into the scope.
      */
      function show_404() {
         header("HTTP/1.1 404 Not Found");
@@ -145,9 +142,10 @@
      * Returns a warning if a deprecated function has been used.
      *
      * Parameters:
-     *     $f The function that was called
-     *     $v Chyrp version that deprecated the function
-     *     $r Optional. The function that should have been called
+     *     $trace - The backtrace of the call. Not used.
+     *     $f - The function that was called.
+     *     $v - Chyrp version that deprecated the function.
+     *     $r - Optional. The function that should have been called.
      */
     function deprecated($trace, $f, $v, $r = null) {
         if (!logged_in())

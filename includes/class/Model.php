@@ -297,6 +297,7 @@
          * Returns an array of model objects that are found by the $options array.
          *
          * Parameters:
+         *     $model - The model name.
          *     $options - An array of options, mostly SQL things.
          *     $options_for_object - An array of options for the instantiation of the model.
          *
@@ -391,8 +392,8 @@
         }
 
         /**
-         * Function: delete
-         * Deletes a given object. Calls the @delete_(model)@ trigger with the objects ID.
+         * Function: destroy
+         * Deletes a given object. Calls the @delete_(model)@ trigger with the object.
          *
          * Parameters:
          *     $model - The model name.
@@ -461,7 +462,7 @@
 
         /**
          * Function: delete_link
-         * Outputs a delete link for the post, if the <User.can> delete_[model].
+         * Outputs a delete link for the model, if the visitor's <Group.can> delete_[model].
          *
          * Parameters:
          *     $text - The text to show for the link.

@@ -178,10 +178,9 @@
          * This can also be used for grabbing a Post from a given URL.
          *
          * Parameters:
-         *     $route - The route to respond to.
-         *     $url - If this argument is passed, it will attempt to grab a post from a given URL.
-         *            If a post is found by that URL, it will be returned.
-         *     $return_post - Return a Post?
+         *     $route - The route to respond to. Not used if $return_post is @true@.
+         *     $request - The URL to check, relative to the site's URL.
+         *     $return_post - Return the <Post> found by the URL, instead of adding it to the route?
          */
         public function post_from_url($route, $request, $return_post = false) {
             $config = Config::current();
@@ -217,7 +216,7 @@
          *     $key - Input URL with the keys from <Post.$url_attrs>.
          *
          * Returns:
-         *     $key values replaced with their regular expressions from <Routes->$code>.
+         *     $key values replaced with their regular expressions from <Post.$url_attrs>.
          */
         private function key_regexp($key) {
             Trigger::current()->filter(Post::$url_attrs, "url_code");

@@ -75,9 +75,8 @@
          * Function: can
          * Checks if the group can perform the specified actions.
          *
-         * Parameters:
-         *     *$permissions - However many permissions to check for.
-         *                     If the last argument is <true>, it will act as "and", otherwise it will act as "or".
+         * Takes however many permissions to check for. If the last argument is @true@, it will act as "and",
+         * otherwise it will act as "or".
          *
          * Returns:
          *     @true@ or @false@

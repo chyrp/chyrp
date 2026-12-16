@@ -121,7 +121,7 @@
      * Sanitize html to disable scripts and obnoxious attributes.
      *
      * Parameters:
-     *     $string - String to sanitize.
+     *     $text - String to sanitize.
      */
     function sanitize_html($text) {
         $text = preg_replace("/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i","<$1$2>", $text);
@@ -498,7 +498,7 @@
     }
 
     /**
-     * Function: match
+     * Function: match_it
      * Try to match a string against an array of regular expressions.
      *
      * Parameters:

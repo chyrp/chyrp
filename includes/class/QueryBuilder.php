@@ -11,6 +11,7 @@
          * Parameters:
          *     $tables - Tables to select from.
          *     $fields - Columns to select.
+         *     $conds - Conditions to select by.
          *     $order - What to order by.
          *     $limit - Limit of the result.
          *     $offset - Starting point for the result.
@@ -225,7 +226,7 @@
          * Creates a GROUP BY argument.
          *
          * Parameters:
-         *     $order - Columns to group by.
+         *     $by - Columns to group by.
          *     $tables - Tables to tablefy with.
          */
         public static function build_group($by, $tables = null) {

@@ -217,7 +217,7 @@
      * Returns the difference between the given timestamps or now.
      *
      * Parameters:
-     *     $time - Timestamp to compare to.
+     *     $when - Timestamp or date string to compare to.
      *     $from - Timestamp to compare from. If not specified, defaults to now.
      *
      * Returns:
