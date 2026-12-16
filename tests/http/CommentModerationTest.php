@@ -123,4 +123,25 @@ final class CommentModerationTest extends TestCase {
             $this->deletePost($id);
         }
     }
+
+    public function testModeratingSeveralCommentsClearsTheirPostsFromTheCache(): void {
+        $this->enable('cacher');
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('cached moderation'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open']);
+        try {
+            $comment = $this->comment($this->admin(), $id, "Moderated comment $token");
+            $path = $this->guest()->get("/?action=id&id=$id")->header('location');
+            $guest = new Client(self::baseUrl());
+            $guest->get('/');
+
+            $this->assertStringContainsString("Moderated comment $token", $this->page($guest, $path)->body);
+            foreach (['deny' => false, 'approve' => true, 'spam' => false] as $action => $shown) {
+                $this->assertSame(302, $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment]" => 'on', $action => ''])->status);
+                foreach (['first', 'second'] as $visit)
+                    $this->assertSame($shown, str_contains($this->page($guest, $path)->body, "Moderated comment $token"), "The $visit visit after \"$action\".");
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
 }

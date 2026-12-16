@@ -236,6 +236,20 @@
             Trigger::current()->call("update_comment", $this, $body, $author, $url, $email, $status, $notify, $timestamp, $update_timestamp);
         }
 
+        /**
+         * Function: moderate
+         * Changes only the comment's status, and calls the @update_comment@ trigger like <update>.
+         *
+         * Parameters:
+         *     $status - The new status.
+         */
+        public function moderate($status) {
+            SQL::current()->update('comments', array('id' => $this->id), array('status' => $status));
+
+            Trigger::current()->call('update_comment', $this, $this->body, $this->author, $this->author_url, $this->author_email,
+                                                       $status, $this->notify, $this->created_at, false);
+        }
+
         static function delete($comment_id) {
             $trigger = Trigger::current();
             if ($trigger->exists("delete_comment"))

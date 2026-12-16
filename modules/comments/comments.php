@@ -411,7 +411,6 @@
             $false_positives = array();
             $false_negatives = array();
 
-            $sql = SQL::current();
             $config = Config::current();
 
             if (isset($_POST['deny'])) {
@@ -423,7 +422,7 @@
                     if ($comment->status == "spam")
                         $false_positives[] = $comment;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "denied"));
+                    $comment->moderate('denied');
                 }
 
                 Flash::notice(__("Selected comments denied.", "comments"));
@@ -438,7 +437,7 @@
                     if ($comment->status == "spam")
                         $false_positives[] = $comment;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "approved"));
+                    $comment->moderate('approved');
                     Comment::notify_approved($comment, $comment->status, 'approved');
                 }
 
@@ -451,7 +450,7 @@
                     if (!$comment->editable())
                         continue;
 
-                    $sql->update("comments", array("id" => $comment->id), array("status" => "spam"));
+                    $comment->moderate('spam');
 
                     $false_negatives[] = $comment;
                 }
