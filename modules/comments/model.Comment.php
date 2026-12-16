@@ -502,7 +502,7 @@
          *     $email - The new comment author's email address
          */
         static function notify($author, $body, $post, $email = '') {
-            $post = new Post($post, array('drafts' => true));
+            $post = new Post($post, array('where' => array('status IS NOT NULL')));
             if ($post->no_results)
                 return;
 
@@ -576,7 +576,7 @@
                     if ($user->no_results or !$user->approved)
                         $user = User::guest();
 
-                    $can_view[$id] = SQL::current()->count('posts', array('id' => $post->id, Post::visible(true, $user)));
+                    $can_view[$id] = $post->visible_to($user);
                 }
 
                 if ($can_view[$id])

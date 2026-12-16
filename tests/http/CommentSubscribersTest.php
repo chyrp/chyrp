@@ -43,15 +43,16 @@ final class CommentSubscribersTest extends TestCase {
         return "$who-$this->token@example.test";
     }
 
-    private function comment(Client $client, string $who, string $body, bool $notify): void {
+    private function comment(Client $client, string $who, string $body, bool $notify, ?Client $moderator = null): void {
         $response = $client->post('/?action=add_comment', [
             'author' => $who, 'email' => $this->address($who), 'url' => '', 'body' => $body, 'post_id' => $this->post,
             'parent_id' => '0', 'ajax' => 'true',
         ] + ($notify ? ['notify' => '1'] : []));
         $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The comment by $who wasn't added.");
 
-        $fields = ['hash' => $this->hash(), 'id' => $m[1], 'author' => $who, 'author_email' => $this->address($who), 'author_url' => '', 'body' => $body, 'status' => 'approved'];
-        $response = $this->admin()->post('/admin/?action=update_comment', $fields + ['notify' => $notify ? '1' : '0']);
+        $moderator ??= $this->admin();
+        $fields = ['hash' => $this->hash($moderator, "/admin/?action=edit_comment&id=$m[1]"), 'id' => $m[1], 'author' => $who, 'author_email' => $this->address($who), 'author_url' => '', 'body' => $body, 'status' => 'approved'];
+        $response = $moderator->post('/admin/?action=update_comment', $fields + ['notify' => $notify ? '1' : '0']);
         $this->assertSame(302, $response->status, "The comment by $who wasn't approved.");
     }
 
@@ -100,6 +101,22 @@ final class CommentSubscribersTest extends TestCase {
                 $this->comment($this->admin(), 'admin', $body, false);
                 $this->assertSame($readers, $this->emailed($body), "The wrong subscribers were emailed for a $status post.");
             }
+
+            $open = $this->changeGuests([], ['view_site']);
+            try {
+                $body = 'News'.bin2hex(random_bytes(6));
+                $this->comment($this->admin(), 'admin', $body, false);
+            } finally {
+                $open();
+            }
+            $this->assertSame(['member', 'outsider'], $this->emailed($body), 'A guest was emailed about a post on a closed site.');
+
+            $this->createGroup("Chyrp test moderator $this->token", ['view_site', 'edit_comment']);
+            $this->createUser("chyrp-test-moderator-$this->token", "Chyrp test moderator $this->token", true, $password);
+            $this->publish($title, '{'.$groups['member'].'}');
+            $body = 'News'.bin2hex(random_bytes(6));
+            $this->comment($clients['member'], 'second', $body, false, $this->login("chyrp-test-moderator-$this->token", $password));
+            $this->assertSame(['member'], $this->emailed($body), 'The comment was approved by a moderator who may not view the post.');
         } finally {
             $this->deletePost($this->post);
         }
