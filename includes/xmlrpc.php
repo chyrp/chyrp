@@ -502,7 +502,7 @@
 
             if ($post->no_results)
                 return new IXR_Error(500, __("Post not found."));
-            else if (!$post->deletable($user))
+            else if (!$post->editable($user))
                 return new IXR_Error(500, __("You don't have permission to edit this post."));
 
             Trigger::current()->call('mt_setPostCategories', $args[3], $post);

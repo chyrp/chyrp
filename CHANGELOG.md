@@ -10,6 +10,8 @@
   another site's theme.
 - A page's slug can't choose a template outside the theme's `pages` folder.
   This only concerned themes without a `pages/page.twig`.
+- Changing a post's category over XML-RPC needs the permission to edit that
+  post. Before, the permission to delete it was checked instead.
 
 ### Fixes
 
