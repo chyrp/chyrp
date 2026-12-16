@@ -105,13 +105,10 @@
     # Database indexes that the upgrader adds.
     require_once INCLUDES_DIR.'/helpers/schema.php';
 
-    # File: Gettext
-    # Gettext library.
-    require_once INCLUDES_DIR."/lib/gettext/gettext.php";
-
-    # File: Streams
-    # Streams library.
-    require_once INCLUDES_DIR."/lib/gettext/streams.php";
+    # File: Translation
+    # See Also:
+    #     <Translation>
+    require_once INCLUDES_DIR.'/class/Translation.php';
 
     # File: YAML
     # Horde YAML parsing library.

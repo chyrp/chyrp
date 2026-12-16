@@ -25,7 +25,7 @@ $extensions = array('php', 'js', 'css', 'twig');
 
 # Third-party or generated code: not ours to reformat.
 $skip = array('includes/lib/jquery.js', 'includes/lib/plugins.js', 'includes/lib/tiptap/', 'includes/lib/packages/',
-              'includes/lib/gettext/', 'includes/lib/ixr.php', 'includes/lib/PasswordHash.php', 'includes/lib/YAML',
+              'includes/lib/ixr.php', 'includes/lib/PasswordHash.php', 'includes/lib/YAML',
               'includes/lib/flexnav/', 'includes/lib/twig/',
               'modules/comments/lib/', 'modules/theme_editor/lib/codemirror/');
 
