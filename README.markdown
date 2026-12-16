@@ -146,7 +146,8 @@ The first switch to PostgreSQL or SQLite installs Chyrp there with the login `ad
 |---|---|
 | `composer run build` | Copy the PHP packages' code into `includes/lib/packages/`. |
 | `npm run build` | Build the browser libraries (jQuery, jQuery UI, the Tiptap editor, Pico CSS) into `includes/lib/`, and the Theme Editor's code editor (CodeMirror) into its module. |
-| `composer test` | Run the HTTP tests against a running site (see below). |
+| `composer test` | Run the unit tests, and the HTTP tests against a running site (see below). |
+| `ddev chyrp-test` | Run the HTTP tests on a new site that's deleted afterwards (see below). |
 | `composer run whitespace` | Check for whitespace problems; add `-- --fix` to fix them. |
 | `composer run style` | Check PHP against [STYLE](STYLE); add `-- --diff=develop` to check only your changes, and `--fix` to fix what can be fixed automatically. CI checks the lines a pull request adds. |
 | `composer run gettext` | Regenerate the translation templates (`locale/en_US.pot`). |
@@ -162,11 +163,16 @@ To update a library, change its version in `composer.json` or `package.json`, ru
 There are two kinds of tests, both run by `composer test` (they need PHP 8.4 or newer):
 
 * **Unit tests** (`tests/unit/`) check Chyrp's own PHP code directly, without a database, a running site or the network. Run only these with `composer test -- --testsuite unit`.
-* **HTTP tests** (`tests/http/`) send real requests to a running Chyrp site, by default the DDEV one. They create their own posts and pages and delete them afterwards, and never change settings.
+* **HTTP tests** (`tests/http/`) send real requests to a running Chyrp site. With DDEV, run them on a new site, set up as in CI and deleted afterwards, so your own site stays as it is:
+
+      ddev chyrp-test                               # on MariaDB; or add pgsql or sqlite
+      ddev chyrp-test sqlite --filter SearchTest    # PHPUnit's options work too
+
+  To run them on an existing site instead, by default the DDEV one:
 
       CHYRP_TEST_LOGIN=admin CHYRP_TEST_PASSWORD=… composer test
 
-  Set `CHYRP_TEST_URL` to test another site. Without a login, only the tests for visitors run.
+  Set `CHYRP_TEST_URL` to test another site. Without a login, only the tests for visitors run. The tests delete the posts and pages they create, but some switch modules on and off or change settings, and a test that fails can leave things behind. Some also expect a site set up as in CI. Don't run them on a site you care about.
 
 ## Releasing
 

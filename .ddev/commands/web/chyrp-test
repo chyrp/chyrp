@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+
+## Description: Run the HTTP tests as CI does, on a new site that's deleted afterwards
+## Usage: chyrp-test [mysql|pgsql|sqlite] [PHPUnit options]
+## Example: "ddev chyrp-test" runs all HTTP tests on MariaDB\n"ddev chyrp-test sqlite --filter SearchTest" runs one test class on SQLite
+## MutagenSync: true
+
+set -euo pipefail
+
+root=/var/www/html
+work=/tmp/chyrp-test
+name=chyrpthrowaway
+tests=
+
+adapter=mysql
+case "${1:-}" in
+    mysql|pgsql|sqlite) adapter=$1; shift ;;
+esac
+
+exec 9< "${BASH_SOURCE[0]}"
+if ! flock -n 9; then
+    echo "The tests are already running." >&2
+    exit 1
+fi
+
+mysql_root() {
+    mysql -h db -u root -proot "$@"
+}
+
+postgres() {
+    PGPASSWORD=db psql -q -h postgres -U db -d postgres -v ON_ERROR_STOP=1 "$@"
+}
+
+remove() {
+    if [ -f "$work/temp/server.pid" ]; then
+        server=$(cat "$work/temp/server.pid")
+        if grep -qs "$work/temp" "/proc/$server/environ"; then
+            pkill -P "$server" || true
+            kill "$server" || true
+        fi
+    fi
+
+    rm -rf "$work"
+    mysql_root -e "DROP DATABASE IF EXISTS $name; DROP USER IF EXISTS '$name'@'%'" || true
+    PGOPTIONS='-c client_min_messages=warning' postgres \
+        -c "DROP DATABASE IF EXISTS $name WITH (FORCE)" -c "DROP ROLE IF EXISTS $name" || true
+}
+
+finish() {
+    status=$?
+    trap '' INT TERM HUP PIPE
+    set +e
+    cd /
+    [ -z "$tests" ] || kill -- "-$tests" 2> /dev/null
+    remove
+    exit "$status"
+}
+
+remove
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+trap 'exit 141' PIPE
+
+mkdir -p "$work/site" "$work/temp"
+cd "$root"
+git ls-files -z --cached --others --exclude-standard \
+    | rsync -a --from0 --files-from=- --ignore-missing-args ./ "$work/site/"
+if [ -d tests/vendor ]; then
+    rsync -a tests/vendor "$work/site/tests/"
+fi
+cd "$work/site"
+
+password=$(openssl rand -hex 16)
+export TMPDIR=$work/temp SITE_TEMP=$work/temp SITE_ADAPTER=$adapter
+export CHYRP_TEST_URL=http://localhost:8000 CHYRP_TEST_LOGIN=admin CHYRP_TEST_PASSWORD=$password
+export SITE_USERNAME=$name SITE_PASSWORD=$password SITE_DATABASE=$name
+
+case "$adapter" in
+    mysql)
+        export SITE_HOST=db
+        mysql_root -e "CREATE DATABASE $name; CREATE USER '$name'@'%' IDENTIFIED BY '$password'; GRANT ALL ON $name.* TO '$name'@'%'"
+        ;;
+    pgsql)
+        export SITE_HOST=postgres
+        postgres -c "CREATE ROLE $name LOGIN PASSWORD '$password'" -c "CREATE DATABASE $name OWNER $name"
+        ;;
+    sqlite)
+        export SITE_HOST='' SITE_USERNAME='' SITE_PASSWORD='' SITE_DATABASE=$work/temp/chyrp.db
+        ;;
+esac
+
+tests/site.sh start 9>&-
+tests/site.sh install
+tests/site.sh upgrade
+
+setsid composer test -- --testsuite http "$@" &
+tests=$!
+status=0
+wait "$tests" || status=$?
+
+if [ "$status" -ne 0 ]; then
+    grep -E 'PHP (Fatal|Parse|Warning|Notice|Deprecated)' "$work/temp/server.log" | sort -u | tail -20 || true
+fi
+exit "$status"
