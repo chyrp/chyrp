@@ -5,26 +5,25 @@
 {% block content %}
 
 <div id="theme_editor_content">
-<div id="theme_files">
+<div id="theme_files" data-file="${ editor.file_name | escape(true, false, true) }">
     <h2>${ "Theme Files" | translate("theme_editor") }</h2>
         $editor.list_all
 </div>
 
 <div id="theme_editor">
-    <form class="split" action="{% admin "theme_editor" %}" method="post">
+    <form action="{% admin "theme_editor" %}" method="post">
     <fieldset>
-        <h2>${ theme.name~": <strong>"~(editor.file_name | escape(true, false, true))~"</strong>" | translate("theme_editor") }</h2>
+        <h2 id="file_name">${ theme.name~": <strong>"~(editor.file_name | escape(true, false, true))~"</strong>" | translate("theme_editor") }</h2>
         {% if editor.not_utf8 %}
         <p>${ "This file can't be edited here, because it isn't saved as UTF-8." | translate("theme_editor") }</p>
         {% elseif not editor.editable %}
         <p>${ "This file can't be edited here." | translate("theme_editor") }</p>
         {% else %}
-        <textarea cols="100" rows="20" name="newcontent" id="newcontent" tabindex="1">
+        <textarea cols="100" rows="20" name="newcontent" id="newcontent" aria-labelledby="file_name" autocapitalize="off" autocomplete="off" spellcheck="false">
 ${ editor.file_content | escape(false, false, true) }</textarea>
         <input type="hidden" name="cur_file" value="${ editor.file_name | escape(true, false, true) }" />
         <input type="hidden" name="theme" value="$theme.name" />
         <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-        <div class="clear"></div>
         <p class="editor-buttons">
             <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>
             ${ "Update" | translate("theme_editor") }

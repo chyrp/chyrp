@@ -1,30 +1,22 @@
-$(document).ready( function() {
-    // Hide all subfolders at startup
-    $(".theme-file-tree").find("ul").hide();
-    // Getting GET['file'] value
-    var file = $.getUrlVar('file');
-    // Expand active directories
-    $('.theme-file-tree').find("a[href$='" +file+ "']").addClass('active').parents('ul').css('display', 'block');
-    // Expand/collapse on click
-    $(".pft-dir a").click( function() {
-        $(this).parent().find("ul:first").slideToggle("medium");
-        if( $(this).parent().attr('className') == "pft-dir" ) return false;
-    });
-});
+$(function() {
+    var tree = $(".theme-file-tree")
+    var current = $("#theme_files").attr("data-file")
 
-$.extend({
-    getUrlVars: function() {
-        var vars = [], hash;
-        var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+    tree.find("ul").hide()
+    tree.find(".pft-dir > a").attr({ "role": "button", "aria-expanded": "false" })
 
-        for(var i = 0; i < hashes.length; i++) {
-            hash = hashes[i].split('=');
-            vars.push(hash[0]);
-            vars[hash[0]] = hash[1];
-        }
-        return vars;
-    },
-    getUrlVar: function(name) {
-        return $.getUrlVars()[name];
-    }
-});
+    // Mark the file being edited and open its folders.
+    tree.find(".pft-file a").filter(function() {
+        var file = new URL(this.href).searchParams.get("file") || ""
+        return current && file.replace(/^\/+/, "") == current
+    }).addClass("active").attr("aria-current", "page").parents(".pft-dir").addClass("open")
+      .children("ul").show().end()
+      .children("a").attr("aria-expanded", "true")
+
+    // Open and close folders.
+    tree.on("click", ".pft-dir > a", function(event) {
+        event.preventDefault()
+        var open = $(this).parent().toggleClass("open").hasClass("open")
+        $(this).attr("aria-expanded", String(open)).siblings("ul").slideToggle("fast")
+    })
+})

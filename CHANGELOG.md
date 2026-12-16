@@ -14,6 +14,9 @@
   viewing, adding, editing and deleting (#255).
 - Manage Pages shows whether a page is public or private, and the tables in the
   admin show short dates, with the exact time when you point at them (#255).
+- The Theme Editor shows code in a fixed-width font without wrapping lines, uses
+  the full width, and marks the file you're editing in the list. Folders without
+  files to edit are left out.
 
 ### Fixes
 
