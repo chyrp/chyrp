@@ -16,7 +16,8 @@
 
 - Thumbnails are limited to sensible sizes. Before, a request could make Chyrp
   create very large images, which takes a lot of memory, and store any number of
-  them.
+  them
+  ([GHSA-9958-698v-pqp4](https://github.com/chyrp/chyrp/security/advisories/GHSA-9958-698v-pqp4)).
 
 ### Fixes
 
