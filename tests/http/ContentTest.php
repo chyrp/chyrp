@@ -143,6 +143,18 @@ final class ContentTest extends TestCase {
         $this->deletePage($id);
     }
 
+    public function testManagePagesTellsPrivatePagesFromPublicOnes(): void {
+        foreach (['Public' => true, 'Private' => false] as $status => $public) {
+            $id = $this->createPage(self::marker("$status page"), 'Body.', is_public: $public);
+            $list = $this->page($this->admin(), '/admin/?action=manage_pages')->body;
+            $this->deletePage($id);
+
+            preg_match('~<tr id="page_'.$id.'".*?</tr>~s', $list, $row);
+            $this->assertNotEmpty($row, "Page $id isn't in Manage Pages.");
+            $this->assertStringContainsString("<td>$status</td>", $row[0]);
+        }
+    }
+
     private function pageUrl(int $id): string {
         $list = $this->page($this->admin(), '/admin/?action=manage_pages');
         preg_match('~<tr id="page_'.$id.'"[^>]*>\s*<td class="main"><a href="([^"]+)"~', $list->body, $m);
