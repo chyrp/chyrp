@@ -10,6 +10,9 @@
   another site's theme.
 - A page's slug can't choose a template outside the theme's `pages` folder.
   This only concerned themes without a `pages/page.twig`.
+- The bookmarklet escapes the title and address of the page it's used on in the
+  link it puts into Photo, Quote and File posts. Before, HTML in another page's
+  title ended up in the post if you published it without removing it.
 - Changing a post's category over XML-RPC needs the permission to edit that
   post. Before, the permission to delete it was checked instead.
 
