@@ -24,19 +24,12 @@
                         </select>
                         <img src="$site.module_like.likeImage" alt="${ "Likes Image" | translate("likes") }" />
                     </p>
-                    <p>
-                        <table>
-                        <tr valign="top">
-                        <label for="likeText">${ "Like Texts" | translate("likes") }</label>
-                        <td>{% for key, val in site.module_like.likeText | items %}
-                        	<div>
-                        	   <input style="border:solid 1px #ddd; width:350px;" type="text" name="likeText-$key" value="$val" />
-                        	</div>
-                        	{% endfor %}
-                        </td>
-                        </tr>
-                        </table>
-                    </p>
+                    <div class="field">
+                        <span class="label">${ "Like Texts" | translate("likes") }</span>
+                        {% for key, val in site.module_like.likeText | items %}
+                        <input class="text" type="text" name="likeText-$key" value="$val" aria-label="${ "Like Texts" | translate("likes") }" />
+                        {% endfor %}
+                    </div>
                     <p class="buttons">
                         <button type="submit" class="yay"><img src="$theme_url/images/icons/success.svg" alt="success" />${ "Update" | translate }</button>
                     </p>
