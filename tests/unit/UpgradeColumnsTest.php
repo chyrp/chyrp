@@ -55,6 +55,6 @@ final class UpgradeColumnsTest extends UnitTestCase {
     public function testNoStepNeedsMySQL(): void {
         $files = array_merge([self::ROOT.'/upgrade.php'], glob(self::ROOT.'/{modules,feathers}/*/upgrades.php', GLOB_BRACE));
         foreach ($files as $file)
-            $this->assertDoesNotMatchRegularExpression('/ALTER TABLE[^"\']+ADD[^;]+ AFTER /', file_get_contents($file), $file);
+            $this->assertDoesNotMatchRegularExpression('/ALTER TABLE[^;]+ AFTER /', file_get_contents($file), $file);
     }
 }
