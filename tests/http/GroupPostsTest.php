@@ -13,10 +13,10 @@ use Chyrp\Tests\TestCase;
 final class GroupPostsTest extends TestCase {
     private const PEOPLE = [
         'writer' => ['view_site', 'add_post'],
-        'keeper' => ['view_site', 'view_private', 'edit_post'],
+        'keeper' => ['view_site', 'add_post', 'view_private', 'edit_post'],
         'remover' => ['view_site', 'view_private', 'delete_post'],
-        'editor' => ['view_site', 'edit_post'],
-        'friend' => ['view_site', 'view_private', 'view_scheduled'],
+        'editor' => ['view_site', 'add_post', 'edit_post'],
+        'friend' => ['view_site', 'add_post', 'view_private', 'view_scheduled'],
         'deleter' => ['view_site', 'delete_user'],
     ];
 
