@@ -86,7 +86,7 @@ final class ImportDatabaseTest extends TestCase {
     public function testMovableTypeAuthorsGetTheDefaultGroup(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $this->db->execute_query('INSERT INTO mt_author VALUES (1, ?, ?, ?, ?, ?, 1, NOW())',
-                                 [$login, "Nick $login", "http://$login.example.test/", "$login@example.test", password_hash(random_bytes(8), PASSWORD_BCRYPT)]);
+                                 [$login, "Nick $login", "http://$login.example.test/", "$login@example.test", password_hash(bin2hex(random_bytes(8)), PASSWORD_BCRYPT)]);
         $this->import('movabletype');
 
         $row = $this->db->query("SHOW TABLES LIKE '%users'")->fetch_row();
