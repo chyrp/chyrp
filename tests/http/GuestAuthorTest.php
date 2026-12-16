@@ -126,4 +126,32 @@ final class GuestAuthorTest extends TestCase {
             $this->assertStringNotContainsString($this->token, $this->guest()->get("/admin/?action=$action&id=$m[1]")->body, "A guest got the $action page.");
         $this->assertSame(403, $this->guest()->get('/admin/?action=manage_comments')->status);
     }
+
+    public function testAddingAPostThatItsAuthorCantView(): void {
+        $tags = str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'action=disable&amp;module=tags&amp;');
+        if (!$tags) {
+            $this->switchModule('enable', 'tags');
+            $this->undo[] = fn() => $this->switchModule('disable', 'tags');
+        }
+        $this->guestsMay('add_post', 'add_draft', 'view_own_draft');
+        $name = "Chyrp test writers $this->token";
+        $password = bin2hex(random_bytes(8));
+        $this->createGroup($name, ['view_site', 'add_post']);
+        $this->createUser("chyrp-test-$this->token", $name, true, $password);
+
+        $writers = ['guest' => [$this->guest(), 'draft'], 'writer' => [$this->login("chyrp-test-$this->token", $password), 'private']];
+        foreach ($writers as $who => [$client, $status]) {
+            $title = self::marker("$who $this->token");
+            $response = $client->post('/admin/?action=add_post', [
+                'feather' => 'text', 'hash' => $this->hash($client), 'title' => $title, 'body' => 'Text.', 'slug' => "$who-$this->token",
+                'status' => $status, 'trackbacks' => '', 'tags' => "$who$this->token",
+            ] + ($status == 'draft' ? ['draft' => 'true'] : []));
+            $this->assertSame(302, $response->status, "The $who got an error: ".substr(strip_tags($response->body), 0, 300));
+            $this->assertStringContainsString('Post created!', $client->follow($response)->body);
+
+            $id = $this->findId('post', $title);
+            array_unshift($this->undo, fn() => $this->deletePost($id));
+            $this->assertStringContainsString("$who$this->token", (string) $this->page($this->admin(), "/admin/?action=edit_post&id=$id")->inputValue('tags'));
+        }
+    }
 }

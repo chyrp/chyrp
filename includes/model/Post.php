@@ -234,14 +234,15 @@
                                    "name"    => $name,
                                    "value"   => $value));
 
-            $post = new self($id, array("drafts" => true));
+            $post = new self($id, array('where' => array('status IS NOT NULL'), 'all_feathers' => true));
 
             if ($post->status == 'public')
                 $post->send_pings($trackbacks, $pingbacks);
             elseif (trim($trackbacks) !== '')
                 $sql->insert('post_attributes', array('post_id' => $id, 'name' => 'pending_trackbacks', 'value' => $trackbacks));
 
-            $post->redirect = isset($_POST['bookmarklet']) ? url("/admin/?action=bookmarklet&done") : $post->url() ;
+            $post->redirect = isset($_POST['bookmarklet']) ? url('/admin/?action=bookmarklet&done') :
+                              ($post->visible_to(Visitor::current()) ? $post->url() : false);
 
             $trigger->call("add_post", $post, $options);
 
@@ -425,7 +426,7 @@
          *     $pingbacks - Send pingbacks?
          */
         public function send_pings($trackbacks = '', $pingbacks = true) {
-            if ($this->no_results or $this->status != 'public')
+            if ($this->no_results or $this->status != 'public' or !in_array($this->feather, Config::current()->enabled_feathers))
                 return;
 
             $urls = array_diff(array_unique(array_map('strip_tags', array_map('trim', explode(',', (string) $trackbacks)))), array(''));
@@ -870,6 +871,20 @@
                    ((!empty($user->id) and $user->group->can('view_own_draft')) ?
                        " OR (posts.status = 'draft' AND posts.user_id = ".(int) $user->id.')' :
                        '');
+        }
+
+        /**
+         * Function: visible_to
+         * Checks if a user can view the post.
+         *
+         * Parameters:
+         *     $user - The <User>.
+         */
+        public function visible_to($user) {
+            if ($this->no_results or !$user->group->can('view_site'))
+                return false;
+
+            return (bool) SQL::current()->count('posts', array('id' => $this->id, self::visible(true, $user)));
         }
 
         /**
