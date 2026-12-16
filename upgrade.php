@@ -340,7 +340,7 @@
             return;
 
         echo __("Adding parent_id column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD parent_id INT(11) NOT NULL DEFAULT '0' AFTER user_id"));
+             test(SQL::current()->query("ALTER TABLE __pages ADD parent_id INTEGER NOT NULL DEFAULT '0'"));
     }
 
     /**
@@ -354,7 +354,7 @@
             return;
 
         echo __("Adding list_order column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD list_order INT(11) NOT NULL DEFAULT '0' AFTER show_in_list"));
+             test(SQL::current()->query("ALTER TABLE __pages ADD list_order INTEGER NOT NULL DEFAULT '0'"));
     }
 
     /**
@@ -1146,7 +1146,7 @@
             return;
 
         echo __("Adding public column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD public BOOLEAN DEFAULT '1' AFTER body"));
+             test(SQL::current()->query("ALTER TABLE __pages ADD public BOOLEAN DEFAULT '1'"));
     }
 
     /**
@@ -1160,7 +1160,7 @@
             return;
 
         echo __("Adding bio column to users table...").
-             test(SQL::current()->query("ALTER TABLE __users ADD bio varchar(250) DEFAULT '' AFTER full_name"));
+             test(SQL::current()->query("ALTER TABLE __users ADD bio varchar(250) DEFAULT ''"));
     }
 
     /**
