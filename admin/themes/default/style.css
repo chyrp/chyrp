@@ -15,6 +15,8 @@
     --chyrp-width: 80rem;
     --chyrp-header: #24272d;
     --chyrp-header-tab: #33373f;
+    --chyrp-yay: #398712;
+    --chyrp-yay-text: #33790f;
     --chyrp-boo: #c62828;
     --chyrp-boo-text: #b71c1c;
     --chyrp-button: #f1f1f1;
@@ -40,6 +42,7 @@
         --chyrp-card: #181c25;
         --chyrp-header: #0b0d11;
         --chyrp-header-tab: #1d2129;
+        --chyrp-yay-text: #4eb31b;
         --chyrp-boo-text: #ff8a80;
         --chyrp-button: #2a303c;
         --chyrp-button-border: #434b5b;
@@ -58,6 +61,7 @@
     --chyrp-card: #181c25;
     --chyrp-header: #0b0d11;
     --chyrp-header-tab: #1d2129;
+    --chyrp-yay-text: #4eb31b;
     --chyrp-boo-text: #ff8a80;
     --chyrp-button: #2a303c;
     --chyrp-button-border: #434b5b;
@@ -239,7 +243,7 @@ p.message {
     border-inline-start: .3rem solid var(--pico-muted-color);
     background: var(--pico-code-background-color);
 }
-p.message.yay { border-color: var(--pico-primary-background); background: var(--chyrp-enabled); }
+p.message.yay { border-color: var(--chyrp-yay); background: var(--chyrp-enabled); }
 p.message.boo { border-color: var(--chyrp-boo); background: var(--chyrp-disabled); }
 /* @end */
 
@@ -334,9 +338,9 @@ a.button, .button {
     --pico-color: var(--chyrp-button-yay-text);
 }
 :is(button, .button).yay:is(:hover, :active) {
-    --pico-background-color: var(--pico-primary-background);
-    --pico-border-color: var(--pico-primary-border);
-    --pico-color: var(--pico-primary-inverse);
+    --pico-background-color: var(--chyrp-yay);
+    --pico-border-color: var(--chyrp-yay);
+    --pico-color: #fff;
 }
 :is(button, .button).boo {
     --pico-background-color: var(--chyrp-button-boo);
@@ -377,7 +381,7 @@ tr.excerpt p { margin: 0; }
 /* @group Extend */
 .enable, .disable { width: calc(50% - .75rem); }
 .enable h2, .disable h2 { font-size: 1.1rem !important; }
-.enable h2 { color: var(--pico-primary) !important; }
+.enable h2 { color: var(--chyrp-yay-text) !important; }
 .disable h2 { color: var(--chyrp-boo-text) !important; }
 .enable > ul, .disable > ul {
     min-height: 3rem;
@@ -407,7 +411,7 @@ ul.extend > li > a.info_link img, ul.extend > li > a.help img {
 }
 ul.extend > li > a.help img { right: 1.9rem; }
 ul.extend li a { text-decoration: none; }
-.enable ul.extend li a { color: var(--pico-primary); }
+.enable ul.extend li a { color: var(--chyrp-yay-text); }
 .disable ul.extend li a { color: var(--chyrp-boo-text); }
 ul.extend li .sub a { color: inherit; }
 ul.extend .description { margin-top: .5rem; padding: .5rem .75rem; border-radius: var(--pico-border-radius); background: var(--chyrp-card); font-size: .9rem; }
@@ -420,7 +424,7 @@ ul.extend .enable_button, ul.extend .disable_button {
     text-align: center;
     font-weight: 600;
 }
-ul.extend .enable_button { color: var(--pico-primary); }
+ul.extend .enable_button { color: var(--chyrp-yay-text); }
 ul.extend .disable_button { color: var(--chyrp-boo-text); }
 /* @end */
 
