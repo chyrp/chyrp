@@ -134,6 +134,8 @@ class Twig_Parser
             case 'endif':
                 $end = true;
                 break;
+            default:
+                throw new Twig_SyntaxError('unclosed if', $lineno);
             }
 
         $this->stream->expect(Twig_Token::BLOCK_END_TYPE);

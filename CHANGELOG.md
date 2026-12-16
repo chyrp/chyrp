@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A template with an `{% if %}` that isn't closed shows an error with its line.
+  Before, pages that use it didn't finish loading (#618).
+
 ## 2.13.1 — 2026-12-16
 
 ### Security
