@@ -12,6 +12,26 @@
   ([#623](https://github.com/chyrp/chyrp/issues/623)).
 - The `delete_user_form` trigger passes the user that's about to be deleted.
 
+### Security
+
+- Thumbnails are limited to sensible sizes. Before, a request could make Chyrp
+  create very large images, which takes a lot of memory, and store any number of
+  them.
+
+### Fixes
+
+- An image that doesn't exist shows "Image Not Found" again if the theme asks for
+  a width such as `250px`.
+- A thumbnail of a very wide or tall image no longer ends in an error if its
+  shorter side would be less than one pixel.
+
+### Upgrading
+
+- Thumbnails are stored under new names. `upgrade.php` removes the old ones.
+- `no_cache=true` in the address of a thumbnail only skips the stored thumbnail
+  and no longer deletes it. A thumbnail is renewed by itself when its original is
+  newer.
+
 ## 2.13.2 — 2026-12-16
 
 ### Security
