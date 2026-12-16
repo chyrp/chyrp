@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Blogs that used Firecrest, the default theme of 2.5, have Stardust after
+  upgrading. Before, every page said "Template Missing" until you chose a theme
+  ([#653](https://github.com/chyrp/chyrp/issues/653)).
 - The Theme Editor module lists the theme's files only on its own page. Before, it
   did so on every page of the admin
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
