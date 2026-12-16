@@ -496,6 +496,13 @@ h1.preview-header { margin: 0 0 .5rem !important; }
 .detail + br { display: none; }
 .detail .left.pad { float: none !important; }
 .detail :is(input.text, select) { width: auto; max-width: 18rem; margin-bottom: 0; }
+.detail button.inline {
+    margin-bottom: 0;
+    padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+    font-size: 1rem;
+    vertical-align: middle;
+}
+.detail :is(input.text, select) { vertical-align: middle; }
 .detail h3 { margin-bottom: .5rem !important; }
 div.controls h4 { display: inline; }
 .pad { padding-block: .5rem; }
