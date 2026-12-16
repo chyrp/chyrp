@@ -6,8 +6,9 @@ use Chyrp\Tests\Client;
 use Chyrp\Tests\TestCase;
 
 /**
- * Only users who may edit every comment can approve, deny or mark comments as spam in Manage Comments.
- * The Comments module is enabled for the test if it isn't.
+ * Only users who may edit every comment can approve, deny or mark comments as spam in Manage Comments,
+ * and Cacher doesn't show a guest's comment to others while it awaits moderation.
+ * The Comments and Cacher modules are enabled for the tests that need them if they aren't.
  */
 final class CommentModerationTest extends TestCase {
     /** @var string[] The modules this test turned on. */
@@ -78,6 +79,48 @@ final class CommentModerationTest extends TestCase {
             $this->deletePost($id);
             $this->deleteUser($user);
             $this->deleteGroup($group);
+        }
+    }
+
+    private function changeGroup(int $id, string $name, array $permissions): void {
+        $fields = ['hash' => $this->hash(), 'id' => (string) $id, 'name' => $name];
+        foreach ($permissions as $permission)
+            $fields["permissions[$permission]"] = 'on';
+        $this->assertSame(302, $this->admin()->post('/admin/?action=update_group', $fields)->status, "The guest group couldn't be changed.");
+    }
+
+    public function testAHeldCommentIsNotCachedForOthers(): void {
+        preg_match('~<select name="guest_group".*?</select>~s', $this->page($this->admin(), '/admin/?action=user_settings')->body, $select);
+        $this->assertSame(1, preg_match('~<option value="(\d+)" selected[^>]*>([^<]*)</option>~', $select[0] ?? '', $group), 'User Settings shows no guest group.');
+        $group[2] = html_entity_decode($group[2], ENT_QUOTES);
+        $form = $this->page($this->admin(), "/admin/?action=edit_group&id=$group[1]")->body;
+        preg_match_all('~name="permissions\[(\w+)\]"[^>]* checked="checked"~', $form, $before);
+
+        $this->enable('cacher');
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('cached comment'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open']);
+        try {
+            $this->changeGroup((int) $group[1], $group[2], array_merge($before[1], ['add_comment']));
+            $path = $this->guest()->get("/?action=id&id=$id")->header('location');
+            $commenter = new Client(self::baseUrl());
+            $other = new Client(self::baseUrl());
+            $commenter->get('/');
+            $other->get('/');
+
+            $comment = $this->comment($commenter, $id, "Held comment $token");
+            if ($this->commentStatus($comment) != 'denied')
+                $this->markTestSkipped('New comments are approved on this site.');
+
+            for ($visit = 0; $visit < 2; $visit++)
+                $this->assertStringContainsString("Held comment $token", $this->page($commenter, $path)->body, "The commenter doesn't see their own comment.");
+
+            for ($visit = 0; $visit < 2; $visit++)
+                $this->assertStringNotContainsString("Held comment $token", $this->page($other, $path)->body, 'A guest saw a comment awaiting moderation.');
+
+            $this->assertStringContainsString("Held comment $token", $this->page($commenter, $path)->body, 'The commenter got the page of another guest.');
+        } finally {
+            $this->changeGroup((int) $group[1], $group[2], $before[1]);
+            $this->deletePost($id);
         }
     }
 }

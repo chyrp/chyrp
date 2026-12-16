@@ -60,9 +60,17 @@
             return false;
         }
 
+        /**
+         * Function: personal
+         * Returns whether pages can show something only this visitor may see: a user's pages, or a guest's own comments.
+         */
+        static function personal() {
+            return (logged_in() or !empty($_SESSION['comments']));
+        }
+
         public function route_init($route) {
             if (!empty($_POST) or
-                logged_in() or
+                self::personal() or
                 !($route->controller instanceof MainController) or
                 self::excluded(self_url()) or
                 $this->cancelled or
@@ -80,7 +88,7 @@
 
         public function end($route) {
             if (!($route->controller instanceof MainController) or
-                logged_in() or
+                self::personal() or
                 self::excluded(self_url()) or
                 $this->cancelled or
                 $this->cacher->url_available() or
