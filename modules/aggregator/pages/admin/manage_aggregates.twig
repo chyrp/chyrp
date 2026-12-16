@@ -3,6 +3,14 @@
 {% block title %}${ "Manage Aggregates" | translate("aggregator") }{% endblock %}
 
 {% block content %}
+            <div class="table_head">
+                <h2>${ "Aggregates" | translate("aggregator") }</h2>
+                {% if visitor.group.can("add_aggregate") %}
+                <a href="{% admin "new_aggregate" %}" class="button yay">
+                    <span class="icon icon-add" aria-hidden="true"></span>${ "Add Aggregate" | translate("aggregator") }
+                </a>
+                {% endif %}
+            </div>
             <table border="0" cellspacing="0" cellpadding="0" class="wide">
                 <thead>
                     <tr class="head">
@@ -50,12 +58,5 @@
                 $aggregates.prev_link
                 <span class="pages">${ "Page %d of %d" | translate | format(aggregates.page, aggregates.pages) }</span>
             </div>
-            {% endif %}
-            {% if visitor.group.can("add_aggregate") %}
-            <br />
-            <a href="{% admin "new_aggregate" %}" class="button yay right">
-                <span class="icon icon-add" aria-hidden="true"></span>${ "Add Aggregate" | translate("aggregator") }
-            </a>
-            <div class="clear"></div>
             {% endif %}
 {% endblock %}

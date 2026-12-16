@@ -32,8 +32,8 @@
                     <td class="name">
                         ${ category.name | truncate | escape }
                     </td>
-                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}"><span class="icon icon-edit" role="img" aria-label="edit"></span></a>
-                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}"><span class="icon icon-delete" role="img" aria-label="delete"></span></a>
+                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
+                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
                 </tr>
                 {% else %}
                 <tr class="last">
