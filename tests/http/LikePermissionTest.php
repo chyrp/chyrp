@@ -41,6 +41,29 @@ final class LikePermissionTest extends TestCase {
         $this->deletePost($id);
     }
 
+    public function testAnOlderCookieStillCountsAsTheVisitors(): void {
+        $slug = 'like-cookie-'.bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('like cookie'), 'A post to like.', 'public', ['slug' => $slug]);
+        $restore = $this->changeGuests(['like_post', 'unlike_post']);
+        try {
+            $old = md5('203.0.113.7'.(time() - 86400).bin2hex(random_bytes(4)));
+            $visitor = $this->guest();
+            $visitor->plantCookie('likes_sh', $old);
+            $this->assertTrue($this->send($visitor, 'like', $id));
+
+            $later = $this->guest();
+            $later->plantCookie('likes_sh', $old);
+            $liked = "~id='likes_post-$id'><a class='liked'~";
+            $this->assertMatchesRegularExpression($liked, $this->page($later, "/?action=view&url=$slug")->body);
+            $this->assertDoesNotMatchRegularExpression($liked, $this->page($this->guest(), "/?action=view&url=$slug")->body);
+            $this->assertTrue($this->send($later, 'unlike', $id));
+            $this->assertDoesNotMatchRegularExpression($liked, $this->page($later, "/?action=view&url=$slug")->body);
+        } finally {
+            $restore();
+            $this->deletePost($id);
+        }
+    }
+
     public function testAGroupWithoutThePermissionsCannotLikeOrUnlike(): void {
         $token = bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));

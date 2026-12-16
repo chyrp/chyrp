@@ -251,7 +251,7 @@
      *
      * Parameters:
      *     $text - String to shorten.
-     *     $length - Length to truncate to.
+     *     $length - Length to truncate to, in characters.
      *     $ending - What to place at the end, e.g. "...".
      *     $exact - Break words?
      *     $html - Auto-close cut-off HTML tags?
@@ -263,11 +263,19 @@
         if (is_array($ending))
             extract($ending);
 
+        $multibyte = function_exists('mb_substr');
+        $count = function($string) use ($multibyte) {
+            return $multibyte ? mb_strlen($string, 'UTF-8') : strlen($string);
+        };
+        $cut = function($string, $length) use ($multibyte) {
+            return $multibyte ? mb_substr($string, 0, $length, 'UTF-8') : substr($string, 0, $length);
+        };
+
         if ($html) {
-            if (strlen(preg_replace("/<[^>]+>/", "", $text)) <= $length)
+            if ($count(preg_replace('/<[^>]+>/', '', $text)) <= $length)
                 return $text;
 
-            $totalLength = strlen($ending);
+            $total_length = $count($ending);
             $openTags = array();
             $truncate = "";
             preg_match_all("/(<\/?([\w+]+)[^>]*>)?([^<>]*)/", $text, $tags, PREG_SET_ORDER);
@@ -283,34 +291,34 @@
 
                 $truncate .= $tag[1];
 
-                $contentLength = strlen(preg_replace("/&[0-9a-z]{2,8};|&#[0-9]{1,7};|&#x[0-9a-f]{1,6};/i", " ", $tag[3]));
-                if ($contentLength + $totalLength > $length) {
-                    $left = $length - $totalLength;
-                    $entitiesLength = 0;
+                $content_length = $count(preg_replace('/&[0-9a-z]{2,8};|&#[0-9]{1,7};|&#x[0-9a-f]{1,6};/i', ' ', $tag[3]));
+                if ($content_length + $total_length > $length) {
+                    $left = $length - $total_length;
+                    $entities_length = 0;
                     if (preg_match_all("/&[0-9a-z]{2,8};|&#[0-9]{1,7};|&#x[0-9a-f]{1,6};/i", $tag[3], $entities, PREG_OFFSET_CAPTURE))
                         foreach ($entities[0] as $entity)
-                            if ($entity[1] + 1 - $entitiesLength <= $left) {
+                            if ($count(substr($tag[3], 0, $entity[1])) + 1 - $entities_length <= $left) {
                                 $left--;
-                                $entitiesLength += strlen($entity[0]);
+                                $entities_length += strlen($entity[0]);
                             } else
                                 break;
 
-                    $truncate .= substr($tag[3], 0 , $left + $entitiesLength);
+                    $truncate .= $cut($tag[3], $left + $entities_length);
 
                     break;
                 } else {
                     $truncate .= $tag[3];
-                    $totalLength += $contentLength;
+                    $total_length += $content_length;
                 }
 
-                if ($totalLength >= $length)
+                if ($total_length >= $length)
                     break;
             }
         } else {
-            if (strlen($text) <= $length)
+            if ($count($text) <= $length)
                 return $text;
             else
-                $truncate = substr($text, 0, $length - strlen($ending));
+                $truncate = $cut($text, $length - $count($ending));
         }
 
         if (!$exact) {

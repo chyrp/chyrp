@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.15.0 — 2026-12-16
+
+### Fixes
+
+- Thumbnails are stored in one step, so nobody gets a picture that's still being
+  written ([#630](https://github.com/chyrp/chyrp/issues/630)).
+- The tabs in the admin open the first page that you may use, also if it belongs
+  to a module. Before, people who could only moderate comments, for example, got
+  "Access Denied" from Manage
+  ([#625](https://github.com/chyrp/chyrp/issues/625)).
+- The Likes module's cookie has a random value. Before, it was made from the
+  visitor's IP address and the time
+  ([#629](https://github.com/chyrp/chyrp/issues/629)).
+- A post that's limited to other groups no longer disappears from the
+  administrator's admin
+  ([#622](https://github.com/chyrp/chyrp/issues/622)).
+- Saving a post that you can't view afterwards says so.
+- Deleting a user says how many of their posts aren't listed, because you can't
+  view them or their feather is disabled.
+- Shortened titles and texts are never cut inside a character, and their length
+  counts characters. Before, a long title in Chinese or Japanese, for example,
+  could be empty in the admin
+  ([#626](https://github.com/chyrp/chyrp/issues/626)).
+
+### Upgrading
+
+- Administrators see posts in the admin that are limited to other groups, also in
+  exports and over XML-RPC. This goes for everyone who has View Private Posts and
+  also Edit Posts or Delete Posts. The site itself shows these posts to the same
+  people as before.
+
+### For authors of themes and modules
+
+- In the admin, link to a post with `$post.admin_url` instead of `$post.url`. It's
+  the same address, except for posts that the visitor can only open in the admin:
+  it leads to the page for editing or deleting those.
+- If none of core's pages in a tab of the admin is open to the visitor, the tab
+  opens the first page that a module adds with `manage_nav`, `write_nav`,
+  `settings_nav` or `extend_nav`. A module can choose another page with the
+  `admin_determine_action` filter, which gets the tab's name.
+
 ## 2.14.0 — 2026-12-16
 
 ### Features
@@ -16,7 +57,8 @@
 
 - Thumbnails are limited to sensible sizes. Before, a request could make Chyrp
   create very large images, which takes a lot of memory, and store any number of
-  them.
+  them
+  ([GHSA-9958-698v-pqp4](https://github.com/chyrp/chyrp/security/advisories/GHSA-9958-698v-pqp4)).
 
 ### Fixes
 

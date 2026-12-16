@@ -52,6 +52,20 @@ final class LikeInstallTest extends UnitTestCase {
         $this->assertSame(2, (int) \SQL::current()->count('likes', ['post_id' => 7]));
     }
 
+    public function testTheCookieIsRandomAndHasNoAddress(): void {
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.4';
+        $before = time();
+        $like = new \Like(['action' => 'like', 'post_id' => '7'], 0);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $like->session_hash);
+        foreach (['203.0.113.7', '198.51.100.4'] as $address)
+            for ($time = $before; $time <= time(); $time++)
+                $this->assertNotSame(md5($address.$time), $like->session_hash);
+
+        $this->assertSame($like->session_hash, (new \Like(['action' => 'like', 'post_id' => '8'], 0))->session_hash, 'One request gives two values.');
+        $this->assertFalse(method_exists('Like', 'getIP'));
+    }
+
     public function testInstallingAfterUninstallingCreatesTheIndexesAgain(): void {
         \Like::install();
         \Like::uninstall();

@@ -72,7 +72,7 @@
 
         static function route_add_comment() {
             $post = new Post($_POST['post_id'], array("drafts" => true));
-            if (!Comment::user_can($post))
+            if (!Comment::user_can($post) or !$post->visible_to(Visitor::current()))
                 show_403(__("Access Denied"), __("You cannot comment on this post.", "comments"));
 
             if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
@@ -509,7 +509,7 @@
         }
 
         static function manage_posts_column($post) {
-            echo '<td align="center"><a href="'.$post->url().'#comments">'.$post->comment_count.'</a></td>';
+            echo '<td align="center"><a href="'.$post->admin_url().'#comments">'.$post->comment_count.'</a></td>';
         }
 
         static function scripts($scripts) {
@@ -864,13 +864,6 @@
         public function manage_nav_show($possibilities) {
             $possibilities[] = (Comment::any_editable() or Comment::any_deletable());
             return $possibilities;
-        }
-
-        public function determine_action($action) {
-            if ($action != "manage") return;
-
-            if (Comment::any_editable() or Comment::any_deletable())
-                return "manage_comments";
         }
 
         public function route_comments_rss() {

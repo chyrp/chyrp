@@ -95,29 +95,25 @@
             return $count;
         }
 
+        /**
+         * Function: cookieInit
+         * Finds the random value that the visitor is recognised by, in their cookie. Sets a new one if there is an action.
+         */
         public function cookieInit() {
-            if(!isset($_COOKIE["likes_sh"]))
-                # cookie not there
-                # set null session if action is null
-                if ($this->action === null)
-                    $this->session_hash = null;
-                else {
-                    $time = time();
-                    setcookie("likes_sh", md5($this->getIP().$time), $time + 31104000, "/");
-                    # print($_SERVER["REMOTE_ADDR"]);
-                    # print(md5($_SERVER["REMOTE_ADDR"]));
-                    $this->session_hash = md5($this->getIP().$time);
+            static $new = null;
+
+            if (isset($_COOKIE['likes_sh']))
+                $this->session_hash = fix($_COOKIE['likes_sh']);
+            elseif ($this->action === null)
+                $this->session_hash = null;
+            else {
+                if ($new === null) {
+                    $new = bin2hex(random_bytes(16));
+                    setcookie('likes_sh', $new, time() + 31104000, '/');
                 }
-            else $this->session_hash = fix($_COOKIE["likes_sh"]);
-        }
 
-        private function getIP() {
-            if (isset($_SERVER['HTTP_X_CLUSTER_CLIENT_IP']) === TRUE)
-                return $_SERVER['HTTP_X_CLUSTER_CLIENT_IP'];
-            elseif (isset($_SERVER['HTTP_X_FORWARDED_FOR']) === TRUE)
-                return $_SERVER['HTTP_X_FORWARDED_FOR'];
-            else return $_SERVER['REMOTE_ADDR'];
-
+                $this->session_hash = $new;
+            }
         }
 
         public function getText($count, $text) {
