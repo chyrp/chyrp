@@ -13,7 +13,7 @@
         public function admin_head() {
             $config = Config::current();
 ?>
-        <link rel="stylesheet" href="<?php echo $config->chyrp_url; ?>/modules/likes/admin.css" type="text/css" media="screen" />
+        <link rel="stylesheet" href="<?php echo asset_url($config->chyrp_url.'/modules/likes/admin.css'); ?>" type="text/css" media="screen" />
 <?php
         }
 
