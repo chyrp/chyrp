@@ -115,7 +115,7 @@
             $regenerate = array("add_post",    "add_page",
                                 "update_post", "update_page",
                                 "delete_post", "delete_page",
-                                "change_setting");
+                                'update_group', 'change_setting');
 
             Trigger::current()->filter($regenerate, "cacher_regenerate_triggers");
             foreach ($regenerate as $action)
