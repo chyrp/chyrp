@@ -50,6 +50,8 @@
 - Feeds stay valid when a post, a title or a name contains entities such as
   `&nbsp;`, and text shown as text on the site, such as `&lt;i&gt;`, stays
   text in feed readers ([#551](https://github.com/chyrp/chyrp/issues/551)).
+- The Theme Editor doesn't open files that aren't saved as UTF-8. Saving
+  them damaged their accented characters.
 - Lists keep typographic quotes before the Read More link when SmartyPants
   is enabled, and elements left open at that point are closed.
 
