@@ -121,7 +121,7 @@
      * Sanitize html to disable scripts and obnoxious attributes.
      *
      * Parameters:
-     *     $string - String to sanitize.
+     *     $text - String to sanitize.
      */
     function sanitize_html($text) {
         $text = preg_replace("/<([a-z][a-z0-9]*)[^>]*?(\/?)>/i","<$1$2>", $text);
@@ -250,15 +250,14 @@
      * Function: normalize
      * Attempts to normalize all newlines and whitespace into single spaces.
      *
+     * Parameters:
+     *     $string - The string to normalize.
+     *
      * Returns:
      *     The normalized string.
      */
     function normalize($string) {
-        $trimmed = trim($string);
-        $newlines = str_replace("\n\n", " ", $trimmed);
-        $newlines = str_replace("\n", "", $newlines);
-        $normalized = preg_replace("/[\s\n\r\t]+/", " ", $newlines);
-        return $normalized;
+        return trim(preg_replace('/\s+/', ' ', $string));
     }
 
     /**
@@ -498,7 +497,7 @@
     }
 
     /**
-     * Function: match
+     * Function: match_it
      * Try to match a string against an array of regular expressions.
      *
      * Parameters:
@@ -597,6 +596,9 @@
     /**
      * Function: comma_sep
      * Convert a comma-seperated string into an array of the listed values.
+     *
+     * Parameters:
+     *     $string - The comma-separated string.
      */
     function comma_sep($string) {
         $commas = explode(",", $string);

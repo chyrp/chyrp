@@ -217,6 +217,10 @@
     /**
      * Function: url
      * Mask for Route->url().
+     *
+     * Parameters:
+     *     $url - The clean URL.
+     *     $controller - The controller the URL is for. Defaults to the current one.
      */
     function url($url, $controller = null) {
         return Route::current()->url($url, $controller);

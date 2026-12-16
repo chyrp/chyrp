@@ -9,7 +9,7 @@
         # Holds all Feather instantiations.
         static $instances = array();
 
-        # Array: $custom_filters
+        # Array: $filters
         # Manages named Trigger filters for Feather fields.
         static $filters = array();
 

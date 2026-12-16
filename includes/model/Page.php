@@ -15,6 +15,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $page_id - The ID of the page to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -46,6 +51,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */
@@ -62,7 +72,7 @@
          * Parameters:
          *     $title - The Title for the new page.
          *     $body - The Body for the new page.
-         *     $user - The <User> or <User.id> of the page's author.
+         *     $user - The <User> or user ID of the page's author.
          *     $parent_id - The ID of the new page's parent page (0 for none).
          *     $public - Whether the page can be viewed without permission.
          *     $show_in_list - Whether or not to show it in the pages list.
@@ -131,10 +141,11 @@
          * Parameters:
          *     $title - The new Title.
          *     $body - The new Body.
-         *     $user - The <User> or <User.id> of the page's author.
+         *     $user - The <User> or user ID of the page's author.
          *     $parent_id - The new parent ID.
          *     $public - Whether the page can be viewed without permission.
          *     $show_in_list - Whether or not to show it in the pages list.
+         *     $list_order - The order of the page in the list.
          *     $clean - The page's clean URL.
          *     $url - The page's unique URL.
          *     $created_at - The page's "created" timestamp.

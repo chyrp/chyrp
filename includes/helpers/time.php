@@ -155,6 +155,9 @@
     /**
      * Function: time_in_timezone
      * Returns the appropriate time() for representing a timezone.
+     *
+     * Parameters:
+     *     $timezone - The timezone to get the time of, e.g. "Europe/Berlin".
      */
     function time_in_timezone($timezone) {
         $orig = get_timezone();
@@ -217,7 +220,7 @@
      * Returns the difference between the given timestamps or now.
      *
      * Parameters:
-     *     $time - Timestamp to compare to.
+     *     $when - Timestamp or date string to compare to.
      *     $from - Timestamp to compare from. If not specified, defaults to now.
      *
      * Returns:
@@ -264,6 +267,9 @@
     /**
      * Function: now
      * Alias to strtotime, for prettiness like now("+1 day").
+     *
+     * Parameters:
+     *     $when - A date/time string.
      */
     function now($when) {
         return strtotime($when);

@@ -54,6 +54,9 @@
         /**
          * Function: parse
          * Determines the action.
+         *
+         * Parameters:
+         *     $route - The <Route> to set the action of.
          */
         public function parse($route) {
             $config = Config::current();
@@ -178,10 +181,9 @@
          * This can also be used for grabbing a Post from a given URL.
          *
          * Parameters:
-         *     $route - The route to respond to.
-         *     $url - If this argument is passed, it will attempt to grab a post from a given URL.
-         *            If a post is found by that URL, it will be returned.
-         *     $return_post - Return a Post?
+         *     $route - The route to respond to. Not used if $return_post is @true@.
+         *     $request - The URL to check, relative to the site's URL.
+         *     $return_post - Return the <Post> found by the URL, instead of adding it to the route?
          */
         public function post_from_url($route, $request, $return_post = false) {
             $config = Config::current();
@@ -205,7 +207,7 @@
                 if ($return_post)
                     return Post::from_url($post_url_attrs);
                 else
-                    $route->try["view"] = array($post_url_attrs);
+                    $route->try['view'] = array($post_url_attrs, substr(ltrim($request, '/'), strlen($matches[0])));
             }
         }
 
@@ -217,7 +219,7 @@
          *     $key - Input URL with the keys from <Post.$url_attrs>.
          *
          * Returns:
-         *     $key values replaced with their regular expressions from <Routes->$code>.
+         *     $key values replaced with their regular expressions from <Post.$url_attrs>.
          */
         private function key_regexp($key) {
             Trigger::current()->filter(Post::$url_attrs, "url_code");
@@ -387,8 +389,13 @@
         /**
          * Function: view
          * Views a post.
+         *
+         * Parameters:
+         *     $attrs - The values of the attributes in the post URL setting, by name.
+         *              If not specified, the post is found by @$_GET['url']@.
+         *     $rest - What follows the post's URL in the request.
          */
-        public function view($attrs = null, $args = array()) {
+        public function view($attrs = null, $rest = '') {
             if (isset($attrs))
                 $post = Post::from_url($attrs, array("drafts" => true));
             else
@@ -397,9 +404,7 @@
             if ($post->no_results)
                 return false;
 
-            if ((oneof(@$attrs["url"], @$attrs["clean"]) == "feed") and # do some checking to see if they're trying
-                (count(explode("/", trim($post_url, "/"))) > count($args) or # to view the post or the post's feed.
-                 end($args) != "feed"))
+            if (oneof(@$attrs['url'], @$attrs['clean']) == 'feed' and !preg_match('/^\/?feed(\/|$)/', $rest))
                 $this->feed = false;
 
             if (!$post->theme_exists())
@@ -422,6 +427,10 @@
         /**
          * Function: page
          * Handles page viewing.
+         *
+         * Parameters:
+         *     $urls - The unique URLs of the page's parents and of the page itself, in order.
+         *             If not specified, the page is found by @$_GET['url']@.
          */
         public function page($urls = null) {
             if (isset($urls)) { # Viewing with clean URLs, e.g. /parent/child/child-of-child/
@@ -816,6 +825,9 @@
         /**
          * Function: feed
          * Grabs posts for the feed.
+         *
+         * Parameters:
+         *     $posts - An array of posts, or a <Paginator> of them. Defaults to the latest public posts.
          */
         public function feed($posts = null) {
             $result = SQL::current()->select("posts",
@@ -942,6 +954,11 @@
         /**
          * Function: resort
          * Queue a failpage in the event that none of the routes are successful.
+         *
+         * Parameters:
+         *     $file - The template file to display, or an array of files to try.
+         *     $context - The context to be supplied to Twig.
+         *     $title - The title for the page.
          */
         public function resort($file, $context, $title = null) {
             $this->fallback = array($file, $context, $title);

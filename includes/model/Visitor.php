@@ -28,6 +28,9 @@
         /**
          * Function: __get
          * A detour around belongs_to "group" to account for the default Guest group.
+         *
+         * Parameters:
+         *     $name - Name of the attribute to get.
          */
         public function __get($name) {
             if (isset($this->$name))
@@ -47,6 +50,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */

@@ -13,6 +13,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $group_id - The ID of the group to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -34,6 +39,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */
@@ -75,9 +85,8 @@
          * Function: can
          * Checks if the group can perform the specified actions.
          *
-         * Parameters:
-         *     *$permissions - However many permissions to check for.
-         *                     If the last argument is <true>, it will act as "and", otherwise it will act as "or".
+         * Takes however many permissions to check for. If the last argument is @true@, it will act as "and",
+         * otherwise it will act as "or".
          *
          * Returns:
          *     @true@ or @false@

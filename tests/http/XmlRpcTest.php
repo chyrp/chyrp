@@ -26,6 +26,19 @@ final class XmlRpcTest extends TestCase {
         return $parsed;
     }
 
+    public function testEveryListedMethodExists(): void {
+        $methods = array_map('strval', $this->call('mt.supportedMethods')->xpath('//data/value/string'));
+        $this->assertContains('metaWeblog.newPost', $methods);
+
+        foreach ($methods as $method) {
+            if (str_starts_with($method, 'system.'))
+                continue;
+
+            $xml = "<?xml version=\"1.0\"?><methodCall><methodName>$method</methodName><params></params></methodCall>";
+            $this->assertStringNotContainsString('does not exist', $this->guest()->postRaw('/includes/xmlrpc.php', $xml, 'text/xml')->body, $method);
+        }
+    }
+
     public function testMediaUploadRefusesScripts(): void {
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         foreach (["../$token.php", "$token.php", "$token.phtml", "$token.pHp"] as $name) {

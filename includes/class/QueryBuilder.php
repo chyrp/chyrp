@@ -11,6 +11,7 @@
          * Parameters:
          *     $tables - Tables to select from.
          *     $fields - Columns to select.
+         *     $conds - Conditions to select by.
          *     $order - What to order by.
          *     $limit - Limit of the result.
          *     $offset - Starting point for the result.
@@ -210,6 +211,11 @@
         /**
          * Function: build_where
          * Creates a WHERE query.
+         *
+         * Parameters:
+         *     $conds - Conditions to select by.
+         *     $tables - Tables to tablefy with.
+         *     &$params - An associative array of parameters used in the query.
          */
         public static function build_where($conds, $tables = null, &$params = array()) {
             $conds = (array) $conds;
@@ -225,7 +231,7 @@
          * Creates a GROUP BY argument.
          *
          * Parameters:
-         *     $order - Columns to group by.
+         *     $by - Columns to group by.
          *     $tables - Tables to tablefy with.
          */
         public static function build_group($by, $tables = null) {

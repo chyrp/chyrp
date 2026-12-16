@@ -471,8 +471,8 @@
         }
 
         /**
-         * Function: reply_to_link
-         * Outputs a Reply to comment link, if the <User.can> add comment and allow_nested_comments is checked.
+         * Function: reply_link
+         * Outputs a Reply to comment link, if allow_nested_comments is checked and the comment isn't a reply itself.
          *
          * Parameters:
          *     $text - The text to show for the link.

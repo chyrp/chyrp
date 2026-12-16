@@ -14,6 +14,11 @@
 
         /**
          * Function: __construct
+         *
+         * Parameters:
+         *     $user_id - The ID of the user to grab. Can be null.
+         *     $options - An array of options, mostly SQL things.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -28,6 +33,11 @@
 
         /**
          * Function: find
+         *
+         * Parameters:
+         *     $options - An array of options, mostly SQL things.
+         *     $options_for_object - An array of options for the instantiation of the model.
+         *
          * See Also:
          *     <Model::search>
          */
@@ -280,6 +290,7 @@
          *     $avatar - The new Avatar to set.
          *     $approved - The new Approved value to set.
          *     $group_id - The new <Group> to set.
+         *     $joined_at - The new Join Date to set.
          *
          * See Also:
          *     <add>

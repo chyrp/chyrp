@@ -32,6 +32,9 @@
          * Function: __get
          * Automatically handle model relationships when grabbing attributes of an object.
          *
+         * Parameters:
+         *     $name - Name of the attribute to get.
+         *
          * Returns:
          *     @mixed@
          */
@@ -297,6 +300,7 @@
          * Returns an array of model objects that are found by the $options array.
          *
          * Parameters:
+         *     $model - The model name.
          *     $options - An array of options, mostly SQL things.
          *     $options_for_object - An array of options for the instantiation of the model.
          *
@@ -391,8 +395,8 @@
         }
 
         /**
-         * Function: delete
-         * Deletes a given object. Calls the @delete_(model)@ trigger with the objects ID.
+         * Function: destroy
+         * Deletes a given object. Calls the @delete_(model)@ trigger with the object.
          *
          * Parameters:
          *     $model - The model name.
@@ -410,6 +414,9 @@
         /**
          * Function: deletable
          * Checks if the <User> can delete the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function deletable(?User $user = null) {
             if ($this->no_results)
@@ -424,6 +431,9 @@
         /**
          * Function: editable
          * Checks if the <User> can edit the post.
+         *
+         * Parameters:
+         *     $user - The <User> to check. Defaults to the current visitor.
          */
         public function editable(?User $user = null) {
             if ($this->no_results)
@@ -461,7 +471,7 @@
 
         /**
          * Function: delete_link
-         * Outputs a delete link for the post, if the <User.can> delete_[model].
+         * Outputs a delete link for the model, if the visitor's <Group.can> delete_[model].
          *
          * Parameters:
          *     $text - The text to show for the link.

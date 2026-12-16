@@ -46,6 +46,9 @@
         /**
          * Function: parse
          * Determines the action.
+         *
+         * Parameters:
+         *     $route - The <Route> to set the action of.
          */
         public function parse($route) {
             $visitor = Visitor::current();
@@ -144,7 +147,7 @@
         }
 
         /**
-         * Function: write
+         * Function: write_post
          * Post writing.
          */
         public function write_post() {
@@ -2517,6 +2520,9 @@
         /**
          * Function: subnav_context
          * Generates the context variables for the subnav.
+         *
+         * Parameters:
+         *     $action - The current admin action.
          */
         public function subnav_context($action) {
             $trigger = Trigger::current();

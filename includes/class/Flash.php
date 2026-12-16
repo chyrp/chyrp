@@ -40,6 +40,9 @@
         /**
          * Function: prepare
          * Prepare the structure of the "flash" session value.
+         *
+         * Parameters:
+         *     $type - The type of Flash: "messages", "notices" or "warnings".
          */
         static function prepare($type) {
             if (!isset($_SESSION))

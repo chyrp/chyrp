@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Query
-     * Handles a query based on the <SQL.method>.
+     * Handles a query based on the <SQL.$method>.
      */
     #[\AllowDynamicProperties]
     class Query {
@@ -27,7 +27,7 @@
 
         /**
          * Function: __construct
-         * Creates a query based on the <SQL.interface>.
+         * Creates a query based on the <SQL.$method>.
          *
          * Parameters:
          *     $sql - <SQL> instance.
@@ -188,6 +188,9 @@
         /**
          * Function: fetchAll
          * Returns an array of every result.
+         *
+         * Parameters:
+         *     $style - The PDO fetch mode. Not used with MySQLi.
          */
         public function fetchAll($style = null) {
             switch($this->sql->method) {
@@ -226,6 +229,9 @@
         /**
          * Function: handle
          * Handles exceptions thrown by failed queries.
+         *
+         * Parameters:
+         *     $error - The exception that was thrown.
          */
         public function handle($error) {
             $this->sql->error = $error;
