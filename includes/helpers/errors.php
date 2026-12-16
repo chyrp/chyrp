@@ -1,5 +1,16 @@
 <?php
     /**
+     * Function: unreadable_config
+     * Says that the settings file can't be read, and stops. It needs no settings, theme or translation.
+     */
+    function unreadable_config() {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit("Chyrp can't read its settings.\n\n".
+             "The file includes/config.yaml.php is empty or damaged. Correct it, or put back a copy from your backup.\n");
+    }
+
+    /**
      * File: Helpers: Errors
      * Error pages and error handling.
      */
