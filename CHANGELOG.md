@@ -10,6 +10,9 @@
   to a module. Before, people who could only moderate comments, for example, got
   "Access Denied" from Manage
   ([#625](https://github.com/chyrp/chyrp/issues/625)).
+- The Likes module's cookie has a random value. Before, it was made from the
+  visitor's IP address and the time
+  ([#629](https://github.com/chyrp/chyrp/issues/629)).
 
 ## 2.14.0 — 2026-12-16
 
