@@ -31,10 +31,13 @@
                         <span class="label">${ "Posts" | translate }</span>
                         <ul class="plain">
                             {% for post in posts.listed %}
-                            <li><a href="$post.url">$post.title</a></li>
+                            <li><a href="$post.admin_url">$post.title</a></li>
                             {% endfor %}
                             {% if posts.more > 0 %}
                             <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(posts.more) }</a></li>
+                            {% endif %}
+                            {% if posts.hidden > 0 %}
+                            <li>${ "%d that you can't view" | translate | format(posts.hidden) }</li>
                             {% endif %}
                         </ul>
                     </div>
@@ -44,10 +47,13 @@
                         <span class="label">${ "Drafts" | translate }</span>
                         <ul class="plain">
                             {% for post in drafts.listed %}
-                            <li><a href="$post.url">$post.title</a></li>
+                            <li><a href="$post.admin_url">$post.title</a></li>
                             {% endfor %}
                             {% if drafts.more > 0 %}
                             <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(drafts.more) }</a></li>
+                            {% endif %}
+                            {% if drafts.hidden > 0 %}
+                            <li>${ "%d that you can't view" | translate | format(drafts.hidden) }</li>
                             {% endif %}
                         </ul>
                     </div>

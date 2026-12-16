@@ -269,12 +269,18 @@
 
             Feathers::$instances[$post->feather]->update($post);
 
-            if (!isset($_POST['ajax']))
-                Flash::notice(_f("Post updated. <a href=\"%s\">View Post &rarr;</a>",
-                                 array($post->url())),
-                              "/admin/?action=manage_posts");
-            else
+            if (isset($_POST['ajax']))
                 exit((string) $_POST['id']);
+
+            if (!$post->manageable_by($visitor))
+                Flash::notice(__("Post updated. With its new status, you can't view it any more."), '/admin/?action=manage_posts');
+
+            if (!$post->visible_to($visitor))
+                Flash::notice(__('Post updated.'), '/admin/?action=manage_posts');
+
+            Flash::notice(_f("Post updated. <a href=\"%s\">View Post &rarr;</a>",
+                             array($post->url())),
+                          "/admin/?action=manage_posts");
         }
 
         /**
@@ -715,15 +721,16 @@
             $posts = array();
 
             foreach (array('drafts' => array('status' => 'draft'), 'posts' => array('status not' => 'draft')) as $name => $status) {
-                $listed = array();
+                $shown = array();
                 foreach ($visible as $post)
-                    if (($post->status == 'draft') == ($name == 'drafts') and count($listed) < 10)
-                        $listed[] = $post;
+                    if (($post->status == 'draft') == ($name == 'drafts'))
+                        $shown[] = $post;
 
                 $count = (int) $sql->count('posts', array('user_id' => $user->id) + $status);
-                $posts[$name] = array('listed' => $listed,
+                $posts[$name] = array('listed' => array_slice($shown, 0, 10),
                                       'count'  => $count,
-                                      'more'   => $count - count($listed));
+                                      'more'   => max(count($shown) - 10, 0),
+                                      'hidden' => $count - count($shown));
             }
 
             $this->display('delete_user',

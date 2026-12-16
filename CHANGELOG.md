@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A post that's limited to other groups no longer disappears from the
+  administrator's admin
+  ([#622](https://github.com/chyrp/chyrp/issues/622)).
+- Saving a post that you can't view afterwards says so.
+- Deleting a user says how many of their posts you can't view.
+
+### Upgrading
+
+- Administrators see posts in the admin that are limited to other groups, also in
+  exports and over XML-RPC. This goes for everyone who has View Private Posts and
+  also Edit Posts or Delete Posts. The site itself shows these posts to the same
+  people as before.
+
 ## 2.14.0 — 2026-12-16
 
 ### Features

@@ -525,7 +525,7 @@
         #
         private function post($id) {
             global $user;
-            return new Post($id, array('where' => array(Post::visible(true, $user)), 'filter' => false));
+            return new Post($id, array('where' => array(Post::manageable($user)), 'filter' => false));
         }
 
         #
@@ -541,7 +541,7 @@
             if (!in_array(XML_RPC_FEATHER, Config::current()->enabled_feathers))
                 throw new Exception(_f("The %s feather is not enabled.", array(XML_RPC_FEATHER)));
 
-            $where = array('feather' => XML_RPC_FEATHER, Post::visible(true, $user));
+            $where = array('feather' => XML_RPC_FEATHER, Post::manageable($user));
 
             if (!$user->group->can('view_draft', 'edit_draft', 'edit_post', 'delete_draft', 'delete_post'))
                 $where['user_id'] = $user->id;
