@@ -5,6 +5,8 @@
 ### Fixes
 
 - XML-RPC only lists methods that Chyrp has (#595).
+- Posts sent by e-mail (EmailBlog) keep their title. The subject password is
+  taken out of it in any letter case, also from encoded subjects (#539).
 ## 2.12.1 — 2026-12-16
 
 ### Security

@@ -65,6 +65,32 @@
             return (!isset($config->emailblog_drafts) or $config->emailblog_drafts);
         }
 
+        /**
+         * Function: remove_password
+         * Takes the subject password out of a subject, in any letter case, as mail servers search for it.
+         *
+         * Parameters:
+         *     $subject - The decoded subject.
+         *     $password - The subject password.
+         */
+        private static function remove_password($subject, $password) {
+            $subject = preg_replace('/\s+/', ' ', $subject);
+            $password = trim(preg_replace('/\s+/', ' ', $password));
+
+            if ($password == '')
+                return trim($subject);
+
+            $pattern = '/'.preg_quote($password, '/').'/i';
+            if (preg_match('//u', $subject.$password))
+                $pattern.= 'u';
+
+            do {
+                $subject = trim(preg_replace('/\s+/', ' ', preg_replace($pattern, ' ', $subject, -1, $count)));
+            } while ($count);
+
+            return $subject;
+        }
+
         static function settings_nav($navs) {
             if (Visitor::current()->group->can("change_settings"))
                 $navs["emailblog_settings"] = array("title" => __("EmailBlog", "emailblog"));
@@ -96,8 +122,7 @@
                             $overview = imap_headerinfo($inbox, $email_number);
                             imap_delete($inbox, $email_number);
 
-                            $title = htmlspecialchars($overview->Subject);
-                            $title = preg_replace($subjpass,"",$title);
+                            $title = htmlspecialchars(self::remove_password(imap_utf8($overview->Subject), $subjpass));
                             $clean = sanitize($title);
 
                             # The subject of the email is used as the post title
