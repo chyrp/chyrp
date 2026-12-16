@@ -58,19 +58,8 @@
                 if (empty($options['all_feathers']))
                     $options['where'][] = self::feathers();
 
-                if (!$has_status) {
-                    $visitor = Visitor::current();
-                    $private = (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_draft")) ?
-                                   self::statuses(array("draft")) :
-                                   self::statuses() ;
-
-                    if (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_own_draft")) {
-                        $private.= " OR (status = 'draft' AND user_id = :visitor_id)";
-                        $options["params"][":visitor_id"] = $visitor->id;
-                    }
-
-                    $options["where"][] = $private;
-                }
+                if (!$has_status)
+                    $options['where'][] = self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -133,19 +122,8 @@
             if (!XML_RPC) {
                 $options["where"][] = self::feathers();
 
-                if (!$has_status) {
-                    $visitor = Visitor::current();
-                    $private = (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_draft")) ?
-                                   self::statuses(array("draft")) :
-                                   self::statuses() ;
-
-                    if (isset($options["drafts"]) and $options["drafts"] and $visitor->group->can("view_own_draft")) {
-                        $private.= " OR (status = 'draft' AND user_id = :visitor_id)";
-                        $options["params"][":visitor_id"] = $visitor->id;
-                    }
-
-                    $options["where"][] = $private;
-                }
+                if (!$has_status)
+                    $options['where'][] = self::visible(!empty($options['drafts']));
             }
 
             $options["left_join"][] = array("table" => "post_attributes",
@@ -726,10 +704,8 @@
             if (isset($this->next))
                 return $this->next;
 
-            return $this->next = new self(null, array("where" => array("created_at <" => $this->created_at,
-                                                                       $this->status == "draft" ?
-                                                                           self::statuses(array("draft")) :
-                                                                           self::statuses()),
+            return $this->next = new self(null, array('where' => array('created_at <' => $this->created_at,
+                                                                       self::visible($this->status == 'draft')),
                                                       "order" => "created_at DESC, id DESC"));
         }
 
@@ -745,10 +721,8 @@
             if (isset($this->prev))
                 return $this->prev;
 
-            return $this->prev = new self(null, array("where" => array("created_at >" => $this->created_at,
-                                                                       ($this->status == "draft" ?
-                                                                           self::statuses(array("draft")) :
-                                                                           self::statuses())),
+            return $this->prev = new self(null, array('where' => array('created_at >' => $this->created_at,
+                                                                       self::visible($this->status == 'draft')),
                                                       "order" => "created_at ASC, id ASC"));
         }
 
@@ -865,6 +839,28 @@
                 $statuses[] = "scheduled";
 
             return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$visitor->group->id."}%') OR (posts.status LIKE '%{%' AND posts.user_id = ".$visitor->id.")";
+        }
+
+        /**
+         * Function: visible
+         * Returns a SQL query "chunk" for the posts the current user can view.
+         *
+         * Parameters:
+         *     $drafts - Include the drafts they can view: everyone's, only their own, or none?
+         */
+        static function visible($drafts = false) {
+            $visitor = Visitor::current();
+
+            if (!$drafts)
+                return self::statuses();
+
+            if ($visitor->group->can('view_draft'))
+                return self::statuses(array('draft'));
+
+            return self::statuses().
+                   ($visitor->group->can('view_own_draft') ?
+                       " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')' :
+                       '');
         }
 
         /**

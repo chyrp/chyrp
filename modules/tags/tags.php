@@ -164,15 +164,12 @@
             $sql = SQL::current();
 
             $visitor = Visitor::current();
-            $visible = Post::statuses($visitor->group->can('view_draft') ? array('draft') : array());
-            if ($visitor->group->can('view_own_draft'))
-                $visible.= " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')';
 
             $tags = array();
             $names = array();
             foreach($sql->select('posts',
                                  'post_attributes.value',
-                                 array('post_attributes.name' => 'tags', $visible),
+                                 array('post_attributes.name' => 'tags', Post::visible(true)),
                                  null,
                                  array(),
                                  null,
