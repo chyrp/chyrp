@@ -187,6 +187,37 @@ final class TwigTest extends UnitTestCase {
         }
     }
 
+    #[DataProvider('conditionalExpressions')]
+    public function testConditionalExpressions(string $source, string $expected): void {
+        $context = ['yes' => true, 'no' => false, 'name' => 'Ann', 'user' => ['name' => 'Ben'], 'none_set' => ''];
+        $this->assertSame($expected, self::render($source, $context));
+    }
+
+    public static function conditionalExpressions(): array {
+        return [
+            'true' => ['${ yes ? "a" : "b" }', 'a'],
+            'false' => ['${ no ? "a" : "b" }', 'b'],
+            'without spaces' => ['${ no?1:2 }', '2'],
+            'variables and attributes' => ['${ none_set ? name : user.name }', 'Ben'],
+            'comparison' => ['${ name == "Ann" and yes ? "a" : "b" }', 'a'],
+            'nested at the end' => ['${ no ? "a" : no ? "b" : "c" }', 'c'],
+            'nested in the middle' => ['${ yes ? no ? "a" : "b" : "c" }', 'b'],
+            'nested in parentheses' => ['${ (yes ? no : yes) ? "a" : (yes ? "b" : "c") }', 'b'],
+            'filter on a value' => ['${ yes ? name | upper : "b" }', 'ANN'],
+            'filter on the result' => ['${ (no ? name : user.name) | upper }', 'BEN'],
+            'in a filter argument' => ['${ "%s" | format(yes ? "a" : "b") }', 'a'],
+            'joined with text' => ['${ "<" ~ (no ? "a" : "b") ~ ">" }', '<b>'],
+            'in a condition' => ['{% if no ? no : yes %}a{% else %}b{% endif %}', 'a'],
+            'over two lines' => ["\${ no\n ? 'a'\n : 'b' }", 'b'],
+            'punctuation after a short variable' => ['$name? $user.name: x', 'Ann? Ben: x'],
+        ];
+    }
+
+    public function testAnUnfinishedConditionalExpressionIsASyntaxError(): void {
+        $this->expectException(\Twig_SyntaxError::class);
+        self::render('${ yes ? "a" }', ['yes' => true]);
+    }
+
     public function testMissingTemplate(): void {
         $this->expectException(\Twig_TemplateNotFound::class);
         (new \Twig_Loader(self::$dir, self::$dir))->getTemplate('no-such-template.twig');

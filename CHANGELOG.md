@@ -11,6 +11,12 @@
   comes from (#596).
 - A post with the address `feed` has its own feed, like every other post (#597).
 - Cancel no longer asks whether you want to delete your own group (#598).
+- Templates can use conditional expressions, such as
+  `${ post.pinned ? "Pinned" : "" }` (#600).
+- The page that deletes a user also counts and names their drafts, and asks
+  what happens to posts, drafts and pages instead of suggesting to delete them.
+  A user who only had drafts was deleted without that question, and the drafts
+  stayed without an author (#599).
 
 ## 2.12.1 — 2026-12-16
 

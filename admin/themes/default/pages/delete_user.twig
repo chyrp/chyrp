@@ -26,30 +26,43 @@
                         <span class="label">${ "Group" | translate }</span>
                         ${ user.group.name | escape }
                     </p>
-                    {% if user.posts %}
+                    {% if posts.count > 0 %}
                     <div class="field">
                         <span class="label">${ "Posts" | translate }</span>
                         <ul class="plain">
-                            {% for post in user.posts %}
-                            {% if loop.index <= 10 %}
+                            {% for post in posts.listed %}
                             <li><a href="$post.url">$post.title</a></li>
-                            {% endif %}
                             {% endfor %}
-                            {% if user.posts | length > 10 %}
-                            <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format((user.posts | length) - 10) }</a></li>
+                            {% if posts.more > 0 %}
+                            <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(posts.more) }</a></li>
                             {% endif %}
                         </ul>
-                        <div class="choice">
-                            {% if users %}
-                            <label for="posts_move"><input type="radio" name="posts" value="move" id="posts_move" required="required" /> ${ "Attribute posts to:" | translate }</label>
-                            <select name="move_posts" id="move_posts" aria-label="${ "Attribute posts to:" | translate }">
-                                {% for other in users %}
-                                <option value="$other.id"${ other.id | option_selected(visitor.id) }>{% if other.full_name %}${ other.full_name | escape } (${ other.login | escape }){% else %}${ other.login | escape }{% endif %}</option>
-                                {% endfor %}
-                            </select>
+                    </div>
+                    {% endif %}
+                    {% if drafts.count > 0 %}
+                    <div class="field">
+                        <span class="label">${ "Drafts" | translate }</span>
+                        <ul class="plain">
+                            {% for post in drafts.listed %}
+                            <li><a href="$post.url">$post.title</a></li>
+                            {% endfor %}
+                            {% if drafts.more > 0 %}
+                            <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(drafts.more) }</a></li>
                             {% endif %}
-                            <label for="posts_delete"><input type="radio" name="posts" value="delete" id="posts_delete" required="required" /> ${ "Delete posts." | translate }</label>
-                        </div>
+                        </ul>
+                    </div>
+                    {% endif %}
+                    {% if posts.count > 0 or drafts.count > 0 %}
+                    <div class="field choice">
+                        {% if users %}
+                        <div><label for="posts_move"><input type="radio" name="posts" value="move" id="posts_move" required="required" /> {% if posts.count > 0 and drafts.count > 0 %}${ "Attribute posts and drafts to:" | translate }{% elseif drafts.count > 0 %}${ "Attribute drafts to:" | translate }{% else %}${ "Attribute posts to:" | translate }{% endif %}</label>
+                        <select name="move_posts" id="move_posts" aria-label="{% if posts.count > 0 and drafts.count > 0 %}${ "Attribute posts and drafts to:" | translate }{% elseif drafts.count > 0 %}${ "Attribute drafts to:" | translate }{% else %}${ "Attribute posts to:" | translate }{% endif %}">
+                            {% for other in users %}
+                            <option value="$other.id"${ other.id | option_selected(visitor.id) }>{% if other.full_name %}${ other.full_name | escape } (${ other.login | escape }){% else %}${ other.login | escape }{% endif %}</option>
+                            {% endfor %}
+                        </select></div>
+                        {% endif %}
+                        <div><label for="posts_delete"><input type="radio" name="posts" value="delete" id="posts_delete" required="required" /> {% if posts.count > 0 and drafts.count > 0 %}${ "Delete posts and drafts." | translate }{% elseif drafts.count > 0 %}${ "Delete drafts." | translate }{% else %}${ "Delete posts." | translate }{% endif %}</label></div>
                     </div>
                     {% endif %}
                     {% if user.pages %}

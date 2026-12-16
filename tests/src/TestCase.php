@@ -313,7 +313,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 
     private function destroy(string $type, int $id): void {
         $response = $this->admin()->post("/admin/?action=destroy_$type",
-                                         ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
+                                         ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         $this->assertSame(302, $response->status, "Deleting $type $id didn't redirect.");
         self::$created = array_values(array_filter(self::$created, fn($item) => $item !== [$type, $id]));
     }
@@ -324,7 +324,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
             return;
         foreach (self::$created as [$type, $id])
             self::$admin->post("/admin/?action=destroy_$type",
-                               ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably']);
+                               ['id' => (string) $id, 'hash' => self::$hash, 'destroy' => 'indubitably', 'posts' => 'delete', 'pages' => 'delete']);
         self::$created = [];
     }
 }

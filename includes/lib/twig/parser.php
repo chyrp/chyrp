@@ -230,11 +230,11 @@ class Twig_Parser
         $expr1 = $this->parseOrExpression();
         while ($this->stream->test(Twig_Token::OPERATOR_TYPE, '?')) {
             $this->stream->next();
-            $expr2 = $this->parseOrExpression();
+            $expr2 = $this->parseConditionalExpression();
             $this->stream->expect(Twig_Token::OPERATOR_TYPE, ':');
             $expr3 = $this->parseConditionalExpression();
             $expr1 = new Twig_ConditionalExpression($expr1, $expr2, $expr3,
-                                $this->lineno);
+                                $lineno);
             $lineno = $this->stream->current->lineno;
         }
         return $expr1;
