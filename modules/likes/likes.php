@@ -29,19 +29,16 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $likeText = array();
-            foreach($_POST as $key => $value) {
-            	if (strstr($key, "likeText-")) {
-            		$exploded_array = explode("-", $key, 2);
-            		$likeText[$exploded_array[1]] = strip_tags(stripslashes($value));
-            	}
-            }
+            $like_text = array();
+            foreach ($_POST as $key => $value)
+                if (strpos($key, 'likeText-') === 0)
+                    $like_text[substr($key, 9)] = strip_tags($value);
 
             $set = array($config->set("module_like",
                                 array("showOnFront" => isset($_POST['showOnFront']),
                                       "likeWithText" => isset($_POST['likeWithText']),
                                       "likeImage" => $_POST['likeImage'],
-                                      "likeText" => $likeText)));
+                                      'likeText' => $like_text)));
 
             if (!in_array(false, $set))
                 Flash::notice(__("Settings updated."), "/admin/?action=like_settings");
