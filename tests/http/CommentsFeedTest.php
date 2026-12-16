@@ -60,6 +60,10 @@ final class CommentsFeedTest extends TestCase {
         return $body;
     }
 
+    public function testTheFeedOfAMissingPostIsNotFound(): void {
+        $this->assertNoFeed($this->guest(), 'chyrp-test-missing-'.bin2hex(random_bytes(4)));
+    }
+
     public function testOnlyCommentsOnVisiblePostsAreListed(): void {
         [$reader, $reader_id, $readers] = $this->member('readers', ['view_site']);
         [$insider, $insider_id, $insiders] = $this->member('insiders', ['view_site', 'view_private', 'view_scheduled']);
@@ -93,8 +97,10 @@ final class CommentsFeedTest extends TestCase {
                     $single = $client->get("/?action=view&url=chyrp-test-$tokens[$status]&feed")->body;
                     if ($expected[$column])
                         $this->assertStringContainsString("Comment $tokens[$status]", $single, "The $status post's feed doesn't show $name its comment.");
-                    else
+                    else {
                         $this->assertStringNotContainsString("Comment $tokens[$status]", $single, "The $status post's feed shows $name its comment.");
+                        $this->assertNoFeed($client, "chyrp-test-$tokens[$status]");
+                    }
                 }
             }
         } finally {

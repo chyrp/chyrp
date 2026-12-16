@@ -143,6 +143,7 @@
 
         $theme = Theme::current();
         $main = MainController::current();
+        $main->feed = false;
 
         Trigger::current()->call("not_found");
 
