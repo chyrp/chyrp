@@ -95,6 +95,8 @@ Some modules conflict with each other because they do similar things; the Module
 
 The Contact module adds a "Contact" link to every page. It opens a small form for a name, an e-mail address and a message. Messages are e-mailed to you and saved under *Manage* → *Messages*, so nothing is lost if an e-mail fails. Under *Settings* → *Contact* you choose where they're sent, how many one visitor can send in an hour, and after how many days they're deleted.
 
+Visitors are told apart by the address that your web server reports. If your site is behind a proxy such as Cloudflare, set up the server to pass on the visitor's real address; otherwise many visitors share one limit.
+
 If your site already has a page with the address `contact`, its text stays and the form appears below it. To choose where the link goes in your own theme, put `${ trigger.call("contact_link") }` there; otherwise the module adds the link at the end of the page.
 
 The [filter list](https://github.com/chyrp/docs/blob/main/extending/filter-list.md#contact) explains how other modules can add forms and fields.

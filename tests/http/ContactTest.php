@@ -99,8 +99,8 @@ final class ContactTest extends TestCase {
     public function testAMessageIsSavedExactly(): void {
         $guest = $this->guest();
         $guest->sendHeader('Referer: '.$guest->url('/?action=archive&a=1'));
-        $message = "Hello $this->token <script>alert(1)</script> &amp; \\ :name\nünï";
-        $response = $this->send($guest, $this->entered($message, 'visitor@example.test', "Zoë <b>\r\nBcc: other@example.test"));
+        $message = "Hello $this->token <script>alert(1)</script> &amp; \\ :name\nünï 漢字 😀";
+        $response = $this->send($guest, $this->entered($message, 'visitor@example.test', "Zoë 李 😀 <b>\r\nBcc: other@example.test"));
         $this->assertSame(302, $response->status);
         $this->assertStringContainsString('Your message has been sent.', $guest->follow($response)->body);
 
@@ -111,8 +111,8 @@ final class ContactTest extends TestCase {
         $this->assertMatchesRegularExpression('~<tr id="message_'.$ids[0].'" class="message new~', $list);
 
         $view = $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body;
-        $this->assertStringContainsString("Hello $this->token &lt;script&gt;alert(1)&lt;/script&gt; &amp;amp; \\ :name<br />\nünï", $view);
-        $this->assertStringContainsString('Zoë &lt;b&gt; Bcc: other@example.test', $view);
+        $this->assertStringContainsString("Hello $this->token &lt;script&gt;alert(1)&lt;/script&gt; &amp;amp; \\ :name<br />\nünï 漢字 😀", $view);
+        $this->assertStringContainsString('Zoë 李 😀 &lt;b&gt; Bcc: other@example.test', $view);
         $this->assertStringContainsString('href="'.htmlspecialchars($guest->url('/?action=archive&a=1')).'"', $view);
         $this->assertStringContainsString('href="mailto:visitor@example.test?subject=', $view);
         $this->assertDoesNotMatchRegularExpression('~<tr id="message_'.$ids[0].'" class="message new~',
