@@ -7,28 +7,32 @@
 - XML-RPC only takes a number for how many recent posts to return. Before,
   anyone who may add posts or drafts could read the whole database. If you
   can't update yet, turn off XML-RPC support in the settings
-  (GHSA-XMLRPC-LIMIT). Errors in XML-RPC requests are logged instead of
+  ([GHSA-hpv2-3m85-cfhr](https://github.com/chyrp/chyrp/security/advisories/GHSA-hpv2-3m85-cfhr)). Errors in XML-RPC requests are logged instead of
   being sent with file paths and queries.
 - The feed of all comments leaves out comments on posts the visitor can't
   see, approving, denying and marking comments as spam needs the Edit
   Comments permission, and Cacher no longer shows a guest's comment to
-  others while it awaits moderation (GHSA-COMMENTS-VISIBLE).
+  others while it awaits moderation
+  ([GHSA-jf62-xrrj-ccjv](https://github.com/chyrp/chyrp/security/advisories/GHSA-jf62-xrrj-ccjv)).
 - The form for editing a comment on the site shows the commenter's name,
   website and e-mail address as text. Before, a prepared name could run a
-  script for the moderator who clicked Edit (GHSA-COMMENT-FORM).
+  script for the moderator who clicked Edit
+  ([GHSA-8m5p-v38g-x2m8](https://github.com/chyrp/chyrp/security/advisories/GHSA-8m5p-v38g-x2m8)).
 - Submission saves only harmless HTML, always as a draft Text post, and
   takes nothing but the title, the text, the name and the e-mail address
   from the form. Before, a submission could contain scripts. Look through
   drafts that came in through Submission before opening them on the site
-  (GHSA-SUBMISSION).
+  ([GHSA-4rff-vmjx-4x23](https://github.com/chyrp/chyrp/security/advisories/GHSA-4rff-vmjx-4x23)).
 - The Theme Editor no longer prints part of the page's address. Before, a
-  prepared link could run a script in the admin area (GHSA-THEME-EDITOR).
+  prepared link could run a script in the admin area
+  ([GHSA-h568-w2q2-38jq](https://github.com/chyrp/chyrp/security/advisories/GHSA-h568-w2q2-38jq)).
 - Text shown as text in a post, such as `&lt;em&gt;`, stays text when the
   post is edited and saved, and in lists with both Read More and SmartyPants
   enabled. Before, it became HTML, which could bring back what had been made
   harmless in posts from feeds and submissions. The forms for pages,
   comments, bios, the site's description, aggregates and theme files keep
-  their texts the same way (GHSA-ESCAPED-TEXT).
+  their texts the same way
+  ([GHSA-63qm-9mpv-2j3m](https://github.com/chyrp/chyrp/security/advisories/GHSA-63qm-9mpv-2j3m)).
 
 ### Fixes
 
