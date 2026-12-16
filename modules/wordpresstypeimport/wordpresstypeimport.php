@@ -46,6 +46,7 @@
             if (
                 isset($linkdata['name']) &&
                 isset($linkdata['source']) &&
+                web_address($linkdata['source']) === trim($linkdata['source']) &&
                 isset($linkdata['description'])
                ) {
                 $content['feather'] = 'link';
