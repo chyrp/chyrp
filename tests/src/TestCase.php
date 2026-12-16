@@ -223,6 +223,25 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         return $this->remember('group', (int) $m[1]);
     }
 
+    /** Changes what guests may do, and returns a function that changes it back. */
+    protected function changeGuests(array $add, array $remove = []): \Closure {
+        preg_match('~<select name="guest_group".*?</select>~s', $this->page($this->admin(), '/admin/?action=user_settings')->body, $select);
+        $this->assertSame(1, preg_match('~<option value="(\d+)" selected[^>]*>([^<]*)</option>~', $select[0] ?? '', $group), 'User Settings shows no guest group.');
+        $name = html_entity_decode($group[2], ENT_QUOTES);
+        $form = $this->page($this->admin(), "/admin/?action=edit_group&id=$group[1]")->body;
+        preg_match_all('~name="permissions\[(\w+)\]"[^>]* checked="checked"~', $form, $before);
+
+        $save = function(array $permissions) use ($group, $name): void {
+            $fields = ['hash' => $this->hash(), 'id' => $group[1], 'name' => $name];
+            foreach ($permissions as $permission)
+                $fields["permissions[$permission]"] = 'on';
+            $this->assertSame(302, $this->admin()->post('/admin/?action=update_group', $fields)->status, "The guest group couldn't be changed.");
+        };
+        $save(array_diff(array_merge($before[1], $add), $remove));
+
+        return fn() => $save($before[1]);
+    }
+
     protected function deleteGroup(int $id): void {
         $this->destroy('group', $id);
     }

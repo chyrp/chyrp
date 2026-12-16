@@ -23,7 +23,7 @@ ${ comment.body | escape(false, false, true) }</textarea>
                     <noscript><br /></noscript>
                     <div id="more_options" class="more_options js_disabled">
                         <p>
-                            <label for="author">${ "Author" | translate }</label>
+                            <label for="author">${ "Author" | translate }{% if comment.type == "trackback" %} <span class="sub">(${ "Trackback" | translate("comments") })</span>{% elseif comment.type == "pingback" %} <span class="sub">(${ "Pingback" | translate("comments") })</span>{% endif %}</label>
                             <input class="text" type="text" name="author" value="${ comment.author | escape(true, false, true) }" id="author" />
                         </p>
                         <p>
@@ -43,11 +43,9 @@ ${ comment.body | escape(false, false, true) }</textarea>
                         <p>
                             <label for="status">${ "Status" | translate }</label>
                             <select name="status" id="status">
-                                <option value="approved"${ comment.status | option_selected("approved") }>${ "Approved" | translate }</option>
+                                <option value="approved"${ comment.status | option_selected("approved", "trackback", "pingback") }>${ "Approved" | translate }</option>
                                 <option value="denied"${ comment.status | option_selected("denied") }>${ "Denied" | translate }</option>
                                 <option value="spam"${ comment.status | option_selected("spam") }>${ "Spam" | translate }</option>
-                                <option value="pingback"${ comment.status | option_selected("pingback") }>${ "Pingback" | translate }</option>
-                                <option value="trackback"${ comment.status | option_selected("trackback") }>${ "Trackback" | translate }</option>
                             </select>
                         </p>
                         <p>

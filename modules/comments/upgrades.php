@@ -66,7 +66,21 @@
             echo __('Converting comment IP addresses to text...', 'comments').test($converted);
     }
 
+    function add_comment_type_field() {
+        $sql = SQL::current();
+
+        if (!$sql->query('SELECT type FROM __comments'))
+            echo __('Adding type column to comments table...', 'comments').
+                test($sql->query("ALTER TABLE __comments ADD type VARCHAR(32) DEFAULT 'comment'"));
+
+        foreach (array('trackback', 'pingback') as $type)
+            if ($sql->count('comments', array('status' => $type, 'type' => 'comment')))
+                echo _f('Setting the type of every %s...', array($type), 'comments').
+                    test($sql->update('comments', array('status' => $type, 'type' => 'comment'), array('type' => $type)));
+    }
+
     Config::fallback('default_comment_status', 'denied');
+    Config::fallback('hold_pings', true);
     Config::fallback('allowed_comment_html', array('strong', 'em', 'blockquote', 'code', 'pre', 'a'));
     Config::fallback('comments_per_page', 25);
     Config::fallback("auto_reload_comments", 30);
@@ -78,3 +92,4 @@
     add_comment_parent_id_field();
     add_comment_notify_field();
     store_comment_author_ip_as_text();
+    add_comment_type_field();

@@ -94,6 +94,7 @@ if (!class_exists('AttachmentOwner', false)) {
 if (!class_exists('Group', false)) {
     class Group {
         public static $permissions = [];
+        public $no_results = false;
 
         public function can(...$permissions) {
             return (bool) array_intersect($permissions, self::$permissions);

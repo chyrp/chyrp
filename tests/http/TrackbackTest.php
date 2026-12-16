@@ -30,22 +30,74 @@ final class TrackbackTest extends TestCase {
                               "The Comments module couldn't be disabled again.");
     }
 
-    public function testTrackbackIsSavedOnceAsATrackback(): void {
+    /** Saves the Comments settings as their form has them, with other values for $fields (null leaves a field out). */
+    private function saveSettings(array $fields): void {
+        $form = $this->page($this->admin(), '/admin/?action=comment_settings');
+        preg_match('~<option value="(\w+)" selected~', $form->body, $status);
+        $settings = ['hash' => $this->hash(), 'default_comment_status' => $status[1] ?? 'denied', 'hold_pings' => $this->holdsPings() ? '1' : '0'];
+        foreach (['allowed_comment_html', 'comments_per_page', 'auto_reload_comments', 'akismet_api_key'] as $name)
+            $settings[$name] = html_entity_decode((string) $form->inputValue($name), ENT_QUOTES);
+        foreach (['enable_reload_comments', 'allow_nested_comments'] as $name)
+            if (preg_match('~name="'.$name.'" checked~', $form->body))
+                $settings[$name] = 'on';
+
+        $settings = array_filter(array_merge($settings, $fields), fn($value) => $value !== null);
+        $this->assertSame(302, $this->admin()->post('/admin/?action=comment_settings', $settings)->status, "The settings couldn't be saved.");
+    }
+
+    private function holdsPings(): bool {
+        return (bool) preg_match('~id="hold_pings" checked~', $this->page($this->admin(), '/admin/?action=comment_settings')->body);
+    }
+
+    /** Runs $test on a post guests may comment on, with the setting on or off. */
+    private function withPings(bool $held, callable $test): void {
+        $before = $this->holdsPings();
         $title = self::marker('trackback');
         $token = self::token($title);
-        $id = $this->createPost($title, "Body $token");
+        $id = $this->createPost($title, "Body $token", 'public', ['option[comment_status]' => 'open']);
+        $restore = $this->changeGuests(['add_comment']);
         try {
+            $this->saveSettings(['hold_pings' => $held ? '1' : '0']);
+            $test($id, $token);
+        } finally {
+            $this->saveSettings(['hold_pings' => $before ? '1' : '0']);
+            $restore();
+            $this->deletePost($id);
+        }
+    }
+
+    /** @return array<string, string> */
+    private static function fields(string $token): array {
+        return ['url' => "http://blog-$token.example.test/entry/", 'title' => "Entry $token", 'excerpt' => "Excerpt $token", 'blog_name' => "Blog $token"];
+    }
+
+    /** The status and type of the only comment with the token. */
+    private function state(string $token): array {
+        $comments = $this->exportedComments($token);
+        $this->assertCount(1, $comments);
+
+        return [(string) $comments[0]->status, (string) $comments[0]->type];
+    }
+
+    private function seenByGuests(int $id, string $token): bool {
+        $guest = new Client(self::baseUrl());
+        $post = $guest->follow($guest->get("/?action=id&id=$id"));
+        $this->assertCleanResponse($post);
+
+        return str_contains($post->body, "Excerpt $token");
+    }
+
+    public function testTrackbackIsSavedOnceAsATrackback(): void {
+        $this->withPings(false, function(int $id, string $token): void {
             $sender = $this->guest();
             $sender->sendHeader("Referer: http://blog-$token.example.test/");
-            $fields = ['url' => "http://blog-$token.example.test/entry/", 'title' => "Entry $token",
-                       'excerpt' => "Excerpt $token", 'blog_name' => "Blog $token"];
 
-            $this->assertTrackbackResponse($this->sendTrackback($sender, $id, $fields), '0');
+            $this->assertTrackbackResponse($this->sendTrackback($sender, $id, self::fields($token)), '0');
 
             $comments = $this->exportedComments($token);
             $this->assertCount(1, $comments, "The trackback wasn't saved once.");
             $author = $comments[0]->children('http://www.w3.org/2005/Atom')->author;
-            $this->assertSame('trackback', (string) $comments[0]->status);
+            $this->assertSame(['trackback', 'trackback'], $this->state($token));
             $this->assertSame("Blog $token", (string) $author->name);
             $this->assertSame("http://blog-$token.example.test/entry/", (string) $author->uri);
             $this->assertSame('', (string) $author->email);
@@ -57,13 +109,76 @@ final class TrackbackTest extends TestCase {
             $this->assertMatchesRegularExpression("~<a [^>]*href=\"http://blog-$token\\.example\\.test/entry/\"[^>]*>Blog $token</a>~", $post->body,
                                                   "The trackback isn't credited to the blog that sent it.");
 
-            $again = $this->sendTrackback($sender, $id, $fields);
+            $again = $this->sendTrackback($sender, $id, self::fields($token));
             $this->assertTrackbackResponse($again, '1');
             $this->assertStringContainsString('<message>A ping from that URL is already registered.</message>', $again->body);
             $this->assertCount(1, $this->exportedComments($token), 'The repeated trackback was saved.');
-        } finally {
-            $this->deletePost($id);
-        }
+        });
+    }
+
+    public function testAHeldTrackbackIsModeratedLikeAComment(): void {
+        $this->withPings(true, function(int $id, string $token): void {
+            $this->assertTrackbackResponse($this->sendTrackback(new Client(self::baseUrl()), $id, self::fields($token)), '0');
+            $this->assertSame(['denied', 'trackback'], $this->state($token));
+            $this->assertFalse($this->seenByGuests($id, $token), 'A held trackback is on the post.');
+
+            $list = fn(string $page) => $this->page($this->admin(), "/admin/?action=$page&query=".urlencode("Excerpt $token"))->body;
+            $this->assertMatchesRegularExpression("~<td>Blog $token <span class=\"sub\">\\(Trackback\\)</span></td>~", $list('manage_comments'));
+            $this->assertSame(1, preg_match('~name="comment\[(\d+)\]"~', $list('manage_comments'), $comment), "The held trackback isn't in Manage Comments.");
+
+            $moderate = function(string $action) use ($comment, $token): array {
+                $response = $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment[1]]" => 'on', $action => '']);
+                $this->assertSame(302, $response->status);
+                return $this->state($token);
+            };
+            $save = function(?string $status) use ($comment, $token): array {
+                $form = $this->page($this->admin(), "/admin/?action=edit_comment&id=$comment[1]");
+                $this->assertStringContainsString('(Trackback)', $form->body);
+                $this->assertSame(1, preg_match('~<option value="(\w+)" selected~', $form->body, $selected), 'The form shows no status.');
+                $this->assertSame(302, $this->admin()->post('/admin/?action=update_comment', [
+                    'hash' => $this->hash(), 'id' => $comment[1], 'body' => "Excerpt $token", 'author' => "Blog $token", 'author_email' => '',
+                    'author_url' => "http://blog-$token.example.test/entry/", 'status' => $status ?? $selected[1],
+                ])->status);
+                return $this->state($token);
+            };
+
+            $this->assertSame(['denied', 'trackback'], $save(null), 'Saving the form unchanged.');
+            $this->assertSame(['trackback', 'trackback'], $moderate('approve'));
+            $this->assertTrue($this->seenByGuests($id, $token), "An approved trackback isn't on the post.");
+            $this->assertSame(['trackback', 'trackback'], $save(null), 'Saving the form unchanged.');
+            $this->assertSame(['denied', 'trackback'], $moderate('deny'));
+            $this->assertFalse($this->seenByGuests($id, $token), 'A denied trackback is on the post.');
+            $this->assertSame(['trackback', 'trackback'], $save('approved'));
+            $this->assertSame(['trackback', 'trackback'], $save('chyrp-test'), 'An unknown status.');
+            $this->assertSame(['spam', 'trackback'], $moderate('spam'));
+            $this->assertMatchesRegularExpression("~<td>Blog $token <span class=\"sub\">\\(Trackback\\)</span></td>~", $list('manage_spam'));
+            $this->assertSame(['trackback', 'trackback'], $moderate('approve'));
+        });
+    }
+
+    public function testSavingOtherSettingsKeepsTheChoice(): void {
+        foreach ([true, false] as $held)
+            $this->withPings($held, function() use ($held): void {
+                $this->saveSettings(['hold_pings' => null]);
+                $this->assertSame($held, $this->holdsPings());
+            });
+    }
+
+    public function testTrackbacksNeedGuestsWhoMayComment(): void {
+        foreach ([true, false] as $held)
+            $this->withPings($held, function(int $id, string $token): void {
+                $restore = $this->changeGuests([], ['add_comment']);
+                try {
+                    foreach ([new Client(self::baseUrl()), $this->admin()] as $sender) {
+                        $response = $this->sendTrackback($sender, $id, self::fields($token));
+                        $this->assertTrackbackResponse($response, '1');
+                        $this->assertStringContainsString('<message>You cannot comment on this post.</message>', $response->body);
+                    }
+                    $this->assertCount(0, $this->exportedComments($token));
+                } finally {
+                    $restore();
+                }
+            });
     }
 
     public function testTrackbackToADraftIsRefused(): void {

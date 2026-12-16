@@ -82,25 +82,12 @@ final class CommentModerationTest extends TestCase {
         }
     }
 
-    private function changeGroup(int $id, string $name, array $permissions): void {
-        $fields = ['hash' => $this->hash(), 'id' => (string) $id, 'name' => $name];
-        foreach ($permissions as $permission)
-            $fields["permissions[$permission]"] = 'on';
-        $this->assertSame(302, $this->admin()->post('/admin/?action=update_group', $fields)->status, "The guest group couldn't be changed.");
-    }
-
     public function testAHeldCommentIsNotCachedForOthers(): void {
-        preg_match('~<select name="guest_group".*?</select>~s', $this->page($this->admin(), '/admin/?action=user_settings')->body, $select);
-        $this->assertSame(1, preg_match('~<option value="(\d+)" selected[^>]*>([^<]*)</option>~', $select[0] ?? '', $group), 'User Settings shows no guest group.');
-        $group[2] = html_entity_decode($group[2], ENT_QUOTES);
-        $form = $this->page($this->admin(), "/admin/?action=edit_group&id=$group[1]")->body;
-        preg_match_all('~name="permissions\[(\w+)\]"[^>]* checked="checked"~', $form, $before);
-
         $this->enable('cacher');
         $token = bin2hex(random_bytes(4));
         $id = $this->createPost(self::marker('cached comment'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open']);
+        $restore = $this->changeGuests(['add_comment']);
         try {
-            $this->changeGroup((int) $group[1], $group[2], array_merge($before[1], ['add_comment']));
             $path = $this->guest()->get("/?action=id&id=$id")->header('location');
             $commenter = new Client(self::baseUrl());
             $other = new Client(self::baseUrl());
@@ -119,7 +106,7 @@ final class CommentModerationTest extends TestCase {
 
             $this->assertStringContainsString("Held comment $token", $this->page($commenter, $path)->body, 'The commenter got the page of another guest.');
         } finally {
-            $this->changeGroup((int) $group[1], $group[2], $before[1]);
+            $restore();
             $this->deletePost($id);
         }
     }
