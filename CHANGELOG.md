@@ -17,6 +17,9 @@
   while disabling it ([#549](https://github.com/chyrp/chyrp/issues/549)).
 - Errors in templates no longer log two extra PHP warnings
   ([#550](https://github.com/chyrp/chyrp/issues/550)).
+- Aggregator's image functions find pictures whatever the order of their
+  attributes, and decode entities in their addresses
+  ([#553](https://github.com/chyrp/chyrp/issues/553)).
 
 ## 2.11.2 — 2026-12-16
 
