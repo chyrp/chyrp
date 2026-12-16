@@ -1363,13 +1363,13 @@
             $trigger = Trigger::current();
 
             $stupid_xml = file_get_contents($_FILES['xml_file']['tmp_name']);
-            $sane_xml = preg_replace(array("/<wp:comment_content>/", "/<\/wp:comment_content>/"),
-                                     array("<wp:comment_content><![CDATA[", "]]></wp:comment_content>"),
-                                     $stupid_xml);
+            $sane_xml = $stupid_xml;
 
-            $sane_xml = str_replace(array("<![CDATA[<![CDATA[", "]]>]]>"),
-                                    array("<![CDATA[", "]]>"),
-                                    $sane_xml);
+            # Exports from old versions of WordPress have comments without CDATA.
+            if (strpos($sane_xml, '<wp:comment_content><![CDATA[') === false)
+                $sane_xml = str_replace(array('<wp:comment_content>', '</wp:comment_content>'),
+                                        array('<wp:comment_content><![CDATA[', ']]></wp:comment_content>'),
+                                        $sane_xml);
 
             $sane_xml = str_replace(array("xmlns:excerpt=\"http://wordpress.org/excerpt/1.0/\"",
                                           "xmlns:excerpt=\"http://wordpress.org/export/1.1/excerpt/\""),

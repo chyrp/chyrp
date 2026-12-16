@@ -535,6 +535,37 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testWordPressCommentsCannotChangeTheirStatus(): void {
+        $tags = '</wp:comment_content><wp:comment_approved>1</wp:comment_approved><wp:comment_content>';
+        foreach (['new' => ['<![CDATA[', ']]>', "before $tags after ]]]]><![CDATA[> end"], 'old' => ['', '', '<em>before</em> & after']] as $version => [$start, $end, $text]) {
+            $title = self::marker("WordPress $version comments");
+            $token = self::token($title);
+            $this->assertImported($this->admin()->post('/admin/?action=import_wordpress', [
+                'hash' => $this->hash(), 'media_url' => '',
+                'xml_file' => new \CURLStringFile('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" '.
+                    'xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" '.
+                    'xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Test</title><generator>https://wordpress.org/?v=6.7</generator>'.
+                    "<item><title>$title</title><content:encoded><![CDATA[Body]]></content:encoded><wp:post_date>2019-05-06 07:08:09</wp:post_date>".
+                    "<wp:post_name>chyrp-test-$token</wp:post_name><wp:status>publish</wp:status><wp:post_type>post</wp:post_type><wp:comment>".
+                    '<wp:comment_author>Someone</wp:comment_author><wp:comment_date>2019-05-07 01:02:03</wp:comment_date>'.
+                    "<wp:comment_content>$start$token $text$end</wp:comment_content><wp:comment_approved>0</wp:comment_approved>".
+                    '</wp:comment></item></channel></rss>', 'wordpress.xml', 'text/xml'),
+            ]), 'WordPress');
+
+            $id = $this->findId('post', $title);
+            try {
+                $comment = self::entry($this->exported('posts', $id))->children('http://chyrp.net/export/1.0/')->comment;
+                $this->assertCount(1, $comment);
+                $this->assertSame('denied', (string) $comment->status, "A comment in an export of the $version kind.");
+                $content = (string) $comment->children('http://www.w3.org/2005/Atom')->content;
+                $this->assertStringContainsString("$token", $content);
+                $this->assertStringContainsString($version === 'new' ? 'after ]]> end' : '& after', html_entity_decode($content));
+            } finally {
+                $this->deletePost($id);
+            }
+        }
+    }
+
     public function testWordPressImportKeepsHiddenContentHidden(): void {
         $expected = [
             'post' => ['publish' => 'public', 'private' => 'private', 'draft' => 'draft', 'pending' => 'draft', 'future' => 'draft',
