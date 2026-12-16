@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixes
+
+- After changing the theme, pages no longer mix templates of the old and the new
+  theme for a moment, or until PHP is restarted on servers where opcache never
+  checks files for changes
+  ([#643](https://github.com/chyrp/chyrp/issues/643)).
+
 ### Other changes
 
 - The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
@@ -10,9 +17,13 @@
 - Translations are read with a class of Chyrp's own instead of php-gettext, a bit
   faster and with less memory
   ([#638](https://github.com/chyrp/chyrp/issues/638)).
+- The zip file of an export is written with a class of Chyrp's own instead of the
+  one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
 
 ### For authors of themes and modules
 
+- The class `ZipFile` is gone, with `includes/lib/zip.php`. Exports use the new
+  class `Zip`. The `export` filter works as before.
 - The classes `gettext_reader`, `StringReader`, `FileReader` and
   `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
   `_p()` and `load_translator()` work as before.
