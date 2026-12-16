@@ -316,6 +316,10 @@ form.split fieldset > p > label input.text { margin: 0; }
 form.split fieldset > p > :is(input, select, textarea) { margin-bottom: .25rem; }
 form.split fieldset > p > small { margin-top: .25rem; }
 form .buttons { margin-top: 1.5rem; }
+:is(#write_form, #edit_form) p { margin-bottom: 1rem; }
+:is(#write_form, #edit_form) p > label { margin-bottom: .2rem; }
+:is(#write_form, #edit_form) p > :is(input, select, textarea) { margin-bottom: 0; }
+:is(#write_form, #edit_form) .tags_select { display: block; margin-top: .4rem; }
 
 form.delete blockquote { max-width: 40rem; margin: 0 auto 1.5rem; font-style: italic; }
 form.delete blockquote h2, form.delete .noitalic { font-style: normal; }
@@ -508,13 +512,12 @@ ul.extend .disable_button { color: var(--chyrp-boo-text); }
     gap: 0 1.5rem;
     padding: 1rem 1rem 0;
     border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius);
-    background: var(--pico-code-background-color);
+    background: var(--chyrp-table-main);
 }
-.more_options > p { margin-bottom: 1rem; }
 .more_options > p:has(.tags_select) { grid-column: 1 / -1; order: 1; }
 .tags_select a { white-space: nowrap; }
 .more_options > .clear { display: none; }
-.more_options input[type="checkbox"] { display: block; }
+.more_options input[type="checkbox"] + small { display: inline; margin: 0; }
 /* @end */
 
 /* @group Help */
@@ -594,10 +597,17 @@ h1.preview-header { margin: 0 0 .5rem !important; }
     border-color: var(--pico-primary-border);
     background-color: color-mix(in srgb, var(--pico-primary) 28%, var(--pico-form-element-background-color));
 }
+#content .chyrp-editor:not(.is-source) .chyrp-editor-surface {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 16rem;
+    overflow: auto;
+    resize: vertical;
+}
 #content .chyrp-editor-surface .ProseMirror:focus { box-shadow: inset 0 0 0 2px var(--pico-primary-focus); }
 #content .chyrp-editor-toolbar select { padding-inline-end: 2rem !important; background-position: center right .5rem; }
 #content .chyrp-editor-sep { background: var(--pico-muted-border-color); }
-.chyrp-editor.is-source > textarea { margin: 0; border-radius: 0; }
+#content .chyrp-editor.is-source > textarea { min-height: 16rem; margin: 0; border-radius: 0; }
 /* @end */
 
 /* @group Helpers */
