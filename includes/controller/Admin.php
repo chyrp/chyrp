@@ -702,9 +702,31 @@
             if (empty($_GET['id']))
                 error(__("No ID Specified"), __("An ID is required to delete a user."));
 
-            $this->display("delete_user",
-                           array("user" => new User($_GET['id']),
-                                 "users" => User::find(array("where" => array("id not" => $_GET['id'])))));
+            $user = new User((int) $_GET['id']);
+            if ($user->no_results)
+                Flash::warning(__('User not found.'), '/admin/?action=manage_users');
+
+            $sql = SQL::current();
+            $visible = Post::find(array('drafts' => true, 'where' => array('user_id' => $user->id)));
+            $posts = array();
+
+            foreach (array('drafts' => array('status' => 'draft'), 'posts' => array('status not' => 'draft')) as $name => $status) {
+                $listed = array();
+                foreach ($visible as $post)
+                    if (($post->status == 'draft') == ($name == 'drafts') and count($listed) < 10)
+                        $listed[] = $post;
+
+                $count = (int) $sql->count('posts', array('user_id' => $user->id) + $status);
+                $posts[$name] = array('listed' => $listed,
+                                      'count'  => $count,
+                                      'more'   => $count - count($listed));
+            }
+
+            $this->display('delete_user',
+                           array('user'   => $user,
+                                 'drafts' => $posts['drafts'],
+                                 'posts'  => $posts['posts'],
+                                 'users'  => User::find(array('where' => array('id not' => $user->id)))));
         }
 
         /**
@@ -731,6 +753,18 @@
 
             if ($user->group->can('edit_user') and !Group::user_managers($user->id))
                 Flash::warning(__("You can't delete the last account that can manage users."), '/admin/?action=manage_users');
+
+            foreach (array('posts', 'pages') as $owned) {
+                if (!$sql->count($owned, array('user_id' => $user->id)))
+                    continue;
+
+                $choice = fallback($_POST[$owned], '');
+                $target = ($choice == 'move' and is_numeric(@$_POST['move_'.$owned])) ? new User((int) $_POST['move_'.$owned]) : null ;
+
+                if ($choice != 'delete' and (!isset($target) or $target->no_results or $target->id == $user->id))
+                    Flash::warning(__('Choose what happens to the posts, drafts and pages of this user.'),
+                                   '/admin/?action=delete_user&id='.$user->id);
+            }
 
             if (isset($_POST['posts'])) {
                 if ($_POST['posts'] == "delete")
@@ -2363,7 +2397,7 @@
 
             if (empty($_POST))
                 return $this->display("general_settings", array("locales" => $locales,
-                                                                "timezones" => timezones()));
+                                                                'timezones' => timezones(Config::current()->timezone)));
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));

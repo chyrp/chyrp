@@ -171,6 +171,10 @@ final class UserDeleteTest extends TestCase {
         try {
             $page = $this->writePage($writer, $token, self::marker('user delete moved page'), 0);
 
+            $this->admin()->post('/admin/?action=destroy_user', ['id' => (string) $user, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
+            $this->assertStringContainsString("id=\"user_$user\"", $this->page($this->admin(), '/admin/?action=manage_users&query='.$token)->body,
+                                              'The user was deleted without a choice for their page.');
+
             $response = $this->admin()->post('/admin/?action=destroy_user', [
                 'id' => (string) $user, 'hash' => $this->hash(), 'destroy' => 'indubitably', 'pages' => 'move', 'move_pages' => (string) $heir,
             ]);

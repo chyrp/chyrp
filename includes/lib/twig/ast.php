@@ -435,13 +435,13 @@ class Twig_ConditionalExpression extends Twig_Expression
 
     public function compile($compiler)
     {
-        $compiler->raw('(');
+        $compiler->raw('((');
         $this->expr1->compile($compiler);
         $compiler->raw(') ? (');
         $this->expr2->compile($compiler);
-        $compiler->raw(') ; (');
+        $compiler->raw(') : (');
         $this->expr3->compile($compiler);
-        $compiler->raw(')');
+        $compiler->raw('))');
     }
 }
 

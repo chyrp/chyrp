@@ -18,6 +18,20 @@
 - XML-RPC only lists methods that Chyrp has (#595).
 - Posts sent by e-mail (EmailBlog) keep their title. The subject password is
   taken out of it in any letter case, also from encoded subjects (#539).
+- The text of a new pingback keeps the space between two lines of the page it
+  comes from (#596).
+- A post with the address `feed` has its own feed, like every other post (#597).
+- Cancel no longer asks whether you want to delete your own group (#598).
+- Templates can use conditional expressions, such as
+  `${ post.pinned ? "Pinned" : "" }` (#600).
+- The page that deletes a user also counts and names their drafts, and asks
+  what happens to posts, drafts and pages instead of suggesting to delete them.
+  A user who only had drafts was deleted without that question, and the drafts
+  stayed without an author (#599).
+- Saving General Settings keeps a time zone that isn't in the list, such as
+  `US/Eastern`, and `UTC` can be chosen (#601).
+- The File form starts with the title, like Audio and Photo, and the bookmarklet
+  fills in the page's title and a link to the page.
 
 ## 2.12.1 — 2026-12-16
 

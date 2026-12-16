@@ -207,7 +207,7 @@
                 if ($return_post)
                     return Post::from_url($post_url_attrs);
                 else
-                    $route->try["view"] = array($post_url_attrs);
+                    $route->try['view'] = array($post_url_attrs, substr(ltrim($request, '/'), strlen($matches[0])));
             }
         }
 
@@ -393,8 +393,9 @@
          * Parameters:
          *     $attrs - The values of the attributes in the post URL setting, by name.
          *              If not specified, the post is found by @$_GET['url']@.
+         *     $rest - What follows the post's URL in the request.
          */
-        public function view($attrs = null, $args = array()) {
+        public function view($attrs = null, $rest = '') {
             if (isset($attrs))
                 $post = Post::from_url($attrs, array("drafts" => true));
             else
@@ -403,9 +404,7 @@
             if ($post->no_results)
                 return false;
 
-            if ((oneof(@$attrs["url"], @$attrs["clean"]) == "feed") and # do some checking to see if they're trying
-                (count(explode("/", trim($post_url, "/"))) > count($args) or # to view the post or the post's feed.
-                 end($args) != "feed"))
+            if (oneof(@$attrs['url'], @$attrs['clean']) == 'feed' and !preg_match('/^\/?feed(\/|$)/', $rest))
                 $this->feed = false;
 
             if (!$post->theme_exists())

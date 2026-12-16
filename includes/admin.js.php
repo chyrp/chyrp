@@ -57,7 +57,10 @@ $(function(){
     Admin.init()
 
     if (Route.action == "delete_group")
-        $("form.confirm").submit(function(){
+        $("form.confirm").submit(function(event){
+            if ($(event.originalEvent.submitter).val() == "bollocks")
+                return
+
             if (!confirm("<?php echo __("You are a member of this group. Are you sure you want to delete it?"); ?>"))
                 return false
         })

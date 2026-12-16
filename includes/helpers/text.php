@@ -257,11 +257,7 @@
      *     The normalized string.
      */
     function normalize($string) {
-        $trimmed = trim($string);
-        $newlines = str_replace("\n\n", " ", $trimmed);
-        $newlines = str_replace("\n", "", $newlines);
-        $normalized = preg_replace("/[\s\n\r\t]+/", " ", $newlines);
-        return $normalized;
+        return trim(preg_replace('/\s+/', ' ', $string));
     }
 
     /**
