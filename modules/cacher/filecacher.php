@@ -25,12 +25,8 @@
             if (DEBUG)
                 error_log("SERVING cache file for ".$this->url."...");
 
-            $cache = array('contents' => file_get_contents($this->file), 'headers' => array());
-
-            if (substr_count($cache['contents'], "<feed"))
-                $cache["headers"][] = "Content-Type: application/atom+xml; charset=UTF-8";
-
-            return $cache;
+            $contents = file_get_contents($this->file);
+            return array('contents' => $contents, 'headers' => Cacher::headers($contents));
         }
 
         public function set($value){

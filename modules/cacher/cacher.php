@@ -68,6 +68,19 @@
             return (logged_in() or !empty($_SESSION['comments']));
         }
 
+        /**
+         * Function: headers
+         * Returns the headers to send with cached contents.
+         *
+         * Parameters:
+         *     $contents - The cached page or feed.
+         */
+        static function headers($contents) {
+            return preg_match('/^\s*(<\?xml[^>]*>\s*)?<feed\b/', $contents) ?
+                       array('Content-Type: application/atom+xml; charset=UTF-8') :
+                       array() ;
+        }
+
         public function route_init($route) {
             if (!empty($_POST) or
                 self::personal() or
