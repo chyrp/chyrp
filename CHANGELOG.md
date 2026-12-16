@@ -19,6 +19,8 @@
 - The feed of a post that doesn't exist, or that the visitor can't see, shows the
   "not found" page. With the Comments module enabled, it ended in a PHP error
   (#609).
+- Two dots in a row in an address or a search, such as `wait...`, no longer show
+  a page with only "GTFO." (#613).
 
 ## 2.13.0 — 2026-12-16
 
