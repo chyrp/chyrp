@@ -502,14 +502,17 @@
          *     $email - The new comment author's email address
          */
         static function notify($author, $body, $post, $email = '') {
-            $post = new Post($post);
+            $post = new Post($post, array('drafts' => true));
+            if ($post->no_results)
+                return;
+
             $emails = SQL::current()->select("comments",
-                                             "author_email",
+                                             array('author_email', 'user_id'),
                                              array('notify' => 1,
                                                    'post_id' => $post->id,
                                                    'status' => 'approved'))->fetchAll();
 
-            $list = self::recipients(array_column($emails, 'author_email'), $email);
+            $list = self::recipients(array_column(self::readers($emails, $post), 'author_email'), $email);
 
             if (empty($list))
                 return;
@@ -551,6 +554,36 @@
          */
         static function is_shown($status) {
             return !in_array($status, array('spam', 'denied'));
+        }
+
+        /**
+         * Function: readers
+         * Returns the subscribers who can still view the post.
+         *
+         * Parameters:
+         *     $subscribers - Rows with the @user_id@ of each subscriber, 0 for guests.
+         *     $post - The <Post>.
+         */
+        static function readers($subscribers, $post) {
+            $readers = array();
+            $can_view = array();
+
+            foreach ($subscribers as $subscriber) {
+                $id = (int) $subscriber['user_id'];
+
+                if (!isset($can_view[$id])) {
+                    $user = new User($id);
+                    if ($user->no_results or !$user->approved)
+                        $user = User::guest();
+
+                    $can_view[$id] = SQL::current()->count('posts', array('id' => $post->id, Post::visible(true, $user)));
+                }
+
+                if ($can_view[$id])
+                    $readers[] = $subscriber;
+            }
+
+            return $readers;
         }
 
         /**
