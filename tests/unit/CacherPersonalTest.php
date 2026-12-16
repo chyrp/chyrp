@@ -72,4 +72,16 @@ final class CacherPersonalTest extends UnitTestCase {
         $this->expectExceptionMessage('The cached page was served.');
         $cacher->route_init((object) ['controller' => new \MainController]);
     }
+
+    public function testAFailureToStoreAPageIsOnlyLogged(): void {
+        \Config::current()->cache_expire = 60;
+        $cacher = (new \ReflectionClass(\MemCacher::class))->newInstanceWithoutConstructor();
+        $cacher->user_url_key = 'marker';
+        $cacher->memcache = new class { public function set(): bool { return false; } };
+
+        $log = ini_set('error_log', '/dev/null');
+        $cacher->set('A page');
+        ini_set('error_log', (string) $log);
+        $this->expectOutputString('');
+    }
 }

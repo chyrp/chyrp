@@ -95,7 +95,7 @@
             $hash = array( 'timestamp' => time(), 'value' => $value );
             $result = $this->memcache->set($this->user_url_key, $hash, false, Config::current()->cache_expire);
             if(!$result){
-              exit("Memcache: set failed for " . $this->user_url_key);
+              error_log('Memcache: set failed for ' . $this->user_url_key);
             }
         }
 
