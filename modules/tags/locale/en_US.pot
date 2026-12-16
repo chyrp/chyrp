@@ -1,14 +1,14 @@
-# Chyrp v2.11 Translation File.
+# Chyrp v2.12 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.11 package.
+# This file is distributed under the same license as the Chyrp v2.12 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.11\n"
+"Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 02:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: modules/tags/tags.php:57
 #: modules/tags/tags.php:138
 #: modules/tags/tags.php:149
-#: modules/tags/tags.php:485
+#: modules/tags/tags.php:496
 msgid "Tags"
 msgstr ""
 
@@ -90,62 +90,62 @@ msgstr ""
 msgid "You do not have sufficient privileges to manage tags."
 msgstr ""
 
-#: modules/tags/tags.php:196
-#: modules/tags/tags.php:481
+#: modules/tags/tags.php:208
+#: modules/tags/tags.php:492
 #, php-format
 msgid "%s post tagged with &quot;%s&quot;"
 msgid_plural "%s posts tagged with &quot;%s&quot;"
 msgstr[0] ""
 msgstr[1] ""
 
-#: modules/tags/tags.php:230
-#: modules/tags/tags.php:292
+#: modules/tags/tags.php:241
+#: modules/tags/tags.php:303
 msgid "You do not have sufficient privileges to edit tags."
 msgstr ""
 
-#: modules/tags/tags.php:262
-#: modules/tags/tags.php:276
+#: modules/tags/tags.php:273
+#: modules/tags/tags.php:287
 msgid "Please specify the ID of the post whose tags you would like to edit."
 msgstr ""
 
-#: modules/tags/tags.php:284
+#: modules/tags/tags.php:295
 msgid "Tags updated."
 msgstr ""
 
-#: modules/tags/tags.php:318
+#: modules/tags/tags.php:329
 msgid "No posts have that tag."
 msgstr ""
 
-#: modules/tags/tags.php:320
+#: modules/tags/tags.php:331
 msgid "Tag renamed."
 msgstr ""
 
-#: modules/tags/tags.php:325
+#: modules/tags/tags.php:336
 msgid "You do not have sufficient privileges to delete tags."
 msgstr ""
 
-#: modules/tags/tags.php:348
+#: modules/tags/tags.php:359
 msgid "Tag deleted."
 msgstr ""
 
-#: modules/tags/tags.php:384
+#: modules/tags/tags.php:395
 msgid "Posts tagged."
 msgstr ""
 
-#: modules/tags/tags.php:396
+#: modules/tags/tags.php:407
 msgid "No Tag"
 msgstr ""
 
-#: modules/tags/tags.php:426
+#: modules/tags/tags.php:437
 msgid "Invalid Tag"
 msgstr ""
 
-#: modules/tags/tags.php:437
+#: modules/tags/tags.php:448
 #, php-format
 msgid "Posts tagged with %s"
 msgstr ""
 
-#: modules/tags/tags.php:465
+#: modules/tags/tags.php:476
 msgid "No Tags"
 msgstr ""
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.12.0 — 2026-12-16
 
 **Run `upgrade.php` after updating.** It adds a column to the comments and the
 two new settings described below. Until you run it, your site doesn't accept

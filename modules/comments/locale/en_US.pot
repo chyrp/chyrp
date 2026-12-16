@@ -1,14 +1,14 @@
-# Chyrp v2.11 Translation File.
+# Chyrp v2.12 Translation File.
 # Copyright (C) 2026 Chyrp
-# This file is distributed under the same license as the Chyrp v2.11 package.
+# This file is distributed under the same license as the Chyrp v2.12 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.11\n"
+"Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 01:13+0000\n"
+"POT-Creation-Date: 2026-12-16 02:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,161 +17,161 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: modules/comments/comments.php:39
+#: modules/comments/comments.php:41
 msgid "Add Comments"
 msgstr ""
 
-#: modules/comments/comments.php:40
+#: modules/comments/comments.php:42
 msgid "Add Comments to Private Posts"
 msgstr ""
 
-#: modules/comments/comments.php:41
+#: modules/comments/comments.php:43
 msgid "Edit Comments"
 msgstr ""
 
-#: modules/comments/comments.php:42
+#: modules/comments/comments.php:44
 msgid "Edit Own Comments"
 msgstr ""
 
-#: modules/comments/comments.php:43
+#: modules/comments/comments.php:45
 msgid "Delete Comments"
 msgstr ""
 
-#: modules/comments/comments.php:44
+#: modules/comments/comments.php:46
 msgid "Delete Own Comments"
 msgstr ""
 
-#: modules/comments/comments.php:45
+#: modules/comments/comments.php:47
 msgid "Can Use HTML In Comments"
 msgstr ""
 
-#: modules/comments/comments.php:73
-#: modules/comments/comments.php:237
-#: modules/comments/comments.php:261
+#: modules/comments/comments.php:76
+#: modules/comments/comments.php:240
+#: modules/comments/comments.php:264
 msgid "You cannot comment on this post."
 msgstr ""
 
-#: modules/comments/comments.php:75
+#: modules/comments/comments.php:78
 msgid "Message can't be blank."
 msgstr ""
 
-#: modules/comments/comments.php:76
+#: modules/comments/comments.php:79
 msgid "Author can't be blank."
 msgstr ""
 
-#: modules/comments/comments.php:77
+#: modules/comments/comments.php:80
 msgid "E-Mail address can't be blank."
 msgstr ""
 
-#: modules/comments/comments.php:78
+#: modules/comments/comments.php:81
 msgid "Invalid e-mail address."
 msgstr ""
 
-#: modules/comments/comments.php:101
 #: modules/comments/comments.php:104
-#: modules/comments/comments.php:139
-#: modules/comments/comments.php:159
+#: modules/comments/comments.php:107
+#: modules/comments/comments.php:142
 #: modules/comments/comments.php:162
-#: modules/comments/comments.php:358
+#: modules/comments/comments.php:165
+#: modules/comments/comments.php:364
 msgid "Comment not found."
 msgstr ""
 
-#: modules/comments/comments.php:107
-#: modules/comments/comments.php:361
+#: modules/comments/comments.php:110
+#: modules/comments/comments.php:367
 msgid "You do not have sufficient privileges to edit this comment."
 msgstr ""
 
-#: modules/comments/comments.php:142
-#: modules/comments/comments.php:165
+#: modules/comments/comments.php:145
+#: modules/comments/comments.php:168
 msgid "You do not have sufficient privileges to delete this comment."
 msgstr ""
 
-#: modules/comments/comments.php:149
+#: modules/comments/comments.php:152
 msgid "An ID is required to delete a comment."
 msgstr ""
 
-#: modules/comments/comments.php:182
-#: modules/comments/comments.php:368
+#: modules/comments/comments.php:185
+#: modules/comments/comments.php:374
 msgid "You do not have sufficient privileges to manage any comments."
 msgstr ""
 
-#: modules/comments/comments.php:198
+#: modules/comments/comments.php:201
 msgid "You do not have sufficient privileges to delete comments."
 msgstr ""
 
-#: modules/comments/comments.php:205
+#: modules/comments/comments.php:208
 msgid "All spam deleted."
 msgstr ""
 
-#: modules/comments/comments.php:213
+#: modules/comments/comments.php:216
 msgid "Comment Status"
 msgstr ""
 
-#: modules/comments/comments.php:215
+#: modules/comments/comments.php:218
 msgid "Open"
 msgstr ""
 
-#: modules/comments/comments.php:218
+#: modules/comments/comments.php:221
 msgid "Closed"
 msgstr ""
 
-#: modules/comments/comments.php:221
+#: modules/comments/comments.php:224
 msgid "Private"
 msgstr ""
 
-#: modules/comments/comments.php:224
+#: modules/comments/comments.php:227
 msgid "Registered Only"
 msgstr ""
 
-#: modules/comments/comments.php:241
+#: modules/comments/comments.php:244
 msgid "The trackback needs the address of the page that links here."
 msgstr ""
 
-#: modules/comments/comments.php:247
-#: modules/comments/comments.php:271
+#: modules/comments/comments.php:250
+#: modules/comments/comments.php:274
 msgid "A ping from that URL is already registered."
 msgstr ""
 
-#: modules/comments/comments.php:325
-#: modules/comments/comments.php:503
+#: modules/comments/comments.php:331
+#: modules/comments/comments.php:508
 msgid "Comments"
 msgstr ""
 
-#: modules/comments/comments.php:337
+#: modules/comments/comments.php:343
 #, php-format
 msgid "Comments (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:341
+#: modules/comments/comments.php:347
 #, php-format
 msgid "Spam (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:353
+#: modules/comments/comments.php:359
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:397
+#: modules/comments/comments.php:403
 msgid "You do not have sufficient privileges to moderate comments."
 msgstr ""
 
-#: modules/comments/comments.php:408
+#: modules/comments/comments.php:414
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:429
+#: modules/comments/comments.php:434
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:445
+#: modules/comments/comments.php:450
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:459
+#: modules/comments/comments.php:464
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:704
+#: modules/comments/comments.php:710
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
@@ -222,7 +222,7 @@ msgstr ""
 msgid "Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this."
 msgstr ""
 
-#: modules/comments/model.Comment.php:123
+#: modules/comments/model.Comment.php:127
 msgid "Your comment has been marked as spam. It has to be reviewed and/or approved by an admin."
 msgstr ""
 
@@ -251,7 +251,8 @@ msgid "Allow Nested Comments"
 msgstr ""
 
 #: modules/comments/pages/admin/comment_settings.twig:20
-#: modules/comments/pages/admin/comment_settings.twig:37
+#: modules/comments/pages/admin/comment_settings.twig:34
+#: modules/comments/pages/admin/comment_settings.twig:43
 msgid "enabled"
 msgstr ""
 
@@ -264,10 +265,18 @@ msgid "Default Comment Status"
 msgstr ""
 
 #: modules/comments/pages/admin/comment_settings.twig:32
+msgid "Hold trackbacks and pingbacks for approval"
+msgstr ""
+
+#: modules/comments/pages/admin/comment_settings.twig:35
+msgid "If this is off, they appear on your site straight away."
+msgstr ""
+
+#: modules/comments/pages/admin/comment_settings.twig:38
 msgid "Comments Per Page"
 msgstr ""
 
-#: modules/comments/pages/admin/comment_settings.twig:36
+#: modules/comments/pages/admin/comment_settings.twig:42
 #, php-format
 msgid "Reload Comments Every %s Seconds"
 msgstr ""
@@ -278,6 +287,18 @@ msgstr ""
 
 #: modules/comments/pages/admin/delete_comment.twig:6
 msgid "Are you sure you want to delete this comment?"
+msgstr ""
+
+#: modules/comments/pages/admin/edit_comment.twig:26
+#: modules/comments/pages/admin/manage_comments.twig:48
+#: modules/comments/pages/admin/manage_spam.twig:44
+msgid "Trackback"
+msgstr ""
+
+#: modules/comments/pages/admin/edit_comment.twig:26
+#: modules/comments/pages/admin/manage_comments.twig:48
+#: modules/comments/pages/admin/manage_spam.twig:44
+msgid "Pingback"
 msgstr ""
 
 #: modules/comments/pages/admin/edit_comment.twig:38
@@ -370,5 +391,14 @@ msgstr ""
 
 #: modules/comments/upgrades.php:66
 msgid "Converting comment IP addresses to text..."
+msgstr ""
+
+#: modules/comments/upgrades.php:73
+msgid "Adding type column to comments table..."
+msgstr ""
+
+#: modules/comments/upgrades.php:78
+#, php-format
+msgid "Setting the type of every %s..."
 msgstr ""
 
