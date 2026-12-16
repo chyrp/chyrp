@@ -93,6 +93,19 @@
     }
 
     /**
+     * Function: xml_text
+     * Returns a string as text for an XML file, which reads back exactly the same.
+     * Characters that XML doesn't allow are replaced.
+     *
+     * Parameters:
+     *     $string - The string.
+     */
+    function xml_text($string) {
+        $text = htmlspecialchars((string) $string, ENT_QUOTES | ENT_SUBSTITUTE | ENT_DISALLOWED | ENT_XML1, 'utf-8');
+        return str_replace("\r", '&#13;', $text);
+    }
+
+    /**
      * Function: sanitize_html
      * Sanitize html to disable scripts and obnoxious attributes.
      *

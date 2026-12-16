@@ -111,6 +111,154 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testExportedTextsComeBackUnchanged(): void {
+        $marker = self::marker('Chyrp round trip');
+        $token = self::token($marker);
+        $line = '&lt;i&gt; &amp;amp; & < > "quoted" \'single\' caf&eacute;&nbsp;&#33; 🎉 é ]]> '.$marker;
+        $text = "<p title=\"a &quot;b&quot;\">A&nbsp;b &lt;i&gt;code&lt;/i&gt; &amp;amp;</p>\r\n\r\n\tTwo\nthree $line";
+        $comment = "Tom &amp; Jerry &lt;i&gt; &amp;lt; caf&eacute;&nbsp;🎉\r\n$token";
+        $agent = "Agent &lt;1&gt; &nbsp; $token";
+        $xml = fn(string $string) => str_replace("\r", '&#13;', htmlspecialchars($string, ENT_XML1 | ENT_QUOTES, 'UTF-8'));
+        $head = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">
+                <title>Chyrp test export</title>
+                <generator uri="http://chyrp.net/" version="2.12">Chyrp</generator>
+                <entry xml:base="http://example.test/" chyrp:parent_id="0">
+                    <title type="html">{$xml($line)}</title>
+                    <updated>2020-01-02T10:00:00+00:00</updated>
+                    <published>2020-01-02T10:00:00+00:00</published>
+                    <author chyrp:user_id="1"><name>Someone</name><chyrp:login>chyrp-test-nobody</chyrp:login></author>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+            XML;
+        $files = [
+            'posts' => <<<XML
+                $head
+                        <content><title>{$xml($line)}</title><body>{$xml($text)}</body></content>
+                        <chyrp:feather>text</chyrp:feather>
+                        <chyrp:pinned>0</chyrp:pinned>
+                        <chyrp:status>public</chyrp:status>
+                        <chyrp:comment>
+                            <updated>2020-01-03T11:12:13+00:00</updated>
+                            <published>2020-01-03T11:12:13+00:00</published>
+                            <author chyrp:user_id="0">
+                                <name>{$xml("A & B &amp; &eacute; $token")}</name>
+                                <email>someone@example.test</email>
+                                <chyrp:login></chyrp:login>
+                                <chyrp:ip>203.0.113.1</chyrp:ip>
+                                <chyrp:agent>{$xml($agent)}</chyrp:agent>
+                            </author>
+                            <content>{$xml($comment)}</content>
+                            <chyrp:status>approved</chyrp:status>
+                        </chyrp:comment>
+                    </entry>
+                </feed>
+                XML,
+            'pages' => <<<XML
+                $head
+                        <content type="html">{$xml($text)}</content>
+                        <chyrp:public>1</chyrp:public>
+                        <chyrp:show_in_list>0</chyrp:show_in_list>
+                        <chyrp:list_order>0</chyrp:list_order>
+                    </entry>
+                </feed>
+                XML,
+        ];
+
+        foreach (['an import', 'an import of the export'] as $round) {
+            $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+                'hash' => $this->hash(), 'media_url' => '',
+                'posts_file' => new \CURLStringFile($files['posts'], 'posts.atom', 'application/atom+xml'),
+                'pages_file' => new \CURLStringFile($files['pages'], 'pages.atom', 'application/atom+xml'),
+            ]), 'Chyrp');
+
+            $ids = [];
+            foreach (['posts' => 'post', 'pages' => 'page'] as $type => $name) {
+                preg_match('~<tr id="'.$name.'_(\d+)"~', $this->page($this->admin(), "/admin/?action=manage_$type&query=$token")->body, $row);
+                $this->assertNotEmpty($row, "The $name isn't in Manage after $round.");
+                $ids[$type] = (int) $row[1];
+            }
+
+            try {
+                foreach ($ids as $type => $id)
+                    $files[$type] = $this->exported($type, $id);
+            } finally {
+                $this->deletePost($ids['posts']);
+                $this->deletePage($ids['pages']);
+            }
+
+            $post = self::entry($files['posts']);
+            $this->assertSame($line, (string) $post->content->title, "The post's title changed after $round.");
+            $this->assertSame($text, (string) $post->content->body, "The post's text changed after $round.");
+
+            $saved = $post->children('http://chyrp.net/export/1.0/')->comment;
+            $this->assertSame($comment, (string) $saved->children('http://www.w3.org/2005/Atom')->content, "The comment changed after $round.");
+            $author = $saved->children('http://www.w3.org/2005/Atom')->author;
+            $this->assertSame("A & B &amp; &eacute; $token", (string) $author->name, "The comment's author changed after $round.");
+            $this->assertSame($agent, (string) $author->children('http://chyrp.net/export/1.0/')->agent, "The comment's user agent changed after $round.");
+
+            $page = self::entry($files['pages']);
+            $this->assertSame($line, (string) $page->title, "The page's title changed after $round.");
+            $this->assertSame($text, (string) $page->content, "The page's text changed after $round.");
+        }
+    }
+
+    /** Version 2.11.2 and older encoded texts with fix(), which left entities as they were. */
+    public function testExportsFromOlderVersionsCanBeImported(): void {
+        $title = self::marker('Chyrp old export');
+        $token = self::token($title);
+        $old = fn(string $string) => htmlspecialchars($string, ENT_NOQUOTES, 'UTF-8', false);
+        $atom = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:chyrp="http://chyrp.net/export/1.0/">
+                <title>Chyrp test export</title>
+                <generator uri="https://chyrp.net/" version="2.11.2">Chyrp</generator>
+                <entry xml:base="http://example.test/">
+                    <title type="html">$title</title>
+                    <updated>2020-01-02T10:00:00+00:00</updated>
+                    <published>2020-01-02T10:00:00+00:00</published>
+                    <author chyrp:user_id="1"><name>Someone</name><chyrp:login>chyrp-test-nobody</chyrp:login></author>
+                    <content><title>$title</title><body>{$old('<p>A & B &amp; <em>"c"</em> &amp;amp;</p>')}</body></content>
+                    <chyrp:feather>text</chyrp:feather>
+                    <chyrp:clean>chyrp-test-$token</chyrp:clean>
+                    <chyrp:url>chyrp-test-$token</chyrp:url>
+                    <chyrp:pinned>0</chyrp:pinned>
+                    <chyrp:status>public</chyrp:status>
+                    <chyrp:comment>
+                        <updated>2020-01-03T11:12:13+00:00</updated>
+                        <published>2020-01-03T11:12:13+00:00</published>
+                        <author chyrp:user_id="0">
+                            <name>{$old('A & B')}</name>
+                            <email>someone@example.test</email>
+                            <chyrp:login></chyrp:login>
+                            <chyrp:ip>203.0.113.1</chyrp:ip>
+                            <chyrp:agent>Agent</chyrp:agent>
+                        </author>
+                        <content>{$old('<em>Tom</em> & Jerry &amp;amp;')}</content>
+                        <chyrp:status>approved</chyrp:status>
+                    </chyrp:comment>
+                </entry>
+            </feed>
+            XML;
+
+        $this->assertImported($this->admin()->post('/admin/?action=import_chyrp', [
+            'hash' => $this->hash(), 'media_url' => '',
+            'posts_file' => new \CURLStringFile($atom, 'posts.atom', 'application/atom+xml'),
+        ]), 'Chyrp');
+
+        $id = $this->findId('post', $title);
+        try {
+            $post = self::entry($this->exported('posts', $id));
+            $comment = $post->children('http://chyrp.net/export/1.0/')->comment->children('http://www.w3.org/2005/Atom');
+            $this->assertSame('<p>A & B & <em>"c"</em> &amp;</p>', (string) $post->content->body);
+            $this->assertSame('<em>Tom</em> & Jerry &amp;', (string) $comment->content);
+            $this->assertSame('A & B', (string) $comment->author->name);
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testChyrpImportKeepsTheEditDateOfPostsAndPages(): void {
         $title = self::marker('Chyrp edit date');
         $token = self::token($title);
@@ -393,6 +541,18 @@ final class ImportTest extends TestCase {
     /** The moment in the first entry's <updated>, whatever time zone the site writes it in. */
     private static function entryUpdated(string $atom): int|false {
         return preg_match('~<entry\b.*?<updated>([^<]+)</updated>~s', $atom, $match) ? strtotime($match[1]) : false;
+    }
+
+    /** The only entry of an exported file, which has to be valid XML. */
+    private static function entry(string $atom): \SimpleXMLElement {
+        $previous = libxml_use_internal_errors(true);
+        $feed = simplexml_load_string($atom);
+        $errors = array_map(fn($error) => trim($error->message), libxml_get_errors());
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        self::assertSame([], $errors, "The export isn't valid XML.");
+        self::assertCount(1, $feed->entry);
+        return $feed->entry[0];
     }
 
     private function exported(string $type, int $id): string {

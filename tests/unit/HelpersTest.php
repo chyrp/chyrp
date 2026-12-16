@@ -25,7 +25,7 @@ final class HelpersTest extends UnitTestCase {
         'send_pingbacks', 'session', 'set_locale', 'set_timezone', 'show_403', 'show_404', 'strftime_format',
         'time_in_timezone', 'timer_start', 'timer_stop', 'timezones', 'trackback_respond', 'trackback_send',
         'truncate', 'unfix', 'unique_filename', 'unused_url', 'upload', 'upload_from_url', 'uploaded', 'url',
-        'url_is_under', 'valid_key', 'web_address', 'when', 'xml2arr',
+        'url_is_under', 'valid_key', 'web_address', 'when', 'xml2arr', 'xml_text',
     ];
 
     private const SCHEMA = [

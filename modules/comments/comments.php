@@ -604,12 +604,12 @@
                 $author = $comment->author->children('http://chyrp.net/export/1.0/');
                 $user_id = $sql->select('users', 'id', array('login' => $author->login), 'id DESC')->fetchColumn();
 
-                Comment::add(unfix($comment->content),
-                             unfix($comment->author->name),
-                             unfix($comment->author->uri),
-                             unfix($comment->author->email),
+                Comment::add((string) $comment->content,
+                             (string) $comment->author->name,
+                             (string) $comment->author->uri,
+                             (string) $comment->author->email,
                              $author->ip,
-                             unfix($author->agent),
+                             (string) $author->agent,
                              $chyrp->status,
                              $post->id,
                              ($user_id ? $user_id : 0),
@@ -834,16 +834,16 @@
                 $atom.= '            <updated>'.when("c", $updated).'</updated>'."\r";
                 $atom.= '            <published>'.when("c", $comment->created_at).'</published>'."\r";
                 $atom.= '            <author chyrp:user_id="'.$comment->user_id.'">'."\r";
-                $atom.= "                <name>".fix($comment->author)."</name>\r";
+                $atom.= '                <name>'.xml_text($comment->author)."</name>\r";
                 if (!empty($comment->author_url))
-                $atom.= "                <uri>".fix($comment->author_url)."</uri>\r";
-                $atom.= "                <email>".fix($comment->author_email)."</email>\r";
-                $atom.= "                <chyrp:login>".fix(@$comment->user->login)."</chyrp:login>\r";
-                $atom.= '                <chyrp:ip>'.fix($comment->author_ip)."</chyrp:ip>\r";
-                $atom.= "                <chyrp:agent>".fix($comment->author_agent)."</chyrp:agent>\r";
+                $atom.= '                <uri>'.xml_text($comment->author_url)."</uri>\r";
+                $atom.= '                <email>'.xml_text($comment->author_email)."</email>\r";
+                $atom.= '                <chyrp:login>'.xml_text(@$comment->user->login)."</chyrp:login>\r";
+                $atom.= '                <chyrp:ip>'.xml_text($comment->author_ip)."</chyrp:ip>\r";
+                $atom.= '                <chyrp:agent>'.xml_text($comment->author_agent)."</chyrp:agent>\r";
                 $atom.= "            </author>\r";
-                $atom.= "            <content>".fix($comment->body)."</content>\r";
-                $atom.= "                <chyrp:status>".fix($comment->status)."</chyrp:status>\r";
+                $atom.= '            <content>'.xml_text($comment->body)."</content>\r";
+                $atom.= '                <chyrp:status>'.xml_text($comment->status)."</chyrp:status>\r";
                 $atom.= "        </chyrp:comment>\r";
             }
 
