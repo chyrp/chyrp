@@ -208,7 +208,7 @@
             fallback($updated_at, oneof(@$_POST['updated_at'], $created_at));
             fallback($trackbacks, oneof(@$_POST['trackbacks'], ""));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
+            $options = self::named_options($options);
 
             $url = self::check_url(isset($url) ? $url : $clean);
 
@@ -260,6 +260,34 @@
         }
 
         /**
+         * Function: named_options
+         * Returns the options that can be saved as attributes of a post, without those that have the name of a
+         * column or one that can't be the name of an element in an export.
+         *
+         * Parameters:
+         *     $options - An array of options, as name => value.
+         */
+        private static function named_options($options) {
+            if (!is_array($options))
+                return array();
+
+            $options = array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks'))));
+
+            return array_filter($options, array(self::class, 'is_attribute_name'), ARRAY_FILTER_USE_KEY);
+        }
+
+        /**
+         * Function: is_attribute_name
+         * Can this be the name of an attribute? It has to be one for an element in an export too.
+         *
+         * Parameters:
+         *     $name - The name to check.
+         */
+        static function is_attribute_name($name) {
+            return (bool) preg_match('/^[a-z_][a-z0-9_.-]*$/iD', (string) $name);
+        }
+
+        /**
          * Function: update
          * Updates a post with the given attributes.
          *
@@ -307,7 +335,7 @@
                                       $this->updated_at :
                                       oneof($updated_at, @$_POST['updated_at'], datetime())));
             fallback($options,    oneof(@$_POST['option'], array()));
-            $options = is_array($options) ? array_diff_key($options, array_flip(array_merge(self::$columns, array('pending_trackbacks')))) : array();
+            $options = self::named_options($options);
 
             if ((string) $url !== (string) $this->url) { # If they edited the slug, the clean URL should change too.
                 $clean = $url;

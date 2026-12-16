@@ -1045,7 +1045,7 @@
                     $posts_atom.= '        <content>'."\r";
 
                     foreach ($post->attributes as $key => $val)
-                        if ($key != 'pending_trackbacks')
+                        if ($key != 'pending_trackbacks' and Post::is_attribute_name($key))
                             $posts_atom.= '            <'.$key.'>'.xml_text($val).'</'.$key.'>'."\r";
 
                     $posts_atom.= '        </content>'."\r";

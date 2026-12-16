@@ -204,6 +204,34 @@ final class ImportTest extends TestCase {
         }
     }
 
+    public function testOptionsWithNamesForNoElementAreNotSaved(): void {
+        $title = self::marker('Option names');
+        $bad = ['x><chyrp:marker>1</chyrp:marker><x', 'two words', '1st', 'a/b', "line\nbreak", ''];
+        $fields = ['option[chyrp_test_good-name.2]' => 'kept'];
+        foreach ($bad as $name)
+            if ($name !== '')
+                $fields["option[$name]"] = 'marker value';
+
+        $id = $this->createPost($title, 'A post with odd options.', 'draft', $fields);
+        try {
+            foreach (['added', 'edited'] as $round) {
+                $export = $this->exported('posts', $id);
+                $entry = self::entry($export);
+                $this->assertSame('kept', (string) $entry->content->{'chyrp_test_good-name.2'}, "The good option of the $round post.");
+                $this->assertStringNotContainsString('marker value', $export, "The other options of the $round post.");
+                $this->assertCount(0, $entry->xpath('.//*[local-name()="marker"]'));
+                $this->assertSame('draft', (string) $entry->children('http://chyrp.net/export/1.0/')->status);
+
+                if ($round === 'added')
+                    $this->assertSame(302, $this->admin()->post('/admin/?action=update_post', $fields + [
+                        'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'body' => 'Edited.', 'status' => 'draft', 'slug' => '',
+                    ])->status);
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     /** Version 2.11.2 and older encoded texts with fix(), which left entities as they were. */
     public function testExportsFromOlderVersionsCanBeImported(): void {
         $title = self::marker('Chyrp old export');
