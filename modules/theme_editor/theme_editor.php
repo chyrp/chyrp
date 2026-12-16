@@ -1,6 +1,4 @@
 <?php
-    require_once("lib/file_tree.php");
-
     class ThemeEditor extends Modules {
         # Array: $extensions
         # The types of files that can be edited.
@@ -19,7 +17,6 @@
                 return;
 ?>
         <link rel="stylesheet" href="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/style.css'); ?>" type="text/css" media="screen" />
-        <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/file_tree.js'); ?>" type="text/javascript" charset="utf-8"></script>
         <script src="<?php echo asset_url($config->chyrp_url.'/modules/theme_editor/lib/codemirror/editor.min.js'); ?>" type="text/javascript" charset="utf-8"></script>
 <?php
         }
@@ -64,12 +61,54 @@
                 return false;
 
             $theme = realpath(THEME_DIR);
-            $path = realpath(THEME_DIR.'/'.$file);
+            $path = @realpath(THEME_DIR.'/'.$file);
 
             if (!$theme or !$path or strpos($path, $theme.DIRECTORY_SEPARATOR) !== 0 or !is_file($path))
                 return false;
 
             return in_array(pathinfo($path, PATHINFO_EXTENSION), self::$extensions) ? $path : false ;
+        }
+
+        /**
+         * Function: files
+         * Returns an HTML list of the files in one of the theme's folders that can be edited. Its folders come first.
+         *
+         * Parameters:
+         *     $current - The path of the file that's being edited, from the theme's folder, with a slash before it.
+         *     $folder - The path of the folder to list, in the same form. Empty for the theme's folder itself.
+         *     $parents - The full paths of the folders around it.
+         */
+        private static function files($current, $folder = '', $parents = array()) {
+            $theme = realpath(THEME_DIR);
+            $real = @realpath(THEME_DIR.$folder);
+
+            if (!$theme or !$real or in_array($real, $parents, true) or
+                strpos($real.DIRECTORY_SEPARATOR, $theme.DIRECTORY_SEPARATOR) !== 0)
+                return '';
+
+            $names = @scandir($real) ?: array();
+            natcasesort($names);
+            $parents[] = $real;
+            $folders = $files = '';
+
+            foreach (array_diff($names, array('.', '..')) as $name) {
+                $path = $folder.'/'.$name;
+                $text = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'utf-8');
+
+                if (@is_dir(THEME_DIR.$path)) {
+                    $list = self::files($current, $path, $parents);
+                    $open = (strpos($current, $path.'/') === 0) ? ' open' : '' ;
+
+                    if ($list !== '')
+                        $folders.= '<li><details'.$open.'><summary>'.$text.'</summary>'.$list.'</details></li>';
+                } elseif (self::path($path)) {
+                    $link = '?action=theme_editor&amp;file='.str_replace('%2F', '/', rawurlencode($path));
+                    $active = ($path === $current) ? ' class="active" aria-current="page"' : '' ;
+                    $files.= '<li><a href="'.$link.'"'.$active.'>'.$text.'</a></li>';
+                }
+            }
+
+            return ($folders.$files !== '') ? '<ul>'.$folders.$files.'</ul>' : '' ;
         }
 
         private static function is_utf8($text) {
@@ -81,7 +120,7 @@
             $path = self::path($file);
 
             $context['editor']['folder'] = basename(THEME_DIR);
-            $context['editor']['list_all'] = php_file_tree(THEME_DIR.'/', '?action=theme_editor&file=[link]', self::$extensions);
+            $context['editor']['list_all'] = self::files($path ? '/'.ltrim($file, '/') : '');
 
             if ($path) {
                 $context['editor']['file_name'] = ltrim($file, '/');

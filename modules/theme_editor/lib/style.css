@@ -5,9 +5,9 @@
 /* @group Files */
 #theme_files ul { margin: 0; padding: 0; }
 #theme_files li { margin: 0; padding: 0; list-style: none; }
-#theme_files li > ul { margin: .1rem 0 .4rem 1.05rem; padding-left: .6rem; border-left: 1px solid var(--pico-muted-border-color, #ddd); }
-#theme_files em { font-style: normal; }
-#theme_files li a {
+#theme_files details > ul { margin: .1rem 0 .4rem 1.05rem; padding-left: .6rem; border-left: 1px solid var(--pico-muted-border-color, #ddd); }
+#theme_files details { margin: 0; }
+#theme_files :is(a, summary) {
     display: flex;
     align-items: baseline;
     gap: .6rem;
@@ -23,10 +23,13 @@
     text-decoration: none;
     overflow-wrap: anywhere;
 }
-#theme_files li a:hover { background: var(--chyrp-table-hover, #f0f1f4); }
-#theme_files li a.active { background: var(--chyrp-tab, #dcdfe4); font-weight: 600; }
-#theme_files li a.active::before { color: inherit; }
-#theme_files li a::before {
+#theme_files summary { margin: 0; outline: 0; font-weight: 500; transition: background-color var(--pico-transition), box-shadow var(--pico-transition); }
+#theme_files summary::after { content: none; }
+#theme_files summary:focus-visible { box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+#theme_files :is(a, summary):hover { background: var(--chyrp-table-hover, #f0f1f4); }
+#theme_files a.active { background: var(--chyrp-tab, #dcdfe4); font-weight: 600; }
+#theme_files a.active::before { color: inherit; }
+#theme_files :is(a, summary)::before {
     content: "";
     flex: none;
     width: 1em;
@@ -38,10 +41,9 @@
     transform: translateY(.125em);
     forced-color-adjust: none;
 }
-#theme_files .pft-dir > a { font-weight: 500; }
-#theme_files .pft-dir > a { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V6a1 1 0 0 1 1-1h5l2.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
-#theme_files .pft-dir.open > a { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V6a1 1 0 0 1 1-1h5l2.5 3H19v3'/%3E%3Cpath d='M3 18l2.6-7H22l-2.5 7.3a1 1 0 0 1-1 .7H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
-#theme_files .pft-file a { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3Cpath d='M14 3v4h4'/%3E%3C/svg%3E"); }
+#theme_files summary { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V6a1 1 0 0 1 1-1h5l2.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+#theme_files details[open] > summary { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V6a1 1 0 0 1 1-1h5l2.5 3H19v3'/%3E%3Cpath d='M3 18l2.6-7H22l-2.5 7.3a1 1 0 0 1-1 .7H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+#theme_files a { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3Cpath d='M14 3v4h4'/%3E%3C/svg%3E"); }
 /* @end */
 
 /* @group Editor */
