@@ -32,6 +32,9 @@
     # 2. Feather-provided pages.
     # 3. Theme-provided pages.
     if (!$route->success and !$main->displayed) {
+        if (!preg_match('/^[^\/\\\\\0]+$/', $route->action))
+            show_404();
+
         $displayed = false;
 
         foreach ($config->enabled_modules as $module)
