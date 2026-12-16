@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.15.0 — 2026-12-16
 
 ### Fixes
 
@@ -36,6 +36,10 @@
 - In the admin, link to a post with `$post.admin_url` instead of `$post.url`. It's
   the same address, except for posts that the visitor can only open in the admin:
   it leads to the page for editing or deleting those.
+- If none of core's pages in a tab of the admin is open to the visitor, the tab
+  opens the first page that a module adds with `manage_nav`, `write_nav`,
+  `settings_nav` or `extend_nav`. A module can choose another page with the
+  `admin_determine_action` filter, which gets the tab's name.
 
 ## 2.14.0 — 2026-12-16
 
