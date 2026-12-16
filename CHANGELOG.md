@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Features
+
+- Stylesheets and scripts get a new address when their file changes, so visitors
+  don't see an updated site with the old styles. Modules and themes that print
+  their own tags can use `asset_url()`, also as a filter in templates (#602).
+
 ### Fixes
 
 - XML-RPC only lists methods that Chyrp has (#595).

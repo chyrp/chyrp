@@ -6,11 +6,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${ "Chyrp!" | translate }</title>
 {% include "partials/color_scheme.twig" %}
-        <link rel="stylesheet" href="$site.chyrp_url/includes/lib/pico.css" type="text/css" media="screen" charset="utf-8" />
-        <link rel="stylesheet" href="$theme_url/style.css" type="text/css" media="screen" charset="utf-8" />
+        <link rel="stylesheet" href="${ (site.chyrp_url ~ '/includes/lib/pico.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
+        <link rel="stylesheet" href="${ (theme_url ~ '/style.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
 {% if not done %}
-        <script src="$site.chyrp_url/includes/lib/gz.php?file=jquery.js" type="text/javascript" charset="utf-8"></script>
-        <script src="$site.chyrp_url/includes/lib/gz.php?file=plugins.js" type="text/javascript" charset="utf-8"></script>
+        <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=jquery.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
+        <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=plugins.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
         <script>
             function activate_nav_tab(id) {
                 $$(".navigation li").removeClass("selected")
