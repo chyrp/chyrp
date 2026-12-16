@@ -364,6 +364,23 @@ form.split small code { padding: 0; background: none; font-size: 1em; }
 form.split .check { display: flex; align-items: flex-start; gap: .25rem; }
 form.split .check input { flex-shrink: 0; margin-top: .125rem; }
 form.split .check label { margin: 0; }
+form.split fieldset > .field:has(> .permissions) { max-width: none; margin-bottom: 1.5rem; }
+form.split .permissions { display: grid; gap: .5rem 1rem; }
+@media (max-width: 768px) {
+    form.split fieldset > .field:has(> .permissions) { display: block; }
+    form.split fieldset > .field > .label { display: block; margin-bottom: .5rem; font-weight: 600; }
+}
+form.split .permissions + .permissions { margin-top: .5rem; }
+form.split .permissions > div { display: grid; gap: .5rem; align-content: start; }
+@media (max-width: 1100px) {
+    form.split .permissions > div:not(:has(.check)) { display: none; }
+}
+@media (min-width: 480px) {
+    form.split .permissions { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1101px) {
+    form.split .permissions { grid-template-columns: repeat(4, 1fr); }
+}
 form .buttons { margin-top: 1.5rem; }
 :is(#write_form, #edit_form) p { margin-bottom: 1rem; }
 :is(#write_form, #edit_form) p > label { margin-bottom: .2rem; }

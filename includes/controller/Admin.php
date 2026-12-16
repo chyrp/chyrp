@@ -828,7 +828,8 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create groups."));
 
             $this->display("new_group",
-                           array("permissions" => SQL::current()->select("permissions", "*", array("group_id" => 0))->fetchAll()));
+                           array('permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
+                                 'permission_sections' => Group::permission_sections()));
         }
 
         /**
@@ -860,7 +861,8 @@
 
             $this->display("edit_group",
                            array("group" => new Group($_GET['id']),
-                                 "permissions" => SQL::current()->select("permissions", "*", array("group_id" => 0))->fetchAll()));
+                                 'permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
+                                 'permission_sections' => Group::permission_sections()));
         }
 
         /**

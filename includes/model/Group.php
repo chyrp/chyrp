@@ -214,6 +214,58 @@
         }
 
         /**
+         * Function: permission_sections
+         * Returns all permissions, sorted by what they are about and what they allow.
+         *
+         * Returns:
+         *     An array of sections, each with an "id", a "name", its "actions" (the permissions to view, add, edit
+         *     and delete, in this order) and "others" (the rest of its permissions).
+         */
+        static function permission_sections() {
+            $sections = array('site' => array(__('Site'), '/^(view_site|change_settings|toggle_extensions)$/'),
+                              'posts' => array(__('Posts'), '/(_post|^view_private|^view_scheduled)$/'),
+                              'drafts' => array(__('Drafts'), '/_draft$/'),
+                              'pages' => array(__('Pages'), '/_page$/'),
+                              'comments' => array(__('Comments'), '/_comments?(_|$)/'),
+                              'users' => array(__('Users'), '/_user$/'),
+                              'groups' => array(__('Groups'), '/_group$/'),
+                              'other' => array(__('Other'), '//'));
+
+            $return = array();
+            foreach ($sections as $id => $section)
+                $return[$id] = array('id' => $id,
+                                     'name' => $section[0],
+                                     'actions' => array('view' => array(), 'add' => array(), 'edit' => array(), 'delete' => array()),
+                                     'others' => array());
+
+            $permissions = SQL::current()->select('permissions', '*', array('group_id' => 0), 'id ASC')->fetchAll();
+            usort($permissions, function ($a, $b) {
+                return array(strpos($a['id'], '_own_'), $a['id'] != 'view_site') <=> array(strpos($b['id'], '_own_'), $b['id'] != 'view_site');
+            });
+
+            foreach ($permissions as $permission)
+                foreach ($sections as $id => $section)
+                    if (preg_match($section[1], $permission['id'])) {
+                        $action = strtok($permission['id'], '_');
+                        if ($id != 'site' and isset($return[$id]['actions'][$action]))
+                            $return[$id]['actions'][$action][] = $permission;
+                        else
+                            $return[$id]['others'][] = $permission;
+
+                        break;
+                    }
+
+            foreach ($return as $id => $section)
+                if (!array_filter($section['actions'])) {
+                    $return[$id]['actions'] = array();
+                    if (empty($section['others']))
+                        unset($return[$id]);
+                }
+
+            return array_values($return);
+        }
+
+        /**
          * Function: add_permission
          * Registers a permission and, if it's new, gives it to every group that can both enable extensions and edit groups.
          *
