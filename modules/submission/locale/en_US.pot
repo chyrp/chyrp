@@ -59,7 +59,7 @@ msgid "Submit"
 msgstr ""
 
 #: modules/submission/submission.php:5
-msgid "Submit Aritcles"
+msgid "Submit Articles"
 msgstr ""
 
 #: modules/submission/submission.php:28

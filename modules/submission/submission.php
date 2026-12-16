@@ -2,7 +2,7 @@
     class Submission extends Modules {
 
         static function __install() {
-            Group::add_permission("submit_article", "Submit Aritcles");
+            Group::add_permission('submit_article', 'Submit Articles');
             Route::current()->add("submit/", "submit");
         }
     
