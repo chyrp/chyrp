@@ -2,14 +2,21 @@
 
 ## Unreleased
 
+**After updating, run `upgrade.php`, then delete `install.php`.** Updating puts
+`install.php` back on your server. Before this version, that could let a
+stranger take over your site, see below. If you use the Cacher module, clear its
+cache too.
+
 ### Security
 
-- `install.php` doesn't run on a site that's already installed, on every web
-  server. Delete the file after installing or updating all the same.
+- `install.php` doesn't run on a site that's already installed. Before, if the
+  file was still on the server, anyone could install Chyrp again over a site
+  without an `.htaccess` file, as is normal with nginx and Caddy, and choose a
+  new administrator's password. If you can't update yet, delete `install.php`.
 - `includes/lib/gz.php` only serves Chyrp's own scripts and the `.js` files of
-  this site's themes. Before, anyone who knew the full path could read other
-  files in a folder named `themes` on the same server, such as the source of
-  another site's theme.
+  this site's themes. Before, anyone could use it to make the server fetch files
+  from FTP addresses, also inside its own network, and to read files in other
+  folders named `themes` on the same server if they knew the full path.
 - A page's slug can't choose a template outside the theme's `pages` folder.
   This only concerned themes without a `pages/page.twig`.
 - Changing a post's category over XML-RPC needs the permission to edit that
@@ -75,6 +82,16 @@
   page's title as they are.
 - The permission "Submit Articles" (Submission) is spelled correctly. `upgrade.php`
   corrects it on existing sites.
+
+### For authors of themes and modules
+
+- Themes that print their own `<link>` and `<script>` tags can pass the address
+  through `asset_url`, so visitors get changed files straight away. Tags printed
+  by `$theme.stylesheets` and `$theme.javascripts` already have it.
+- The admin's icons are now elements such as `<span class="icon icon-edit">`
+  instead of images. Admin themes from elsewhere keep working, but show only the
+  text on the modules' pages until they have styles for `.icon`. You can copy
+  them from `admin/themes/default/style.css`. The old images are still there.
 
 ## 2.12.1 — 2026-12-16
 
