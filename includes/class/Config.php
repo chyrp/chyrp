@@ -24,7 +24,7 @@
                 return;
 
             $yaml = self::parse(file_get_contents(INCLUDES_DIR.'/config.yaml.php'));
-            if (!$yaml)
+            if (!$yaml or !self::complete($yaml) and !(defined('INSTALLING') and INSTALLING))
                 unreadable_config();
 
             $this->yaml = $yaml;
@@ -36,7 +36,8 @@
                 elseif (!is_int($setting))
                     $this->$setting = $value;
 
-            fallback($this->url, $this->chyrp_url);
+            if (isset($this->chyrp_url))
+                fallback($this->url, $this->chyrp_url);
         }
 
         /**
@@ -91,7 +92,7 @@
                 return false;
             }
 
-            if (!is_array($yaml) or (empty($yaml['url']) and empty($yaml['chyrp_url'])))
+            if (!is_array($yaml) or !$yaml)
                 return false;
 
             # Backwards-compatibility:
@@ -103,6 +104,17 @@
 
             $yaml['exact_settings'] = true;
             return $yaml;
+        }
+
+        /**
+         * Function: complete
+         * Are these the settings of an installed site? The installer saves the address after other settings.
+         *
+         * Parameters:
+         *     $yaml - The settings.
+         */
+        private static function complete($yaml) {
+            return !empty($yaml['url']) or !empty($yaml['chyrp_url']);
         }
 
         /**
@@ -120,7 +132,9 @@
             $path = INCLUDES_DIR.'/config.yaml.php';
             $file = self::lock($path);
 
-            if ($file and $yaml = self::parse(stream_get_contents($file)))
+            $old = $file ? (string) stream_get_contents($file) : '';
+            $yaml = self::parse($old);
+            if ($yaml and self::complete($yaml))
                 $this->yaml = $yaml;
 
             if (func_num_args() > 1)
@@ -135,13 +149,28 @@
             if (!$file)
                 return (bool) @file_put_contents($path, $contents);
 
-            if (!$saved = self::replace($path, $contents)) {
-                rewind($file);
-                $saved = (fwrite($file, $contents) === strlen($contents) and ftruncate($file, strlen($contents)) and fflush($file));
-            }
+            $saved = self::replace($path, $contents);
+            if ($saved === null and !$saved = self::write($file, $contents))
+                self::write($file, $old);
 
             fclose($file);
             return $saved;
+        }
+
+        /**
+         * Function: write
+         * Writes an open file from its beginning.
+         *
+         * Parameters:
+         *     $file - The open file.
+         *     $contents - The new contents.
+         *
+         * Returns:
+         *     @true@ or @false@
+         */
+        private static function write($file, $contents) {
+            rewind($file);
+            return (@fwrite($file, $contents) === strlen($contents) and fflush($file) and ftruncate($file, strlen($contents)));
         }
 
         /**
@@ -184,23 +213,27 @@
          *     $contents - The new contents.
          *
          * Returns:
-         *     @false@ if that isn't possible here. The file is unchanged then.
+         *     @true@, @false@ if there was no room for the new file, or @null@ if files can't be replaced here.
+         *     The old file is unchanged unless it's @true@.
          */
         private static function replace($path, $contents) {
             $path = realpath($path);
             $old = $path ? stat($path) : false;
             if (!$old or $old['nlink'] > 1 or DIRECTORY_SEPARATOR != '/' or !is_writable(dirname($path)))
-                return false;
+                return null;
 
             $temporary = dirname($path).'/config.'.bin2hex(random_bytes(8)).'.yaml.php';
             $umask = umask(0077);
             $file = @fopen($temporary, 'xb');
             umask($umask);
             if (!$file)
-                return false;
+                return null;
 
-            $written = (fwrite($file, $contents) === strlen($contents) and fflush($file));
-            fclose($file);
+            $written = self::write($file, $contents);
+            if (!fclose($file) or !$written) {
+                @unlink($temporary);
+                return false;
+            }
 
             clearstatcache();
             $new = stat($temporary);
@@ -212,12 +245,12 @@
 
             clearstatcache();
             $new = stat($temporary);
-            if ($written and $new['uid'] === $old['uid'] and $new['gid'] === $old['gid'] and
+            if ($new['uid'] === $old['uid'] and $new['gid'] === $old['gid'] and
                 $new['mode'] === $old['mode'] and @rename($temporary, $path))
                 return true;
 
             @unlink($temporary);
-            return false;
+            return null;
         }
 
         /**

@@ -156,6 +156,19 @@ final class ConfigFileTest extends UnitTestCase {
         }
     }
 
+    public function testAnInterruptedInstallationCanBeRepeated(): void {
+        define('INSTALLING', true);
+        foreach (['sql: ~', "sql:\n  host: a\nname: Half"] as $contents) {
+            file_put_contents($this->path(), self::PROTECTION."---\n$contents\n");
+            $config = self::read();
+            foreach (['sql' => [], 'name' => 'Site', 'url' => 'https://example.test', 'chyrp_url' => 'https://example.test', 'sql ' => 'x'] as $name => $value)
+                $this->assertTrue($config->set($name, $value));
+
+            $config = self::read();
+            $this->assertSame(['Site', 'https://example.test'], [$config->name, $config->url]);
+        }
+    }
+
     public function testDamagedFilesGiveAMessage(): void {
         $code = 'define("INCLUDES_DIR", $argv[1]); require $argv[2]."/helpers.php"; require $argv[2]."/lib/YAML.php"; require $argv[2]."/class/Config.php"; Config::current(); echo "read";';
         $run = fn() => shell_exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, '-d', 'error_reporting=0', '-r', $code, $this->folder, realpath(self::ROOT.'/includes')])));

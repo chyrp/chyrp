@@ -218,7 +218,7 @@
 
     if (using_yaml()) {
         try {
-            Config::$yaml['config'] = YAML::loadString(preg_replace('/^<\?php.+?\?>\n?/s', '', file_get_contents(config_file())));
+            Config::$yaml['config'] = YAML::loadString(preg_replace('/<\?php.+?\?>\n?/s', '', file_get_contents(config_file()), 1));
         } catch (Throwable $e) {
             unreadable_config();
         }
@@ -227,7 +227,7 @@
             unreadable_config();
 
         if (database_file())
-            Config::$yaml['database'] = YAML::loadString(preg_replace('/^<\?php.+?\?>\n?/s', '', file_get_contents(database_file())));
+            Config::$yaml['database'] = YAML::loadString(preg_replace('/<\?php.+?\?>\n?/s', '', file_get_contents(database_file()), 1));
         else
             Config::$yaml["database"] = oneof(@Config::$yaml["config"]["sql"], array());
     } else {
