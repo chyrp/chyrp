@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Other changes
+
+- The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
+  with its plugins and the Akismet client. Before, their files only named the
+  licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+
 ## 2.15.0 — 2026-12-16
 
 ### Fixes
