@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Shortened titles and texts are never cut inside a character, and their length
+  counts characters. Before, a long title in Chinese or Japanese, for example,
+  could be empty in the admin
+  ([#626](https://github.com/chyrp/chyrp/issues/626)).
+
 ## 2.14.0 — 2026-12-16
 
 ### Features
