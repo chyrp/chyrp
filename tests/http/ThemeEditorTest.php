@@ -67,6 +67,19 @@ final class ThemeEditorTest extends TestCase {
         $this->assertSame(self::TEXT, file_get_contents($path));
     }
 
+    public function testAFileKeepsItsLineEndings(): void {
+        $path = $this->themeDir().'/'.$this->name;
+
+        foreach (["a {\n}\n", "a {\r\n}\r\n"] as $text) {
+            file_put_contents($path, $text);
+            $response = $this->admin()->post('/admin/?action=theme_editor', [
+                'hash' => $this->hash(), 'cur_file' => $this->name, 'newcontent' => "a {\r\n}\r\n",
+            ]);
+            $this->assertSame(302, $response->status);
+            $this->assertSame($text, file_get_contents($path));
+        }
+    }
+
     public function testAFileThatIsNotUtf8CannotBeEmptied(): void {
         $path = $this->themeDir().'/'.$this->name;
         file_put_contents($path, "/* caf\xE9 */");

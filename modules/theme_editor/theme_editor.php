@@ -33,10 +33,15 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $path = self::path($_POST['cur_file'] ?? null);
-            if (!$path or !self::is_utf8(file_get_contents($path)) or !is_string($_POST['newcontent'] ?? null))
+            $current = $path ? file_get_contents($path) : '' ;
+            if (!$path or !self::is_utf8($current) or !is_string($_POST['newcontent'] ?? null))
                 error(__('Error'), __("This file can't be edited here.", 'theme_editor'));
 
-            if (file_put_contents($path, $_POST['newcontent']) === false)
+            $content = str_replace("\r\n", "\n", $_POST['newcontent']);
+            if (strpos($current, "\r\n") !== false)
+                $content = str_replace("\n", "\r\n", $content);
+
+            if (file_put_contents($path, $content) === false)
                 error(__('Error'), __("The file couldn't be saved.", 'theme_editor'));
 
             Flash::notice(__('File Updated'), '/admin/?action=theme_editor&file='.urlencode($_POST['cur_file']));
