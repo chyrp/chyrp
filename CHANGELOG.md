@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-### Fixed
+### Security
+
+- Requests for some addresses made Chyrp use all the memory PHP allows. They now
+  show the "not found" page.
+- Error pages in the admin no longer use the public theme's pages.
+
+### Fixes
 
 - The admin on phones: the menu shows which page you're on and its arrow turns
   when it's open. The bookmarklet no longer covers the menu; it's left out on
