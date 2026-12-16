@@ -21,6 +21,7 @@
 ### Fixes
 
 - XML-RPC only lists methods that Chyrp has (#595).
+- Stardust: the heart below a photo post doesn't get the photo's black frame.
 - The Theme Editor saves files exactly as they are. Before, saving removed
   backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
   stylesheet, and changed all line endings to the Windows kind.
