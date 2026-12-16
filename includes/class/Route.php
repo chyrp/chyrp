@@ -25,6 +25,10 @@
         # The Route's Controller.
         public $controller;
 
+        # Variable: $instance
+        # The current Route, available as soon as it starts parsing the URL.
+        private static $instance = null;
+
         /**
          * Function: __construct
          * Parse the URL and to determine what to do.
@@ -33,13 +37,14 @@
          *     $controller - The controller to use.
          */
         private function __construct($controller) {
+            self::$instance = $this;
             $this->controller = $controller;
 
             $config = Config::current();
 
             if (substr_count($_SERVER['REQUEST_URI'], "..") > 0 )
                 exit("GTFO.");
-            elseif (isset($_GET['action']) and preg_match("/[^(\w+)]/", $_GET['action']))
+            elseif (isset($_GET['action']) and preg_match('/[^(\w+)]/', $_GET['action']))
                 exit("Nope!");
 
             $this->action =& $_GET['action'];
@@ -231,12 +236,12 @@
          *     $controller - The controller to use. Required for the first call, not used after it.
          */
         public static function & current($controller = null) {
-            static $instance = null;
-
-            if (!isset($controller) and empty($instance))
+            if (!isset($controller) and empty(self::$instance))
                 error(__("Error"), __("Route was initiated without a Controller."), debug_backtrace());
 
-            $instance = (empty($instance)) ? new self($controller) : $instance ;
-            return $instance;
+            if (empty(self::$instance))
+                new self($controller);
+
+            return self::$instance;
         }
     }
