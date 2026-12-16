@@ -110,6 +110,12 @@ class Horde_Yaml_Loader
     protected $_depth = 0;
 
     /**
+     * Was the line's value an exact text, as the dumper writes them?
+     * @var boolean
+     */
+    protected $_exact = false;
+
+    /**
      * Create a new YAML parser.
      */
     public function __construct()
@@ -294,6 +300,7 @@ class Horde_Yaml_Loader
             $this->_lastNode = $node->id;
 
             // Parse the YAML line and return its data
+            $this->_exact = false;
             $node->data = $this->_parseLine($line);
 
             // Add the node to the master list
@@ -310,7 +317,7 @@ class Horde_Yaml_Loader
             $is_array = is_array($node->data);
             $key = key($node->data);
             $isset = ($key !== null and isset($node->data[$key]));
-            if ($isset) {
+            if ($isset && !$this->_exact) {
                 $nodeval = $node->data[$key];
                 if ($is_array) {
                     if (is_string($nodeval) && strlen($nodeval) &&
@@ -433,6 +440,13 @@ class Horde_Yaml_Loader
             throw new Horde_Yaml_Exception("Line {$this->_lineNumber} is nested too deeply.");
         }
 
+        if (strncmp($value, '!!str "', 7) === 0 &&
+            is_string($text = json_decode(substr($value, 6)))) {
+            --$this->_depth;
+            $this->_exact = true;
+            return $text;
+        }
+
         // Used in a lot of cases.
         $lower_value = strtolower($value);
 
@@ -472,7 +486,13 @@ class Horde_Yaml_Loader
             // Propogate value array
             $array = array();
             foreach ($explode as $v) {
-                $array = $array + $this->_toType($v);
+                $item = $this->_toType($v);
+                if (!is_array($item)) {
+                    // Not a mapping, but a text that ends in a brace
+                    $array = trim($value);
+                    break;
+                }
+                $array = $array + $item;
             }
             $value = $array;
         } elseif ($lower_value == 'null' || $value == '' || $value == '~') {

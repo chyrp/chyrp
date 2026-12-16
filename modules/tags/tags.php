@@ -248,7 +248,7 @@
             foreach($sql->select("post_attributes",
                                  "*",
                                  array("name" => "tags",
-                                       "value like" => self::yaml_match($_GET['name'])))->fetchAll() as $tag) {
+                                       'value like' => self::yaml_matches($_GET['name'])))->fetchAll() as $tag) {
                 $post_tags = self::load_tags($tag['value']);
 
                 $tags = array_merge($tags, $post_tags);
@@ -343,7 +343,7 @@
             foreach($sql->select("post_attributes",
                                  "*",
                                  array("name" => "tags",
-                                       "value like" => self::yaml_match($_GET['clean'])))->fetchAll() as $tag)  {
+                                       'value like' => self::yaml_matches($_GET['clean'])))->fetchAll() as $tag)  {
                 $tags = self::load_tags($tag['value']);
                 unset($tags[$_GET['name']]);
 
@@ -410,17 +410,20 @@
 
             $tags = explode(" ", $_GET['name']);
 
-            $likes = array();
-            foreach ($tags as $name)
-                $likes[] = self::yaml_match($name);
+            $attributes = null;
+            foreach ($tags as $name) {
+                $rows = array();
+                foreach ($sql->select('post_attributes',
+                                      array('value', 'post_id'),
+                                      array('name' => 'tags',
+                                            'value like' => self::yaml_matches($name)))->fetchAll() as $row)
+                    $rows[$row['post_id']] = $row;
 
-            $attributes = $sql->select("post_attributes",
-                                       array("value", "post_id"),
-                                       array("name" => "tags",
-                                             "value like all" => $likes));
+                $attributes = isset($attributes) ? array_intersect_key($attributes, $rows) : $rows;
+            }
 
             $ids = array();
-            foreach ($attributes->fetchAll() as $index => $row) {
+            foreach ($attributes as $row) {
                 foreach ($tags as &$tag) {
                     $search = array_search($tag, self::load_tags($row['value']));
                     $tag = ($search) ? $search : $tag;
@@ -597,7 +600,7 @@
 
             $matches = array();
             foreach (array_diff($post->tags, array('')) as $clean)
-                $matches[] = self::yaml_match($clean);
+                $matches = array_merge($matches, self::yaml_matches($clean));
 
             if (empty($matches)) return;
 
@@ -697,11 +700,17 @@
             return ($limit) ? array_slice($list, 0, $limit) : $list ;
         }
 
-        public function yaml_match($name) {
-            $dumped = YAML::dump(array($name));
-            $quotes = preg_match("/- \"".preg_quote($name, "/")."\"/", $dumped);
+        static function yaml_match($name) {
+            return '%: '.substr(YAML::dump(array((string) $name)), strlen("---\n- ")).'%';
+        }
 
-            return ($quotes ? "%: \"".$name."\"\n%" : "%: ".$name."\n%");
+        # Slugs such as "true" or "007" were written without quotes before 2.13.
+        static function yaml_matches($name) {
+            $match = self::yaml_match($name);
+            if (strpos($match, '%: !!str ') !== 0)
+                return array($match);
+
+            return array($match, '%: '.$name."\n%");
         }
 
         public function tagsJS() {
