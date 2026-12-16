@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -76,5 +76,9 @@ msgstr ""
 
 #: modules/submission/submission.php:43
 msgid "Thank you for your submission."
+msgstr ""
+
+#: modules/submission/upgrades.php:5
+msgid "Correcting the name of the \"Submit Articles\" permission..."
 msgstr ""
 

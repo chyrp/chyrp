@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: modules/aggregator/aggregator.php:17
-#: modules/aggregator/pages/admin/manage_aggregates.twig:57
+#: modules/aggregator/pages/admin/manage_aggregates.twig:10
 #: modules/aggregator/pages/admin/new_aggregate.twig:3
 #: modules/aggregator/pages/admin/new_aggregate.twig:63
 msgid "Add Aggregate"
@@ -39,6 +39,7 @@ msgid "You do not have sufficient privileges to manage aggregates."
 msgstr ""
 
 #: modules/aggregator/aggregator.php:156
+#: modules/aggregator/pages/admin/manage_aggregates.twig:7
 msgid "Aggregates"
 msgstr ""
 
@@ -170,16 +171,24 @@ msgid "Aggregation Settings"
 msgstr ""
 
 #: modules/aggregator/pages/admin/aggregation_settings.twig:9
-#, php-format
-msgid "Check Feeds Every %s Minutes"
+msgid "Check Feeds"
 msgstr ""
 
 #: modules/aggregator/pages/admin/aggregation_settings.twig:10
-msgid "disable"
+#, php-format
+msgid "every %s minutes"
+msgstr ""
+
+#: modules/aggregator/pages/admin/aggregation_settings.twig:13
+msgid "Pause"
+msgstr ""
+
+#: modules/aggregator/pages/admin/aggregation_settings.twig:14
+msgid "Don't check feeds for now"
 msgstr ""
 
 #: modules/aggregator/pages/admin/edit_aggregate.twig:11
-#: modules/aggregator/pages/admin/manage_aggregates.twig:9
+#: modules/aggregator/pages/admin/manage_aggregates.twig:17
 #: modules/aggregator/pages/admin/new_aggregate.twig:10
 msgid "Name"
 msgstr ""
@@ -190,13 +199,13 @@ msgid "Source URL"
 msgstr ""
 
 #: modules/aggregator/pages/admin/edit_aggregate.twig:19
-#: modules/aggregator/pages/admin/manage_aggregates.twig:10
+#: modules/aggregator/pages/admin/manage_aggregates.twig:18
 #: modules/aggregator/pages/admin/new_aggregate.twig:18
 msgid "Feather"
 msgstr ""
 
 #: modules/aggregator/pages/admin/edit_aggregate.twig:27
-#: modules/aggregator/pages/admin/manage_aggregates.twig:11
+#: modules/aggregator/pages/admin/manage_aggregates.twig:19
 #: modules/aggregator/pages/admin/new_aggregate.twig:26
 msgid "Default Status"
 msgstr ""
@@ -232,7 +241,7 @@ msgid "Group"
 msgstr ""
 
 #: modules/aggregator/pages/admin/edit_aggregate.twig:44
-#: modules/aggregator/pages/admin/manage_aggregates.twig:12
+#: modules/aggregator/pages/admin/manage_aggregates.twig:20
 #: modules/aggregator/pages/admin/new_aggregate.twig:43
 msgid "Author"
 msgstr ""
@@ -246,11 +255,11 @@ msgstr ""
 msgid "Manage Aggregates"
 msgstr ""
 
-#: modules/aggregator/pages/admin/manage_aggregates.twig:13
+#: modules/aggregator/pages/admin/manage_aggregates.twig:21
 msgid "Last Update"
 msgstr ""
 
-#: modules/aggregator/pages/admin/manage_aggregates.twig:21
+#: modules/aggregator/pages/admin/manage_aggregates.twig:29
 msgid "source"
 msgstr ""
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -33,11 +33,11 @@ msgstr ""
 msgid "Are you sure you want to remove all Likes from the database?"
 msgstr ""
 
-#: modules/likes/likes.php:96
+#: modules/likes/likes.php:93
 msgid "You do not have sufficient privileges to like this post."
 msgstr ""
 
-#: modules/likes/likes.php:144
+#: modules/likes/likes.php:141
 msgid "You do not have sufficient privileges to unlike this post."
 msgstr ""
 
@@ -58,31 +58,27 @@ msgid "Show On Front Page"
 msgstr ""
 
 #: modules/likes/pages/admin/like_settings.twig:10
-#: modules/likes/pages/admin/like_settings.twig:15
-msgid "enabled"
-msgstr ""
-
-#: modules/likes/pages/admin/like_settings.twig:11
 msgid "Enables like functionality on front page posts."
 msgstr ""
 
-#: modules/likes/pages/admin/like_settings.twig:14
+#: modules/likes/pages/admin/like_settings.twig:13
 msgid "Like With Text"
 msgstr ""
 
-#: modules/likes/pages/admin/like_settings.twig:16
+#: modules/likes/pages/admin/like_settings.twig:14
 msgid "Enables like with text links (i.e. Like/Unlike)."
 msgstr ""
 
-#: modules/likes/pages/admin/like_settings.twig:19
+#: modules/likes/pages/admin/like_settings.twig:17
 msgid "Like Button Image"
 msgstr ""
 
-#: modules/likes/pages/admin/like_settings.twig:25
+#: modules/likes/pages/admin/like_settings.twig:23
 msgid "Likes Image"
 msgstr ""
 
-#: modules/likes/pages/admin/like_settings.twig:30
+#: modules/likes/pages/admin/like_settings.twig:26
+#: modules/likes/pages/admin/like_settings.twig:28
 msgid "Like Texts"
 msgstr ""
 

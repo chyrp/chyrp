@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -189,12 +189,12 @@ msgid "Author E-Mail"
 msgstr ""
 
 #: modules/comments/edit_form.php:24
-#: modules/comments/pages/admin/comment_settings.twig:26
+#: modules/comments/pages/admin/comment_settings.twig:25
 msgid "Approved"
 msgstr ""
 
 #: modules/comments/edit_form.php:25
-#: modules/comments/pages/admin/comment_settings.twig:27
+#: modules/comments/pages/admin/comment_settings.twig:26
 msgid "Denied"
 msgstr ""
 
@@ -251,34 +251,44 @@ msgid "Allow Nested Comments"
 msgstr ""
 
 #: modules/comments/pages/admin/comment_settings.twig:20
-#: modules/comments/pages/admin/comment_settings.twig:34
-#: modules/comments/pages/admin/comment_settings.twig:43
-msgid "enabled"
-msgstr ""
-
-#: modules/comments/pages/admin/comment_settings.twig:21
 msgid "Enables replying to a comment"
 msgstr ""
 
-#: modules/comments/pages/admin/comment_settings.twig:24
+#: modules/comments/pages/admin/comment_settings.twig:23
 msgid "Default Comment Status"
 msgstr ""
 
-#: modules/comments/pages/admin/comment_settings.twig:32
+#: modules/comments/pages/admin/comment_settings.twig:31
 msgid "Hold trackbacks and pingbacks for approval"
 msgstr ""
 
-#: modules/comments/pages/admin/comment_settings.twig:35
+#: modules/comments/pages/admin/comment_settings.twig:33
+msgid "enabled"
+msgstr ""
+
+#: modules/comments/pages/admin/comment_settings.twig:34
 msgid "If this is off, they appear on your site straight away."
 msgstr ""
 
-#: modules/comments/pages/admin/comment_settings.twig:38
+#: modules/comments/pages/admin/comment_settings.twig:37
 msgid "Comments Per Page"
 msgstr ""
 
+#: modules/comments/pages/admin/comment_settings.twig:41
+msgid "Reload Comments"
+msgstr ""
+
 #: modules/comments/pages/admin/comment_settings.twig:42
+msgid "Show new comments without reloading the page"
+msgstr ""
+
+#: modules/comments/pages/admin/comment_settings.twig:45
+msgid "Look for New Ones"
+msgstr ""
+
+#: modules/comments/pages/admin/comment_settings.twig:46
 #, php-format
-msgid "Reload Comments Every %s Seconds"
+msgid "every %s seconds"
 msgstr ""
 
 #: modules/comments/pages/admin/delete_comment.twig:3

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -38,28 +38,27 @@ msgid "Please make sure that /includes/caches is writable by the server. If you 
 msgstr ""
 
 #: modules/cacher/pages/admin/cache_settings.twig:3
-#: modules/cacher/pages/admin/cache_settings.twig:6
 msgid "Cache Settings"
 msgstr ""
 
-#: modules/cacher/pages/admin/cache_settings.twig:10
+#: modules/cacher/pages/admin/cache_settings.twig:9
 msgid "Expire Cache After&hellip;"
 msgstr ""
 
-#: modules/cacher/pages/admin/cache_settings.twig:11
-msgid "(seconds)"
+#: modules/cacher/pages/admin/cache_settings.twig:10
+msgid "seconds"
 msgstr ""
 
-#: modules/cacher/pages/admin/cache_settings.twig:14
+#: modules/cacher/pages/admin/cache_settings.twig:13
 msgid "Exclude URLs"
 msgstr ""
 
-#: modules/cacher/pages/admin/cache_settings.twig:15
-#: modules/cacher/pages/admin/cache_settings.twig:20
+#: modules/cacher/pages/admin/cache_settings.twig:14
+#: modules/cacher/pages/admin/cache_settings.twig:18
 msgid "(comma separated)"
 msgstr ""
 
-#: modules/cacher/pages/admin/cache_settings.twig:19
+#: modules/cacher/pages/admin/cache_settings.twig:17
 msgid "Memcache Servers"
 msgstr ""
 

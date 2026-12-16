@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 03:01+0000\n"
+"POT-Creation-Date: 2026-12-16 07:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: modules/emailblog/emailblog.php:70
+#: modules/emailblog/emailblog.php:96
 #: modules/emailblog/info.yaml:1
 msgid "EmailBlog"
 msgstr ""
@@ -62,23 +62,28 @@ msgstr ""
 msgid "You must set the subject of your email that you want to post to match this exactly."
 msgstr ""
 
-#: modules/emailblog/pages/admin/emailblog_settings.twig:30
-msgid "Check for new Messages Every __ Minutes"
+#: modules/emailblog/pages/admin/emailblog_settings.twig:29
+msgid "Check for New Messages"
 msgstr ""
 
-#: modules/emailblog/pages/admin/emailblog_settings.twig:32
+#: modules/emailblog/pages/admin/emailblog_settings.twig:30
+#, php-format
+msgid "every %s minutes"
+msgstr ""
+
+#: modules/emailblog/pages/admin/emailblog_settings.twig:31
 msgid "Decreasing the time between will result in faster posting but a slower site."
 msgstr ""
 
-#: modules/emailblog/pages/admin/emailblog_settings.twig:35
+#: modules/emailblog/pages/admin/emailblog_settings.twig:34
 msgid "Save posts sent by email as drafts"
 msgstr ""
 
-#: modules/emailblog/pages/admin/emailblog_settings.twig:37
+#: modules/emailblog/pages/admin/emailblog_settings.twig:36
 msgid "enabled"
 msgstr ""
 
-#: modules/emailblog/pages/admin/emailblog_settings.twig:38
+#: modules/emailblog/pages/admin/emailblog_settings.twig:37
 msgid "If this is off, they are published straight away."
 msgstr ""
 
