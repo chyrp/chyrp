@@ -35,11 +35,24 @@
 - Stardust: the heart below a photo post doesn't get the photo's black frame.
 - Posts, pages, comments, settings and all other forms keep backslashes, such as
   in `C:\notes` or `\frac{1}{2}`. Before, one was removed each time you saved.
-  Passwords with a backslash keep working, also those set before this version
+  Logins and passwords with a backslash keep working, also those set before this
+  version
   (#558).
+- Every text can be used in a setting. One that ended in `}`, such as a
+  description of `frac{1}{2}`, stopped the whole site, and texts such as
+  `"quoted"`, `[text]` or `true` came back changed (#606).
+- Saving a setting keeps what another request saved at the same time, and
+  nobody can read a half-written settings file (#607).
+- An empty or damaged `includes/config.yaml.php` gives a message that says so.
+- `upgrade.php` works for sites with `?>` in a setting.
 - The Theme Editor saves files exactly as they are. Before, saving removed
   backslashes, for example from `"\t"` in a script or `content: "\201C"` in a
-  stylesheet, and changed all line endings to the Windows kind.
+  stylesheet, and changed all line endings to the Windows kind. Only a file that
+  mixes kinds of line endings gets a single one.
+- The Theme Editor doesn't save a file into another theme that was enabled in the
+  meantime.
+- The list of tags on the write page works with tags such as `C++` or `C:\notes`.
+- Like Settings shows texts with quotation marks in full.
 - Posts sent by e-mail (EmailBlog) keep their title. The subject password is
   taken out of it in any letter case, also from encoded subjects (#539).
 - The text of a new pingback keeps the space between two lines of the page it

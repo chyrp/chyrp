@@ -74,11 +74,13 @@
          */
         static function check($login, $password) {
             # Backwards-compatibility:
-            # Chyrp 2.6 to 2.12 removed backslashes from new passwords.
-            if (is_string($password) and strpos($password, '\\') !== false)
-                return self::match($login, $password) ?: self::match($login, stripslashes($password));
+            # Chyrp 2.6 to 2.12 removed backslashes from new logins and passwords.
+            foreach (array_unique(array((string) $login, stripslashes((string) $login))) as $name)
+                foreach (array_unique(array((string) $password, stripslashes((string) $password))) as $secret)
+                    if ($user = self::match($name, $secret))
+                        return $user;
 
-            return self::match($login, $password);
+            return false;
         }
 
         /**

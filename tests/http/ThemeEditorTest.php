@@ -67,6 +67,20 @@ final class ThemeEditorTest extends TestCase {
         $this->assertSame(self::TEXT, file_get_contents($path));
     }
 
+    public function testAFileOfAnotherThemeIsNotSaved(): void {
+        $path = $this->themeDir().'/'.$this->name;
+        file_put_contents($path, self::TEXT);
+
+        $page = $this->page($this->admin(), '/admin/?action=theme_editor&file='.urlencode($this->name));
+        $this->assertSame(basename($this->themeDir()), $this->field($page, 'folder'));
+
+        $response = $this->admin()->post('/admin/?action=theme_editor', [
+            'hash' => $this->hash(), 'cur_file' => $this->name, 'folder' => 'another', 'newcontent' => 'changed',
+        ]);
+        $this->assertStringContainsString('Another theme has been enabled', $response->body);
+        $this->assertSame(self::TEXT, file_get_contents($path));
+    }
+
     public function testAFileKeepsItsLineEndings(): void {
         $path = $this->themeDir().'/'.$this->name;
 

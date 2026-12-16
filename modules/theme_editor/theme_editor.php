@@ -33,6 +33,9 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
+            if (isset($_POST['folder']) and $_POST['folder'] !== basename(THEME_DIR))
+                error(__('Error'), __('Another theme has been enabled since you opened this file, so it wasn\'t saved.', 'theme_editor'));
+
             $path = self::path($_POST['cur_file'] ?? null);
             $current = $path ? file_get_contents($path) : '' ;
             $content = filter_input(INPUT_POST, 'newcontent');
@@ -77,6 +80,7 @@
             $file = $_GET['file'] ?? 'info.yaml';
             $path = self::path($file);
 
+            $context['editor']['folder'] = basename(THEME_DIR);
             $context['editor']['list_all'] = php_file_tree(THEME_DIR.'/', '?action=theme_editor&file=[link]', self::$extensions);
 
             if ($path) {
