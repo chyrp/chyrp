@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.13.1 — 2026-12-16
+
+### Security
+
+- Requests for some addresses made Chyrp use all the memory PHP allows. They now
+  show the "not found" page.
+- Error pages in the admin no longer use the public theme's pages.
+
+### Fixes
+
+- The admin on phones: the menu shows which page you're on and its arrow turns
+  when it's open. The bookmarklet no longer covers the menu; it's left out on
+  phones, where it can't be dragged to a bookmarks bar.
+- Modules and feathers on phones: the Enable and Disable buttons are beside the
+  name, descriptions use the full width, the details icon is easier to tap, and
+  the list of disabled ones is only as long as it needs to be.
+- The manage pages on phones: the search field and the list of months fill the
+  width of the screen. In the tables, which scroll sideways, titles and names
+  wrap only when they'd hide the next column, and dates, authors and other short
+  texts stay on one line.
+- A very long word in a title no longer makes the manage pages wider than the
+  screen.
+- The feed of a post that doesn't exist, or that the visitor can't see, shows the
+  "not found" page. With the Comments module enabled, it ended in a PHP error
+  (#609).
+- Two dots in a row in an address or a search, such as `wait...`, no longer show
+  a page with only "GTFO." (#613).
+- Visits at the same moment, right after the template cache was emptied, for
+  example by `upgrade.php`, no longer end in an error (#572).
+
 ## 2.13.0 — 2026-12-16
 
 **After updating, run `upgrade.php`, then delete `install.php`.** Updating puts

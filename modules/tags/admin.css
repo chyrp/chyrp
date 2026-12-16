@@ -66,12 +66,18 @@
 }
 .detail .post_tags {
     flex: 1 1 20em;
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin: 1em 0 0;
     padding: 0;
 }
 .detail .post_tags + .pad {
-    flex: none;
     margin-top: 1em;
+}
+@media (min-width: 769px) {
+    .detail .post_tags + .pad {
+        flex: none;
+    }
 }
 .post_tags li {
     display: block;

@@ -25,6 +25,10 @@
         # The Route's Controller.
         public $controller;
 
+        # Variable: $instance
+        # The current Route, available as soon as it starts parsing the URL.
+        private static $instance = null;
+
         /**
          * Function: __construct
          * Parse the URL and to determine what to do.
@@ -33,13 +37,12 @@
          *     $controller - The controller to use.
          */
         private function __construct($controller) {
+            self::$instance = $this;
             $this->controller = $controller;
 
             $config = Config::current();
 
-            if (substr_count($_SERVER['REQUEST_URI'], "..") > 0 )
-                exit("GTFO.");
-            elseif (isset($_GET['action']) and preg_match("/[^(\w+)]/", $_GET['action']))
+            if (isset($_GET['action']) and preg_match('/[^(\w+)]/', $_GET['action']))
                 exit("Nope!");
 
             $this->action =& $_GET['action'];
@@ -67,6 +70,9 @@
 
             if (substr_count($this->arg[0], "?") > 0 and !preg_match("/\?\w+/", $this->arg[0]))
                 exit("No-Go!");
+
+            if (self::has_parent_folder($_SERVER['REQUEST_URI']))
+                show_404();
 
             if (method_exists($controller, "parse"))
                 $controller->parse($this);
@@ -134,6 +140,17 @@
             $trigger->call("route_done", $this);
 
             return true;
+        }
+
+        /**
+         * Function: has_parent_folder
+         * Is ".." one of the parts of the URL's path, plain or encoded? The query string isn't checked.
+         *
+         * Parameters:
+         *     $url - The URL, without the protocol and the domain.
+         */
+        public static function has_parent_folder($url) {
+            return in_array('..', preg_split('~[/\\\\]~', rawurldecode(explode('?', $url, 2)[0])), true);
         }
 
         /**
@@ -231,12 +248,12 @@
          *     $controller - The controller to use. Required for the first call, not used after it.
          */
         public static function & current($controller = null) {
-            static $instance = null;
-
-            if (!isset($controller) and empty($instance))
+            if (!isset($controller) and empty(self::$instance))
                 error(__("Error"), __("Route was initiated without a Controller."), debug_backtrace());
 
-            $instance = (empty($instance)) ? new self($controller) : $instance ;
-            return $instance;
+            if (empty(self::$instance))
+                new self($controller);
+
+            return self::$instance;
         }
     }

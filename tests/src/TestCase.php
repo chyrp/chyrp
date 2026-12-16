@@ -95,6 +95,16 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $this->assertSame([], $response->phpErrors(), "PHP errors in {$response->url}");
     }
 
+    /** The feed addresses of a post that $client can't see or that doesn't exist all show the whole 404 page. */
+    protected function assertNoFeed(Client $client, string $slug): void {
+        $date = date('/Y/m/d/');
+        foreach (["/?action=view&url=$slug&feed", "$date$slug/feed/", "$date$slug/feed/Title/"] as $address) {
+            $response = $this->page($client, $address, 404);
+            $this->assertStringContainsString('text/html', (string) $response->header('content-type'), "$address isn't a page.");
+            $this->assertStringContainsString('</html>', $response->body, "$address isn't a whole page.");
+        }
+    }
+
     /** Turns XML-RPC support on or off in the content settings; it's set back after the test. */
     protected function setXmlRpc(bool $on): void {
         $form = new \DOMDocument();
@@ -178,8 +188,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $now = date('Y-m-d H:i:s');
         $response = $this->admin()->post('/admin/?action=add_post', [
             'feather' => 'text', 'hash' => $this->hash(), 'title' => $title, 'body' => $body,
-            'status' => $status, 'slug' => '', 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
-        ] + $fields);
+            'status' => $status, 'created_at' => $now, 'original_time' => $now, 'trackbacks' => '',
+        ] + $fields + ['slug' => '']);
         $this->assertSame(302, $response->status, "Creating post \"$title\" didn't redirect.");
         return $this->remember('post', $this->findId('post', $title));
     }
@@ -264,7 +274,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         $response = $this->admin()->post('/admin/?action=add_user', $fields);
         $this->assertSame(302, $response->status, "Adding user \"$login\" didn't redirect.");
 
-        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*'.preg_quote($login, '~').'\s*</td>~',
+        preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<div>\s*'.preg_quote($login, '~').'\s*</div>\s*</td>~',
                    $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
         $this->assertNotEmpty($m, "User \"$login\" isn't in Manage Users.");
         return $this->remember('user', (int) $m[1]);

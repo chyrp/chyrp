@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.13\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 13:32+0000\n"
+"POT-Creation-Date: 2026-12-16 14:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -115,8 +115,8 @@ msgstr ""
 #: includes/controller/Admin.php:2497
 #: includes/controller/Admin.php:2503
 #: includes/controller/Admin.php:2519
-#: includes/controller/Main.php:377
-#: includes/controller/Main.php:454
+#: includes/controller/Main.php:378
+#: includes/controller/Main.php:455
 #: includes/uploaded.php:5
 #: includes/uploader.php:5
 #: includes/uploader.php:8
@@ -522,7 +522,7 @@ msgid "Posts"
 msgstr ""
 
 #: admin/themes/default/pages/delete_user.twig:44
-#: includes/controller/Main.php:386
+#: includes/controller/Main.php:387
 #: includes/model/Group.php:227
 msgid "Drafts"
 msgstr ""
@@ -698,18 +698,18 @@ msgid "Enabled"
 msgstr ""
 
 #: admin/themes/default/pages/feathers.twig:15
-#: admin/themes/default/pages/feathers.twig:38
-#: admin/themes/default/pages/modules.twig:15
-#: admin/themes/default/pages/modules.twig:49
-#, php-format
-msgid "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>"
+#: admin/themes/default/pages/feathers.twig:17
+#: admin/themes/default/pages/modules.twig:16
+#: admin/themes/default/pages/modules.twig:18
+msgid "Disable"
 msgstr ""
 
-#: admin/themes/default/pages/feathers.twig:20
-#: admin/themes/default/pages/feathers.twig:22
-#: admin/themes/default/pages/modules.twig:30
-#: admin/themes/default/pages/modules.twig:32
-msgid "Disable"
+#: admin/themes/default/pages/feathers.twig:19
+#: admin/themes/default/pages/feathers.twig:42
+#: admin/themes/default/pages/modules.twig:21
+#: admin/themes/default/pages/modules.twig:55
+#, php-format
+msgid "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>"
 msgstr ""
 
 #: admin/themes/default/pages/feathers.twig:30
@@ -717,10 +717,10 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
-#: admin/themes/default/pages/feathers.twig:43
-#: admin/themes/default/pages/feathers.twig:45
-#: admin/themes/default/pages/modules.twig:64
-#: admin/themes/default/pages/modules.twig:66
+#: admin/themes/default/pages/feathers.twig:38
+#: admin/themes/default/pages/feathers.twig:40
+#: admin/themes/default/pages/modules.twig:50
+#: admin/themes/default/pages/modules.twig:52
 msgid "Enable"
 msgstr ""
 
@@ -920,8 +920,8 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:46
 #: admin/themes/default/pages/manage_posts.twig:52
 #: admin/themes/default/pages/manage_posts.twig:55
-#: admin/themes/default/pages/manage_users.twig:52
-#: admin/themes/default/pages/manage_users.twig:55
+#: admin/themes/default/pages/manage_users.twig:54
+#: admin/themes/default/pages/manage_users.twig:57
 msgid "edit"
 msgstr ""
 
@@ -930,8 +930,8 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:47
 #: admin/themes/default/pages/manage_posts.twig:53
 #: admin/themes/default/pages/manage_posts.twig:56
-#: admin/themes/default/pages/manage_users.twig:53
-#: admin/themes/default/pages/manage_users.twig:56
+#: admin/themes/default/pages/manage_users.twig:55
+#: admin/themes/default/pages/manage_users.twig:58
 msgid "delete"
 msgstr ""
 
@@ -957,7 +957,7 @@ msgstr[1] ""
 #: admin/themes/default/pages/manage_groups.twig:44
 #: admin/themes/default/pages/manage_pages.twig:62
 #: admin/themes/default/pages/manage_posts.twig:71
-#: admin/themes/default/pages/manage_users.twig:71
+#: admin/themes/default/pages/manage_users.twig:73
 #, php-format
 msgid "Page %d of %d"
 msgstr ""
@@ -1009,7 +1009,7 @@ msgstr ""
 #: admin/themes/default/pages/manage_pages.twig:30
 #: admin/themes/default/pages/manage_posts.twig:40
 #: admin/themes/default/pages/manage_users.twig:34
-#: includes/controller/Main.php:744
+#: includes/controller/Main.php:745
 msgid "Controls"
 msgstr ""
 
@@ -1019,7 +1019,7 @@ msgstr ""
 
 #: admin/themes/default/pages/manage_pages.twig:52
 #: admin/themes/default/pages/manage_posts.twig:61
-#: admin/themes/default/pages/manage_users.twig:61
+#: admin/themes/default/pages/manage_users.twig:63
 msgid "(none)"
 msgstr ""
 
@@ -1070,8 +1070,8 @@ msgstr ""
 msgid "Modules"
 msgstr ""
 
-#: admin/themes/default/pages/modules.twig:21
-#: admin/themes/default/pages/modules.twig:55
+#: admin/themes/default/pages/modules.twig:27
+#: admin/themes/default/pages/modules.twig:61
 msgid "This Module requires the following Modules to be enabled:"
 msgstr ""
 
@@ -1571,7 +1571,7 @@ msgstr ""
 msgid "Database Error"
 msgstr ""
 
-#: includes/class/Route.php:237
+#: includes/class/Route.php:252
 #: includes/class/SQL.php:83
 #: includes/controller/Admin.php:403
 #: includes/controller/Admin.php:445
@@ -1592,24 +1592,24 @@ msgstr ""
 #: includes/controller/Admin.php:2368
 #: includes/controller/Admin.php:2798
 #: includes/controller/Main.php:313
-#: includes/controller/Main.php:411
-#: includes/controller/Main.php:533
-#: includes/controller/Main.php:599
-#: includes/controller/Main.php:602
-#: includes/controller/Main.php:613
-#: includes/controller/Main.php:633
-#: includes/controller/Main.php:688
-#: includes/controller/Main.php:703
-#: includes/controller/Main.php:789
-#: includes/controller/Main.php:794
-#: includes/controller/Main.php:954
+#: includes/controller/Main.php:412
+#: includes/controller/Main.php:534
+#: includes/controller/Main.php:600
+#: includes/controller/Main.php:603
+#: includes/controller/Main.php:614
+#: includes/controller/Main.php:634
+#: includes/controller/Main.php:689
+#: includes/controller/Main.php:704
+#: includes/controller/Main.php:790
+#: includes/controller/Main.php:795
+#: includes/controller/Main.php:955
 #: includes/helpers/content.php:90
 #: includes/helpers/uploads.php:113
 #: includes/helpers/uploads.php:115
 msgid "Error"
 msgstr ""
 
-#: includes/class/Route.php:237
+#: includes/class/Route.php:252
 #: includes/pages/error.php:157
 msgid "Route was initiated without a Controller."
 msgstr ""
@@ -1786,46 +1786,46 @@ msgid "You do not have sufficient privileges to add users."
 msgstr ""
 
 #: includes/controller/Admin.php:582
-#: includes/controller/Main.php:537
+#: includes/controller/Main.php:538
 #: install.php:117
 msgid "Please enter a username for your account."
 msgstr ""
 
 #: includes/controller/Admin.php:585
-#: includes/controller/Main.php:539
+#: includes/controller/Main.php:540
 msgid "That username is already in use."
 msgstr ""
 
 #: includes/controller/Admin.php:588
-#: includes/controller/Main.php:542
+#: includes/controller/Main.php:543
 #: install.php:120
 msgid "Password cannot be blank."
 msgstr ""
 
 #: includes/controller/Admin.php:590
 #: includes/controller/Admin.php:668
-#: includes/controller/Main.php:544
-#: includes/controller/Main.php:709
+#: includes/controller/Main.php:545
+#: includes/controller/Main.php:710
 #: install.php:123
 msgid "Passwords do not match."
 msgstr ""
 
 #: includes/controller/Admin.php:593
-#: includes/controller/Main.php:547
-#: includes/controller/Main.php:712
+#: includes/controller/Main.php:548
+#: includes/controller/Main.php:713
 msgid "E-mail address cannot be blank."
 msgstr ""
 
 #: includes/controller/Admin.php:595
-#: includes/controller/Main.php:549
-#: includes/controller/Main.php:714
+#: includes/controller/Main.php:550
+#: includes/controller/Main.php:715
 msgid "Invalid e-mail address."
 msgstr ""
 
 #: includes/controller/Admin.php:597
 #: includes/controller/Admin.php:664
-#: includes/controller/Main.php:551
-#: includes/controller/Main.php:716
+#: includes/controller/Main.php:552
+#: includes/controller/Main.php:717
 msgid "That e-mail address is already in use."
 msgstr ""
 
@@ -2194,12 +2194,12 @@ msgid "Extend"
 msgstr ""
 
 #: includes/controller/Admin.php:2784
-#: includes/controller/Main.php:946
+#: includes/controller/Main.php:947
 msgid "Template Missing"
 msgstr ""
 
 #: includes/controller/Admin.php:2784
-#: includes/controller/Main.php:946
+#: includes/controller/Main.php:947
 #, php-format
 msgid "Couldn't load template: <code>%s</code>"
 msgstr ""
@@ -2217,162 +2217,162 @@ msgstr ""
 msgid "Archive of %s"
 msgstr ""
 
-#: includes/controller/Main.php:344
+#: includes/controller/Main.php:345
 msgid "Please enter a search term."
 msgstr ""
 
-#: includes/controller/Main.php:366
+#: includes/controller/Main.php:367
 #, php-format
 msgid "Search results for \"%s\""
 msgstr ""
 
-#: includes/controller/Main.php:377
+#: includes/controller/Main.php:378
 msgid "You do not have sufficient privileges to view drafts."
 msgstr ""
 
-#: includes/controller/Main.php:411
+#: includes/controller/Main.php:412
 msgid "The feather theme file for this post does not exist. The post cannot be displayed."
 msgstr ""
 
-#: includes/controller/Main.php:414
+#: includes/controller/Main.php:415
 msgid "This post is a draft."
 msgstr ""
 
-#: includes/controller/Main.php:420
+#: includes/controller/Main.php:421
 #, php-format
 msgid "This post is only visible by the following groups: %s."
 msgstr ""
 
-#: includes/controller/Main.php:454
+#: includes/controller/Main.php:455
 msgid "You do not have sufficient privileges to view this page."
 msgstr ""
 
-#: includes/controller/Main.php:472
+#: includes/controller/Main.php:473
 #, php-format
 msgid "We're sorry, but there was no <strong>\"%s\"</strong> author found."
 msgstr ""
 
-#: includes/controller/Main.php:518
+#: includes/controller/Main.php:519
 msgid "By browsing this website you are agreeing to our use of cookies."
 msgstr ""
 
-#: includes/controller/Main.php:530
+#: includes/controller/Main.php:531
 msgid "Registration Disabled"
 msgstr ""
 
-#: includes/controller/Main.php:530
+#: includes/controller/Main.php:531
 msgid "I'm sorry, but this site is not allowing registration."
 msgstr ""
 
-#: includes/controller/Main.php:533
-#: includes/controller/Main.php:599
-#: includes/controller/Main.php:633
-#: includes/controller/Main.php:789
+#: includes/controller/Main.php:534
+#: includes/controller/Main.php:600
+#: includes/controller/Main.php:634
+#: includes/controller/Main.php:790
 msgid "You're already logged in."
 msgstr ""
 
-#: includes/controller/Main.php:554
+#: includes/controller/Main.php:555
 msgid "Incorrect captcha code. Please try again."
 msgstr ""
 
-#: includes/controller/Main.php:574
+#: includes/controller/Main.php:575
 msgid "The email address you provided has been sent details to confirm registration."
 msgstr ""
 
-#: includes/controller/Main.php:576
+#: includes/controller/Main.php:577
 msgid "There was an error emailing the activation link to your email address."
 msgstr ""
 
-#: includes/controller/Main.php:585
+#: includes/controller/Main.php:586
 msgid "Registration successful."
 msgstr ""
 
-#: includes/controller/Main.php:590
+#: includes/controller/Main.php:591
 msgid "Register"
 msgstr ""
 
-#: includes/controller/Main.php:602
+#: includes/controller/Main.php:603
 msgid "No token found."
 msgstr ""
 
-#: includes/controller/Main.php:607
+#: includes/controller/Main.php:608
 msgid "A user with that email doesn't seem to exist in our database."
 msgstr ""
 
-#: includes/controller/Main.php:610
+#: includes/controller/Main.php:611
 msgid "Your account has already been activated."
 msgstr ""
 
-#: includes/controller/Main.php:613
+#: includes/controller/Main.php:614
 msgid "Invalid token."
 msgstr ""
 
-#: includes/controller/Main.php:624
+#: includes/controller/Main.php:625
 msgid "Your account is now active. Welcome aboard!"
 msgstr ""
 
-#: includes/controller/Main.php:662
+#: includes/controller/Main.php:663
 msgid "Incorrect username and/or password, please try again."
 msgstr ""
 
-#: includes/controller/Main.php:664
+#: includes/controller/Main.php:665
 #: includes/xmlrpc.php:584
 msgid "Your account isn't active yet."
 msgstr ""
 
-#: includes/controller/Main.php:675
+#: includes/controller/Main.php:676
 msgid "Logged in."
 msgstr ""
 
-#: includes/controller/Main.php:679
+#: includes/controller/Main.php:680
 #: includes/pages/error.php:158
 msgid "Log In"
 msgstr ""
 
-#: includes/controller/Main.php:688
+#: includes/controller/Main.php:689
 msgid "You aren't logged in."
 msgstr ""
 
-#: includes/controller/Main.php:694
+#: includes/controller/Main.php:695
 msgid "Logged out."
 msgstr ""
 
-#: includes/controller/Main.php:703
+#: includes/controller/Main.php:704
 msgid "You must be logged in to access this area."
 msgstr ""
 
-#: includes/controller/Main.php:740
+#: includes/controller/Main.php:741
 msgid "Your profile has been updated."
 msgstr ""
 
-#: includes/controller/Main.php:755
+#: includes/controller/Main.php:756
 msgid "Invalid user specified."
 msgstr ""
 
-#: includes/controller/Main.php:756
-#: includes/controller/Main.php:780
+#: includes/controller/Main.php:757
+#: includes/controller/Main.php:781
 msgid "Lost Password"
 msgstr ""
 
-#: includes/controller/Main.php:765
-#: includes/controller/Main.php:799
+#: includes/controller/Main.php:766
+#: includes/controller/Main.php:800
 msgid "Lost Password Request"
 msgstr ""
 
-#: includes/controller/Main.php:772
+#: includes/controller/Main.php:773
 msgid "An e-mail has been sent to your e-mail address with a link that sends you a new password."
 msgstr ""
 
-#: includes/controller/Main.php:776
-#: includes/controller/Main.php:804
+#: includes/controller/Main.php:777
+#: includes/controller/Main.php:805
 msgid "E-Mail could not be sent. Your password hasn't changed."
 msgstr ""
 
-#: includes/controller/Main.php:794
+#: includes/controller/Main.php:795
 msgid "This link is invalid or has expired."
 msgstr ""
 
-#: includes/controller/Main.php:809
+#: includes/controller/Main.php:810
 #, php-format
 msgid "An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href=\"%s\">User Controls</a>."
 msgstr ""
@@ -2384,20 +2384,20 @@ msgstr ""
 msgid "%s on line %d"
 msgstr ""
 
-#: includes/helpers/errors.php:152
+#: includes/helpers/errors.php:153
 msgid "404 Not Found"
 msgstr ""
 
-#: includes/helpers/errors.php:152
+#: includes/helpers/errors.php:153
 msgid "The requested page could not be located."
 msgstr ""
 
-#: includes/helpers/errors.php:176
+#: includes/helpers/errors.php:177
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s! Use %s instead."
 msgstr ""
 
-#: includes/helpers/errors.php:178
+#: includes/helpers/errors.php:179
 #, php-format
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""

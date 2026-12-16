@@ -58,6 +58,46 @@ final class RouteQueryTest extends UnitTestCase {
         $this->assertSame(array('?action=topics'), $this->route('http://localhost', '/forum/?action=topics', 'forum')->arg);
     }
 
+    public function testTheRouteIsAvailableWhileItIsParsed(): void {
+        \Config::current()->url = 'http://localhost';
+        $_SERVER['REQUEST_URI'] = '/about/';
+
+        $controller = new \RouteTestParsingController();
+        $route = \Route::current($controller);
+        $this->assertCount(1, $controller->routes, 'The address was parsed again.');
+        $this->assertSame($route, $controller->routes[0]);
+        $this->assertSame($route, \Route::current());
+    }
+
+    public static function folders(): array {
+        return array(array('/../', true), array('/a/../b', true), array('/..', true), array('/a/%2e%2e/b', true),
+                     array('/%2E./b?c=1', true), array('/%2e%2e%2flayouts%2fdefault/', true), array('/a%5c..%5cb/', true),
+                     array('/wait.../', false), array('/a..b/', false), array('/..a/', false), array('/.../', false),
+                     array('/./a/', false), array('/?query=../..', false), array('/a/?file=%2e%2e/b', false),
+                     array('/%252e%252e%252fa/', false), array('/', false), array('', false));
+    }
+
+    #[DataProvider('folders')]
+    public function testParentFoldersInThePath(string $address, bool $expected): void {
+        $this->assertSame($expected, \Route::has_parent_folder($address));
+    }
+
+    public function testParentFoldersAreNotParsed(): void {
+        define('CHYRP_VERSION', 'test');
+        \Config::current()->url = 'http://localhost';
+        $_SERVER['REQUEST_URI'] = '/about/%2e%2e/';
+        $controller = new \RouteTestParsingController();
+
+        try {
+            \Route::current($controller);
+            $this->fail('The address was accepted.');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Not found.', $e->getMessage());
+        }
+
+        $this->assertSame(array(), $controller->routes, 'The controller got the address.');
+    }
+
     public function testTheActionIsGuessedFromThePath(): void {
         $this->assertSame('about', $this->route('http://localhost', '/about?fbclid=abc')->action);
     }

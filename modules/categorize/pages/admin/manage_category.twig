@@ -30,7 +30,7 @@
                         {% endif %}
                     </td>
                     <td class="name">
-                        ${ category.name | truncate | escape }
+                        <div>${ category.name | truncate | escape }</div>
                     </td>
                     <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
                     <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>

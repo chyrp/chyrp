@@ -40,4 +40,19 @@ final class PostFeedTest extends TestCase {
             }
         }
     }
+
+    public function testTheFeedOfAMissingPostIsNotFound(): void {
+        $this->assertNoFeed($this->guest(), 'chyrp-test-missing-'.bin2hex(random_bytes(4)));
+    }
+
+    public function testTheFeedOfAHiddenPostIsNotFound(): void {
+        $slug = 'chyrp-test-'.bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('hidden feed'), 'A post guests may not see.', 'private', ['slug' => $slug]);
+
+        try {
+            $this->assertNoFeed($this->guest(), $slug);
+        } finally {
+            $this->deletePost($id);
+        }
+    }
 }

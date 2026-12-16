@@ -74,7 +74,7 @@
             exit("ERROR: ".$body);
 
         # Display the error.
-        if (defined('THEME_DIR') and class_exists("Theme") and Theme::current()->file_exists("pages/error"))
+        if (defined('THEME_DIR') and !ADMIN and class_exists('Theme') and Theme::current()->file_exists('pages/error'))
             MainController::current()->display("pages/error",
                                                array("title" => $title,
                                                      "body" => $body,
@@ -143,10 +143,11 @@
 
         $theme = Theme::current();
         $main = MainController::current();
+        $main->feed = false;
 
         Trigger::current()->call("not_found");
 
-        if ($theme->file_exists("pages/404"))
+        if (!ADMIN and $theme->file_exists('pages/404'))
             $main->display("pages/404", array(), "404");
         else
             error(__("404 Not Found"), __("The requested page could not be located."));

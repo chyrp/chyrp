@@ -132,9 +132,8 @@ jobs:
 
       - name: Start Chyrp
         run: |
-          PHP_CLI_SERVER_WORKERS=4 php -d display_errors=1 -d error_reporting=E_ALL \
-            -S localhost:8000 -t . > "$RUNNER_TEMP/server.log" 2>&1 &
-          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8000/install.php && break; sleep 1; done
+          echo "SITE_TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          SITE_TEMP="$RUNNER_TEMP" tests/site.sh start
 
       - name: Stricter SQL mode
         if: matrix.sql_mode
@@ -146,40 +145,21 @@ jobs:
 
       - name: Install Chyrp
         env:
-          ADAPTER: ${{ matrix.adapter }}
+          SITE_ADAPTER: ${{ matrix.adapter }}
         run: |
-          password="$(openssl rand -hex 16)"
-          echo "::add-mask::$password"
-          echo "CHYRP_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
-          case "$ADAPTER" in
-            mysql|pgsql) database=(host=127.0.0.1 username=chyrp password=chyrp database=chyrp) ;;
-            sqlite)      database=(host= username= password= "database=$RUNNER_TEMP/chyrp.db") ;;
+          export CHYRP_TEST_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$CHYRP_TEST_PASSWORD"
+          echo "CHYRP_TEST_PASSWORD=$CHYRP_TEST_PASSWORD" >> "$GITHUB_ENV"
+          case "$SITE_ADAPTER" in
+            mysql|pgsql) export SITE_HOST=127.0.0.1 SITE_USERNAME=chyrp SITE_PASSWORD=chyrp SITE_DATABASE=chyrp ;;
+            sqlite)      export SITE_DATABASE="$RUNNER_TEMP/chyrp.db" ;;
           esac
-          fields=()
-          for field in "adapter=$ADAPTER" "${database[@]}" prefix= "name=Chyrp CI" description=CI timezone=UTC \
-                       login=admin "password_1=$password" "password_2=$password" email=admin@example.test; do
-            fields+=(--data-urlencode "$field")
-          done
-          curl -sf -o "$RUNNER_TEMP/install.html" http://localhost:8000/install.php "${fields[@]}"
-          if ! grep -q "successfully installed" "$RUNNER_TEMP/install.html"; then
-            sed -e 's/<[^>]*>//g' "$RUNNER_TEMP/install.html" | grep -v '^\s*$' | tail -30
-            echo "::error::The installer didn't finish."
-            exit 1
-          fi
+          tests/site.sh install
 
       - name: Upgrade Chyrp
         run: |
-          key="$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
-          echo "::add-mask::$key"
-          for run in 1 2; do
-            curl -sf -o "$RUNNER_TEMP/upgrade.html" http://localhost:8000/upgrade.php \
-              --data-urlencode "key=$key" --data-urlencode upgrade=yes
-            if grep -q 'class="boo"' "$RUNNER_TEMP/upgrade.html" || ! grep -q 'Look through the results' "$RUNNER_TEMP/upgrade.html"; then
-              sed -e 's/<[^>]*>//g' "$RUNNER_TEMP/upgrade.html" | grep -v '^\s*$' | tail -30
-              echo "::error::upgrade.php didn't finish cleanly (run $run)."
-              exit 1
-            fi
-          done
+          echo "::add-mask::$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
+          tests/site.sh upgrade
 
       - name: HTTP tests
         run: composer test -- --testsuite http --display-skipped

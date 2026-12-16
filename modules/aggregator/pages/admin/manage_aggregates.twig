@@ -26,7 +26,7 @@
                 <tbody>
                 {% for aggregate in aggregates.paginated %}
                     <tr class="aggregate {% if loop.last %} last{% endif %}">
-                        <td class="main">${ aggregate.name | escape }{% if aggregate.link %} <span class="sub">(<a href="${ aggregate.link | escape }">${ "source" | translate("aggregator") }</a>)</span>{% endif %}</td>
+                        <td class="main"><div>${ aggregate.name | escape }{% if aggregate.link %} <span class="sub">(<a href="${ aggregate.link | escape }">${ "source" | translate("aggregator") }</a>)</span>{% endif %}</div></td>
                         <td>${ aggregate.feather | capitalize | escape }</td>
                         <td>${ aggregate.status | capitalize | escape }</td>
                         <td>${ aggregate.user.full_name | fallback(aggregate.user.login) | escape }</td>

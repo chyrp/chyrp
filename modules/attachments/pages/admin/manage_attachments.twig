@@ -28,8 +28,10 @@
                 {% for attachment in attachments.paginated %}
                     <tr id="attachment_$attachment.id" class="attachment{% if loop.last %} last{% endif %}">
                         <td class="main">
-                            ${ attachment.thumbnail(24, 24) }
-                            {% if attachment.url and not attachment.file_missing %}<a href="${ attachment.url | escape }">${ attachment.filename | truncate | escape }</a>{% else %}${ attachment.filename | truncate | escape }{% endif %}
+                            <div>
+                                ${ attachment.thumbnail(24, 24) }
+                                {% if attachment.url and not attachment.file_missing %}<a href="${ attachment.url | escape }">${ attachment.filename | truncate | escape }</a>{% else %}${ attachment.filename | truncate | escape }{% endif %}
+                            </div>
                         </td>
                         <td>{% if attachment.file_missing %}<span class="sub">${ "(missing)" | translate("attachments") }</span>{% else %}${ attachment.size | filesizeformat }{% endif %}</td>
                         <td>${ attachment.entity_link }</td>

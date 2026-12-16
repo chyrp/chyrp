@@ -337,7 +337,8 @@
 
             if ($config->clean_urls and
                 substr_count($_SERVER['REQUEST_URI'], "?") and
-                !substr_count($_SERVER['REQUEST_URI'], "%2F")) # Searches with / and clean URLs = server 404
+                !substr_count($_SERVER['REQUEST_URI'], '%2F') and # Searches with / and clean URLs = server 404
+                !in_array($_GET['query'], array('.', '..')))
                 redirect("search/".urlencode($_GET['query'])."/");
 
             if (empty($_GET['query']))

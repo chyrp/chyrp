@@ -18,6 +18,7 @@ final class Client {
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HEADER => true,
             CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_PATH_AS_IS => true,        # keep ".." in addresses
             CURLOPT_COOKIEFILE => '',          # in-memory cookie jar
             CURLOPT_TIMEOUT => 30,
             CURLOPT_USERAGENT => 'Chyrp HTTP tests',
