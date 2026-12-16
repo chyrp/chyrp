@@ -136,8 +136,15 @@ class Horde_Yaml_Dumper
      *
      * @return string
      */
-    protected function _dumpNode($key, $value, $indent, $sequence = false)
+    protected function _dumpNode($key, $value, $indent, $sequence = false, $exact = true)
     {
+        if ($exact && is_string($value) && !$this->_survives($key, $value, $sequence)) {
+            $json = json_encode($value, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($json !== false) {
+                return str_repeat(' ', $indent) . ($sequence ? '-' : $this->_quoteKey($key) . ':') . ' !!str ' . $json . "\n";
+            }
+        }
+
         if (null === $value) {
             $value = '~';
         } elseif (is_array($value)) {
@@ -189,6 +196,41 @@ class Horde_Yaml_Dumper
         }
 
         return $string;
+    }
+
+    /**
+     * Is a text read back as it is, or as the same whole number, when it's
+     * written without a type? Empty texts are read as null.
+     *
+     * @param string $key        The name of the key.
+     * @param string $value      The text.
+     * @param boolean $sequence  Is this an entry of a sequence?
+     *
+     * @return boolean
+     */
+    protected function _survives($key, $value, $sequence)
+    {
+        if ($value === '') {
+            return true;
+        }
+
+        if (strpos($value, '<?') !== false || strpos($value, '?>') !== false || strpos($value, "\r") !== false) {
+            return false;
+        }
+
+        $loader = new Horde_Yaml_Loader;
+        try {
+            foreach (explode("\n", $this->_dumpNode($sequence ? 0 : 'text', $value, 0, $sequence, false)) as $line) {
+                $loader->parse($line);
+            }
+            $loader->parse($sequence ? '- end' : 'end: 1');
+            $read = $loader->toArray();
+        } catch (Throwable $e) {
+            return false;
+        }
+
+        $read = reset($read);
+        return $read === $value || (is_int($read) && (string)$read === $value);
     }
 
     /**

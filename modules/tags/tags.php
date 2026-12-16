@@ -698,10 +698,7 @@
         }
 
         public function yaml_match($name) {
-            $dumped = YAML::dump(array($name));
-            $quotes = preg_match("/- \"".preg_quote($name, "/")."\"/", $dumped);
-
-            return ($quotes ? "%: \"".$name."\"\n%" : "%: ".$name."\n%");
+            return '%: '.substr(YAML::dump(array((string) $name)), strlen("---\n- ")).'%';
         }
 
         public function tagsJS() {
