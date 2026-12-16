@@ -36,7 +36,7 @@ case "${1:-}" in
     start)
         [ ! -e includes/config.yaml.php ] || fail "There's already a site in $PWD."
 
-        PHP_CLI_SERVER_WORKERS=4 php -d display_errors=1 -d error_reporting=E_ALL \
+        PHP_CLI_SERVER_WORKERS=4 php -d display_errors=1 -d error_reporting=E_ALL -d memory_limit=128M \
             -S "${CHYRP_TEST_URL#http://}" -t . < /dev/null > "$SITE_TEMP/server.log" 2>&1 &
         echo $! > "$SITE_TEMP/server.pid"
 
