@@ -64,6 +64,15 @@
 .post_tags {
     list-style: none;
 }
+.detail .post_tags {
+    flex: 1 1 20em;
+    margin: 1em 0 0;
+    padding: 0;
+}
+.detail .post_tags + .pad {
+    flex: none;
+    margin-top: 1em;
+}
 .post_tags li {
     display: block;
     margin-bottom: .5em;
