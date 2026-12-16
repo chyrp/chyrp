@@ -61,9 +61,19 @@
     $errors = array();
     $installed = false;
 
-    if (file_exists(INCLUDES_DIR."/config.yaml.php") and file_exists(MAIN_DIR."/.htaccess")) {
+    if (!empty($config->url) and !empty($config->sql['database'])) {
         $sql = SQL::current(true);
-        if ($sql->connect(true) and !empty($config->url) and $sql->count("users"))
+        if (!$sql->connect(true))
+            error(__('Already Installed'),
+                  __('Chyrp is already installed, but it can\'t connect to its database. Check the "sql" settings in includes/config.yaml.php. To install Chyrp again, delete that file first.'));
+
+        try {
+            $installed = (bool) $sql->count('users', null, array(), true);
+        } catch (Throwable $e) {
+            $installed = false;
+        }
+
+        if ($installed)
             error(__("Already Installed"), __("Chyrp is already correctly installed and configured."));
     }
 

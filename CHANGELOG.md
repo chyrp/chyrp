@@ -4,6 +4,8 @@
 
 ### Security
 
+- `install.php` doesn't run on a site that's already installed, on every web
+  server. Delete the file after installing or updating all the same.
 - `includes/lib/gz.php` only serves Chyrp's own scripts and the `.js` files of
   this site's themes. Before, anyone who knew the full path could read other
   files in a folder named `themes` on the same server, such as the source of

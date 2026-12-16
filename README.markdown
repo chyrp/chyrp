@@ -55,6 +55,7 @@ Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [ch
 5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your uploaded files back into `uploads/`, keeping the `uploads/.htaccess` that comes with the release.
 6. Open `upgrade.php` in your browser and run the upgrader. It asks for the `secure_hashkey` value from `includes/config.yaml.php`.
 7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
+8. Delete `install.php` again; it came back with the new files.
 
 <sup>1</sup> Depending on the version you're upgrading from, any of these in `includes/`: `config.yaml.php`, `database.yaml.php`, `config.yml.php`, `database.yml.php`, `config.php`, `database.php`.
 
