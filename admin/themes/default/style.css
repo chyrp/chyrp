@@ -504,7 +504,7 @@ ul.extend .disable_button { color: var(--chyrp-boo-text); }
 .more_options_link:hover { color: var(--pico-color); }
 .more_options {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(16rem, 40%), 1fr));
     gap: 0 1.5rem;
     padding: 1rem 1rem 0;
     border-radius: 0 0 var(--pico-border-radius) var(--pico-border-radius);
