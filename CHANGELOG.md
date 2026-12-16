@@ -14,6 +14,11 @@
   theme for a moment, or until PHP is restarted on servers where opcache never
   checks files for changes
   ([#643](https://github.com/chyrp/chyrp/issues/643)).
+- Sites that were first installed with a version before 2.5 get the permission
+  "View Scheduled Posts" when they're upgraded. Without it, not even
+  administrators saw scheduled posts. Administrators also get "View Pages", which
+  upgrades gave to no group
+  ([#642](https://github.com/chyrp/chyrp/issues/642)).
 
 ### Other changes
 
@@ -23,8 +28,17 @@
 - The Theme Editor's list of files is Chyrp's own code now. It works without
   JavaScript, and leaves out links that lead out of the theme
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- Translations are read with a class of Chyrp's own instead of php-gettext, a bit
+  faster and with less memory
+  ([#638](https://github.com/chyrp/chyrp/issues/638)).
 - The zip file of an export is written with a class of Chyrp's own instead of the
   one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
+
+### Upgrading
+
+- If "View Scheduled Posts" or "View Pages" is new on your site, the upgrade gives
+  it only to administrators' groups: those with Toggle Extensions, Edit Groups and
+  View Private Posts. You can tick it for other groups under Manage → Groups.
 
 ### For authors of themes and modules
 
@@ -32,6 +46,10 @@
   class `Zip`. The `export` filter works as before.
 - The functions `php_file_tree()` and `php_file_tree_dir()` of the Theme Editor
   are gone.
+- The classes `gettext_reader`, `StringReader`, `FileReader` and
+  `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
+  `_p()` and `load_translator()` work as before.
+- `__()` also translates the singular of a text that has a plural form.
 
 ## 2.15.0 — 2026-12-16
 
