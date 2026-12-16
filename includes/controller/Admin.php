@@ -2397,7 +2397,7 @@
 
             if (empty($_POST))
                 return $this->display("general_settings", array("locales" => $locales,
-                                                                "timezones" => timezones()));
+                                                                "timezones" => timezones(Config::current()->timezone)));
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));

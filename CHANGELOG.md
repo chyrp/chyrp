@@ -17,6 +17,8 @@
   what happens to posts, drafts and pages instead of suggesting to delete them.
   A user who only had drafts was deleted without that question, and the drafts
   stayed without an author (#599).
+- Saving General Settings keeps a time zone that isn't in the list, such as
+  `US/Eastern`, and `UTC` can be chosen (#601).
 
 ## 2.12.1 — 2026-12-16
 
