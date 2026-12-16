@@ -54,7 +54,7 @@ final class ArrayIdTest extends TestCase {
             $this->assertSame(302, $response->status, "The writer couldn't publish a post.");
             $own = $this->findId('post', $own_title);
 
-            $writer->post('/includes/ajax.php', ['action' => 'delete_post', 'id[url]' => (string) $victim]);
+            $writer->post('/includes/ajax.php', ['action' => 'delete_post', 'id[url]' => (string) $victim, 'hash' => $hash[1]]);
 
             $this->assertStringContainsString('chyrp-test-', $this->permalink("id=$victim"), "Deleting the writer's own post deleted someone else's.");
             $this->assertNotFound("id=$own", "The writer's own post wasn't deleted.");

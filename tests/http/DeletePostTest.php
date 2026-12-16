@@ -73,4 +73,17 @@ final class DeletePostTest extends TestCase {
     public function testDeletingAPublicPostRemovesItsComments(): void {
         $this->assertCommentGoesWithItsPost('public');
     }
+
+    public function testDeletingFromThePageNeedsTheSecurityKey(): void {
+        $id = $this->createPost(self::marker('delete key'), 'A post to delete.');
+        foreach ([[], ['hash' => 'wrong']] as $hash)
+            $this->assertSame(403, $this->admin()->post('/includes/ajax.php', ['action' => 'delete_post', 'id' => (string) $id] + $hash)->status);
+        $this->page($this->admin(), "/admin/?action=edit_post&id=$id");
+
+        preg_match('~<meta name="chyrp-hash" content="([^"]+)"~', $this->page($this->admin(), '/')->body, $meta);
+        $this->assertNotEmpty($meta, "The page doesn't have the key for its scripts.");
+        $this->assertSame(200, $this->admin()->post('/includes/ajax.php', ['action' => 'delete_post', 'id' => (string) $id, 'hash' => $meta[1]])->status);
+        $this->assertStringNotContainsString("id=\"post_$id\"", $this->page($this->admin(), '/admin/?action=manage_posts')->body);
+        $this->assertStringContainsString('action: "delete_post", id: id, hash: $("meta[name=chyrp-hash]")', $this->page($this->admin(), '/includes/javascript.php')->body);
+    }
 }

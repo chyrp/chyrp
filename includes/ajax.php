@@ -48,6 +48,9 @@
             break;
 
         case "delete_post":
+            if (!valid_key($_POST))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             $post = new Post($_POST['id'], array("drafts" => true));
 
             if ($post->no_results) {
