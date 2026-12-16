@@ -23,7 +23,7 @@
                                 {% endif %}
                                 {% if enabled_modules.categorize and post.category.id != 0 %}
                                 |
-                                <a href="$post.category.url" rel="tag">$post.category.name</a>
+                                <a href="${ post.category.url | escape(true, false) }" rel="tag">${ post.category.name | escape }</a>
                                 {% endif %}
                                 {% if enabled_modules.comments %}
                                 |

@@ -72,4 +72,22 @@ final class CategorizeTest extends TestCase {
                 $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
         }
     }
+
+    public function testNamesAreShownAsText(): void {
+        $token = bin2hex(random_bytes(4));
+        $this->assertSame(302, $this->add("Tom & <b data-marker=\"$token\">x</b>", "chyrp-test-$token")->status);
+        preg_match('~edit_category&amp;id=(\d+)(?!.*edit_category&amp;id=)~s', $this->page($this->admin(), '/admin/?action=manage_category')->body, $category);
+        $title = self::marker('category name');
+        $id = $this->createPost($title, 'A post in a category.', 'public', ['option[category_id]' => $category[1]]);
+        try {
+            foreach (['/admin/?action=manage_category', '/admin/?action=manage_posts&query='.self::token($title), '/?action=view&url=chyrp-test-category-name-'.self::token($title)] as $path) {
+                $body = $this->page($this->admin(), $path)->body;
+                $this->assertStringContainsString('Tom &amp; &lt;b data-marker', $body, $path);
+                $this->assertStringNotContainsString('<b data-marker', $body, $path);
+            }
+        } finally {
+            $this->deletePost($id);
+            $this->admin()->get("/admin/?action=delete_category&id=$category[1]&hash=".$this->hash());
+        }
+    }
 }
