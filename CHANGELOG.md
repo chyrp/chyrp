@@ -19,6 +19,10 @@
 - Saving a post that you can't view afterwards says so.
 - Deleting a user says how many of their posts aren't listed, because you can't
   view them or their feather is disabled.
+- Shortened titles and texts are never cut inside a character, and their length
+  counts characters. Before, a long title in Chinese or Japanese, for example,
+  could be empty in the admin
+  ([#626](https://github.com/chyrp/chyrp/issues/626)).
 
 ### Upgrading
 
