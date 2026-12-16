@@ -2,11 +2,21 @@
 
 ## Unreleased
 
+### Security
+
+- `includes/lib/gz.php` only serves Chyrp's own scripts and the `.js` files of
+  this site's themes. Before, anyone who knew the full path could read other
+  files in a folder named `themes` on the same server, such as the source of
+  another site's theme.
+- A page's slug can't choose a template outside the theme's `pages` folder.
+  This only concerned themes without a `pages/page.twig`.
+
 ### Fixes
 
 - XML-RPC only lists methods that Chyrp has (#595).
 - Posts sent by e-mail (EmailBlog) keep their title. The subject password is
   taken out of it in any letter case, also from encoded subjects (#539).
+
 ## 2.12.1 — 2026-12-16
 
 ### Security
