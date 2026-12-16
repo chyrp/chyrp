@@ -6,6 +6,10 @@
 
 - Thumbnails are stored in one step, so nobody gets a picture that's still being
   written ([#630](https://github.com/chyrp/chyrp/issues/630)).
+- The tabs in the admin open the first page that you may use, also if it belongs
+  to a module. Before, people who could only moderate comments, for example, got
+  "Access Denied" from Manage
+  ([#625](https://github.com/chyrp/chyrp/issues/625)).
 
 ## 2.14.0 — 2026-12-16
 
