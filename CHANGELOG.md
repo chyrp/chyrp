@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- The tabs in the admin open the first page that you may use, also if it belongs
+  to a module. Before, people who could only moderate comments, for example, got
+  "Access Denied" from Manage
+  ([#625](https://github.com/chyrp/chyrp/issues/625)).
+
 ## 2.14.0 — 2026-12-16
 
 ### Features

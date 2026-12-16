@@ -169,13 +169,6 @@
             return $possibilities;
         }
 
-        public function determine_action($action) {
-            if ($action != "manage") return;
-
-            if (Visitor::current()->group->can("edit_aggregate", "delete_aggregate"))
-                return "manage_aggregates";
-        }
-
         public function settings_nav($navs) {
             if (Visitor::current()->group->can("change_settings"))
                 $navs["aggregation_settings"] = array("title" => __("Aggregation", "aggregator"));
