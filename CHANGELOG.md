@@ -19,6 +19,7 @@
   stayed without an author (#599).
 - Saving General Settings keeps a time zone that isn't in the list, such as
   `US/Eastern`, and `UTC` can be chosen (#601).
+- The File form starts with the title, like Audio and Photo.
 
 ## 2.12.1 — 2026-12-16
 

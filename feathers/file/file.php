@@ -12,13 +12,15 @@
 
         public function __init() {
             $this->chyrp_config = Config::current();
-            $this->setField(array("attr" => "filename",
-                                  "type" => "file",
-                                  "label" => __("File", "file"),
-                                  "note" => "<small>(Max. file size: ".ini_get('upload_max_filesize').")</small>"
-                                  )
-                                  
-                                  );
+            $this->setField(array('attr' => 'title',
+                                  'type' => 'text',
+                                  'label' => __('Title', 'file'),
+                                  'optional' => true,
+                                  'preview' => true));
+            $this->setField(array('attr' => 'filename',
+                                  'type' => 'file',
+                                  'label' => __('File', 'file'),
+                                  'note' => '<small>(Max. file size: '.ini_get('upload_max_filesize').')</small>'));
 
             if (isset($_GET['action']) and $_GET['action'] == "bookmarklet")
                 $this->setField(array("attr" => "from_url",
@@ -27,13 +29,6 @@
                                       "optional" => true,
                                       "no_value" => true));
 
-            $this->setField(array("attr" => "title",
-                                    "type"=> "text",
-                                    "label" => __("Title", "file"),
-                                    "optional" => true,
-                                    "preview" => true,
-                                    ));
-                                    
             $this->setField(array("attr" => "caption",
                                   "type" => "text_block",
                                   "label" => __("Caption", "file"),
