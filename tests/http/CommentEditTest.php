@@ -68,6 +68,41 @@ final class CommentEditTest extends TestCase {
         }
     }
 
+    public function testSavingUnchangedKeepsEveryByte(): void {
+        $token = bin2hex(random_bytes(4));
+        $values = [
+            'body' => "\r\nTom &amp; Jerry &lt;i&gt; &amp;lt; <em>caf&eacute;</em>&nbsp;🎉 \"quoted\"\r\n\r\n$token",
+            'author' => "A \"quoted\" 'name' &amp; &lt;b&gt; $token",
+            'author_url' => 'http://example.org/?a=1&b=2&amp;c=3',
+            'author_email' => 'chyrp-test@example.test',
+        ];
+        $id = $this->createPost(self::marker('comment bytes'), 'A post with a comment.');
+        try {
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'New', 'author' => 'New', 'email' => 'new@example.test', 'url' => '', 'ajax' => 'true',
+            ]);
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m), "The comment wasn't added.");
+            $comment = ['id' => $m[1], 'hash' => $this->hash(), 'status' => 'approved'];
+            $this->assertSame(302, $this->admin()->post('/admin/?action=update_comment', $comment + $values)->status);
+
+            foreach (['admin', 'inline', 'admin', 'inline'] as $form) {
+                $html = ($form == 'admin') ?
+                    $this->page($this->admin(), "/admin/?action=edit_comment&id=$m[1]")->body :
+                    $this->admin()->post('/includes/ajax.php', ['action' => 'edit_comment', 'comment_id' => $m[1]])->body;
+                $shown = [];
+                foreach (array_keys($values) as $name) {
+                    $this->assertSame(1, preg_match('~<textarea [^>]*name="'.$name.'"[^>]*>(?:\r\n|\n)?(?<text>.*?)</textarea>|<input [^>]*name="'.$name.'" value="(?<value>[^"]*)" id="~s',
+                                                    $html, $field), "$name is broken in the $form form.");
+                    $shown[$name] = html_entity_decode(($field['text'] ?? '').($field['value'] ?? ''), ENT_QUOTES | ENT_HTML5);
+                }
+                $this->assertSame($values, $shown, "The $form form doesn't show the comment as it's stored.");
+                $this->assertSame(302, $this->admin()->post('/admin/?action=update_comment', $comment + $shown)->status);
+            }
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testFieldsLeftOutRaiseNoWarning(): void {
         $settings = $this->page($this->admin(), '/admin/?action=comment_settings');
         $nested = (bool) preg_match('~name="allow_nested_comments" checked~', $settings->body);
