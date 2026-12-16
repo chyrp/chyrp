@@ -39,9 +39,9 @@
                     <tr id="user_$user.id" class="user{% if loop.last %} last{% endif %}">
                         <td class="main">
                             {% if user.full_name != "" %}
-                            <a href="mailto:${ user.email | escape }">$user.full_name</a> <span class="sub">($user.login)</span>
+                            $user.full_name <span class="sub">($user.login)</span>
                             {% else %}
-                            <a href="mailto:${ user.email | escape }">$user.login</a>
+                            $user.login
                             {% endif %}
                         </td>
                         <td>${ user.group.name | escape }</td>
