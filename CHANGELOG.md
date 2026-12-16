@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.13.0 — 2026-12-16
 
 **After updating, run `upgrade.php`, then delete `install.php`.** Updating puts
 `install.php` back on your server. Before this version, that could let a
