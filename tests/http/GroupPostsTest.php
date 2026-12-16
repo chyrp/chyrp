@@ -110,7 +110,8 @@ final class GroupPostsTest extends TestCase {
 
     public function testWhoSeesItInTheAdmin(): void {
         $title = self::marker('for a group');
-        $id = $this->write($this->person('writer'), $title);
+        $writer = $this->person('writer');
+        $id = $this->write($writer, $title);
         $people = [];
         foreach (['keeper', 'remover', 'editor', 'friend'] as $name)
             $people[$name] = $this->person($name);
@@ -137,6 +138,17 @@ final class GroupPostsTest extends TestCase {
         $page = $this->page($deleter, "/admin/?action=delete_user&id={$this->users['writer']}")->body;
         $this->assertStringNotContainsString($title, $page);
         $this->assertStringContainsString('1 that you can\'t view', $page);
+        $this->assertDoesNotMatchRegularExpression('~and \d+ more~', $page);
+
+        $more = [];
+        for ($i = 0; $i < 11; $i++)
+            $more[] = $this->write($writer, self::marker("one of many $i"));
+        $page = $this->page($deleter, "/admin/?action=delete_user&id={$this->users['writer']}")->body;
+        $this->assertSame(10, substr_count($page, 'one of many'));
+        $this->assertStringContainsString('and 1 more', $page);
+        $this->assertStringContainsString('1 that you can\'t view', $page);
+        $this->assertStringNotContainsString('that you can\'t view', $this->page($deleter, "/admin/?action=delete_user&id={$this->users['keeper']}")->body);
+        array_map($this->deletePost(...), $more);
 
         $this->setXmlRpc(true);
         foreach (['keeper' => true, 'editor' => false, 'friend' => false] as $name => $seen)

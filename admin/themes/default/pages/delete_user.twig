@@ -37,7 +37,7 @@
                             <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(posts.more) }</a></li>
                             {% endif %}
                             {% if posts.hidden > 0 %}
-                            <li>${ "%d that you can't view" | translate | format(posts.hidden) }</li>
+                            <li>${ "%d that you can't view or whose feather is disabled" | translate | format(posts.hidden) }</li>
                             {% endif %}
                         </ul>
                     </div>
@@ -53,7 +53,7 @@
                             <li><a href="${ route.url("/admin/?action=manage_posts&query=author%3A"~(user.login | urlencode)) }">${ "and %d more" | translate | format(drafts.more) }</a></li>
                             {% endif %}
                             {% if drafts.hidden > 0 %}
-                            <li>${ "%d that you can't view" | translate | format(drafts.hidden) }</li>
+                            <li>${ "%d that you can't view or whose feather is disabled" | translate | format(drafts.hidden) }</li>
                             {% endif %}
                         </ul>
                     </div>
