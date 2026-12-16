@@ -11,6 +11,8 @@
   disabled ([#542](https://github.com/chyrp/chyrp/issues/542)).
 - Cacher leaves out the pages listed under Exclude URLs, given as paths or
   as full addresses ([#546](https://github.com/chyrp/chyrp/issues/546)).
+- A theme with a `style.css` in its main folder keeps the stylesheets that
+  modules add ([#547](https://github.com/chyrp/chyrp/issues/547)).
 
 ## 2.11.2 — 2026-12-16
 
