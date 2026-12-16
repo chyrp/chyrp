@@ -260,7 +260,17 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
         border-top: var(--pico-border-width) solid var(--pico-muted-border-color);
     }
     #sub-nav a { padding: .75rem 1rem; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); }
-    #sub-nav li.selected a { font-weight: 600; }
+    #sub-nav li.selected a {
+        background: color-mix(in srgb, var(--pico-primary) 10%, var(--chyrp-card));
+        box-shadow: inset .25rem 0 var(--pico-primary);
+        font-weight: 600;
+    }
+    #sub-nav li.right { display: flex; align-items: center; float: none !important; padding-inline-start: 1rem; color: var(--pico-muted-color); }
+    #sub-nav li.right a { flex: 1; padding-inline-start: .4rem; border-bottom: 0; }
+    div.menu-button:has(+ .flexnav-show) .navicon { display: inline-block; transform: rotate(180deg); }
+}
+@media (max-width: 799px) and (hover: none) {
+    #sub-nav li.bookmarklet { display: none; }
 }
 
 #content {
