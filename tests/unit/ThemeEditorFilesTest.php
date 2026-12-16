@@ -229,13 +229,13 @@ final class ThemeEditorFilesTest extends UnitTestCase {
         foreach (array('content/a b.twig' => 'a b.twig', '/content/a b.twig' => 'a b.twig', 'info.yaml' => 'info.yaml',
                        'note.txt' => null, 'missing.css' => null, '../theme/info.yaml' => null) as $file => $marked) {
             $_GET['file'] = $file;
-            $editor = \ThemeEditor::admin_context(array())['editor'];
+            $editor = \ThemeEditor::admin_context_theme_editor(array())['editor'];
             $this->assertSame($marked, preg_match('~aria-current="page">([^<]*)<~', $editor['list_all'], $match) ? $match[1] : null);
             $this->assertSame($marked === 'a b.twig', str_contains($editor['list_all'], '<details open>'));
         }
 
         unset($_GET['file']);
-        $this->assertStringContainsString('aria-current="page">info.yaml<', \ThemeEditor::admin_context(array())['editor']['list_all']);
+        $this->assertStringContainsString('aria-current="page">info.yaml<', \ThemeEditor::admin_context_theme_editor(array())['editor']['list_all']);
     }
 
     public function testEveryListedFileCanBeOpened(): void {
