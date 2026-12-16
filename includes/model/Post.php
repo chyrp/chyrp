@@ -469,8 +469,8 @@
                 return true;
 
             return ($this->status == "draft" and $user->group->can("delete_draft")) or
-                   ($user->group->can("delete_own_post") and $this->user_id == $user->id) or
-                   (($user->group->can("delete_own_draft") and $this->status == "draft") and $this->user_id == $user->id);
+                   ($user->group->can('delete_own_post') and $user->owns($this)) or
+                   (($user->group->can('delete_own_draft') and $this->status == 'draft') and $user->owns($this));
         }
 
         /**
@@ -489,8 +489,8 @@
                 return true;
 
             return ($this->status == "draft" and $user->group->can("edit_draft")) or
-                   ($user->group->can("edit_own_post") and $this->user_id == $user->id) or
-                   (($user->group->can("edit_own_draft") and $this->status == "draft") and $this->user_id == $user->id);
+                   ($user->group->can('edit_own_post') and $user->owns($this)) or
+                   (($user->group->can('edit_own_draft') and $this->status == 'draft') and $user->owns($this));
         }
 
         /**
@@ -509,6 +509,9 @@
             if ($visitor->group->can("edit_draft") and
                 $sql->count("posts", array("status" => "draft")))
                 return true;
+
+            if (!logged_in())
+                return false;
 
             # Can they edit their own posts, and do they have any?
             if ($visitor->group->can("edit_own_post") and
@@ -539,6 +542,9 @@
             if ($visitor->group->can("delete_draft") and
                 $sql->count("posts", array("status" => "draft")))
                 return true;
+
+            if (!logged_in())
+                return false;
 
             # Can they delete their own posts, and do they have any?
             if ($visitor->group->can("delete_own_post") and
@@ -838,7 +844,8 @@
             if ($visitor->group->can("view_scheduled"))
                 $statuses[] = "scheduled";
 
-            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$visitor->group->id."}%') OR (posts.status LIKE '%{%' AND posts.user_id = ".$visitor->id.")";
+            return "(posts.status IN ('".implode("', '", $statuses)."') OR posts.status LIKE '%{".$visitor->group->id."}%')".
+                   (logged_in() ? " OR (posts.status LIKE '%{%' AND posts.user_id = ".(int) $visitor->id.')' : '');
         }
 
         /**
@@ -858,7 +865,7 @@
                 return self::statuses(array('draft'));
 
             return self::statuses().
-                   ($visitor->group->can('view_own_draft') ?
+                   ((logged_in() and $visitor->group->can('view_own_draft')) ?
                        " OR (posts.status = 'draft' AND posts.user_id = ".(int) $visitor->id.')' :
                        '');
         }

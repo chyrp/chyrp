@@ -89,7 +89,7 @@
             $visitor = Visitor::current();
 
             if ($type == 'comment')
-                $status = ($post->user_id == $visitor->id) ? 'approved' : $config->default_comment_status ;
+                $status = $visitor->owns($post) ? 'approved' : $config->default_comment_status ;
             else
                 $status = self::holds_pings() ? 'denied' : $type ;
 
@@ -283,7 +283,7 @@
                 return false;
 
             fallback($user, Visitor::current());
-            return ($user->group->can("edit_comment") or ($user->group->can("edit_own_comment") and $user->id == $this->user_id));
+            return ($user->group->can('edit_comment') or ($user->group->can('edit_own_comment') and $user->owns($this)));
         }
 
         public function deletable(?User $user = null) {
@@ -291,7 +291,7 @@
                 return false;
 
             fallback($user, Visitor::current());
-            return ($user->group->can("delete_comment") or ($user->group->can("delete_own_comment") and $user->id == $this->user_id));
+            return ($user->group->can('delete_comment') or ($user->group->can('delete_own_comment') and $user->owns($this)));
         }
 
         /**
@@ -306,7 +306,7 @@
                 return true;
 
             # Can they edit their own comments, and do they have any?
-            if ($visitor->group->can("edit_own_comment") and
+            if (logged_in() and $visitor->group->can('edit_own_comment') and
                 SQL::current()->count("comments", array("user_id" => $visitor->id)))
                 return true;
 
@@ -325,7 +325,7 @@
                 return true;
 
             # Can they delete their own comments, and do they have any?
-            if ($visitor->group->can("delete_own_comment") and
+            if (logged_in() and $visitor->group->can('delete_own_comment') and
                 SQL::current()->count("comments", array("user_id" => $visitor->id)))
                 return true;
 
