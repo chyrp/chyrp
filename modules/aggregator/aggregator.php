@@ -219,8 +219,8 @@
         }
 
         static function image_from_content($html) {
-            preg_match("/img src=('|\")([^ \\1]+)\\1/", $html, $image);
-            return $image[2] ?? '';
+            preg_match('/<img(?>\s+(?!src\s*=)[^\s=<>"\']+(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s<>"\']+))?)*+\s+src\s*=\s*(?:"([^"]+)"|\'([^\']+)\')/i', (string) $html, $image);
+            return trim(html_entity_decode(end($image), ENT_QUOTES | ENT_HTML5, 'utf-8'));
         }
 
         static function upload_image_from_content($html) {

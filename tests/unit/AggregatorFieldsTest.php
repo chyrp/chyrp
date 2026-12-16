@@ -43,6 +43,33 @@ final class AggregatorFieldsTest extends UnitTestCase {
         ];
     }
 
+    public static function images(): array {
+        return [
+            'src after other attributes' => ['<p><img width="10" data-src="no.jpg" alt="src=\'no.jpg\' > x" loading src="https://example.org/a.jpg" /></p>', 'https://example.org/a.jpg'],
+            'single quotes' => ["<IMG class='x'\n SRC = 'https://example.org/a.jpg'>", 'https://example.org/a.jpg'],
+            'the first of two' => ['<img alt="" src="a.jpg"><img src="b.jpg">', 'a.jpg'],
+            'an image without src' => ['<img alt="none"><img alt="" src="b.jpg">', 'b.jpg'],
+            'quotes of the other kind' => ['<img src="it\'s.jpg">', "it's.jpg"],
+            'entities' => ['<img alt="" src="https://example.org/a.jpg?w=1&#038;h=2&amp;s=3">', 'https://example.org/a.jpg?w=1&h=2&s=3'],
+            'no image' => ['<p>src="a.jpg"</p>', ''],
+            'only data-src' => ['<img data-src="a.jpg">', ''],
+            'nothing' => ['', ''],
+        ];
+    }
+
+    public function testManyUnfinishedImagesAreNoProblem(): void {
+        $jit = ini_set('pcre.jit', '0');
+        $start = microtime(true);
+        $this->assertSame('', \Aggregator::image_from_content(str_repeat('<img a=b ', 5000)));
+        $this->assertLessThan(1, microtime(true) - $start);
+        ini_set('pcre.jit', (string) $jit);
+    }
+
+    #[DataProvider('images')]
+    public function testImageFromContent(string $html, string $expected): void {
+        $this->assertSame($expected, \Aggregator::image_from_content($html));
+    }
+
     #[DataProvider('mappings')]
     public function testMappings(mixed $mapping, string $item, mixed $expected): void {
         $this->assertSame($expected, self::parse($mapping, $item));
