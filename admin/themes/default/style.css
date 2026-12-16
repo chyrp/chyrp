@@ -8,8 +8,8 @@
 /* @group Variables */
 :root {
     --pico-font-size: 100%;
-    --pico-form-element-spacing-vertical: .5rem;
-    --pico-form-element-spacing-horizontal: .75rem;
+    --pico-form-element-spacing-vertical: .625rem;
+    --pico-form-element-spacing-horizontal: .875rem;
     --chyrp-page: #eef0f3;
     --chyrp-card: #fff;
     --chyrp-width: 80rem;
