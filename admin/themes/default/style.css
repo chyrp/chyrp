@@ -511,6 +511,8 @@ ul.extend .disable_button { color: var(--chyrp-boo-text); }
     background: var(--pico-code-background-color);
 }
 .more_options > p { margin-bottom: 1rem; }
+.more_options > p:has(.tags_select) { grid-column: 1 / -1; order: 1; }
+.tags_select a { white-space: nowrap; }
 .more_options > .clear { display: none; }
 .more_options input[type="checkbox"] { display: block; }
 /* @end */
