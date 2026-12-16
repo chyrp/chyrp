@@ -65,6 +65,11 @@ $(function(){
                 return false
         })
 
+    // Choosing a user to move things to also chooses to move them.
+    $(".choice select").change(function(){
+        $(this).prev("label").find(":radio").prop("checked", true)
+    })
+
     // Remove things that only exist for JS-disabled users.
     $(".js_disabled").remove()
     $(".js_enabled").css("display", "block")

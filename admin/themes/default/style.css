@@ -343,6 +343,12 @@ input.file { border: 0; }
     form.split fieldset > p > :is(input[type="checkbox"], input[type="radio"]) { margin-top: .65rem; }
 }
 form.split fieldset > p small { display: block; }
+form.split fieldset > .field { margin-bottom: var(--pico-typography-spacing-vertical); }
+form.split fieldset > .field > input { margin-bottom: .5rem; }
+form.split .plain { margin: 0 0 .75rem; padding: 0; }
+form.split .plain li { margin-bottom: .2rem; list-style: none; }
+form.split .choice label { width: fit-content; margin-bottom: .5rem; }
+form.split .choice select { margin-bottom: .75rem; }
 form.split .syntax { margin: 0; padding: 0; font-size: .9rem; }
 form.split .syntax li { margin-bottom: .35rem; list-style: none; }
 form.split .syntax code { display: inline-block; min-width: 6.5rem; margin-inline-end: .5rem; }
