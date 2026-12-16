@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 23:45+0000\n"
+"POT-Creation-Date: 2026-12-16 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -46,7 +46,15 @@ msgstr ""
 msgid "I accept the <a href=\"%s\" target=\"_blank\">Terms of Submission</a>"
 msgstr ""
 
-#: modules/submission/pages/submit.php:36
+#: modules/submission/pages/submit.php:23
+msgid "Name (required)"
+msgstr ""
+
+#: modules/submission/pages/submit.php:24
+msgid "Email (required)"
+msgstr ""
+
+#: modules/submission/pages/submit.php:26
 msgid "Submit"
 msgstr ""
 
@@ -54,7 +62,19 @@ msgstr ""
 msgid "Submit Aritcles"
 msgstr ""
 
-#: modules/submission/submission.php:41
-msgid "Thank you for your submission. "
+#: modules/submission/submission.php:28
+msgid "Text Not Enabled"
+msgstr ""
+
+#: modules/submission/submission.php:28
+msgid "Posts can't be submitted while the Text feather isn't enabled."
+msgstr ""
+
+#: modules/submission/submission.php:39
+msgid "Post body can't be empty!"
+msgstr ""
+
+#: modules/submission/submission.php:43
+msgid "Thank you for your submission."
 msgstr ""
 

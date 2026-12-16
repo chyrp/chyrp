@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.11.3 — 2026-12-16
 
 ### Security
 

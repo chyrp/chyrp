@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.11\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-15 23:45+0000\n"
+"POT-Creation-Date: 2026-12-16 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -206,63 +206,63 @@ msgstr ""
 msgid "(optional)"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:28
+#: themes/stardust/forms/post/edit.twig:29
 msgid "More Options &darr;"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:32
+#: themes/stardust/forms/post/edit.twig:33
 msgid "Status"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:34
+#: themes/stardust/forms/post/edit.twig:35
 msgid "Draft"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:35
+#: themes/stardust/forms/post/edit.twig:36
 msgid "Public"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:36
+#: themes/stardust/forms/post/edit.twig:37
 msgid "Private"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:37
+#: themes/stardust/forms/post/edit.twig:38
 msgid "Registered Only"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:39
+#: themes/stardust/forms/post/edit.twig:40
 msgid "Group"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:49
+#: themes/stardust/forms/post/edit.twig:50
 msgid "Pinned?"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:51
+#: themes/stardust/forms/post/edit.twig:52
 msgid "(shows this post above all others)"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:54
+#: themes/stardust/forms/post/edit.twig:55
 msgid "Slug"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:58
+#: themes/stardust/forms/post/edit.twig:59
 msgid "Timestamp"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:63
+#: themes/stardust/forms/post/edit.twig:64
 msgid "Trackbacks"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:99
+#: themes/stardust/forms/post/edit.twig:101
 msgid "Save"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:99
+#: themes/stardust/forms/post/edit.twig:101
 msgid "or"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:100
+#: themes/stardust/forms/post/edit.twig:102
 #: themes/stardust/javascripts/theme.js.php:67
 msgid "Cancel"
 msgstr ""
