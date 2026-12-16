@@ -9,7 +9,7 @@
                 <input type="hidden" name="action" value="manage_categorize" />
                 {% if visitor.group.can("manage_categorize") %}
                 <a href="{% admin "add_category" %}" class="button yay right"> 
-                    <img src="$theme_url/images/icons/add.svg" alt="add" /> ${ "Add Category" | translate("categorize") }
+                    <span class="icon icon-add" aria-hidden="true"></span>${ "Add Category" | translate("categorize") }
                 </a>
                 {% endif %}
             </fieldset>
@@ -29,15 +29,15 @@
                 {% for category in categorize %}
                 <tr id="category_$cat.id">
                     <td class="center show_on_home">
-                        {% if category.show_on_home %}<img src="$theme_url/images/icons/success.svg">
+                        {% if category.show_on_home %}<span class="icon icon-success" role="img" aria-label="yes"></span>
                         {% else %}&nbsp;
                         {% endif %}
                     </td>
                     <td class="name">
                         ${ category.name | truncate | escape }
                     </td>
-                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}"><img src="$theme_url/images/icons/edit.svg" alt="edit" /></a>
-                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}"><img src="$theme_url/images/icons/delete.svg" alt="delete" /></a>
+                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}"><span class="icon icon-edit" role="img" aria-label="edit"></span></a>
+                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}"><span class="icon icon-delete" role="img" aria-label="delete"></span></a>
                 </tr>
                 {% else %}
                 <tr class="last">

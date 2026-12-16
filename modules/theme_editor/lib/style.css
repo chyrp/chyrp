@@ -25,13 +25,27 @@
 	#theme_files .theme-file-tree .pft-dir {
 		list-style: none;
 		padding-left: 18px;
-		background: transparent url(images/folder.svg) no-repeat left 0.33em;
+		position: relative;
 	}
 	#theme_files .theme-file-tree .pft-file {
 		list-style: none;
 		padding-left: 18px;
-		background: transparent url(images/document.svg) no-repeat left 0.33em;
+		position: relative;
 	}
+	#theme_files .theme-file-tree :is(.pft-dir, .pft-file)::before {
+		content: "";
+		position: absolute;
+		top: 0.25em;
+		left: 0;
+		width: 1em;
+		height: 1em;
+		background: currentColor;
+		-webkit-mask: var(--icon) center / contain no-repeat;
+		mask: var(--icon) center / contain no-repeat;
+		forced-color-adjust: none;
+	}
+	#theme_files .theme-file-tree .pft-dir::before { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18V6a1 1 0 0 1 1-1h5l2.5 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E"); }
+	#theme_files .theme-file-tree .pft-file::before { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z'/%3E%3Cpath d='M14 3v4h4'/%3E%3C/svg%3E"); }
 
     p.editor-buttons { float: left; }
     p.editor-buttons button { margin: 0!important; }

@@ -10,7 +10,7 @@
                     <div class="left pad">
                         <h3>
                             ${ "Search&hellip;" | translate }
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><img src="$theme_url/images/icons/help.svg" alt="help" onerror="this.removeAttribute('onerror'); this.src='$theme_url/images/icons/help.svg'" /></a>
+                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         </h3>
                         <input class="text" type="text" name="query" value="${ GET.query | escape }" id="query" />
                         <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
@@ -50,11 +50,11 @@
                             <td>${ comment.status | capitalize | translate("comments") }</td>
                             ${ trigger.call("manage_comments_column", comment) }
                             {% if comment.editable and comment.deletable %}
-                            <td class="controls">${ comment.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate)) }</td>
-                            <td class="controls">${ comment.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate)) }</td>
+                            <td class="controls">${ comment.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate)) }</td>
+                            <td class="controls">${ comment.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate)) }</td>
                             {% elseif comment.editable or comment.deletable %}
-                            ${ comment.edit_link('<img src="'~ theme_url ~'/images/icons/edit.svg" alt="edit" /> '~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
-                            ${ comment.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
+                            ${ comment.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate), '<td class="controls" colspan="2">', '</td>') }
+                            ${ comment.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate), '<td class="controls" colspan="2">', '</td>') }
                             {% endif %}
                         </tr>
                         <tr class="excerpt">
@@ -73,17 +73,17 @@
                     <h4>${ "With selected:" | translate("comments") }</h4>
                     {% if visitor.group.can("edit_comment") %}
                     <button class="lite" name="deny">
-                        <img src="$theme_url/images/icons/deny.svg" alt="deny" /> ${ "deny" | translate("comments") }
+                        <span class="icon icon-deny" aria-hidden="true"></span>${ "deny" | translate("comments") }
                     </button>
                     <button class="lite yay" name="approve">
-                        <img src="$theme_url/images/icons/success.svg" alt="approve" /> ${ "approve" | translate("comments") }
+                        <span class="icon icon-success" aria-hidden="true"></span>${ "approve" | translate("comments") }
                     </button>
                     <button class="lite boo" name="spam">
-                        <img src="$theme_url/images/icons/bug.svg" alt="spam" /> ${ "mark as spam" | translate("comments") }
+                        <span class="icon icon-bug" aria-hidden="true"></span>${ "mark as spam" | translate("comments") }
                     </button>
                     {% endif %}
                     <button class="lite boo" name="delete">
-                        <img src="$theme_url/images/icons/delete.svg" alt="delete" /> ${ "delete" | translate("comments") }
+                        <span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate("comments") }
                     </button>
                 </div>
                 {% endif %}

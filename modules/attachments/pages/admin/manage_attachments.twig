@@ -33,7 +33,7 @@
                         </td>
                         <td>{% if attachment.file_missing %}<span class="sub">${ "(missing)" | translate("attachments") }</span>{% else %}${ attachment.size | filesizeformat }{% endif %}</td>
                         <td>${ attachment.entity_link }</td>
-                        ${ attachment.delete_link('<img src="'~ theme_url ~'/images/icons/delete.svg" alt="delete" /> '~("delete" | translate), '<td class="controls">', '</td>') }
+                        ${ attachment.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate), '<td class="controls">', '</td>') }
                     </tr>
                 {% else %}
                     <tr class="last">
