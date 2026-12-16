@@ -30,20 +30,6 @@
             $this->respondTo("filter_post", "filter_post");
             $this->respondTo("post_options", "add_option");
 
-            if (isset($_GET['url']) and
-                preg_match('/^https?:\/\/(www\.)?flickr\.com\/photos\/([^\/]+)\/([0-9]+)/', $_GET['url'])) {
-                $this->bookmarkletSelected();
-
-                $page = get_public_remote($_GET['url']);
-                preg_match("/class=\"photoImgDiv\">\n<img src=\"([^\?\"]+)/", $page, $image);
-
-                $this->setField(array('attr' => 'from_url',
-                                      "type" => "text",
-                                      "label" => __("From URL?", "photo"),
-                                      "optional" => true,
-                                      'value' => fix($image[1], true, true)));
-            }
-
             if ($this->bookmarkletFile(array('jpg', 'jpeg', 'png', 'gif', 'bmp'))) {
                 $this->bookmarkletSelected();
 
