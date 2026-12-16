@@ -92,6 +92,17 @@ final class BookmarkletTest extends TestCase {
             $this->assertSame(['file', $url], $this->open($url), 'Photo was disabled.');
     }
 
+    public function testFileGetsThePagesTitleAndALinkToIt(): void {
+        $body = $this->page($this->admin(), '/admin/?action=bookmarklet&title=Report&url='.urlencode('https://example.org/report.pdf'))->body;
+        $window = new \DOMDocument();
+        @$window->loadHTML('<?xml encoding="utf-8">'.$body);
+        $xpath = new \DOMXPath($window);
+
+        $this->assertSame('Report', $xpath->evaluate('string(//form[@id="file_form"]//input[@name="title"]/@value)'));
+        $this->assertSame('(via <a href="https://example.org/report.pdf">Report</a>)',
+                          $xpath->evaluate('string(//form[@id="file_form"]//textarea[@name="caption"])'));
+    }
+
     public function testAddressesStayText(): void {
         $address = 'https://example.org/a"b\'c<d>/e';
         $this->assertSame(['file', "$address.pdf"], $this->open("$address.pdf"));
