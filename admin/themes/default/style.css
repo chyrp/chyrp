@@ -559,15 +559,19 @@ ul.extend li a { text-decoration: none; }
 .enable ul.extend li a { color: var(--chyrp-yay-text); }
 .disable ul.extend li a { color: var(--chyrp-boo-text); }
 ul.extend li .sub a { color: inherit; }
+ul.extend .expand { clear: both; margin-right: -2.5rem; }
 ul.extend .description { margin-top: .5rem; padding: .5rem .75rem; border-radius: var(--pico-border-radius); background: var(--chyrp-card); font-size: .9rem; }
 ul.extend .description p:last-child { margin-bottom: 0; }
+ul.extend .description code { padding: .1em .35em; }
 ul.extend .enable_button, ul.extend .disable_button {
-    display: block;
-    margin-top: .5rem;
-    padding: .35rem .5rem;
+    float: right;
+    margin: -.25rem 0 0 .75rem;
+    padding: 0 .75rem;
+    border: var(--pico-border-width) solid currentColor;
     border-radius: var(--pico-border-radius);
-    text-align: center;
+    font-size: .875rem;
     font-weight: 600;
+    line-height: 1.875rem;
 }
 ul.extend .enable_button { color: var(--chyrp-yay-text); }
 ul.extend .disable_button { color: var(--chyrp-boo-text); }
@@ -793,6 +797,16 @@ br#after_options { display: none; }
     #header #navigation a { padding-inline: .25rem; text-align: center; letter-spacing: .06em; }
     #content { padding: 1rem; }
     .enable, .disable { width: 100%; float: none !important; }
+    .enable > ul, .disable > ul { min-height: 3rem !important; }
+    #content ul.extend > li { display: flow-root; padding-block: .75rem; padding-right: 2.5rem; }
+    ul.extend > li > .sub { display: block; }
+    ul.extend .expand { margin-right: -1.75rem; }
+    ul.extend > li > a:is(.info_link, .help) { position: absolute; top: .25rem; right: 0; width: 2.4rem; height: 2.5rem; }
+    ul.extend > li > a.help { right: 2.4rem; width: 2rem; }
+    ul.extend > li > a:is(.info_link, .help) .icon { top: .75rem; right: .75rem; }
+    ul.extend > li > a.help .icon { right: .5rem; }
+    #content ul.extend > li:has(> .help) { padding-right: 4.75rem; }
+    ul.extend > li > .help ~ .expand { margin-right: -4rem; }
     .theme { margin-right: 0 !important; }
     .update_chyrp { margin-left: 0; }
     .desktop { display: none !important; }

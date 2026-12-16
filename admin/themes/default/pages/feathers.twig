@@ -12,15 +12,15 @@
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
+                        <a class="enable_button mobile" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
+                        <noscript>
+                            <a class="enable_button desktop" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
+                        </noscript>
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
                             <div class="description">
                                 $feather.description {# translation is done in the controller #}
                             </div>
-                            <a class="enable_button mobile" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                            <noscript>
-                                <a class="enable_button desktop" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                            </noscript>
                         </div>
                     </li>
                     {% endfor %}
@@ -35,15 +35,15 @@
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
+                        <a class="disable_button mobile" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
+                        <noscript>
+                            <a class="disable_button desktop" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
+                        </noscript>
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
                             <div class="description">
                                 $feather.description {# translation is done in the controller #}
                             </div>
-                            <a class="disable_button mobile" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                            <noscript>
-                                <a class="disable_button desktop" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                            </noscript>
                         </div>
                     </li>
                     {% endfor %}
