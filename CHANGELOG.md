@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Submitting a post, or opening Write, for a feather that isn't enabled
+  shows an error page instead of a fatal error
+  ([#544](https://github.com/chyrp/chyrp/issues/544)).
+
 ## 2.11.2 — 2026-12-16
 
 ### Security
