@@ -12,8 +12,10 @@
 ### Security
 
 - Requests for some addresses made Chyrp use all the memory PHP allows. They now
-  show the "not found" page.
-- Error pages in the admin no longer use the public theme's pages.
+  show the "not found" page
+  ([GHSA-r8gf-76v6-vg34](https://github.com/chyrp/chyrp/security/advisories/GHSA-r8gf-76v6-vg34)).
+- Error pages in the admin no longer use the public theme's pages
+  ([GHSA-qgx6-m9hg-7c5x](https://github.com/chyrp/chyrp/security/advisories/GHSA-qgx6-m9hg-7c5x)).
 
 ### Fixes
 
