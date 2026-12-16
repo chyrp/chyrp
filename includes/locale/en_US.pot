@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Chyrp v2.12\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-16 02:28+0000\n"
+"POT-Creation-Date: 2026-12-16 03:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -1519,7 +1519,7 @@ msgstr ""
 msgid "Database Error"
 msgstr ""
 
-#: includes/class/Route.php:228
+#: includes/class/Route.php:233
 #: includes/class/SQL.php:83
 #: includes/controller/Admin.php:396
 #: includes/controller/Admin.php:438
@@ -1557,7 +1557,7 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: includes/class/Route.php:228
+#: includes/class/Route.php:233
 #: includes/pages/error.php:157
 msgid "Route was initiated without a Controller."
 msgstr ""

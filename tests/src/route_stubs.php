@@ -8,6 +8,17 @@
 if (!defined('AJAX'))
     define('AJAX', false);
 
+class Config {
+    public $url = 'http://localhost';
+    public $clean_urls = true;
+
+    public static function & current() {
+        static $instance = null;
+        $instance = (empty($instance)) ? new self() : $instance ;
+        return $instance;
+    }
+}
+
 class Trigger {
     public static function & current() {
         static $instance = null;
