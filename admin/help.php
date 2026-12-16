@@ -13,7 +13,7 @@
                 border: 0;
             }
             html {
-                font-size: 62.5%;
+                font-size: 80%;
             }
             body {
                 font: 1.25em/1.5em normal Verdana, Helvetica, Arial, sans-serif;

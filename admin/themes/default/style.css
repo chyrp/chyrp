@@ -517,6 +517,37 @@ ul.extend .disable_button { color: var(--chyrp-boo-text); }
 .more_options input[type="checkbox"] { display: block; }
 /* @end */
 
+/* @group Help */
+#help {
+    position: absolute;
+    inset: auto;
+    width: min(28rem, calc(100vw - 1rem));
+    max-height: min(26rem, 80vh);
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow: auto;
+    border: var(--pico-border-width) solid var(--pico-form-element-border-color);
+    border-radius: var(--pico-border-radius);
+    background: var(--chyrp-card);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .2);
+    color: var(--pico-color);
+    overflow-wrap: anywhere;
+}
+#help:focus { outline: none; }
+#help h2 {
+    margin: 0 0 .5rem;
+    font-family: "Palatino Linotype", "Chaparral Pro", Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: normal;
+}
+#help #help_title { font-size: 1.3rem; }
+#help p, #help ul, #help ol, #help pre { margin-bottom: .75rem; }
+#help cite { display: block; margin-bottom: .75rem; font-style: normal; }
+#help pre { padding: .5rem .75rem; white-space: pre-wrap; }
+#help pre code { padding: 0; }
+#help .body > :last-child { margin-bottom: 0; }
+/* @end */
+
 /* @group Page Reordering */
 ul.sort_pages, ul.sort_pages ul { margin: 0 0 0 1.5rem; padding: 0; }
 ul.sort_pages a { text-decoration: none; }
