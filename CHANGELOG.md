@@ -14,6 +14,16 @@
   JavaScript, this happened every time
   ([#683](https://github.com/chyrp/chyrp/issues/683)).
 
+### For authors of themes and modules
+
+- Contact forms can have date fields: a field of type `date` is the browser's own
+  date field, and Contact checks that the answer is a real date. With the key
+  `future`, days before today in the site's time zone are refused. The message page
+  and the e-mail show the date with the month's name in the site's language. A
+  theme's own `forms/contact/new.twig` shows the field without changes; add
+  `min="${ field.min | escape }"` to the `<input>` so that browsers refuse earlier
+  days too ([#682](https://github.com/chyrp/chyrp/issues/682)).
+
 ## 2.16.0 — 2026-12-17
 
 This release fixes upgrades from 2.5, page numbers and feeds, and replaces three
