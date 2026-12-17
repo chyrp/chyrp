@@ -14,7 +14,12 @@
             $text = preg_replace("/(<p>)?(\(\(\(page\)\)\))(<\/p>|<br \/>)?/", "\\2", $text);
             $split_pages = explode("(((page)))", $text);
 
-            $post->paginated = new Paginator($split_pages, 1, (Route::current()->action == "view" ? "page" : "post_page"));
+            if (Route::current()->action == 'view')
+                $post->paginated = new Paginator($split_pages, 1);
+            else {
+                $number = (isset($_GET['post_page']) and is_scalar($_GET['post_page'])) ? (int) $_GET['post_page'] : 1 ;
+                $post->paginated = new Paginator($split_pages, 1, 'post_page', null, max(1, min($number, count($split_pages))));
+            }
 
             return $post->paginated->result[0];
         }

@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class HelpersTest extends UnitTestCase {
     private const HELPERS = [
-        '__', '_f', '_p', 'arr2xml', 'asset_url', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'comma_sep',
+        '__', '_f', '_p', 'arr2xml', 'asset_url', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'clear_output', 'comma_sep',
         'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
         'error_panicker', 'exception_origin', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'fix_xml',
         'generate_captcha', 'get_gravatar', 'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls',

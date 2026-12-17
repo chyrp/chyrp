@@ -2,30 +2,125 @@
 
 namespace Chyrp\Tests\Http;
 
+use Chyrp\Tests\Client;
 use Chyrp\Tests\TestCase;
+use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/** A page number in the address that isn't a whole number from 1 up shows the first page (#569). */
+/** A page number that doesn't exist shows the 404 page on the blog, and the nearest page in the admin (#569, #661). */
 final class PageNumberTest extends TestCase {
-    public static function numbers(): array {
+    /** @var string[] Modules a test turned on. */
+    private array $enabled_here = [];
+
+    public static function wrongNumbers(): array {
         return [['page=abc'], ["page=1'"], ['page[]=1'], ['page=0'], ['page=-3'], ['page=99999999999999999999'], ['page=']];
     }
 
-    #[DataProvider('numbers')]
-    public function testTheFirstPageIsShown(string $query): void {
-        $posts = [$this->createPost(self::marker('page number'), 'A post on the first page.')];
-        try {
-            foreach (['/?', '/admin/?action=manage_posts&'] as $address) {
-                $client = ($address == '/?') ? $this->guest() : $this->admin();
-                $this->assertSame($this->titles($client, $address.'page=1'), $this->titles($client, $address.$query), $address.$query);
-            }
-        } finally {
-            array_map($this->deletePost(...), $posts);
-        }
+    #[DataProvider('wrongNumbers')]
+    public function testAWrongNumber(string $query): void {
+        $this->createPost(self::marker('page number'), 'A post on the first page.');
+        $this->assertNotFound('/?'.$query);
+
+        $posts = '/admin/?action=manage_posts&';
+        $this->assertSame($this->posts($this->admin(), $posts.'page=1'), $this->posts($this->admin(), $posts.$query));
     }
 
-    /** @return list<string> The addresses and numbers of the posts on a page. */
-    private function titles(\Chyrp\Tests\Client $client, string $address): array {
+    public function testANumberPastTheLastPage(): void {
+        $this->createPost(self::marker('page number'), 'A post on the first page.');
+        $this->assertNotFound('/?page=9999');
+        $this->assertNotFound('/?page=9999&feed');
+        $this->posts($this->admin(), '/admin/?action=manage_posts&page=9999');
+    }
+
+    public function testTheFirstPageOfAnEmptySearch(): void {
+        $search = '/?action=search&query='.bin2hex(random_bytes(8));
+        if ($this->guest()->get($search)->status === 302)
+            $this->markTestSkipped('Searches have an address of their own with clean URLs.');
+
+        $this->page($this->guest(), $search);
+        $this->page($this->guest(), $search.'&page=1');
+        $this->assertNotFound($search.'&page=2');
+    }
+
+    /** The front page doesn't need clean URLs to be on to understand them. */
+    public function testNumbersInThePath(): void {
+        $this->createPost(self::marker('page number'), 'A post on the first page.');
+        $this->posts($this->guest(), '/page/1/');
+        foreach (['0', '9999', 'abc', '1abc', '1/page/abc', 'abc/page/1'] as $number)
+            $this->assertNotFound("/page/$number/");
+
+        $month = date('/Y/m/');
+        $this->posts($this->guest(), "/archive{$month}page/1/");
+        foreach (['9999', 'abc', 'abc/page/1'] as $number)
+            $this->assertNotFound("/archive{$month}page/$number/");
+    }
+
+    /**
+     * The template asks for the comments, so part of the page has been written by then.
+     * Only a visitor who may comment sees the list while it's empty.
+     */
+    public function testThePagesOfComments(): void {
+        $this->enable('comments');
+        $id = $this->createPost(self::marker('comment pages'), 'A post without comments.', 'public', ['option[comment_status]' => 'open']);
+        $post = $this->addressOf($id);
+
+        $this->assertSame([(string) $id], $this->posts($this->admin(), $post.'page=1'));
+        $this->assertNotFound($post.'page=2', $this->admin());
+        $this->assertNotFound($post.'page=abc', $this->admin());
+    }
+
+    /** Split posts on a list share a parameter but not their number of pages. */
+    public function testThePagesOfSplitPosts(): void {
+        $this->enable('paging');
+        $two = $this->createPost(self::marker('two pages'), "First of two.\n\n<!--page-->\n\nSecond of two.");
+        $three = $this->createPost(self::marker('three pages'), "First.\n\n<!--page-->\n\nSecond.\n\n<!--page-->\n\nThird of three.");
+
+        $this->assertStringContainsString('Second of two.', $this->page($this->guest(), $this->addressOf($two).'page=2')->body);
+        $this->assertNotFound($this->addressOf($two).'page=3');
+        $this->assertNotFound($this->addressOf($two).'page=abc');
+
+        foreach (['3', '9999'] as $number) {
+            $list = $this->page($this->guest(), '/?post_page='.$number)->body;
+            $this->assertStringContainsString('Second of two.', $list);
+            $this->assertStringContainsString('Third of three.', $list);
+        }
+        $this->assertContains((string) $three, $this->posts($this->guest(), '/?post_page=abc'));
+    }
+
+    /** Turns a module on; it's turned off again after the test. */
+    private function enable(string $module): void {
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, "action=disable&amp;module=$module&amp;"))
+            return;
+
+        $response = $this->admin()->get("/admin/?action=enable&module=$module&hash=".$this->hash());
+        $this->assertSame(302, $response->status, "The module $module couldn't be enabled.");
+        $this->enabled_here[] = $module;
+    }
+
+    #[After]
+    protected function disableModules(): void {
+        foreach ($this->enabled_here as $module)
+            $this->assertSame(302, $this->admin()->get("/admin/?action=disable&module=$module&hash=".$this->hash())->status,
+                              "The module $module couldn't be disabled again.");
+
+        $this->enabled_here = [];
+    }
+
+    /** The address of a post, ready for more parameters. */
+    private function addressOf(int $id): string {
+        $address = (string) $this->guest()->get("/?action=id&id=$id")->header('location');
+        return $address.(str_contains($address, '?') ? '&' : '?');
+    }
+
+    private function assertNotFound(string $address, ?Client $client = null): void {
+        $body = $this->page($client ?? $this->guest(), $address, 404)->body;
+        $this->assertSame(1, substr_count($body, '<html'), "$address isn't one page.");
+        $this->assertSame(1, substr_count($body, '</html>'), "$address isn't a whole page.");
+        $this->assertSame(0, preg_match('~id="post_\d+"~', $body), "$address shows a post.");
+    }
+
+    /** @return list<string> The numbers of the posts on a page. */
+    private function posts(Client $client, string $address): array {
         $body = $this->page($client, $address)->body;
         $this->assertGreaterThan(0, preg_match_all('~id="post_(\d+)"~', $body, $found), "No posts at $address.");
         return $found[1];

@@ -56,10 +56,14 @@
          *              The first argument of $array is expected to be an array of IDs.
          *     $page - Page number to start at.
          *
+         * Without $page, the number comes from the address. On the blog, a number that doesn't exist shows the
+         * 404 page, unless another list on the page has used $name already. The admin shows the nearest page.
+         *
          * Returns:
          *     A paginated array of length $per_page or smaller.
          */
         public function __construct($array, $per_page = 5, $name = "page", $model = null, $page = null) {
+            $first = !in_array($name, self::$names);
             self::$names[] = $name;
 
             $this->array = (array) $array;
@@ -73,10 +77,22 @@
 
             $this->total = count($this->array);
             $this->pages = ceil($this->total / $this->per_page);
-            $this->page = filter_var(oneof($page, @$_GET[$name], 1),
-                                     FILTER_VALIDATE_INT,
-                                     array('options' => array('min_range' => 1,
-                                                              'max_range' => intdiv(PHP_INT_MAX, $this->per_page)))) ?: 1;
+            $number = filter_var($page ?? $_GET[$name] ?? 1,
+                                 FILTER_VALIDATE_INT,
+                                 array('options' => array('min_range' => 1,
+                                                          'max_range' => intdiv(PHP_INT_MAX, $this->per_page))));
+
+            if (!isset($page)) {
+                $last = max(1, (int) $this->pages);
+
+                if (!ADMIN and $first and (!$number or $number > $last))
+                    show_404();
+
+                if (ADMIN and $number > $last)
+                    $number = $last;
+            }
+
+            $this->page = $number ?: 1;
 
             $offset = ($this->page - 1) * $this->per_page;
 
@@ -103,6 +119,25 @@
                     }
 
             $this->paginated = $this->paginate = $this->list =& $this->result;
+        }
+
+        /**
+         * Function: numbers
+         * Returns the page numbers in the path of an address, such as "/tag/news/page/2/", by the name of their
+         * parameter. They can be any text; <Paginator> checks them. A parameter that's there twice is empty.
+         *
+         * Parameters:
+         *     $request - The path. A query string after it is ignored.
+         */
+        public static function numbers($request) {
+            $path = explode('?', $request, 2)[0];
+            preg_match_all('/\/((?:[^_\/]+_)?page)\/(?!feed(?:\/|$)|(?:[^_\/]+_)?page\/)([^\/]+)/', $path, $matches);
+
+            $numbers = array();
+            foreach ($matches[1] as $index => $name)
+                $numbers[$name] = isset($numbers[$name]) ? '' : urldecode($matches[2][$index]);
+
+            return $numbers;
         }
 
         /**

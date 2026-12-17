@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Page numbers that don't exist, such as `/page/999/` or `/tag/news/page/abc/`, show
+  the 404 page. Before, they showed an empty list or the first page. The admin shows
+  the last page ([#661](https://github.com/chyrp/chyrp/issues/661)).
 - Addresses with a page number that isn't a number, such as `?page=abc`, show a
   page instead of ending in an error
   ([#569](https://github.com/chyrp/chyrp/issues/569)).
