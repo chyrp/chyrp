@@ -312,6 +312,7 @@
         /**
          * Function: page_feed
          * Returns the URL of the current page's feed. With clean URLs, all pages of a list have the same feed.
+         * A request with a query string gets its feed as a parameter, also with clean URLs.
          *
          * Parameters:
          *     $url - The site's URL.
@@ -322,6 +323,9 @@
          *     $index - Is this the index page with one query parameter?
          */
         public static function page_feed($url, $request, $base, $title, $clean_urls, $index = false) {
+            if ($clean_urls and substr_count($request, '?'))
+                $clean_urls = $index = false;
+
             if ($clean_urls) {
                 $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $request);
                 $append = '/feed/'.urlencode($title);
