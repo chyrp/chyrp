@@ -6,7 +6,10 @@
 
 - If the `/` route leads to a page of its own, the home address also shows it with a
   query string, such as the `?fbclid=…` other sites add to links. Before, it showed
-  the blog ([#662](https://github.com/chyrp/chyrp/issues/662)).
+  the blog. On such sites, `/?page=2`, `/?id=5` and `/index.php` now show that page
+  too ([#662](https://github.com/chyrp/chyrp/issues/662)).
+- The home address with only a question mark, `/?`, shows the home page instead of
+  "No-Go!" ([#662](https://github.com/chyrp/chyrp/issues/662)).
 - Page numbers that don't exist, such as `/page/999/` or `/tag/news/page/abc/`, show
   the 404 page. Before, they showed an empty list or the first page. The admin shows
   the last page ([#661](https://github.com/chyrp/chyrp/issues/661)).
