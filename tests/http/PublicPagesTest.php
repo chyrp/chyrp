@@ -44,6 +44,33 @@ final class PublicPagesTest extends TestCase {
         $this->assertStringNotContainsString('Fatal error', $response->body);
     }
 
+    public function testHelperMethodsAre404(): void {
+        foreach (['/?action=display', '/?action=Display', '/?action=resort', '/?action=post_from_url', '/?action=parse', '/?action=current',
+                  '/resort/', '/Display/', '/Current/', '/admin/?action=display', '/admin/?action=Display',
+                  '/admin/?action=Subnav_context', '/admin/?action=Current'] as $address) {
+            $response = $this->guest()->get($address);
+            $this->assertSame(404, $response->status, "$address isn't a 404.");
+            $this->assertStringNotContainsString('Fatal error', $response->body, $address);
+        }
+    }
+
+    public function testAnActionThatIsNotTextIsRefused(): void {
+        $this->assertSame($this->guest()->get('/?action=a-b')->body, $this->guest()->get('/?action[]=index')->body);
+    }
+
+    public function testAPageCanHaveTheNameOfAHelperMethod(): void {
+        $title = self::marker('resort');
+        $response = $this->admin()->post('/admin/?action=add_page', ['hash' => $this->hash(), 'title' => $title, 'body' => 'By the sea.',
+                                                                     'slug' => 'resort', 'public' => 'on', 'parent_id' => '0']);
+        $this->assertSame(302, $response->status);
+        $id = $this->findId('page', $title);
+        try {
+            $this->assertStringContainsString('By the sea.', $this->page($this->guest(), '/resort/')->body);
+        } finally {
+            $this->deletePage($id);
+        }
+    }
+
     public function testUnknownPathIs404(): void {
         $this->assertSame(404, $this->guest()->get('/rghtueighntrwiu5ytn5ueygn/')->status);
     }
