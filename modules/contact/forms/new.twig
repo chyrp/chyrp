@@ -34,7 +34,7 @@ ${ field.value | escape(true, false, true) }</textarea>
             {% endfor %}
         </select>
         {% else %}
-        <input type="${ field.type }" name="contact[$field.name]" value="${ field.value | escape(true, false, true) }" id="contact_$field.name"{% if field.autocomplete %} autocomplete="${ field.autocomplete | escape }"{% endif %}{% if field.required %} aria-required="true"{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="contact_${ field.name }_error"{% endif %} />
+        <input type="${ field.type }" name="contact[$field.name]" value="${ field.value | escape(true, false, true) }" id="contact_$field.name"{% if field.min %} min="${ field.min | escape }"{% endif %}{% if field.autocomplete %} autocomplete="${ field.autocomplete | escape }"{% endif %}{% if field.required %} aria-required="true"{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="contact_${ field.name }_error"{% endif %} />
         {% endif %}
         {% endif %}
         {% if field.error %}<p class="contact_error" id="contact_${ field.name }_error">${ field.error | escape }</p>{% endif %}
