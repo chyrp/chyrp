@@ -6,7 +6,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.15.0');
+    define('CHYRP_VERSION', '2.16.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes?
@@ -110,13 +110,10 @@
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
 
-    # File: Gettext
-    # Gettext library.
-    require_once INCLUDES_DIR."/lib/gettext/gettext.php";
-
-    # File: Streams
-    # Streams library.
-    require_once INCLUDES_DIR."/lib/gettext/streams.php";
+    # File: Translation
+    # See Also:
+    #     <Translation>
+    require_once INCLUDES_DIR.'/class/Translation.php';
 
     # File: YAML
     # Horde YAML parsing library.

@@ -1,5 +1,114 @@
 # Changelog
 
+## 2.16.0 — 2026-12-17
+
+This release fixes upgrades from 2.5, page numbers and feeds, and replaces three
+bundled libraries with Chyrp's own code.
+
+### Upgrading
+
+- **From 2.15:** follow the
+  [steps in the README](https://github.com/chyrp/chyrp#upgrading). The database
+  doesn't change, but run `upgrade.php` all the same.
+- **From 2.5:** back up your database and your Chyrp folder first. Then:
+  - Chyrp needs PHP 8.3 or newer now. It still runs on MySQL, MariaDB, PostgreSQL
+    and SQLite.
+  - Firecrest, the default theme of 2.5, is no longer part of Chyrp. If its folder
+    is gone, the upgrade changes your blog to Stardust.
+  - The upgrade turns off the modules Dropbox and Extension Manager, which Chyrp no
+    longer has, and moves Cascade's setting to Settings → Content.
+  - If two posts have the same address, the upgrade names them. Change one of the
+    slugs and run `upgrade.php` again.
+  - Read the notes under "Upgrading" of the versions in between too.
+- `favicon.ico` is replaced with a new one. If you have your own, put it back after
+  copying the new files. If you prefer Chyrp's old one, rename
+  `favicon-classic.ico` to `favicon.ico`.
+- If "View Scheduled Posts" or "View Pages" is new on your site, the upgrade gives
+  it only to administrators' groups: those with Toggle Extensions, Edit Groups and
+  View Private Posts. You can tick it for other groups under Manage → Groups.
+
+### Fixes
+
+- The feed of all comments shows the 20 newest ones. Before, new comments never
+  appeared in it once a site had more than 20
+  ([#571](https://github.com/chyrp/chyrp/issues/571)).
+- Imports and thumbnails no longer lower PHP's memory limit. On some servers, large
+  imports could run out of memory because of that
+  ([#583](https://github.com/chyrp/chyrp/issues/583)).
+- Posts in an export have an address of the site as their id. Before, it was an
+  address in the admin ([#586](https://github.com/chyrp/chyrp/issues/586)).
+- Page numbers that don't exist show the 404 page, for example `/page/999/` or
+  `?page=abc`. Before, they showed an empty list or the first page, and `?page=abc`
+  ended in an error. The admin shows the last page, or the first one for text
+  ([#569](https://github.com/chyrp/chyrp/issues/569),
+  [#661](https://github.com/chyrp/chyrp/issues/661)).
+- With clean URLs, all pages of a list link to the feed of the whole list. Before,
+  the feed linked on later pages left out the newest posts or was empty
+  ([#665](https://github.com/chyrp/chyrp/issues/665)).
+- With clean URLs on, addresses such as `/?action=tag&name=news` also link to the
+  right feed ([#667](https://github.com/chyrp/chyrp/issues/667)).
+- If the `/` route leads to a page of its own, the home address also shows it with a
+  query string, such as the `?fbclid=…` other sites add to links. Before, it showed
+  the blog. On such sites, `/?page=2`, `/?id=5` and `/index.php` now show that page
+  too ([#662](https://github.com/chyrp/chyrp/issues/662)).
+- The home address with only a question mark, `/?`, shows the home page instead of
+  "No-Go!" ([#662](https://github.com/chyrp/chyrp/issues/662)).
+- After changing the theme, pages no longer mix templates of the old and the new
+  theme for a moment, or until PHP is restarted on servers where opcache never
+  checks files for changes
+  ([#643](https://github.com/chyrp/chyrp/issues/643)).
+- Exporting posts works if there are none, or none that match the filter. Before,
+  it ended in an error ([#644](https://github.com/chyrp/chyrp/issues/644)).
+- Upgrading a 2.5 site works on SQLite and PostgreSQL. Before, the column for
+  users' bios couldn't be added
+  ([#652](https://github.com/chyrp/chyrp/issues/652)).
+- Blogs that used Firecrest, the default theme of 2.5, have Stardust after
+  upgrading. Before, every page said "Template Missing" until you chose a theme
+  ([#653](https://github.com/chyrp/chyrp/issues/653)).
+- Sites that were first installed with a version before 2.5 get the permission
+  "View Scheduled Posts" when they're upgraded. Without it, not even
+  administrators saw scheduled posts. Administrators also get "View Pages", which
+  upgrades gave to no group
+  ([#642](https://github.com/chyrp/chyrp/issues/642)).
+- The Theme Editor module lists the theme's files only on its own page. Before, it
+  did so on every page of the admin
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The links in the Theme Editor's list of files are also right if the path of the
+  site's folder contains the theme's name
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
+
+### Other changes
+
+- Chyrp has a new `favicon.ico`, also sharp in larger sizes.
+- Translations are read with a class of Chyrp's own instead of php-gettext, a bit
+  faster and with less memory
+  ([#638](https://github.com/chyrp/chyrp/issues/638)).
+- The zip file of an export is written with a class of Chyrp's own instead of the
+  one from phpMyAdmin ([#639](https://github.com/chyrp/chyrp/issues/639)).
+- The Theme Editor's list of files is Chyrp's own code now. It works without
+  JavaScript, and leaves out links that lead out of the theme
+  ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- The package contains the full licence texts of Horde YAML, Twig, IXR, jQuery
+  with its plugins and the Akismet client. Before, their files only named the
+  licence ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- General Settings only saves languages that are installed.
+
+### For authors of themes and modules
+
+- The class `ZipFile` is gone, with `includes/lib/zip.php`. Exports use the new
+  class `Zip`. The `export` filter works as before.
+- The classes `gettext_reader`, `StringReader`, `FileReader` and
+  `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
+  `_p()` and `load_translator()` work as before.
+- `__()` also translates the singular of a text that has a plural form.
+- Modules that ask for comments in an order of their own get it now. Before, the
+  Comments module always sorted them by date on the site.
+- On the blog, a `Paginator` shows the 404 page if the page number in the address
+  doesn't exist. To choose the page yourself, pass it as `$page`. Controllers that
+  read page numbers from the path can use the new `Paginator::numbers()`.
+- The functions `php_file_tree()` and `php_file_tree_dir()` of the Theme Editor
+  are gone.
+
 ## 2.15.0 — 2026-12-16
 
 ### Fixes

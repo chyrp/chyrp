@@ -105,13 +105,10 @@
     # Database indexes that the upgrader adds.
     require_once INCLUDES_DIR.'/helpers/schema.php';
 
-    # File: Gettext
-    # Gettext library.
-    require_once INCLUDES_DIR."/lib/gettext/gettext.php";
-
-    # File: Streams
-    # Streams library.
-    require_once INCLUDES_DIR."/lib/gettext/streams.php";
+    # File: Translation
+    # See Also:
+    #     <Translation>
+    require_once INCLUDES_DIR.'/class/Translation.php';
 
     # File: YAML
     # Horde YAML parsing library.
@@ -343,7 +340,7 @@
             return;
 
         echo __("Adding parent_id column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD parent_id INT(11) NOT NULL DEFAULT '0' AFTER user_id"));
+             test(SQL::current()->query("ALTER TABLE __pages ADD parent_id INTEGER NOT NULL DEFAULT '0'"));
     }
 
     /**
@@ -357,7 +354,7 @@
             return;
 
         echo __("Adding list_order column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD list_order INT(11) NOT NULL DEFAULT '0' AFTER show_in_list"));
+             test(SQL::current()->query("ALTER TABLE __pages ADD list_order INTEGER NOT NULL DEFAULT '0'"));
     }
 
     /**
@@ -409,6 +406,17 @@
     function theme_default_to_stardust() {
         if (Config::get("theme") != "default") return;
         Config::set("theme", "stardust");
+    }
+
+    /**
+     * Function: theme_firecrest_to_stardust
+     * Changes the theme from "firecrest" to "stardust" if Firecrest isn't there any more.
+     *
+     * Versions: 2.5 => 2.6
+     */
+    function theme_firecrest_to_stardust() {
+        if (Config::get('theme') == 'firecrest' and !file_exists(THEMES_DIR.'/firecrest/info.yaml'))
+            Config::set('theme', 'stardust', __('Changing the theme from Firecrest to Stardust...'));
     }
 
     /**
@@ -1149,23 +1157,7 @@
             return;
 
         echo __("Adding public column to pages table...").
-             test(SQL::current()->query("ALTER TABLE __pages ADD public BOOLEAN DEFAULT '1' AFTER body"));
-    }
-
-    /**
-     * Function: add_view_page_permission
-     * Adds the "View Pages" permission to the Groups table.
-     *
-     * Versions: 2.5 => Chyrp 2.6
-     */
-    function add_view_page_permission() {
-        if (SQL::current()->count("permissions", array("id" => "view_page", "group_id" => 0)))
-            return; # Permission already exists.
-
-        echo _f("Inserting permission \"%s\"...", "View Pages").
-            test(SQL::current()->insert("permissions",
-                                             array("id" => "view_page",
-                                                   "name" => "View Pages")));
+             test(SQL::current()->query("ALTER TABLE __pages ADD public BOOLEAN DEFAULT '1'"));
     }
 
     /**
@@ -1179,7 +1171,7 @@
             return;
 
         echo __("Adding bio column to users table...").
-             test(SQL::current()->query("ALTER TABLE __users ADD bio varchar(250) DEFAULT '' AFTER full_name"));
+             test(SQL::current()->query("ALTER TABLE __users ADD bio varchar(250) DEFAULT ''"));
     }
 
     /**
@@ -1276,6 +1268,36 @@
             echo __('Removing the permissions of deleted groups...').
                  test($sql->query('DELETE FROM __permissions
                                    WHERE group_id <> 0 AND group_id NOT IN (SELECT id FROM __groups)'));
+    }
+
+    /**
+     * Function: add_view_permissions
+     * Adds the "View Scheduled Posts" and "View Pages" permissions and gives them to the administrators' groups:
+     * the ones that can enable extensions, edit groups and view private posts. "View Pages" is also given to
+     * them if it's there already but no group has it, because older versions added it like that.
+     *
+     * Versions: 2.4 => 2.5 and 2.5 => 2.6
+     */
+    function add_view_permissions() {
+        $sql = SQL::current();
+
+        foreach (array('view_scheduled' => 'View Scheduled Posts', 'view_page' => 'View Pages') as $id => $name) {
+            $exists = $sql->count('permissions', array('id' => $id, 'group_id' => 0));
+            if (!$exists)
+                echo _f('Inserting permission "%s"...', array($name)).
+                     test($sql->insert('permissions', array('id' => $id, 'name' => $name, 'group_id' => 0)));
+
+            if (($exists and $id != 'view_page') or $sql->count('permissions', array('id' => $id, 'group_id not' => 0)))
+                continue;
+
+            $groups = array();
+            foreach (array('toggle_extensions', 'edit_group', 'view_private') as $permission)
+                $groups[] = array_column($sql->select('permissions', 'group_id', array('id' => $permission, 'group_id not' => 0))->fetchAll(), 'group_id');
+
+            foreach (array_intersect(...$groups) as $group_id)
+                echo _f('Giving the permission "%s" to group %d...', array($name, $group_id)).
+                     test($sql->insert('permissions', array('id' => $id, 'name' => $name, 'group_id' => $group_id)));
+        }
     }
 
     /**
@@ -1638,6 +1660,7 @@
         update_protection();
 
         theme_default_to_stardust();
+        theme_firecrest_to_stardust();
 
         move_cascade_to_core();
 
@@ -1731,8 +1754,6 @@
 
         pages_public_column();
 
-        add_view_page_permission();
-
         add_user_bio_column();
 
         add_user_avatar_column();
@@ -1746,6 +1767,8 @@
         remove_dropbox();
 
         remove_orphaned_permissions();
+
+        add_view_permissions();
 
         fix_session_owners();
 

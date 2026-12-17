@@ -1054,7 +1054,7 @@
                                               "order" => "id ASC"),
                                         array("filter" => false));
                 else
-                    $posts = new Paginator(array());
+                    $posts = array();
 
                 $latest_timestamp = 0;
                 foreach ($posts as $post)
@@ -1079,14 +1079,14 @@
 
                     $updated = ($post->updated) ? $post->updated_at : $post->created_at ;
 
-                    $tagged = substr(strstr(url("id/".$post->id), "//"), 2);
+                    $tagged = substr(strstr(url('id/'.$post->id, MainController::current()), '//'), 2);
                     $tagged = str_replace("#", "/", $tagged);
                     $tagged = preg_replace("/(".preg_quote(parse_url($post->url(), PHP_URL_HOST)).")/", "\\1,".when("Y-m-d", $updated).":", $tagged, 1);
 
                     $url = $post->url();
                     $posts_atom.= '    <entry xml:base="'.fix($url).'">'."\r";
                     $posts_atom.= '        <title type="html">'.$title.'</title>'."\r";
-                    $posts_atom.= '        <id>tag:'.$tagged.'</id>'."\r";
+                    $posts_atom.= '        <id>tag:'.fix_xml($tagged).'</id>'."\r";
                     $posts_atom.= '        <updated>'.when("c", $updated).'</updated>'."\r";
                     $posts_atom.= '        <published>'.when("c", $post->created_at).'</published>'."\r";
                     $posts_atom.= '        <link href="'.fix($trigger->filter($url, "post_export_url", $post)).'" />'."\r";
@@ -1214,13 +1214,13 @@
 
             $trigger->filter($exports, "export");
 
-            require INCLUDES_DIR."/lib/zip.php";
+            require INCLUDES_DIR.'/class/Zip.php';
 
-            $zip = new ZipFile();
+            $zip = new Zip();
             foreach ($exports as $filename => $content)
-                $zip->addFile($content, $filename);
+                $zip->add($filename, $content);
 
-            $zip_contents = $zip->file();
+            $zip_contents = $zip->contents();
 
             $filename = sanitize(camelize($config->name), false, true)."_Export_".date("Y-m-d");
             header("Content-type: application/octet-stream");
@@ -1267,8 +1267,7 @@
                 if (!$pages = simplexml_load_file($_FILES['pages_file']['tmp_name']) or $pages->generator != "Chyrp")
                     Flash::warning(__("Chyrp Pages export file is invalid."), "/admin/?action=import");
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             $sql = SQL::current();
 
@@ -1413,8 +1412,7 @@
             if (!in_array("text", $config->enabled_feathers))
                 error(__("Missing Feather"), __("Importing from WordPress requires the Text feather to be installed and enabled."));
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             $trigger = Trigger::current();
 
@@ -1583,8 +1581,7 @@
                 !in_array("link", $config->enabled_feathers))
                 error(__("Missing Feather"), __("Importing from Tumblr requires the Text, Video, Audio, Chat, Photo, Quote, and Link feathers to be installed and enabled."));
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             if (!parse_url($_POST['tumblr_url'], PHP_URL_SCHEME))
                 $_POST['tumblr_url'] = "http://".$_POST['tumblr_url'];
@@ -2422,13 +2419,16 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
+            $codes = array_merge(array('en_US'), array_column($locales, 'code'));
+            $locale = $_POST['locale'] ?? null;
+
             $set = array($config->set("name", $_POST['name']),
                          $config->set("description", $_POST['description']),
                          $config->set("chyrp_url", rtrim($_POST['chyrp_url'], "/")),
                          $config->set("url", rtrim(oneof($_POST['url'], $_POST['chyrp_url']), "/")),
                          $config->set("email", $_POST['email']),
                          $config->set("timezone", $_POST['timezone']),
-                         $config->set("locale", $_POST['locale']),
+                         $config->set('locale', in_array($locale, $codes, true) ? $locale : $config->locale),
                          $config->set("cookies_notification", !empty($_POST['cookies_notification'])),
                          $config->set("check_updates", !empty($_POST['check_updates'])));
 

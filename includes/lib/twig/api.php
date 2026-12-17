@@ -103,7 +103,8 @@ class Twig_BaseLoader
 
     public function getCacheFilename($name)
     {
-        return $this->cache . '/twig_' . md5($name) . '.cache';
+        $fn = $this->getFilename($name);
+        return $this->cache . '/twig_' . md5($fn . "\n" . $name) . '_' . md5_file($fn) . '.cache';
     }
 
     public function requireTemplate($name)
@@ -118,7 +119,7 @@ class Twig_BaseLoader
             if (!file_exists($fn))
                 throw new Twig_TemplateNotFound($name);
             $cache_fn = $this->getCacheFilename($name);
-            if (@filemtime($cache_fn) >= filemtime($fn) ||
+            if (is_file($cache_fn) ||
                 $this->writeCache($cache_fn, $this->compileTemplate($name, NULL, $fn)))
                 @include $cache_fn;
             if (!class_exists($cls, false))
@@ -128,15 +129,21 @@ class Twig_BaseLoader
     }
 
     /**
-     * Write a compiled template to the cache.  Other requests see the
-     * whole file or none.
+     * Write a compiled template to the cache and delete its older
+     * versions.  Other requests see the whole file or none.
      */
     private function writeCache($cache_fn, $code)
     {
         $new_fn = $this->cache . '/twig_' . bin2hex(random_bytes(16)) . '.cache';
         if (@file_put_contents($new_fn, $code) === strlen($code) &&
-            @rename($new_fn, $cache_fn))
+            @rename($new_fn, $cache_fn)) {
+            $template = substr(basename($cache_fn), 0, -38);
+            foreach (preg_grep("/^$template/", (array) scandir($this->cache)) as $file)
+                if ($file !== basename($cache_fn))
+                    @unlink($this->cache . '/' . $file);
+
             return true;
+        }
 
         @unlink($new_fn);
         return false;
