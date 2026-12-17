@@ -205,15 +205,42 @@ final class ContactFormTest extends UnitTestCase {
         }
     }
 
-    public function testUninstalling(): void {
-        $permissions = fn() => \SQL::current()->select('permissions', 'group_id', ['id' => 'manage_messages'], 'group_id ASC')->fetchAll(\PDO::FETCH_COLUMN);
-        $this->assertSame([0, 1], array_map('intval', $permissions()), "The permission isn't given to the groups that can change settings.");
-        \Contact::__uninstall(false);
-        $this->assertSame([], self::rows());
-        $this->assertSame([], $permissions());
-        $this->assertFalse(isset(\Config::current()->contact_limit));
-        \Contact::__install();
-        \Contact::__uninstall(true);
-        $this->assertSame(0, (int) \SQL::current()->query("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'contact%'")->fetchColumn());
+    public function testSwitchingOffKeepsTheSettingsWithTheMessages(): void {
+        $sql = \SQL::current();
+        $config = \Config::current();
+        $permissions = fn() => array_map('intval', $sql->select('permissions', 'group_id', ['id' => 'manage_messages'], 'group_id ASC')->fetchAll(\PDO::FETCH_COLUMN));
+        $settings = fn() => [$config->contact_email ?? null, $config->contact_limit ?? null, $config->contact_keep_days ?? null];
+        $stamp = INCLUDES_DIR.'/caches/contact_expired';
+        $this->assertSame([0, 1], $permissions(), "The permission isn't given to the groups that can change settings.");
+
+        $sql->delete('permissions', ['id' => 'manage_messages', 'group_id' => 1]);
+        $sql->insert('permissions', ['id' => 'manage_messages', 'name' => 'Manage Messages', 'group_id' => 2]);
+        foreach (['contact_email' => 'owner@example.test', 'contact_limit' => 1, 'contact_keep_days' => 0] as $setting => $value)
+            $config->set($setting, $value);
+        \ContactMessage::add(['message' => 'Old', 'created_at' => date('Y-m-d H:i:s', time() - 400 * 86400)]);
+        touch($stamp, time() - 2 * 86400);
+
+        try {
+            \Contact::__uninstall(false);
+            $this->assertFileExists($stamp);
+            \Contact::__install();
+            \Contact::runtime();
+            $this->assertSame(['Old'], array_column(self::rows(), 'message'));
+            $this->assertSame(['owner@example.test', 1, 0], $settings());
+            $this->assertSame([0, 2], $permissions());
+
+            \Contact::__uninstall(true);
+            $this->assertSame(0, (int) $sql->query("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'contact%'")->fetchColumn());
+            $this->assertSame([null, null, null], $settings());
+            $this->assertSame([], $permissions());
+            $this->assertFileDoesNotExist($stamp);
+
+            \Contact::__install();
+            $this->assertSame([], self::rows());
+            $this->assertSame(['', 5, 180], $settings());
+            $this->assertSame([0, 1], $permissions());
+        } finally {
+            @unlink($stamp);
+        }
     }
 }

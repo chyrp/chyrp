@@ -371,6 +371,49 @@ final class ContactTest extends TestCase {
         $this->remove($this->saved("User keep $this->token"));
     }
 
+    public function testSwitchingOffKeepsWhatIsKept(): void {
+        $groups = ['settings' => $this->createGroup("Chyrp test settings $this->token", ['view_site', 'change_settings']),
+                   'reader' => $this->createGroup("Chyrp test reader $this->token", ['view_site', 'manage_messages'])];
+        $can = function() use ($groups): array {
+            $can = [];
+            foreach ($groups as $who => $id)
+                $can[$who] = (bool) preg_match('~name="permissions\[manage_messages\]"[^>]* checked="checked"~', $this->page($this->admin(), "/admin/?action=edit_group&id=$id")->body);
+            return $can;
+        };
+        $settings = function(): array {
+            $page = $this->page($this->admin(), '/admin/?action=contact_settings');
+            return array_map(fn($setting) => (string) $page->inputValue($setting), ['contact_email', 'contact_limit', 'contact_keep_days']);
+        };
+        $ajax = fn(string $action, array $fields = []) => $this->assertSame(200, $this->admin()->post('/includes/ajax.php', ['action' => $action, 'extension' => 'contact',
+                                                                                                                              'hash' => $this->hash()] + $fields)->status);
+
+        $this->assertSame(302, $this->send($this->guest(), $this->entered("Kept $this->token"))->status);
+        $ids = $this->saved($this->token);
+        $this->set(['contact_email' => "owner-$this->token@example.test", 'contact_limit' => '1', 'contact_keep_days' => '0']);
+        $this->assertSame(['settings' => false, 'reader' => true], $can());
+
+        $toggles = ['without JavaScript' => function() {
+                        $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=contact&hash='.$this->hash())->status);
+                        $this->assertSame(302, $this->admin()->get('/admin/?action=enable&module=contact&hash='.$this->hash())->status);
+                    },
+                    'with JavaScript' => function() use ($ajax) {
+                        $ajax('disable_module', ['confirm' => '0']);
+                        $ajax('enable_module');
+                    }];
+        foreach ($toggles as $how => $toggle) {
+            $toggle();
+            $this->assertSame(["owner-$this->token@example.test", '1', '0'], $settings(), "Switching off $how changed the settings.");
+            $this->assertSame(['settings' => false, 'reader' => true], $can(), "Switching off $how changed who manages messages.");
+            $this->assertSame($ids, $this->saved($this->token));
+        }
+
+        $ajax('disable_module', ['confirm' => '1']);
+        $ajax('enable_module');
+        $this->assertSame(['', '5', '180'], $settings());
+        $this->assertSame(['settings' => true, 'reader' => false], $can());
+        $this->assertSame([], $this->saved($this->token));
+    }
+
     public function testTheEmail(): void {
         $mail = fn(string $path) => json_decode((string) @file_get_contents(self::MAILPIT.$path, false, stream_context_create(['http' => ['timeout' => 3]])), true);
         if (!$mail('/info'))

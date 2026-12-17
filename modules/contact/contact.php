@@ -52,8 +52,10 @@
         }
 
         static function __uninstall($confirm) {
-            if ($confirm)
-                SQL::current()->query('DROP TABLE __contact_messages');
+            if (!$confirm)
+                return;
+
+            SQL::current()->query('DROP TABLE __contact_messages');
 
             foreach (array_keys(self::$defaults) as $setting)
                 Config::current()->remove($setting);
