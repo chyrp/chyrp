@@ -132,6 +132,11 @@
                 return $route->action = "author";
             }
 
+            # Home address
+            $at_home = (in_array(trim(explode('?', $route->request, 2)[0], '/'), array('', 'index.php')) and
+                        empty($route->action) and
+                        !$this->feed);
+
             # Custom pages added by Modules, Feathers, Themes, etc.
             foreach ($config->routes as $path => $action) {
                 if (is_numeric($action))
@@ -145,10 +150,9 @@
                 $escape = preg_quote($path, "/");
                 $to_regexp = preg_replace("/\\\\\(([^\)]+)\\\\\)/", "([^\/]+)", $escape);
 
-                if ($path == "/")
-                    $to_regexp = "\$";
+                $url_matches = array();
 
-                if (preg_match("/^\/{$to_regexp}/", $route->request, $url_matches)) {
+                if ($path == '/' ? $at_home : preg_match("/^\/{$to_regexp}/", $route->request, $url_matches)) {
                     array_shift($url_matches);
 
                     if (isset($matches[1]))

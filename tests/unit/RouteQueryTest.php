@@ -33,6 +33,7 @@ final class RouteQueryTest extends UnitTestCase {
                      array('/tag/php/page/2?a=/page/7', array('tag', 'php', 'page', '2'), '/tag/php/page/2'),
                      array('/about/', array('about'), '/about/'),
                      array('/', array(''), '/'),
+                     array('/?', array(''), '/'),
                      array('/?action=view&id=1', array('?action=view&id=1'), '/?action=view&id=1'),
                      array('/?fbclid=abc', array('?fbclid=abc'), '/?fbclid=abc'),
                      array('/index.php?action=view&id=1', array('index.php?action=view&id=1'), '/index.php?action=view&id=1'));

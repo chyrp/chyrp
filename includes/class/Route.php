@@ -63,7 +63,7 @@
                                  preg_replace("/{$this->safe_path}?/", "", $_SERVER['REQUEST_URI'], 1) ;
 
             $path = explode('?', $this->request, 2)[0];
-            if (!in_array(trim($path, '/'), array('', 'index.php')))
+            if (!in_array(trim($path, '/'), array('', 'index.php')) or $this->request === $path.'?')
                 $this->request = $path;
 
             $this->arg = array_map("urldecode", explode("/", trim($this->request, "/")));
