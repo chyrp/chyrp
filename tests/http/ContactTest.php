@@ -381,8 +381,9 @@ final class ContactTest extends TestCase {
 
     public function testADateField(): void {
         $this->testModule();
-        preg_match('~<option value="([^"]+)" selected~', $this->page($this->admin(), '/admin/?action=general_settings')->body, $zone);
-        $now = new \DateTimeImmutable('now', new \DateTimeZone(html_entity_decode($zone[1] ?? 'UTC')));
+        preg_match('~id="timezone">.*?<option value="([^"]+)" selected~s', $this->page($this->admin(), '/admin/?action=general_settings')->body, $zone);
+        $this->assertNotEmpty($zone, 'General Settings shows no time zone.');
+        $now = new \DateTimeImmutable('now', new \DateTimeZone(html_entity_decode($zone[1])));
         $today = $now->format('Y-m-d');
 
         $guest = $this->guest();
