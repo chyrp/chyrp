@@ -108,7 +108,7 @@
                                        'label' => (string) fallback($field['label'], camelize($name, true)),
                                        'type' => in_array($type, array('text', 'email', 'textarea', 'select', 'checkbox', 'date')) ? $type : 'text',
                                        'required' => !empty($field['required']),
-                                       'future' => ($type == 'date' and !empty($field['future'])),
+                                       'future' => ($type === 'date' and !empty($field['future'])),
                                        'max' => max(1, (int) fallback($field['max'], ($type == 'textarea') ? 10000 : 250)),
                                        'options' => ($type == 'select') ? (array) fallback($field['options'], array()) : array(),
                                        'autocomplete' => (string) fallback($field['autocomplete'], ''));
