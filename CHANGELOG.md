@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.16.0 — 2026-12-17
 
 This release fixes upgrades from 2.5, page numbers and feeds, and replaces three
 bundled libraries with Chyrp's own code.
