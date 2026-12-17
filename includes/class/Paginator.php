@@ -72,8 +72,11 @@
                 list($this->array, $model_name) = $this->array;
 
             $this->total = count($this->array);
-            $this->page = oneof($page, @$_GET[$name], 1);
             $this->pages = ceil($this->total / $this->per_page);
+            $this->page = filter_var(oneof($page, @$_GET[$name], 1),
+                                     FILTER_VALIDATE_INT,
+                                     array('options' => array('min_range' => 1,
+                                                              'max_range' => intdiv(PHP_INT_MAX, $this->per_page)))) ?: 1;
 
             $offset = ($this->page - 1) * $this->per_page;
 
@@ -221,7 +224,7 @@
                 if (!$replaced)
                     $path = rtrim($path, '/').'/'.$this->name.'/'.$page;
             } else {
-                $query = preg_replace("/(\?|&){$name}=[0-9]+/", '\\1'.$this->name.'='.$page, $query, 1, $replaced);
+                $query = preg_replace("/(\?|&){$name}=[^&]*/", '\\1'.$this->name.'='.$page, $query, 1, $replaced);
 
                 if (!$replaced)
                     $query.= ($query == '' ? '?' : '&').$this->name.'='.$page;

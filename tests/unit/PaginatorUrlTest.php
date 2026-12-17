@@ -30,7 +30,10 @@ final class PaginatorUrlTest extends UnitTestCase {
                      array(false, '/', '/?page=3'),
                      array(false, '/?action=tag&name=php', '/?action=tag&amp;name=php&amp;page=3'),
                      array(false, '/?page=2&action=tag', '/?page=3&amp;action=tag'),
-                     array(false, '/?comments_page=4', '/?comments_page=4&amp;page=3'));
+                     array(false, '/?comments_page=4', '/?comments_page=4&amp;page=3'),
+                     array(false, "/?page=1'&action=tag", '/?page=3&amp;action=tag'),
+                     array(false, '/?page=abc', '/?page=3'),
+                     array(false, '/?page=', '/?page=3'));
     }
 
     #[DataProvider('addresses')]
