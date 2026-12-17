@@ -11,4 +11,16 @@
 
             return $fields;
         }
+
+        static function manage_messages_column_header() {
+            echo '<th>Form</th><th colspan="2">Test</th>';
+        }
+
+        static function manage_messages_column($message) {
+            echo '<td class="test_contact_form">'.fix($message->form).'</td><td colspan="2">'.(int) $message->id.'</td>';
+        }
+
+        static function view_message_end($message) {
+            echo '<p class="test_contact_end">'.fix($message->form).' '.(int) $message->id.'</p>';
+        }
     }

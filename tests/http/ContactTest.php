@@ -411,6 +411,29 @@ final class ContactTest extends TestCase {
         $this->remove($ids);
     }
 
+    public function testOtherModulesAddToTheMessages(): void {
+        $this->assertSame(302, $this->send($this->guest(), $this->entered("Hooks $this->token"))->status);
+        $id = $this->saved($this->token)[0];
+        $list = fn(string $query) => $this->page($this->admin(), '/admin/?action=manage_messages&query='.urlencode($query))->body;
+        $view = fn() => $this->page($this->admin(), "/admin/?action=view_message&id=$id")->body;
+        $none = "No message $this->token";
+
+        $this->assertMatchesRegularExpression('~<th>Sent</th>\s*<th>Controls</th>~', $list($this->token));
+        $this->assertMatchesRegularExpression('~</time></td>\s*<td class="controls">~', $list($this->token));
+        $this->assertStringContainsString('<td colspan="5" class="center">', $list($none));
+        $this->assertMatchesRegularExpression('~<p class="message_text">.*?</p>\s*<p class="buttons">~s', $view());
+
+        $this->testModule();
+        $this->assertMatchesRegularExpression('~<th>Sent</th>\s*<th>Form</th><th colspan="2">Test</th>\s*<th>Controls</th>~', $list($this->token));
+        $this->assertMatchesRegularExpression('~<tr id="message_'.$id.'".*?</time></td>\s*<td class="test_contact_form">contact</td><td colspan="2">'.$id.'</td>\s*<td class="controls">~s',
+                                              $list($this->token));
+        $this->assertSame(substr_count($list(''), '<tr id="message_'), substr_count($list(''), '<td class="test_contact_form">'), 'A row has no added column.');
+        $this->assertStringContainsString('<td colspan="8" class="center">', $list($none));
+        $this->assertMatchesRegularExpression('~<p class="message_text">Hooks '.$this->token.'</p>\s*<p class="test_contact_end">contact '.$id.'</p>\s*<p class="buttons">~',
+                                              $view());
+        $this->remove([$id]);
+    }
+
     public function testSwitchingOffKeepsWhatIsKept(): void {
         $groups = ['settings' => $this->createGroup("Chyrp test settings $this->token", ['view_site', 'change_settings']),
                    'reader' => $this->createGroup("Chyrp test reader $this->token", ['view_site', 'manage_messages'])];
