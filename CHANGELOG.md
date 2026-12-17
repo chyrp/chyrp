@@ -15,6 +15,9 @@
   ended in an error. The admin shows the last page, or the first one for text
   ([#569](https://github.com/chyrp/chyrp/issues/569),
   [#661](https://github.com/chyrp/chyrp/issues/661)).
+- With clean URLs, all pages of a list link to the feed of the whole list. Before,
+  the feed linked on later pages left out the newest posts or was empty
+  ([#665](https://github.com/chyrp/chyrp/issues/665)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
