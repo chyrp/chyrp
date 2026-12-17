@@ -38,6 +38,17 @@ final class PageFeedTest extends UnitTestCase {
                           \Theme::page_feed(self::SITE.'/chyrp', '/tag/php/', null, 'php', true));
     }
 
+    public function testAllPagesOfAListHaveTheSameFeed(): void {
+        foreach (['/tag/news/' => '/tag/news', '/tag/news/page/3/' => '/tag/news', '/tag/news/page/3' => '/tag/news',
+                  '/tag/page/' => '/tag/page', '/tag/page/page/2/' => '/tag/page', '/page/2/' => '',
+                  '/2026/12/17/post/page/2/comments_page/3/' => '/2026/12/17/post',
+                  '/homepage/2/' => '/homepage/2', '/page/about/' => '/page/about'] as $request => $list)
+            $this->assertSame(self::SITE.$list.'/feed/Title', \Theme::page_feed(self::SITE, $request, null, 'Title', true), $request);
+
+        $this->assertSame(self::SITE.'/forum/topics/open/feed/Title', \Theme::page_feed(self::SITE, 'topics/open/page/2/', 'forum', 'Title', true));
+        $this->assertSame(self::SITE.'/forum/feed/Title', \Theme::page_feed(self::SITE, 'page/2/', 'forum', 'Title', true));
+    }
+
     public function testMainControllerWithDirtyUrls(): void {
         $this->assertSame(self::SITE.'/?action=archive&amp;year=2026&amp;feed&amp;title=Archive',
                           \Theme::page_feed(self::SITE, '/?action=archive&year=2026', null, 'Archive', false));

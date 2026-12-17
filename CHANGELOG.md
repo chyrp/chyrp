@@ -10,12 +10,14 @@
   too ([#662](https://github.com/chyrp/chyrp/issues/662)).
 - The home address with only a question mark, `/?`, shows the home page instead of
   "No-Go!" ([#662](https://github.com/chyrp/chyrp/issues/662)).
-- Page numbers that don't exist, such as `/page/999/` or `/tag/news/page/abc/`, show
-  the 404 page. Before, they showed an empty list or the first page. The admin shows
-  the last page ([#661](https://github.com/chyrp/chyrp/issues/661)).
-- Addresses with a page number that isn't a number, such as `?page=abc`, show a
-  page instead of ending in an error
-  ([#569](https://github.com/chyrp/chyrp/issues/569)).
+- Page numbers that don't exist show the 404 page, for example `/page/999/` or
+  `?page=abc`. Before, they showed an empty list or the first page, and `?page=abc`
+  ended in an error. The admin shows the last page, or the first one for text
+  ([#569](https://github.com/chyrp/chyrp/issues/569),
+  [#661](https://github.com/chyrp/chyrp/issues/661)).
+- With clean URLs, all pages of a list link to the feed of the whole list. Before,
+  the feed linked on later pages left out the newest posts or was empty
+  ([#665](https://github.com/chyrp/chyrp/issues/665)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
