@@ -300,6 +300,22 @@
                    ' '.__('They\'re also in the mailbox they were e-mailed to, and Chyrp can\'t delete those copies.', 'contact');
         }
 
+        /**
+         * Function: columns
+         * Returns how many columns the list of messages has, with those that other modules add.
+         */
+        private static function columns() {
+            ob_start();
+            $return = Trigger::current()->call('manage_messages_column_header');
+            preg_match_all('/<th\b([^>]*)>/i', ob_get_clean().(is_string($return) ? $return : ''), $headers);
+
+            $columns = 5;
+            foreach ($headers[1] as $attributes)
+                $columns+= preg_match('/\bcolspan\s*=\s*["\']?([0-9]+)/i', $attributes, $span) ? max(1, (int) $span[1]) : 1 ;
+
+            return $columns;
+        }
+
         static function admin_manage_messages($admin) {
             self::check_manager();
             ContactMessage::expire();
@@ -312,6 +328,7 @@
                                                                                          'where'        => $where,
                                                                                          'params'       => $params,
                                                                                          'order'        => 'id DESC')), 25),
+                                  'columns' => self::columns(),
                                   'kept' => self::kept()),
                             __('Messages', 'contact'));
         }
