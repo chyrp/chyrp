@@ -23,6 +23,10 @@
   theme's own `forms/contact/new.twig` shows the field without changes; add
   `min="${ field.min | escape }"` to the `<input>` so that browsers refuse earlier
   days too ([#682](https://github.com/chyrp/chyrp/issues/682)).
+- Modules can add columns to the list of Contact's messages with the triggers
+  `manage_messages_column_header()` and `manage_messages_column($message)`, and
+  show something after the text on the message page with
+  `view_message_end($message)` ([#680](https://github.com/chyrp/chyrp/issues/680)).
 
 ## 2.16.0 — 2026-12-17
 

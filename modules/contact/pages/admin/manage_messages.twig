@@ -25,6 +25,7 @@
                             <th>${ "From" | translate("contact") }</th>
                             <th>${ "Message" | translate("contact") }</th>
                             <th>${ "Sent" | translate("contact") }</th>
+                            ${ trigger.call("manage_messages_column_header") }
                             <th>${ "Controls" | translate }</th>
                         </tr>
                     </thead>
@@ -43,11 +44,12 @@
                                 {% if not message.emailed %}<span class="sub">${ "(the e-mail couldn't be sent)" | translate("contact") }</span>{% endif %}
                             </td>
                             <td><time datetime="${ message.created_at | date("c") }" title="${ message.created_at | strftime }">${ message.created_at | strftime("%e %b %Y, %H:%M") }</time></td>
+                            ${ trigger.call("manage_messages_column", message) }
                             <td class="controls"><a href="{% admin "delete_message" %}&amp;id=$message.id" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
                         </tr>
                     {% else %}
                         <tr class="last">
-                            <td colspan="5" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                            <td colspan="$columns" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                         </tr>
                     {% endfor %}
                     </tbody>

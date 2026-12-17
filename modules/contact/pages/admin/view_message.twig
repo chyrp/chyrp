@@ -33,6 +33,7 @@
             </dl>
             <h3>${ "Message" | translate("contact") }</h3>
             <p class="message_text">${ message.message | escape(true, false, true) | linebreaks }</p>
+            ${ trigger.call("view_message_end", message) }
             <p class="buttons">
                 {% if message.reply_url %}<a class="button yay" href="${ message.reply_url | escape(true, false, true) }">${ "Reply by e-mail" | translate("contact") }</a>{% endif %}
                 <a class="button boo" href="{% admin "delete_message" %}&amp;id=$message.id"><span class="icon icon-delete" aria-hidden="true"></span>${ "Delete" | translate }</a>
