@@ -49,6 +49,23 @@ final class PageFeedTest extends UnitTestCase {
         $this->assertSame(self::SITE.'/forum/feed/Title', \Theme::page_feed(self::SITE, 'page/2/', 'forum', 'Title', true));
     }
 
+    public function testQueryStringsWithCleanUrls(): void {
+        foreach (['/?action=tag&name=php' => '/?action=tag&amp;name=php',
+                  '/?action=tag&name=php&page=2' => '/?action=tag&amp;name=php&amp;page=2',
+                  '/?action=archive&year=2026&month=12' => '/?action=archive&amp;year=2026&amp;month=12',
+                  '/?action=search&query=a%2Fb%26c%3Dd' => '/?action=search&amp;query=a%2Fb%26c%3Dd',
+                  '/?action=search&query=a/page/2/' => '/?action=search&amp;query=a/page/2/',
+                  '/?action=index' => '/?action=index',
+                  '/?utm_source=x' => '/?utm_source=x',
+                  '/index.php?action=tag&name=php' => '/index.php?action=tag&amp;name=php'] as $request => $address)
+            foreach ([false, true] as $index)
+                $this->assertSame(self::SITE.$address.'&amp;feed&amp;title=A+title',
+                                  \Theme::page_feed(self::SITE, $request, null, 'A title', true, $index), $request);
+
+        $this->assertSame(self::SITE.'/forum/?action=topics&amp;feed&amp;title=Topics',
+                          \Theme::page_feed(self::SITE, '?action=topics', 'forum', 'Topics', true));
+    }
+
     public function testMainControllerWithDirtyUrls(): void {
         $this->assertSame(self::SITE.'/?action=archive&amp;year=2026&amp;feed&amp;title=Archive',
                           \Theme::page_feed(self::SITE, '/?action=archive&year=2026', null, 'Archive', false));

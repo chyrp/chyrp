@@ -18,6 +18,8 @@
 - With clean URLs, all pages of a list link to the feed of the whole list. Before,
   the feed linked on later pages left out the newest posts or was empty
   ([#665](https://github.com/chyrp/chyrp/issues/665)).
+- With clean URLs on, addresses such as `/?action=tag&name=news` also link to the
+  right feed ([#667](https://github.com/chyrp/chyrp/issues/667)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
