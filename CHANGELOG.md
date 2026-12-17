@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- The feed of all comments shows the 20 newest ones. Before, new comments never
+  appeared in it once a site had more than 20
+  ([#571](https://github.com/chyrp/chyrp/issues/571)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).

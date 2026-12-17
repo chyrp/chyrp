@@ -784,7 +784,9 @@
             $options["where"][] = "status != 'denied' OR (
                                  (user_id != 0 AND user_id = :visitor_id) OR (
                                        id IN ".self::visitor_comments()."))";
-            $options["order"] = "created_at ASC";
+            if ($options['order'] == 'id DESC')
+                $options['order'] = 'created_at ASC';
+
             $options["params"][":visitor_id"] = Visitor::current()->id;
         }
 

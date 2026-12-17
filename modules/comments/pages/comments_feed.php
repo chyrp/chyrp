@@ -6,6 +6,7 @@
 
     if (!isset($comments))
         $comments = Comment::find(array('limit' => 20,
+                                        'order' => 'created_at DESC, id DESC',
                                         'where' => array("status != 'spam'",
                                                          "status != 'denied'",
                                                          'post_id IN (SELECT posts.id FROM __posts WHERE ('.Post::statuses().') AND '.Post::feathers().')')));
