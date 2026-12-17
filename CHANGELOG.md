@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Addresses with a page number that isn't a number, such as `?page=abc`, show a
+  page instead of ending in an error
+  ([#569](https://github.com/chyrp/chyrp/issues/569)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
