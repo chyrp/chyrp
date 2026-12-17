@@ -87,6 +87,53 @@ final class PageNumberTest extends TestCase {
         $this->assertContains((string) $three, $this->posts($this->guest(), '/?post_page=abc'));
     }
 
+    /** Both the text and the comments have pages, and the comments may have more of them. */
+    public function testThePagesOfASplitPostsComments(): void {
+        $this->enable('comments');
+        $this->enable('paging');
+        $id = $this->createPost(self::marker('split and commented'), "First of two.\n\n<!--page-->\n\nSecond of two.",
+                                'public', ['option[comment_status]' => 'open']);
+        $words = ['1' => 'Comment one.', '2' => 'Comment two.', '3' => 'Comment three.'];
+        foreach ($words as $body)
+            $this->assertStringContainsString('"comment_id"', $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => $body, 'author' => 'Chyrp test',
+                'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+            ])->body, "\"$body\" wasn't added.");
+
+        $post = $this->addressOf($id);
+        $before = $this->setCommentsPerPage('1');
+        try {
+            foreach ($words as $number => $body)
+                foreach (['' => 'First of two.', 'page=2&' => 'Second of two.'] as $page => $text) {
+                    $shown = $this->page($this->guest(), $post.$page.'comments_page='.$number)->body;
+                    $this->assertStringContainsString($text, $shown);
+                    foreach ($words as $other)
+                        $this->assertSame($other === $body, str_contains($shown, $other), "\"$other\" at $page comments_page=$number");
+                }
+
+            $this->assertNotFound($post.'comments_page=4');
+            $this->assertNotFound($post.'page=3&comments_page=3');
+        } finally {
+            $this->setCommentsPerPage($before);
+        }
+    }
+
+    /** Returns the number that was set before. */
+    private function setCommentsPerPage(string $number): string {
+        $settings = $this->page($this->admin(), '/admin/?action=comment_settings');
+        $this->assertSame(1, preg_match('~<option value="([a-z]+)" selected~', $settings->body, $status));
+
+        $fields = ['hash' => $this->hash(), 'default_comment_status' => $status[1], 'comments_per_page' => $number];
+        foreach (['akismet_api_key', 'allowed_comment_html', 'auto_reload_comments'] as $name)
+            $fields[$name] = (string) $settings->inputValue($name);
+        foreach (['enable_reload_comments', 'allow_nested_comments'] as $name)
+            if (preg_match("~name=\"$name\"[^>]* checked~", $settings->body))
+                $fields[$name] = 'on';
+
+        $this->assertSame(302, $this->admin()->post('/admin/?action=comment_settings', $fields)->status, "The comment settings weren't saved.");
+        return (string) $settings->inputValue('comments_per_page');
+    }
+
     /** Turns a module on; it's turned off again after the test. */
     private function enable(string $module): void {
         if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, "action=disable&amp;module=$module&amp;"))
