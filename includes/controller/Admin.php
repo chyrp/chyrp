@@ -2419,13 +2419,16 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
+            $codes = array_merge(array('en_US'), array_column($locales, 'code'));
+            $locale = $_POST['locale'] ?? null;
+
             $set = array($config->set("name", $_POST['name']),
                          $config->set("description", $_POST['description']),
                          $config->set("chyrp_url", rtrim($_POST['chyrp_url'], "/")),
                          $config->set("url", rtrim(oneof($_POST['url'], $_POST['chyrp_url']), "/")),
                          $config->set("email", $_POST['email']),
                          $config->set("timezone", $_POST['timezone']),
-                         $config->set("locale", $_POST['locale']),
+                         $config->set('locale', in_array($locale, $codes, true) ? $locale : $config->locale),
                          $config->set("cookies_notification", !empty($_POST['cookies_notification'])),
                          $config->set("check_updates", !empty($_POST['check_updates'])));
 
