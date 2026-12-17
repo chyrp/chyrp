@@ -13,6 +13,9 @@
 - Upgrading a 2.5 site works on SQLite and PostgreSQL. Before, the column for
   users' bios couldn't be added
   ([#652](https://github.com/chyrp/chyrp/issues/652)).
+- The feed of all comments shows the 20 newest ones. Before, new comments never
+  appeared in it once a site had more than 20
+  ([#571](https://github.com/chyrp/chyrp/issues/571)).
 - The Theme Editor module lists the theme's files only on its own page. Before, it
   did so on every page of the admin
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
@@ -65,6 +68,8 @@
   `CachedFileReader` are gone, with the folder `includes/lib/gettext/`. `__()`,
   `_p()` and `load_translator()` work as before.
 - `__()` also translates the singular of a text that has a plural form.
+- Modules that ask for comments in an order of their own get it now. Before, the
+  Comments module always sorted them by date on the site.
 
 ## 2.15.0 — 2026-12-16
 
