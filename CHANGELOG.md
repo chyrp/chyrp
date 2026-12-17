@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Imports and thumbnails no longer lower PHP's memory limit, so large imports and
+  pictures are less likely to run out of memory
+  ([#583](https://github.com/chyrp/chyrp/issues/583)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).

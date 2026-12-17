@@ -1267,8 +1267,7 @@
                 if (!$pages = simplexml_load_file($_FILES['pages_file']['tmp_name']) or $pages->generator != "Chyrp")
                     Flash::warning(__("Chyrp Pages export file is invalid."), "/admin/?action=import");
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             $sql = SQL::current();
 
@@ -1413,8 +1412,7 @@
             if (!in_array("text", $config->enabled_feathers))
                 error(__("Missing Feather"), __("Importing from WordPress requires the Text feather to be installed and enabled."));
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             $trigger = Trigger::current();
 
@@ -1583,8 +1581,7 @@
                 !in_array("link", $config->enabled_feathers))
                 error(__("Missing Feather"), __("Importing from Tumblr requires the Text, Video, Audio, Chat, Photo, Quote, and Link feathers to be installed and enabled."));
 
-            if (ini_get("memory_limit") < 20)
-                ini_set("memory_limit", "20M");
+            raise_memory_limit('20M');
 
             if (!parse_url($_POST['tumblr_url'], PHP_URL_SCHEME))
                 $_POST['tumblr_url'] = "http://".$_POST['tumblr_url'];
