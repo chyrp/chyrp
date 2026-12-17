@@ -1079,14 +1079,14 @@
 
                     $updated = ($post->updated) ? $post->updated_at : $post->created_at ;
 
-                    $tagged = substr(strstr(url("id/".$post->id), "//"), 2);
+                    $tagged = substr(strstr(url('id/'.$post->id, MainController::current()), '//'), 2);
                     $tagged = str_replace("#", "/", $tagged);
                     $tagged = preg_replace("/(".preg_quote(parse_url($post->url(), PHP_URL_HOST)).")/", "\\1,".when("Y-m-d", $updated).":", $tagged, 1);
 
                     $url = $post->url();
                     $posts_atom.= '    <entry xml:base="'.fix($url).'">'."\r";
                     $posts_atom.= '        <title type="html">'.$title.'</title>'."\r";
-                    $posts_atom.= '        <id>tag:'.$tagged.'</id>'."\r";
+                    $posts_atom.= '        <id>tag:'.fix_xml($tagged).'</id>'."\r";
                     $posts_atom.= '        <updated>'.when("c", $updated).'</updated>'."\r";
                     $posts_atom.= '        <published>'.when("c", $post->created_at).'</published>'."\r";
                     $posts_atom.= '        <link href="'.fix($trigger->filter($url, "post_export_url", $post)).'" />'."\r";

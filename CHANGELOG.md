@@ -4,6 +4,8 @@
 
 ### Fixes
 
+- Posts in an export have an address of the site as their id. Before, it was an
+  address in the admin ([#586](https://github.com/chyrp/chyrp/issues/586)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
