@@ -251,3 +251,17 @@
         @unlink($temporary);
         return false;
     }
+
+    /**
+     * Function: raise_memory_limit
+     * Raises PHP's memory limit if it's lower than the given one.
+     *
+     * Parameters:
+     *     $limit - The limit to have at least, such as "20M".
+     */
+    function raise_memory_limit($limit) {
+        $current = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        if ($current >= 0 and $current < ini_parse_quantity($limit))
+            ini_set('memory_limit', $limit);
+    }

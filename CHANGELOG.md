@@ -22,6 +22,9 @@
 - The links in the Theme Editor's list of files are also right if the path of the
   site's folder contains the theme's name
   ([#640](https://github.com/chyrp/chyrp/issues/640)).
+- Imports and thumbnails no longer lower PHP's memory limit. On some servers, large
+  imports could run out of memory because of that
+  ([#583](https://github.com/chyrp/chyrp/issues/583)).
 - Exporting posts works if there are none, or none that match the filter. Before,
   it ended in an error ([#644](https://github.com/chyrp/chyrp/issues/644)).
 - After changing the theme, pages no longer mix templates of the old and the new
