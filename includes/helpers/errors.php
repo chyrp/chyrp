@@ -48,17 +48,7 @@
 
         # Clear all output sent before this error.
         if (($buffer = ob_get_contents()) !== false) {
-            ob_end_clean();
-
-            # Since the header might already be set to gzip, start output buffering again.
-            if (extension_loaded("zlib") and !ini_get("zlib.output_compression") and
-                isset($_SERVER['HTTP_ACCEPT_ENCODING']) and
-                substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], "gzip") and
-                USE_ZLIB) {
-                ob_start("ob_gzhandler");
-                header("Content-Encoding: gzip");
-            } else
-                ob_start();
+            clear_output();
         } elseif (!UPGRADING) {
             # If output buffering is not started, assume this
             # is sent from the Session class or somewhere deep.
@@ -86,6 +76,24 @@
             ob_end_flush();
 
         exit;
+    }
+
+    /**
+     * Function: clear_output
+     * Removes all output that hasn't been sent yet, and starts output buffering again.
+     */
+    function clear_output() {
+        while (ob_get_level() and ob_end_clean());
+
+        # Since the header might already be set to gzip, compress the new output too.
+        if (extension_loaded('zlib') and !ini_get('zlib.output_compression') and
+            isset($_SERVER['HTTP_ACCEPT_ENCODING']) and
+            substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip') and
+            USE_ZLIB) {
+            ob_start('ob_gzhandler');
+            header('Content-Encoding: gzip');
+        } else
+            ob_start();
     }
 
     /**
@@ -146,6 +154,9 @@
         $main->feed = false;
 
         Trigger::current()->call("not_found");
+
+        if (ob_get_level())
+            clear_output();
 
         if (!ADMIN and $theme->file_exists('pages/404'))
             $main->display("pages/404", array(), "404");

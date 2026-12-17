@@ -88,13 +88,14 @@
             }
 
             # Paginator
-            if (preg_match_all("/\/((([^_\/]+)_)?page)\/([0-9]+)/", $route->request, $page_matches)) {
-                foreach ($page_matches[1] as $key => $page_var)
-                    $_GET[$page_var] = (int) $page_matches[4][$key];
+            $numbers = Paginator::numbers($route->request);
+            $on_index = ($route->arg[0] === key($numbers));
 
-                if ($route->arg[0] == $page_matches[1][0]) # Don't fool ourselves into thinking we're viewing a page.
-                    return $route->action = (isset($config->routes["/"])) ? $config->routes["/"] : "index" ;
-            }
+            if (!$on_index or ctype_digit(current($numbers)))
+                $_GET = $numbers + $_GET;
+
+            if ($on_index and ctype_digit(current($numbers))) # Don't fool ourselves into thinking we're viewing a page.
+                return $route->action = (isset($config->routes['/'])) ? $config->routes['/'] : 'index' ;
 
             # Viewing a post by its ID
             if ($route->arg[0] == "id") {
@@ -445,7 +446,7 @@
                 } else
                     return false; # A "link in the chain" is broken
             } else
-                $page = new Page(array("url" => $_GET['url']));
+                $page = new Page(array('url' => @$_GET['url']));
 
             if ($page->no_results)
                 return false; # Page not found; the 404 handling is handled externally.
