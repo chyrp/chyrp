@@ -443,7 +443,7 @@ ol.comments li cite a:hover { color: #fff; text-decoration: none; }
 ol.comments li cite img.avatar { width: 24px; height: 24px; margin: 0 .4em 0 0; object-fit: cover; vertical-align: middle; }
 ol.comments:has(img.avatar) li cite .byline:not(:has(img.avatar)) { padding-inline-start: calc(24px + .4em); }
 ol.comments li cite a.permalink, ol.comments li cite a.permalink:visited { color: #777; }
-input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea, select {
+input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="date"], textarea, select {
     background-color: var(--input-bg);
     border: 1px solid var(--input-edge);
     border-right-color: var(--input-edge-light);
@@ -451,7 +451,7 @@ input[type="text"], input[type="email"], input[type="url"], input[type="password
     font-family: var(--mono-font);
 }
 select { font-family: inherit; }
-:is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], textarea, select):focus-visible { outline: 2px solid var(--plum); outline-offset: 0; }
+:is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="date"], textarea, select):focus-visible { outline: 2px solid var(--plum); outline-offset: 0; }
 #add_comment { margin-top: 3em; }
 #add_comment label { margin-bottom: .2em; font-size: 1.15em; }
 #add_comment input:not([type="hidden"]) { width: 100%; max-width: 24em; margin: 0; }
