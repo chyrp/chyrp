@@ -4,8 +4,6 @@
 
 ### Fixes
 
-- Posts in an export have an address of the site as their id. Before, it was an
-  address in the admin ([#586](https://github.com/chyrp/chyrp/issues/586)).
 - Blogs that used Firecrest, the default theme of 2.5, have Stardust after
   upgrading. Before, every page said "Template Missing" until you chose a theme
   ([#653](https://github.com/chyrp/chyrp/issues/653)).
@@ -24,6 +22,8 @@
   theme for a moment, or until PHP is restarted on servers where opcache never
   checks files for changes
   ([#643](https://github.com/chyrp/chyrp/issues/643)).
+- Posts in an export have an address of the site as their id. Before, it was an
+  address in the admin ([#586](https://github.com/chyrp/chyrp/issues/586)).
 - Sites that were first installed with a version before 2.5 get the permission
   "View Scheduled Posts" when they're upgraded. Without it, not even
   administrators saw scheduled posts. Administrators also get "View Pages", which
