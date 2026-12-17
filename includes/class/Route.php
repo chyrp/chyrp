@@ -42,7 +42,7 @@
 
             $config = Config::current();
 
-            if (isset($_GET['action']) and preg_match('/[^(\w+)]/', $_GET['action']))
+            if (isset($_GET['action']) and (!is_string($_GET['action']) or preg_match('/[^(\w+)]/', $_GET['action'])))
                 exit("Nope!");
 
             $this->action =& $_GET['action'];
@@ -123,7 +123,7 @@
                 else
                     $call = false;
 
-                if ($call !== true and is_callable(array($this->controller, $method)))
+                if ($call !== true and self::is_responder($this->controller, $method, $args))
                     $response = call_user_func_array(array($this->controller, $method), $args);
                 else
                     $response = false;
@@ -140,6 +140,23 @@
             $trigger->call("route_done", $this);
 
             return true;
+        }
+
+        /**
+         * Function: is_responder
+         * Can an address lead to this method? It has to be public and need no more arguments than there are.
+         *
+         * Parameters:
+         *     $controller - The controller.
+         *     $method - The name of its method.
+         *     $args - The arguments for it.
+         */
+        private static function is_responder($controller, $method, $args) {
+            if (!is_callable(array($controller, $method)) or strtolower($method) == 'current')
+                return false;
+
+            return (!method_exists($controller, $method) or
+                    (new ReflectionMethod($controller, $method))->getNumberOfRequiredParameters() <= count($args));
         }
 
         /**

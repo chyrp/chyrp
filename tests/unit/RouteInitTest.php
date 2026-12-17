@@ -44,6 +44,21 @@ final class RouteInitTest extends UnitTestCase {
         }
     }
 
+    public function testMethodsThatNeedArgumentsAreOnlyCalledWithThem(): void {
+        foreach (array('needs', 'Needs', 'current', 'CURRENT') as $action) {
+            $route = $this->route(new \RouteTestController(), $action);
+            $this->assertFalse($route->success, "$action was treated as a response.");
+            $this->assertSame(array(), $route->controller->called);
+        }
+
+        $route = (new \ReflectionClass(\Route::class))->newInstanceWithoutConstructor();
+        $route->controller = new \RouteTestController();
+        $route->try = array('needs' => array('a file'));
+        $route->init();
+        $this->assertTrue($route->success);
+        $this->assertSame(array('needs a file'), $route->controller->called);
+    }
+
     public function testControllerWithABase(): void {
         foreach (array('secret', 'helper', 'display') as $action) {
             $route = $this->route(new \RouteTestBaseController(), $action);

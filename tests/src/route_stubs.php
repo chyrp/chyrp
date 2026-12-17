@@ -54,6 +54,14 @@ class RouteTestController {
         return false;
     }
 
+    public function needs($file, $context = array()) {
+        $this->called[] = 'needs '.$file;
+    }
+
+    public static function & current() {
+        throw new LogicException('An address led to current().');
+    }
+
     protected function helper() {
         $this->called[] = 'helper';
     }

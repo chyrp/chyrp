@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
+  PHP error, and a page can have the address `resort`
+  ([#676](https://github.com/chyrp/chyrp/issues/676)).
+
 ## 2.16.0 — 2026-12-17
 
 This release fixes upgrades from 2.5, page numbers and feeds, and replaces three
