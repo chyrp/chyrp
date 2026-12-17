@@ -40,6 +40,14 @@ final class ContactTest extends TestCase {
         $this->enabled_here[] = $module;
     }
 
+    /** Enables the module in tests/modules/test_contact, which adds the form "booking". */
+    private function testModule(): void {
+        if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'module=test_contact&amp;'))
+            $this->markTestSkipped('Needs the module in tests/modules/test_contact, which tests/site.sh copies to the test site.');
+
+        $this->enable('test_contact');
+    }
+
     private function set(array $settings): void {
         $response = $this->admin()->post('/admin/?action=contact_settings', ['hash' => $this->hash()] + $settings + $this->settings);
         $this->assertSame(302, $response->status);
@@ -369,6 +377,37 @@ final class ContactTest extends TestCase {
 
         $this->assertStringNotContainsString('Logged in as', $this->page($this->admin(), '/admin/?action=view_message&id='.$this->saved("User keep $this->token")[0])->body);
         $this->remove($this->saved("User keep $this->token"));
+    }
+
+    public function testADateField(): void {
+        $this->testModule();
+        preg_match('~<option value="([^"]+)" selected~', $this->page($this->admin(), '/admin/?action=general_settings')->body, $zone);
+        $now = new \DateTimeImmutable('now', new \DateTimeZone(html_entity_decode($zone[1] ?? 'UTC')));
+        $today = $now->format('Y-m-d');
+
+        $guest = $this->guest();
+        foreach (['/?action=contact&form=booking', '/?action=contact&form=booking&dialog=1'] as $path)
+            $this->assertStringContainsString('<input type="date" name="contact[day]" value="" id="contact_day" min="'.$today.'" aria-required="true" />',
+                                              $this->page($guest, $path)->body, "$path has no date field.");
+        $this->assertDoesNotMatchRegularExpression('~type="date"| min=~', $this->page($guest, '/?action=contact')->body);
+
+        $form = $this->form($guest, '/?action=contact&form=booking');
+        usleep(3_100_000);
+        $good = $this->entered("Booked $this->token");
+        $cases = ['2027-02-30' => 'Enter a date such as 2027-03-31.', '31.03.2027' => 'Enter a date such as 2027-03-31.',
+                  'next Friday' => 'Enter a date such as 2027-03-31.', '' => 'Enter a date such as 2027-03-31.',
+                  $now->modify('-1 day')->format('Y-m-d') => 'Choose today or a later date.'];
+        foreach ($cases as $day => $problem) {
+            $response = $this->send($guest, ['contact[day]' => (string) $day] + $good, $form);
+            $this->assertSame(422, $response->status, "\"$day\" was accepted.");
+            $this->assertStringContainsString('<p class="contact_error" id="contact_day_error">'.$problem.'</p>', $response->body);
+        }
+
+        $this->assertSame(302, $this->send($guest, ['contact[day]' => $today] + $good, $form)->status);
+        $ids = $this->saved($this->token);
+        $this->assertCount(1, $ids);
+        $this->assertMatchesRegularExpression('~<dt>Day</dt>\s*<dd>'.$now->format('j F Y').'</dd>~', $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body);
+        $this->remove($ids);
     }
 
     public function testSwitchingOffKeepsWhatIsKept(): void {
