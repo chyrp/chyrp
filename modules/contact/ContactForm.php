@@ -106,8 +106,9 @@
                 $type = fallback($field['type'], 'text');
                 $return[$name] = array('name' => $name,
                                        'label' => (string) fallback($field['label'], camelize($name, true)),
-                                       'type' => in_array($type, array('text', 'email', 'textarea', 'select', 'checkbox')) ? $type : 'text',
+                                       'type' => in_array($type, array('text', 'email', 'textarea', 'select', 'checkbox', 'date')) ? $type : 'text',
                                        'required' => !empty($field['required']),
+                                       'future' => ($type == 'date' and !empty($field['future'])),
                                        'max' => max(1, (int) fallback($field['max'], ($type == 'textarea') ? 10000 : 250)),
                                        'options' => ($type == 'select') ? (array) fallback($field['options'], array()) : array(),
                                        'autocomplete' => (string) fallback($field['autocomplete'], ''));
@@ -290,6 +291,9 @@
                 if ($field['type'] == 'email')
                     return __('Enter your e-mail address, so you can get an answer.', 'contact');
 
+                if ($field['type'] == 'date')
+                    return __('Enter a date such as 2027-03-31.', 'contact');
+
                 return in_array($field['type'], array('select', 'checkbox')) ?
                            __('Choose something here.', 'contact') :
                            (($field['name'] == 'message') ?
@@ -306,7 +310,24 @@
             if ($field['type'] == 'select' and !isset($field['options'][$value]))
                 return __('Choose one of the options.', 'contact');
 
+            if ($field['type'] == 'date') {
+                if (!preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $date) or !checkdate((int) $date[2], (int) $date[3], (int) $date[1]))
+                    return __('Enter a date such as 2027-03-31.', 'contact');
+
+                if ($field['future'] and $value < date('Y-m-d'))
+                    return __('Choose today or a later date.', 'contact');
+            }
+
             return '';
+        }
+
+        /**
+         * Function: day
+         * Returns a date written as YYYY-MM-DD with the month's name, in the site's language.
+         */
+        private static function day($date) {
+            $noon = DateTime::createFromFormat('!Y-m-d H:i', $date.' 12:00')->getTimestamp();
+            return trim(strftime_format(__('%e %B %Y', 'contact'), $noon));
         }
 
         /**
@@ -343,6 +364,8 @@
                     $text = (string) $field['options'][$value];
                 elseif ($field['type'] == 'checkbox')
                     $text = ($value === '') ? __('No', 'contact') : __('Yes', 'contact') ;
+                elseif ($field['type'] == 'date' and $value !== '')
+                    $text = self::day($value);
 
                 $answers[$name] = array('label' => $field['label'], 'value' => $value, 'text' => $text);
             }
@@ -446,7 +469,8 @@
             $fields = array();
             foreach ($this->fields as $name => $field)
                 $fields[] = array_merge($field, array('value' => $this->values[$name],
-                                                      'error' => isset($this->errors[$name]) ? (string) $this->errors[$name] : ''));
+                                                      'error' => isset($this->errors[$name]) ? (string) $this->errors[$name] : '',
+                                                      'min' => $field['future'] ? date('Y-m-d') : ''));
 
             $wrong = array_intersect_key($this->errors, $this->fields);
 

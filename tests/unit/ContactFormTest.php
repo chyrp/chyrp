@@ -153,6 +153,76 @@ final class ContactFormTest extends UnitTestCase {
         $this->assertStringContainsString("Topic: Sales\r\n", \ContactMails::$mails[0]['body']);
     }
 
+    private function booking(): void {
+        $this->filter('contact_forms', fn($forms) => $forms + ['booking' => ['title' => 'Book a Table']]);
+        $this->filter('contact_fields', fn($fields, $form) => $form == 'booking' ? $fields + [
+            'day' => ['label' => 'Day', 'type' => 'date', 'required' => true],
+            'arrival' => ['label' => 'Arrival', 'type' => 'date', 'future' => true],
+            'note' => ['label' => 'Note', 'future' => true],
+        ] : $fields);
+    }
+
+    public function testDateFields(): void {
+        $this->booking();
+        $fields = \ContactForm::get('booking')->fields;
+        $this->assertSame(['date', true, false], [$fields['day']['type'], $fields['day']['required'], $fields['day']['future']]);
+        $this->assertSame(['date', true], [$fields['arrival']['type'], $fields['arrival']['future']]);
+        $this->assertSame(['text', false], [$fields['note']['type'], $fields['note']['future']]);
+
+        foreach (['2027-02-30', '2027-13-01', '2027-00-10', '0000-01-01', '31.03.2027', '03/31/2027', 'next Friday', '27-03-31', '+2027-03-31',
+                  '2027-3-31', '2027-03-31T10:00', '12027-03-31', ''] as $day) {
+            [$good, $form] = $this->read(['day' => $day], 'booking');
+            $this->assertFalse($good, "$day was accepted.");
+            $this->assertSame(['day' => 'Enter a date such as 2027-03-31.'], $form->errors, "$day got the wrong reason.");
+        }
+        foreach (['2028-02-29', '1999-12-31', ' 2027-03-31 '] as $day)
+            $this->assertTrue($this->read(['day' => $day], 'booking')[0], "$day was refused.");
+
+        $this->assertTrue($this->read(['day' => '2027-03-31', 'arrival' => ''], 'booking')[0], 'An empty field that is not required was refused.');
+        $this->assertTrue($this->read(['day' => '2027-03-31', 'note' => 'yesterday'], 'booking')[0], 'A text field checked dates.');
+    }
+
+    public function testFutureDatesFollowTheSitesTimeZone(): void {
+        $this->booking();
+        foreach (['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'UTC'] as $zone) {
+            date_default_timezone_set($zone);
+            $today = date('Y-m-d');
+            $yesterday = date('Y-m-d', strtotime('yesterday noon'));
+
+            [$good, $form] = $this->read(['day' => $yesterday, 'arrival' => $yesterday], 'booking');
+            $this->assertFalse($good, "Yesterday was accepted in $zone.");
+            $this->assertSame(['arrival' => 'Choose today or a later date.'], $form->errors);
+            $this->assertTrue($this->read(['day' => $today, 'arrival' => $today], 'booking')[0], "Today was refused in $zone.");
+        }
+    }
+
+    public function testADateIsSavedWithTheMonthsName(): void {
+        $this->booking();
+        $choices = null;
+        $this->filter('contact_recipients', function($addresses, $form, $given) use (&$choices) {
+            $choices = $given;
+            return $addresses;
+        });
+        date_default_timezone_set('Pacific/Kiritimati');
+        [$good, $form] = $this->read(['day' => '2028-02-29', 'arrival' => ''], 'booking');
+        $this->assertTrue($good);
+        $message = $form->send();
+
+        $this->assertSame([['label' => 'Day', 'value' => '2028-02-29', 'text' => '29 February 2028'], ['label' => 'Arrival', 'value' => '', 'text' => ''],
+                           ['label' => 'Note', 'value' => '', 'text' => '']], $message->answers());
+        $this->assertStringContainsString("Day: 29 February 2028\r\n", \ContactMails::$mails[0]['body']);
+        $this->assertSame([], $choices, 'A typed date was passed on for choosing recipients.');
+    }
+
+    public function testADateInAnotherLanguage(): void {
+        if (!extension_loaded('intl') or setlocale(LC_ALL, 'ru_RU.UTF-8', 'ru_RU.utf8') === false)
+            $this->markTestSkipped('Needs the intl extension and the ru_RU.UTF-8 locale.');
+
+        $this->booking();
+        [, $form] = $this->read(['day' => '2027-03-04'], 'booking');
+        $this->assertSame('4 марта 2027', $form->send()->answers()[0]['text']);
+    }
+
     public function testOtherModulesAddErrors(): void {
         $this->filter('contact_errors', fn($errors, $values, $form) => $values['message'] == 'spam' ? ['message' => 'No.'] + $errors : $errors);
         $this->assertTrue($this->read([])[0]);
