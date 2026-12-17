@@ -7,6 +7,12 @@
 - Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
   PHP error, and a page can have the address `resort`
   ([#676](https://github.com/chyrp/chyrp/issues/676)).
+- Switching Contact off while keeping the messages also keeps its settings and the
+  groups that may manage messages. Before, it started from its defaults when
+  switched on again: messages went to the site's own address, and with "Days to
+  keep messages" at 0, messages older than 180 days were deleted. Without
+  JavaScript, this happened every time
+  ([#683](https://github.com/chyrp/chyrp/issues/683)).
 
 ## 2.16.0 — 2026-12-17
 
