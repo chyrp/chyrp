@@ -86,7 +86,7 @@
                 if (!is_string($name) or !is_array($form) or !preg_match('/^[a-z][a-z0-9_]{0,49}$/', $name))
                     continue;
 
-                $page = (isset($form['page']) and is_string($form['page'])) ? $form['page'] : '' ;
+                $page = isset($form['page']) ? (is_string($form['page']) ? $form['page'] : '') : (($name == 'contact') ? 'contact' : '') ;
                 $form['page'] = in_array($page, $taken, true) ? '' : $page ;
                 $taken[] = $page;
                 $return[$name] = $form;

@@ -177,6 +177,15 @@ final class ContactFormTest extends UnitTestCase {
         $this->assertSame('contact', \ContactForm::get('contact')->place);
     }
 
+    public function testTheBuiltInFormKeepsItsPage(): void {
+        $this->filter('contact_forms', fn($forms) => ['contact' => ['title' => 'Write to us'], 'other' => ['title' => 'Other', 'page' => 'contact']]);
+        $this->assertSame(['contact', ''], [\ContactForm::get('contact')->place, \ContactForm::get('other')->place]);
+        $this->assertSame('contact', \ContactForm::shown_on('contact'));
+
+        $this->filter('contact_forms', fn($forms) => ['contact' => ['title' => 'Write to us', 'page' => ''], 'other' => ['title' => 'Other', 'page' => 'contact']]);
+        $this->assertSame('other', \ContactForm::shown_on('contact'));
+    }
+
     public function testAPageThatOnlySomeMayView(): void {
         $this->pages();
         \Group::$permissions = ['view_page'];

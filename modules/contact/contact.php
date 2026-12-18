@@ -148,7 +148,7 @@
          * Returns the form that this request is about.
          *
          * Parameters:
-         *     $name - The form's name, if the request doesn't say which.
+         *     $name - The form's name, instead of the one in the request.
          */
         private static function current_form($name = null) {
             static $form = null;
