@@ -153,6 +153,44 @@ final class ContactFormTest extends UnitTestCase {
         $this->assertStringContainsString("Topic: Sales\r\n", \ContactMails::$mails[0]['body']);
     }
 
+    private function pages(): void {
+        \Page::$pages = ['booking' => true, 'members' => false];
+        $this->filter('contact_forms', fn($forms) => $forms + [
+            'booking' => ['title' => 'Book a Table', 'page' => 'booking', 'thanks' => "We'll confirm <b>your</b> table."],
+            'again' => ['title' => 'Book again', 'page' => 'booking', 'thanks' => ' '],
+            'members' => ['title' => 'Members', 'page' => 'members'],
+            'missing' => ['title' => 'Missing', 'page' => 'nothing', 'thanks' => ['x']],
+            'odd' => ['title' => 'Odd', 'page' => ['booking']],
+        ]);
+    }
+
+    public function testAFormOnAPage(): void {
+        $this->pages();
+        foreach (['booking' => 'booking', 'members' => 'members', 'contact' => 'contact', 'nothing' => 'missing', 'about' => null, '' => null] as $page => $form)
+            $this->assertSame($form, \ContactForm::shown_on($page), "The page \"$page\" shows the wrong form.");
+        $this->assertNull(\ContactForm::shown_on(['booking']));
+
+        $this->assertSame('https://example.test/blog/?action=page&url=booking', \ContactForm::get('booking')->url());
+        foreach (['again', 'members', 'missing', 'odd'] as $name)
+            $this->assertSame("https://example.test/blog/?action=contact&form=$name", \ContactForm::get($name)->url(), "The form \"$name\" has the wrong address.");
+        $this->assertSame(['booking', '', 'members', 'nothing', ''], array_map(fn($name) => \ContactForm::get($name)->place, ['booking', 'again', 'members', 'missing', 'odd']));
+        $this->assertSame('contact', \ContactForm::get('contact')->place);
+    }
+
+    public function testAPageThatOnlySomeMayView(): void {
+        $this->pages();
+        \Group::$permissions = ['view_page'];
+        $this->assertSame('https://example.test/blog/?action=page&url=members', \ContactForm::get('members')->url());
+        $this->assertSame('members', \ContactForm::get('members')->own_page()->url);
+    }
+
+    public function testTheThanks(): void {
+        $this->pages();
+        $this->assertSame("We'll confirm <b>your</b> table.", \ContactForm::get('booking')->thanks);
+        foreach (['contact', 'again', 'missing'] as $name)
+            $this->assertSame('Thank you. Your message has been sent.', \ContactForm::get($name)->thanks);
+    }
+
     private function booking(): void {
         $this->filter('contact_forms', fn($forms) => $forms + ['booking' => ['title' => 'Book a Table']]);
         $this->filter('contact_fields', fn($fields, $form) => $form == 'booking' ? $fields + [

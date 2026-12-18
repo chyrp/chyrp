@@ -3,8 +3,9 @@
 /*
  * Stand-ins for the Contact module's unit tests, which run in their own
  * processes with the real SQL class on an in-memory SQLite database. Trigger
- * runs the filters a test sets, and contact_test_mail() records mails instead
- * of sending them. The rest comes from attachment_stubs.php.
+ * runs the filters a test sets, Page finds the pages a test lists (address =>
+ * public?), and contact_test_mail() records mails instead of sending them.
+ * The rest comes from attachment_stubs.php.
  */
 
 class Trigger {
@@ -36,6 +37,20 @@ class Trigger {
 }
 
 class Page {
+    public static $pages = [];
+    public $url = '';
+    public $public = false;
+    public $no_results = true;
+
+    public function __construct($where = [], $options = []) {
+        $url = $where['url'] ?? null;
+        if (is_string($url) and isset(self::$pages[$url]))
+            [$this->url, $this->public, $this->no_results] = [$url, self::$pages[$url], false];
+    }
+
+    public function url() {
+        return 'https://example.test/blog/?action=page&amp;url='.urlencode($this->url);
+    }
 }
 
 class ContactMails {
