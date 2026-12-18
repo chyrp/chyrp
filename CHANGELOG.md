@@ -35,6 +35,15 @@
   its own text after sending instead of "Thank you. Your message has been sent."
   A theme's own `forms/contact/new.twig` shows it with `${ form.thanks | escape }`
   ([#681](https://github.com/chyrp/chyrp/issues/681)).
+- Contact forms can have file fields: a field of type `file` takes one file, of
+  the types in its key `extensions` and at most `size` megabytes, never more than
+  PHP accepts. Contact checks the file like other answers, and refuses names such
+  as `x.php.jpg`. It keeps no file: the message has the file's cleaned name, and
+  `contact_sent` gets the form as a second argument, whose `$form->files` holds the
+  checked files once every check has passed, for the module that added the field
+  to move them. A theme's own `forms/contact/new.twig` needs
+  `enctype="multipart/form-data"` and the field's `<input type="file">`; start from
+  the module's own ([#679](https://github.com/chyrp/chyrp/issues/679)).
 
 ## 2.16.0 — 2026-12-17
 
