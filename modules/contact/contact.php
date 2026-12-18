@@ -117,15 +117,6 @@
         }
 
         /**
-         * Function: own_page
-         * Returns the site's own page with the address "contact", if there is one that the visitor can view.
-         */
-        private static function own_page() {
-            $page = new Page(array('url' => 'contact'), array('filter' => false));
-            return (!$page->no_results and ($page->public or Visitor::current()->group->can('view_page'))) ? $page : null ;
-        }
-
-        /**
          * Function: uncached
          * Keeps a page with a form out of every cache.
          */
@@ -139,8 +130,11 @@
             if (!isset($context['page']) or
                 !($context['page'] instanceof Page) or
                 $context['page'] instanceof ContactPage or
-                $context['page']->url !== 'contact' or
                 !in_array(Route::current()->action, array('page', 'contact')))
+                return $context;
+
+            $name = ContactForm::shown_on($context['page']->url);
+            if (!isset($name) or self::current_form($name)->name !== $name)
                 return $context;
 
             self::uncached();
@@ -152,13 +146,18 @@
         /**
          * Function: current_form
          * Returns the form that this request is about.
+         *
+         * Parameters:
+         *     $name - The form's name, if the request doesn't say which.
          */
-        private static function current_form() {
+        private static function current_form($name = null) {
             static $form = null;
             if (isset($form))
                 return $form;
 
-            $name = isset($_POST['form']) ? $_POST['form'] : (isset($_GET['form']) ? $_GET['form'] : 'contact') ;
+            if (!isset($name))
+                $name = isset($_POST['form']) ? $_POST['form'] : (isset($_GET['form']) ? $_GET['form'] : 'contact') ;
+
             $form = ContactForm::get($name);
             if (!isset($form))
                 show_404();
@@ -206,8 +205,8 @@
                 Flash::notice(__('Thank you. Your message has been sent.', 'contact'), $form->url());
 
             $main->feed = false;
-            if ($form->name == 'contact' and self::own_page()) {
-                $_GET['url'] = 'contact';
+            if ($page = $form->own_page()) {
+                $_GET['url'] = $page->url;
                 $main->page();
                 return true;
             }
