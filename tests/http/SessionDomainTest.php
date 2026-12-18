@@ -6,15 +6,14 @@ use Chyrp\Tests\TestCase;
 
 /** The session cookie is sent without a port or an IP address in its domain. */
 final class SessionDomainTest extends TestCase {
-    /** @return array<string, array{string, string}> */
     public static function hosts(): array {
-        return ['IPv4 with port'  => ['127.0.0.1:8080', ''],
-                'IPv6 with port'  => ['[::1]:8080', ''],
-                'localhost'       => ['localhost:8080', ''],
-                'host with port'  => ['blog.example.test:8080', 'blog.example.test'],
-                'www host'        => ['www.example.test', '.example.test'],
-                'www with port'   => ['www.example.test:8080', '.example.test'],
-                'odd host'        => ['example.test;domain=test', '']];
+        return array('IPv4 with port' => array('127.0.0.1:8080', ''),
+                     'IPv6 with port' => array('[::1]:8080', ''),
+                     'localhost'      => array('localhost:8080', ''),
+                     'host with port' => array('blog.example.test:8080', 'blog.example.test'),
+                     'www host'       => array('www.example.test', '.example.test'),
+                     'www with port'  => array('www.example.test:8080', '.example.test'),
+                     'odd host'       => array('example.test;domain=test', ''));
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('hosts')]
