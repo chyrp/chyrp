@@ -4,6 +4,9 @@
 
 ### Fixes
 
+- Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
+  or `http://[::1]:8080`. The session cookie had the port in its domain, and browsers
+  refused it ([#688](https://github.com/chyrp/chyrp/issues/688)).
 - Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
   PHP error, and a page can have the address `resort`
   ([#676](https://github.com/chyrp/chyrp/issues/676)).
