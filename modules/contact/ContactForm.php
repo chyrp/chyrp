@@ -32,6 +32,10 @@
         # The address (url) of the site's page that shows the form, or an empty text.
         public $place = '';
 
+        # String: $thanks
+        # The text shown after the message has been sent.
+        public $thanks = '';
+
         # Array: $fields
         # The fields, by name.
         public $fields = array();
@@ -60,6 +64,9 @@
             $this->title = (string) fallback($form['title'], __('Contact', 'contact'));
             $this->intro = (string) fallback($form['intro'], '');
             $this->place = $form['page'];
+            $this->thanks = (isset($form['thanks']) and is_string($form['thanks']) and trim($form['thanks']) !== '') ?
+                                $form['thanks'] :
+                                __('Thank you. Your message has been sent.', 'contact') ;
             $this->fields = self::fields($name);
             $this->values = array_fill_keys(array_keys($this->fields), '');
         }

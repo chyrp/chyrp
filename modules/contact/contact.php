@@ -202,7 +202,7 @@
             }
 
             if ($sent)
-                Flash::notice(__('Thank you. Your message has been sent.', 'contact'), $form->url());
+                Flash::notice(fix($form->thanks), $form->url());
 
             $main->feed = false;
             if ($page = $form->own_page()) {
