@@ -158,6 +158,9 @@
                     continue;
 
                 $type = fallback($field['type'], 'text');
+                if ($type === 'file' and in_array($name, array('name', 'email', 'message'), true))
+                    $type = 'text';
+
                 $extensions = ($type === 'file') ? self::extensions(fallback($field['extensions'], array())) : array() ;
                 if ($type === 'file' and (empty($extensions) or !ini_get('file_uploads')))
                     continue;

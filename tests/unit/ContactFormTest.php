@@ -272,14 +272,15 @@ final class ContactFormTest extends UnitTestCase {
 
     private function files(): void {
         $this->filter('contact_forms', fn($forms) => $forms + ['files' => ['title' => 'Send a File']]);
-        $this->filter('contact_fields', fn($fields, $form) => $form == 'files' ? $fields + [
+        $this->filter('contact_fields', fn($fields, $form) => $form == 'files' ? array_replace($fields, [
             'photo' => ['label' => 'Photo', 'type' => 'file', 'required' => true, 'extensions' => ['JPG', '.png', 'php', 'x y', 'jpg', 7], 'size' => 1],
             'doc' => ['label' => 'Document', 'type' => 'file', 'extensions' => 'pdf, .TXT  .phtml'],
             'huge' => ['label' => 'Huge', 'type' => 'file', 'extensions' => 'zip', 'size' => 1000000],
             'none' => ['label' => 'None', 'type' => 'file'],
             'code' => ['label' => 'Code', 'type' => 'file', 'extensions' => ['php', 'phtml', '.htaccess']],
             'odd' => ['label' => 'Odd', 'type' => true],
-        ] : $fields);
+            'email' => ['label' => 'E-mail', 'type' => 'file', 'required' => true, 'extensions' => 'txt'],
+        ]) : $fields);
     }
 
     /** A file as PHP describes it in $_FILES['contact'], for the field "photo". */
@@ -303,6 +304,7 @@ final class ContactFormTest extends UnitTestCase {
         $this->assertSame([['pdf', 'txt'], \ContactForm::limit()], [$fields['doc']['extensions'], $fields['doc']['size']]);
         $this->assertSame(\ContactForm::limit(), $fields['huge']['size']);
         $this->assertSame(['text', [], 0], [$fields['odd']['type'], $fields['odd']['extensions'], $fields['odd']['size']]);
+        $this->assertSame(['text', [], 0], [$fields['email']['type'], $fields['email']['extensions'], $fields['email']['size']], 'A built-in field became a file field.');
         $this->assertSame([true, false], [\ContactForm::get('files')->uploads(), \ContactForm::get('contact')->uploads()]);
     }
 
