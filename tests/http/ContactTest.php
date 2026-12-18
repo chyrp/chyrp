@@ -40,7 +40,7 @@ final class ContactTest extends TestCase {
         $this->enabled_here[] = $module;
     }
 
-    /** Enables the module in tests/modules/test_contact, which adds the form "booking". */
+    /** Enables the module in tests/modules/test_contact, which adds the forms "booking" and "second" on the page "test-booking". */
     private function testModule(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'module=test_contact&amp;'))
             $this->markTestSkipped('Needs the module in tests/modules/test_contact, which tests/site.sh copies to the test site.');
@@ -409,6 +409,115 @@ final class ContactTest extends TestCase {
         $this->assertCount(1, $ids);
         $this->assertMatchesRegularExpression('~<dt>Day</dt>\s*<dd>'.$now->format('j F Y').'</dd>~', $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body);
         $this->remove($ids);
+    }
+
+    /** Switches clean URLs on or off, and returns a function that switches them back. */
+    private function cleanUrls(bool $on): \Closure {
+        $routes = $this->page($this->admin(), '/admin/?action=route_settings');
+        $before = ['post_url' => html_entity_decode($routes->inputValue('post_url'), ENT_QUOTES)];
+        if (preg_match('~id="clean_urls" checked~', $routes->body))
+            $before['clean_urls'] = 'on';
+
+        $save = fn(array $fields) => $this->assertSame(302, $this->admin()->post('/admin/?action=route_settings', $fields + ['hash' => $this->hash()])->status);
+        $save(($on ? ['clean_urls' => 'on'] : []) + ['post_url' => '(url)/']);
+        return fn() => $save($before);
+    }
+
+    public function testAFormOnAPage(): void {
+        $this->testModule();
+        $guest = $this->guest();
+        $links = function(): array {
+            preg_match('~<p class="test_contact_links">(.*?)</p>~s', $this->page($this->guest(), '/')->body, $box);
+            preg_match_all('~class="contact_link" href="([^"]*)"~', $box[1] ?? '', $hrefs);
+            return array_map(fn($href) => html_entity_decode($href, ENT_QUOTES), $hrefs[1]);
+        };
+        $own = fn(string $form, string $title) => $this->assertStringContainsString("<h1>$title</h1>", $this->page($guest, "/?action=contact&form=$form")->body);
+        $this->assertSame([$guest->url('/?action=contact&form=booking'), $guest->url('/?action=contact&form=second')], $links());
+        $own('booking', 'Book a Table');
+
+        $parent = self::marker('booking parent');
+        $fields = ['hash' => $this->hash(), 'body' => "Parent $this->token.", 'parent_id' => '0', 'public' => 'on', 'show_in_list' => 'on'];
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', ['title' => $parent, 'slug' => "test-parent-$this->token"] + $fields)->status);
+        $parent = $this->findId('page', $parent);
+        $title = self::marker('booking');
+        $fields = ['title' => $title, 'body' => "Directions $this->token.", 'slug' => 'test-booking'] + $fields;
+        $this->assertSame(302, $this->admin()->post('/admin/?action=add_page', $fields)->status);
+        $page = $this->findId('page', $title);
+        $restore = null;
+        try {
+            $paths = ['clean' => ['/test-booking/', "/test-parent-$this->token/test-booking/"],
+                      'dirty' => ['/?action=page&url=test-booking', '/?action=page&url=test-booking']];
+            foreach ($paths as $urls => [$top, $below]) {
+                $restore = $this->cleanUrls($urls == 'clean');
+                foreach (['0' => $top, (string) $parent => $below] as $above => $path) {
+                    $this->assertSame(302, $this->admin()->post('/admin/?action=update_page', ['id' => (string) $page, 'parent_id' => $above] + $fields)->status);
+                    $this->assertSame([$guest->url($path), $guest->url('/?action=contact&form=second')], $links(), "The links are wrong with $urls URLs.");
+                    foreach ([$path, '/?action=contact&form=booking'] as $address) {
+                        $body = $this->page($guest, $address)->body;
+                        $this->assertStringContainsString("Directions $this->token.", $body, "The page isn't at $address with $urls URLs.");
+                        $this->assertSame(1, substr_count($body, '<form class="contact"'), "The page at $address doesn't show one form with $urls URLs.");
+                        $this->assertStringContainsString('<input type="hidden" name="form" value="booking" />', $body);
+                        $this->assertLessThan(strpos($body, '<form class="contact"'), strpos($body, "Directions $this->token."));
+                    }
+                }
+                $restore();
+                $restore = null;
+            }
+            $dialog = $this->page($guest, '/?action=contact&form=booking&dialog=1')->body;
+            $this->assertStringContainsString('<input type="hidden" name="form" value="booking" />', $dialog);
+            $this->assertStringNotContainsString($this->token, $dialog);
+            $own('second', 'Second Booking');
+
+            $form = $this->form($guest, '/?action=page&url=test-booking');
+            usleep(3_100_000);
+            $good = ['contact[day]' => '2099-12-31'] + $this->entered("Page $this->token");
+            $response = $this->send($guest, ['contact[day]' => ''] + $good, $form);
+            $this->assertSame(422, $response->status);
+            $this->assertStringContainsString("Directions $this->token.", $response->body);
+            $this->assertStringContainsString('contact_day_error', $response->body);
+
+            $thanks = 'We&#039;ll confirm your table &lt;b&gt;by e-mail&lt;/b&gt; &amp; soon.';
+            $response = $this->send($guest, $good, $form);
+            $this->assertSame(302, $response->status);
+            $this->assertSame($links()[0], $response->header('location'));
+            $body = $guest->follow($response)->body;
+            $this->assertStringContainsString(str_replace('&#039;', "'", $thanks), $body);
+            $this->assertStringNotContainsString('Your message has been sent.', $body);
+            $this->assertStringContainsString("Directions $this->token.", $body);
+
+            $response = $this->send($guest, $good + ['dialog' => '1'], $form);
+            $this->assertSame(200, $response->status);
+            $this->assertStringContainsString('<p role="status" tabindex="-1">'.$thanks.'</p>', $response->body);
+            $this->assertCount(2, $this->saved("Page $this->token"));
+            $this->remove($this->saved("Page $this->token"));
+
+            $this->enable('cacher');
+            $stamps = [];
+            for ($visit = 1; $visit <= 3; $visit++) {
+                $stamps[] = $this->form($guest, '/?action=page&url=test-booking')['time'];
+                usleep(1_050_000);
+            }
+            $this->assertCount(3, array_unique($stamps), 'The page with the form was stored.');
+
+            unset($fields['public']);
+            $this->assertSame(302, $this->admin()->post('/admin/?action=update_page', ['id' => (string) $page, 'parent_id' => '0'] + $fields)->status);
+            $restore = $this->changeGuests([], ['view_page']);
+            $this->assertSame([$guest->url('/?action=contact&form=booking'), $guest->url('/?action=contact&form=second')], $links());
+            $body = $this->page($guest, '/?action=contact&form=booking')->body;
+            $this->assertStringContainsString('<h1>Book a Table</h1>', $body);
+            $this->assertStringNotContainsString("Directions $this->token.", $body);
+            $this->assertStringNotContainsString(self::token($title), $body);
+            $this->assertStringNotContainsString('test-booking', $body);
+            $this->assertStringContainsString("Directions $this->token.", $this->page($this->admin(), '/?action=contact&form=booking')->body);
+            $restore();
+            $restore = null;
+        } finally {
+            if (isset($restore))
+                $restore();
+            $this->deletePage($page);
+            $this->deletePage($parent);
+        }
+        $own('booking', 'Book a Table');
     }
 
     public function testOtherModulesAddToTheMessages(): void {

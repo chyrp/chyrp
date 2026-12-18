@@ -27,6 +27,14 @@
   `manage_messages_column_header()` and `manage_messages_column($message)`, and
   show something after the text on the message page with
   `view_message_end($message)` ([#680](https://github.com/chyrp/chyrp/issues/680)).
+- A Contact form that a module adds can be shown on one of the site's pages, as the
+  built-in form is on the page "contact": with the key `page` in `contact_forms`,
+  the page's own text comes first, and the form's links and its notice after
+  sending lead there. A page that doesn't exist, or that the visitor may not view,
+  is ignored, and the form keeps its own page. With the key `thanks`, a form says
+  its own text after sending instead of "Thank you. Your message has been sent."
+  A theme's own `forms/contact/new.twig` shows it with `${ form.thanks | escape }`
+  ([#681](https://github.com/chyrp/chyrp/issues/681)).
 
 ## 2.16.0 — 2026-12-17
 

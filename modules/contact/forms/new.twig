@@ -1,7 +1,7 @@
 {% if sent %}
 <div class="contact contact_done">
     {% if dialog %}<h2 id="contact_title">${ form.title | escape }</h2>{% endif %}
-    <p role="status" tabindex="-1">${ "Thank you. Your message has been sent." | translate("contact") }</p>
+    <p role="status" tabindex="-1">${ form.thanks | escape }</p>
     {% if dialog %}<p class="contact_actions"><button type="button" class="contact_close">${ "Close" | translate("contact") }</button></p>{% endif %}
 </div>
 {% else %}

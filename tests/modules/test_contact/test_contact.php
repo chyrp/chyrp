@@ -1,7 +1,10 @@
 <?php
     class TestContact extends Modules {
         static function contact_forms($forms) {
-            $forms['booking'] = array('title' => 'Book a Table');
+            $forms['booking'] = array('title' => 'Book a Table',
+                                      'page' => 'test-booking',
+                                      'thanks' => 'We\'ll confirm your table <b>by e-mail</b> & soon.');
+            $forms['second'] = array('title' => 'Second Booking', 'page' => 'test-booking');
             return $forms;
         }
 
@@ -10,6 +13,14 @@
                 $fields['day'] = array('label' => 'Day', 'type' => 'date', 'required' => true, 'future' => true);
 
             return $fields;
+        }
+
+        static function end_content() {
+            echo '<p class="test_contact_links">';
+            foreach (array('booking', 'second') as $name)
+                Trigger::current()->call('contact_link', $name);
+
+            echo '</p>';
         }
 
         static function manage_messages_column_header() {

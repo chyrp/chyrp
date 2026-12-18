@@ -28,6 +28,14 @@
         # The text above the fields.
         public $intro = '';
 
+        # String: $place
+        # The address (url) of the site's page that shows the form, or an empty text.
+        public $place = '';
+
+        # String: $thanks
+        # The text shown after the message has been sent.
+        public $thanks = '';
+
         # Array: $fields
         # The fields, by name.
         public $fields = array();
@@ -55,8 +63,36 @@
             $this->name = $name;
             $this->title = (string) fallback($form['title'], __('Contact', 'contact'));
             $this->intro = (string) fallback($form['intro'], '');
+            $this->place = $form['page'];
+            $this->thanks = (isset($form['thanks']) and is_string($form['thanks']) and trim($form['thanks']) !== '') ?
+                                $form['thanks'] :
+                                __('Thank you. Your message has been sent.', 'contact') ;
             $this->fields = self::fields($name);
             $this->values = array_fill_keys(array_keys($this->fields), '');
+        }
+
+        /**
+         * Function: forms
+         * Returns the forms, by name, with the page each is shown on. A page shows only the first form that names it.
+         */
+        private static function forms() {
+            $forms = array('contact' => array('title' => __('Contact', 'contact'),
+                                              'intro' => __('Your message goes to the people who run this site.', 'contact'),
+                                              'page' => 'contact'));
+            Trigger::current()->filter($forms, 'contact_forms');
+
+            $return = $taken = array();
+            foreach ((array) $forms as $name => $form) {
+                if (!is_string($name) or !is_array($form) or !preg_match('/^[a-z][a-z0-9_]{0,49}$/', $name))
+                    continue;
+
+                $page = isset($form['page']) ? (is_string($form['page']) ? $form['page'] : '') : (($name == 'contact') ? 'contact' : '') ;
+                $form['page'] = in_array($page, $taken, true) ? '' : $page ;
+                $taken[] = $page;
+                $return[$name] = $form;
+            }
+
+            return $return;
         }
 
         /**
@@ -67,13 +103,26 @@
          *     $name - The form's name.
          */
         static function get($name) {
-            $forms = array('contact' => array('title' => __('Contact', 'contact'),
-                                              'intro' => __('Your message goes to the people who run this site.', 'contact')));
-            Trigger::current()->filter($forms, 'contact_forms');
+            $forms = self::forms();
+            return (is_string($name) and isset($forms[$name])) ? new self($name, $forms[$name]) : null ;
+        }
 
-            return (is_string($name) and isset($forms[$name]) and is_array($forms[$name]) and preg_match('/^[a-z][a-z0-9_]{0,49}$/', $name)) ?
-                       new self($name, $forms[$name]) :
-                       null ;
+        /**
+         * Function: shown_on
+         * Returns the name of the form that a page shows, or null.
+         *
+         * Parameters:
+         *     $url - The page's address (url).
+         */
+        static function shown_on($url) {
+            if (!is_string($url) or $url === '')
+                return null;
+
+            foreach (self::forms() as $name => $form)
+                if ($form['page'] === $url)
+                    return $name;
+
+            return null;
         }
 
         /**
@@ -494,11 +543,31 @@
         }
 
         /**
+         * Function: own_page
+         * Returns the site's page that shows the form, if there is one that the visitor can view.
+         */
+        public function own_page() {
+            static $pages = array();
+            if ($this->place === '')
+                return null;
+
+            if (!array_key_exists($this->place, $pages)) {
+                $page = new Page(array('url' => $this->place), array('filter' => false));
+                $pages[$this->place] = (!$page->no_results and ($page->public or Visitor::current()->group->can('view_page'))) ? $page : null ;
+            }
+
+            return $pages[$this->place];
+        }
+
+        /**
          * Function: url
          * Returns the address of the form's page.
          */
         public function url() {
             $config = Config::current();
+            if (!($this->name == 'contact' and $this->place == 'contact') and $page = $this->own_page())
+                return unfix($page->url());
+
             if ($this->name == 'contact' and $config->clean_urls and !self::taken())
                 return url('contact/', MainController::current());
 
