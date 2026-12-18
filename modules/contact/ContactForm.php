@@ -728,7 +728,7 @@
                       'captcha' => $sent ? '' : self::captcha(),
                       'action' => Config::current()->url.'/?action=contact'.($this->uploads() ? '&form='.$this->name.($dialog ? '&dialog=1' : '') : ''),
                       'uploads' => $this->uploads(),
-                      'large' => $this->uploads() ?
+                      'large' => ($this->uploads() and ini_parse_quantity((string) ini_get('post_max_size')) > 0) ?
                                      _f('The file is too large: the form and its files can be at most %s together. Please choose a smaller file.',
                                         array(self::megabytes(ini_parse_quantity((string) ini_get('post_max_size')))), 'contact') :
                                      '',
