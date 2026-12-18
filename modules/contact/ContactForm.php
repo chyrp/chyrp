@@ -48,6 +48,11 @@
         # What's wrong with it, by field. Other keys are about the whole form.
         public $errors = array();
 
+        # Array: $files
+        # The checked files of the file fields, by field name, each with its cleaned name, tmp_name and size.
+        # Only set when every check has passed.
+        public $files = array();
+
         # String: $page
         # The address the visitor is writing from.
         public $page = '';
@@ -153,13 +158,22 @@
                     continue;
 
                 $type = fallback($field['type'], 'text');
+                if ($type === 'file' and in_array($name, array('name', 'email', 'message'), true))
+                    $type = 'text';
+
+                $extensions = ($type === 'file') ? self::extensions(fallback($field['extensions'], array())) : array() ;
+                if ($type === 'file' and (empty($extensions) or !ini_get('file_uploads')))
+                    continue;
+
                 $return[$name] = array('name' => $name,
                                        'label' => (string) fallback($field['label'], camelize($name, true)),
-                                       'type' => in_array($type, array('text', 'email', 'textarea', 'select', 'checkbox', 'date')) ? $type : 'text',
+                                       'type' => in_array($type, array('text', 'email', 'textarea', 'select', 'checkbox', 'date', 'file'), true) ? $type : 'text',
                                        'required' => !empty($field['required']),
                                        'future' => ($type === 'date' and !empty($field['future'])),
                                        'max' => max(1, (int) fallback($field['max'], ($type == 'textarea') ? 10000 : 250)),
                                        'options' => ($type == 'select') ? (array) fallback($field['options'], array()) : array(),
+                                       'extensions' => $extensions,
+                                       'size' => ($type === 'file') ? self::size(fallback($field['size'], 0)) : 0,
                                        'autocomplete' => (string) fallback($field['autocomplete'], ''));
             }
 
@@ -168,6 +182,72 @@
                     $return[$name]['max'] = min($return[$name]['max'], $max);
 
             return $return;
+        }
+
+        /**
+         * Function: extensions
+         * Returns a list of file types, such as "jpg, .PNG pdf" or an array, as lowercase extensions.
+         * Extensions that web servers run as code are left out.
+         */
+        private static function extensions($list) {
+            if (is_string($list))
+                $list = preg_split('/[\s,]+/', $list, -1, PREG_SPLIT_NO_EMPTY);
+
+            $extensions = array();
+            foreach ((array) $list as $extension) {
+                $extension = is_string($extension) ? strtolower(ltrim(trim($extension), '.')) : '' ;
+                if (preg_match('/^[a-z0-9]{1,10}$/', $extension) and !is_executable_extension($extension))
+                    $extensions[] = $extension;
+            }
+
+            return array_values(array_unique($extensions));
+        }
+
+        /**
+         * Function: limit
+         * Returns the largest upload, in bytes, that PHP accepts.
+         */
+        static function limit() {
+            $limits = array();
+            foreach (array('upload_max_filesize', 'post_max_size') as $setting) {
+                $bytes = ini_parse_quantity((string) ini_get($setting));
+                if ($bytes > 0)
+                    $limits[] = $bytes;
+            }
+
+            return $limits ? min($limits) : PHP_INT_MAX ;
+        }
+
+        /**
+         * Function: size
+         * Returns the largest size of a file field in bytes, from megabytes, at most what PHP accepts.
+         */
+        private static function size($megabytes) {
+            $limit = self::limit();
+            return (is_numeric($megabytes) and $megabytes > 0) ? (int) min(round($megabytes * 1048576), $limit) : $limit ;
+        }
+
+        /**
+         * Function: megabytes
+         * Returns a size in bytes as a text such as "2.5 MB".
+         */
+        static function megabytes($bytes) {
+            return _f('%s MB', array(rtrim(rtrim(number_format($bytes / 1048576, 2, '.', ''), '0'), '.')), 'contact');
+        }
+
+        /**
+         * Function: filename
+         * Returns the name of an uploaded file without folders, control characters or dots at its ends, in at most 100 characters.
+         */
+        static function filename($name) {
+            $name = preg_replace('/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u', '', self::text($name));
+            $name = trim(substr(strrchr('/'.str_replace('\\', '/', $name), '/'), 1), ' .');
+            if (mb_strlen($name, 'UTF-8') <= 100)
+                return $name;
+
+            $dot = strrpos($name, '.');
+            $extension = ($dot === false or strlen($name) - $dot > 11) ? '' : substr($name, $dot) ;
+            return rtrim(mb_substr($name, 0, 100 - strlen($extension), 'UTF-8'), ' .').$extension;
         }
 
         /**
@@ -274,15 +354,36 @@
          *
          * Parameters:
          *     $post - The submitted form.
+         *     $files - The uploaded files, as in $_FILES.
          *
          * Returns:
-         *     Can the message be sent? If not, <$errors> tells why.
+         *     Can the message be sent? If not, <$errors> tells why. If it can, <$files> has the checked files.
          */
-        public function read($post) {
+        public function read($post, $files = array()) {
+            $this->files = array();
+            if ($this->uploads() and empty($post) and empty($files) and self::oversized()) {
+                $this->errors['form'] = _f('The file is too large: the form and its files can be at most %s together. Please choose a smaller file and fill in the form again.',
+                                           array(self::megabytes(ini_parse_quantity((string) ini_get('post_max_size')))), 'contact');
+                return false;
+            }
+
             $entered = (isset($post['contact']) and is_array($post['contact'])) ? $post['contact'] : array() ;
+            $uploaded = self::uploaded($files);
             $this->page = self::local(fallback($post['page'], ''));
 
+            $checked = array();
             foreach ($this->fields as $name => $field) {
+                if ($field['type'] == 'file') {
+                    list($file, $problem) = self::file($field, isset($uploaded[$name]) ? $uploaded[$name] : null);
+                    $this->values[$name] = isset($file) ? $file['name'] : '' ;
+                    if (isset($file))
+                        $checked[$name] = $file;
+                    elseif ($problem)
+                        $this->errors[$name] = $problem;
+
+                    continue;
+                }
+
                 $value = self::text(fallback($entered[$name], ''), $field['type'] == 'textarea');
                 if ($field['type'] == 'checkbox')
                     $value = ($value === '') ? '' : '1' ;
@@ -304,7 +405,90 @@
             if (!$this->errors and self::captcha() and !check_captcha())
                 $this->errors['form'] = __('The check for spam failed. Please send the message again.', 'contact');
 
+            if (!$this->errors)
+                $this->files = $checked;
+
             return !$this->errors;
+        }
+
+        /**
+         * Function: uploads
+         * Returns whether the form has a file field.
+         */
+        public function uploads() {
+            return in_array('file', array_column($this->fields, 'type'), true);
+        }
+
+        /**
+         * Function: oversized
+         * Returns whether the request was larger than PHP accepts, which leaves it without any fields.
+         */
+        static function oversized() {
+            $limit = ini_parse_quantity((string) ini_get('post_max_size'));
+            return (isset($_SERVER['REQUEST_METHOD']) and $_SERVER['REQUEST_METHOD'] === 'POST' and
+                    $limit > 0 and
+                    isset($_SERVER['CONTENT_LENGTH']) and
+                    (int) $_SERVER['CONTENT_LENGTH'] > $limit);
+        }
+
+        /**
+         * Function: uploaded
+         * Returns the files sent for the fields, by field name, each with the parts of a $_FILES entry.
+         *
+         * Parameters:
+         *     $files - The uploaded files, as in $_FILES.
+         */
+        private static function uploaded($files) {
+            $files = (isset($files['contact']) and is_array($files['contact'])) ? $files['contact'] : array() ;
+
+            $uploaded = array();
+            foreach (array('name', 'tmp_name', 'error', 'size') as $part)
+                if (isset($files[$part]) and is_array($files[$part]))
+                    foreach ($files[$part] as $name => $value)
+                        $uploaded[$name][$part] = $value;
+
+            return $uploaded;
+        }
+
+        /**
+         * Function: file
+         * Checks the file sent for a field.
+         *
+         * Parameters:
+         *     $field - The field.
+         *     $upload - The parts of its $_FILES entry, or null.
+         *
+         * Returns:
+         *     The checked file (its cleaned name, tmp_name and size) or null, and what's wrong or an empty text.
+         */
+        private static function file($field, $upload) {
+            if (!isset($upload) or (isset($upload['error']) and $upload['error'] === UPLOAD_ERR_NO_FILE))
+                return array(null, $field['required'] ? __('Choose a file.', 'contact') : '');
+
+            $failed = __('The file couldn\'t be uploaded. Please choose it again.', 'contact');
+            foreach (array('name', 'tmp_name', 'error', 'size') as $part)
+                if (!isset($upload[$part]) or !is_scalar($upload[$part]))
+                    return array(null, $failed);
+
+            if (in_array($upload['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true) or (int) $upload['size'] > $field['size'])
+                return array(null, _f('This file is too large. Choose one of at most %s.', array(self::megabytes($field['size'])), 'contact'));
+
+            if ($upload['error'] !== UPLOAD_ERR_OK)
+                return array(null, $failed);
+
+            $name = self::filename($upload['name']);
+            $parts = explode('.', $name);
+            foreach (array_slice($parts, 1) as $part)
+                if (is_executable_extension($part))
+                    return array(null, _f('Files with ".%s" in their name aren\'t accepted. Rename the file and choose it again.', array(strtolower(trim($part))), 'contact'));
+
+            if (count($parts) < 2 or !in_array(strtolower(end($parts)), $field['extensions'], true))
+                return array(null, _f('Choose a file of one of these types: %s.', array(implode(', ', $field['extensions'])), 'contact'));
+
+            if (!is_uploaded_file($upload['tmp_name']))
+                return array(null, $failed);
+
+            return array(array('name' => $name, 'tmp_name' => $upload['tmp_name'], 'size' => (int) $upload['size']), '');
         }
 
         /**
@@ -391,7 +575,7 @@
          * Function: send
          * Saves the message, and emails it.
          *
-         * Calls the @contact_sent@ trigger with the <ContactMessage> afterwards.
+         * Calls the @contact_sent@ trigger with the <ContactMessage> and the form afterwards.
          *
          * Returns:
          *     The new <ContactMessage>.
@@ -431,7 +615,7 @@
             if ($this->mail($message, $choices))
                 $message->mark('emailed');
 
-            Trigger::current()->call('contact_sent', $message);
+            Trigger::current()->call('contact_sent', $message, $this);
 
             return $message;
         }
@@ -516,10 +700,17 @@
                 $stamp = $this->stamp(time());
 
             $fields = array();
-            foreach ($this->fields as $name => $field)
+            foreach ($this->fields as $name => $field) {
+                $file = ($field['type'] == 'file');
                 $fields[] = array_merge($field, array('value' => $this->values[$name],
                                                       'error' => isset($this->errors[$name]) ? (string) $this->errors[$name] : '',
-                                                      'min' => $field['future'] ? date('Y-m-d') : ''));
+                                                      'min' => $field['future'] ? date('Y-m-d') : '',
+                                                      'accept' => $file ? '.'.implode(',.', $field['extensions']) : '',
+                                                      'hint' => $file ? self::hint($field) : '',
+                                                      'again' => ($file and !$sent and $this->values[$name] !== '') ?
+                                                                     _f('Please choose %s again.', array($this->values[$name]), 'contact') :
+                                                                     ''));
+            }
 
             $wrong = array_intersect_key($this->errors, $this->fields);
 
@@ -535,11 +726,27 @@
                       'sent' => $sent,
                       'stamp' => $stamp,
                       'captcha' => $sent ? '' : self::captcha(),
-                      'action' => Config::current()->url.'/?action=contact',
+                      'action' => Config::current()->url.'/?action=contact'.($this->uploads() ? '&form='.$this->name.($dialog ? '&dialog=1' : '') : ''),
+                      'uploads' => $this->uploads(),
+                      'large' => ($this->uploads() and ini_parse_quantity((string) ini_get('post_max_size')) > 0) ?
+                                     _f('The file is too large: the form and its files can be at most %s together. Please choose a smaller file.',
+                                        array(self::megabytes(ini_parse_quantity((string) ini_get('post_max_size')))), 'contact') :
+                                     '',
                       'theme' => $theme,
                       'trigger' => Trigger::current(),
                       'visitor' => Visitor::current(),
                       'site' => Config::current()));
+        }
+
+        /**
+         * Function: hint
+         * Returns the text below a file field: the types it accepts, and the largest size.
+         */
+        private static function hint($field) {
+            $types = implode(', ', $field['extensions']);
+            return ($field['size'] < PHP_INT_MAX) ?
+                       _f('Allowed types: %s. At most %s.', array($types, self::megabytes($field['size'])), 'contact') :
+                       _f('Allowed types: %s.', array($types), 'contact') ;
         }
 
         /**

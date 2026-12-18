@@ -5,7 +5,7 @@
     {% if dialog %}<p class="contact_actions"><button type="button" class="contact_close">${ "Close" | translate("contact") }</button></p>{% endif %}
 </div>
 {% else %}
-<form class="contact" action="${ action | escape }" method="post" accept-charset="utf-8" novalidate="novalidate" data-failed="${ "The message couldn't be sent. Please check your connection and try again." | translate("contact") | escape }">
+<form class="contact" action="${ action | escape }" method="post"{% if uploads %} enctype="multipart/form-data"{% endif %} accept-charset="utf-8" novalidate="novalidate" data-failed="${ "The message couldn't be sent. Please check your connection and try again." | translate("contact") | escape }"{% if large %} data-large="${ large | escape(true, false, true) }"{% endif %}>
     {% if dialog %}<h2 id="contact_title">${ form.title | escape }</h2>{% endif %}
     {% if form.intro %}<p class="contact_intro">${ form.intro | escape }</p>{% endif %}
     {% if wrong or problems %}
@@ -33,6 +33,10 @@ ${ field.value | escape(true, false, true) }</textarea>
             <option value="${ value | escape(true, false, true) }"{% if field.value != "" and field.value == value %} selected="selected"{% endif %}>${ text | escape }</option>
             {% endfor %}
         </select>
+        {% elseif field.type == "file" %}
+        <input type="file" name="contact[$field.name]" id="contact_$field.name" accept="${ field.accept | escape(true, false, true) }" aria-describedby="contact_${ field.name }_hint{% if field.error %} contact_${ field.name }_error{% elseif field.again %} contact_${ field.name }_again{% endif %}"{% if field.required %} aria-required="true"{% endif %}{% if field.error %} aria-invalid="true"{% endif %} />
+        <p class="contact_hint" id="contact_${ field.name }_hint">${ field.hint | escape(true, false, true) }</p>
+        {% if field.again and not field.error %}<p class="contact_again" id="contact_${ field.name }_again">${ field.again | escape(true, false, true) }</p>{% endif %}
         {% else %}
         <input type="${ field.type }" name="contact[$field.name]" value="${ field.value | escape(true, false, true) }" id="contact_$field.name"{% if field.min %} min="${ field.min | escape }"{% endif %}{% if field.autocomplete %} autocomplete="${ field.autocomplete | escape }"{% endif %}{% if field.required %} aria-required="true"{% endif %}{% if field.error %} aria-invalid="true" aria-describedby="contact_${ field.name }_error"{% endif %} />
         {% endif %}

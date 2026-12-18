@@ -10,6 +10,7 @@ form.contact .contact_optional { font-size: .8em; font-weight: normal; }
 form.contact .contact_field :is(input:not([type="checkbox"]), textarea, select) { box-sizing: border-box; width: 100%; max-width: none; margin: 0; }
 form.contact .contact_wrong :is(input, textarea, select) { border: 2px solid #c0392b; }
 form.contact .contact_error { margin: .3rem 0 0; font-size: .95em; }
+form.contact .contact_hint, form.contact .contact_again { margin: .3rem 0 0; font-size: .9em; }
 form.contact .contact_error::before { content: "\26A0\FE0E\00A0"; content: "\26A0\FE0E\00A0" / ""; }
 form.contact .contact_problems { margin: 0 0 1.25rem; padding: .75rem 1rem; border: 1px solid #c0392b; border-inline-start-width: 5px; }
 form.contact .contact_problems p { margin: 0; }

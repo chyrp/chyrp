@@ -270,6 +270,117 @@ final class ContactFormTest extends UnitTestCase {
         $this->assertSame('4 марта 2027', $form->send()->answers()[0]['text']);
     }
 
+    private function files(): void {
+        $this->filter('contact_forms', fn($forms) => $forms + ['files' => ['title' => 'Send a File']]);
+        $this->filter('contact_fields', fn($fields, $form) => $form == 'files' ? array_replace($fields, [
+            'photo' => ['label' => 'Photo', 'type' => 'file', 'required' => true, 'extensions' => ['JPG', '.png', 'php', 'x y', 'jpg', 7], 'size' => 1],
+            'doc' => ['label' => 'Document', 'type' => 'file', 'extensions' => 'pdf, .TXT  .phtml'],
+            'huge' => ['label' => 'Huge', 'type' => 'file', 'extensions' => 'zip', 'size' => 1000000],
+            'none' => ['label' => 'None', 'type' => 'file'],
+            'code' => ['label' => 'Code', 'type' => 'file', 'extensions' => ['php', 'phtml', '.htaccess']],
+            'odd' => ['label' => 'Odd', 'type' => true],
+            'email' => ['label' => 'E-mail', 'type' => 'file', 'required' => true, 'extensions' => 'txt'],
+        ]) : $fields);
+    }
+
+    /** A file as PHP describes it in $_FILES['contact'], for the field "photo". */
+    private static function upload(string $name, int $size = 10, int $error = UPLOAD_ERR_OK, string $tmp = __FILE__): array {
+        return ['contact' => ['name' => ['photo' => $name], 'tmp_name' => ['photo' => $tmp], 'error' => ['photo' => $error], 'size' => ['photo' => $size]]];
+    }
+
+    private function readFiles(array $files, array $entered = []): \ContactForm {
+        $form = \ContactForm::get('files');
+        $entered += ['name' => 'Ada', 'email' => 'ada@example.test', 'message' => 'Hello'];
+        $this->assertFalse($form->read(['contact' => $entered, 'time' => $form->stamp(time() - 10), 'homepage' => '', 'hash' => 'key'], $files));
+        $this->assertSame([], $form->files);
+        return $form;
+    }
+
+    public function testFileFields(): void {
+        $this->files();
+        $fields = \ContactForm::get('files')->fields;
+        $this->assertSame(['name', 'email', 'message', 'photo', 'doc', 'huge', 'odd'], array_keys($fields), 'A file field without allowed types is shown.');
+        $this->assertSame(['file', ['jpg', 'png'], min(1048576, \ContactForm::limit())], [$fields['photo']['type'], $fields['photo']['extensions'], $fields['photo']['size']]);
+        $this->assertSame([['pdf', 'txt'], \ContactForm::limit()], [$fields['doc']['extensions'], $fields['doc']['size']]);
+        $this->assertSame(\ContactForm::limit(), $fields['huge']['size']);
+        $this->assertSame(['text', [], 0], [$fields['odd']['type'], $fields['odd']['extensions'], $fields['odd']['size']]);
+        $this->assertSame(['text', [], 0], [$fields['email']['type'], $fields['email']['extensions'], $fields['email']['size']], 'A built-in field became a file field.');
+        $this->assertSame([true, false], [\ContactForm::get('files')->uploads(), \ContactForm::get('contact')->uploads()]);
+    }
+
+    public function testWhatFilesAreRefused(): void {
+        $this->files();
+        $limit = min(1048576, \ContactForm::limit());
+        $large = 'This file is too large. Choose one of at most '.\ContactForm::megabytes($limit).'.';
+        $failed = "The file couldn't be uploaded. Please choose it again.";
+        $types = 'Choose a file of one of these types: jpg, png.';
+        $cases = ['no file' => [[], 'Choose a file.'],
+                  'no file chosen' => [self::upload('', 0, UPLOAD_ERR_NO_FILE), 'Choose a file.'],
+                  'a file larger than PHP accepts' => [self::upload('a.jpg', 0, UPLOAD_ERR_INI_SIZE), $large],
+                  'a file larger than the field accepts' => [self::upload('a.jpg', $limit + 1), $large],
+                  'a part of a file' => [self::upload('a.jpg', 10, UPLOAD_ERR_PARTIAL), $failed],
+                  'two files' => [['contact' => ['name' => ['photo' => ['a.jpg', 'b.jpg']], 'tmp_name' => ['photo' => [__FILE__, __FILE__]],
+                                                 'error' => ['photo' => [0, 0]], 'size' => ['photo' => [1, 1]]]], $failed],
+                  'a file without its size' => [['contact' => ['name' => ['photo' => 'a.jpg'], 'tmp_name' => ['photo' => __FILE__], 'error' => ['photo' => 0]]], $failed],
+                  'x.php.jpg' => [self::upload('x.php.jpg'), 'Files with ".php" in their name aren\'t accepted. Rename the file and choose it again.'],
+                  'x.PHTML.png' => [self::upload('x.PHTML.png'), 'Files with ".phtml" in their name aren\'t accepted. Rename the file and choose it again.'],
+                  'x.ph{zero width space}p.jpg' => [self::upload("x.ph\u{200B}p.jpg"), 'Files with ".php" in their name aren\'t accepted. Rename the file and choose it again.'],
+                  'x.php .jpg' => [self::upload('x.php .jpg'), 'Files with ".php" in their name aren\'t accepted. Rename the file and choose it again.'],
+                  'a.gif' => [self::upload('a.gif'), $types],
+                  'jpg' => [self::upload('jpg'), $types],
+                  '.htaccess' => [self::upload('.htaccess'), $types],
+                  'a.htaccess.png' => [self::upload('a.htaccess.png'), 'Files with ".htaccess" in their name aren\'t accepted. Rename the file and choose it again.'],
+                  'a.jpg that PHP did not receive' => [self::upload('a.jpg'), $failed]];
+        foreach ($cases as $case => [$files, $problem])
+            $this->assertSame(['photo' => $problem], $this->readFiles($files)->errors, "The wrong reason was given for $case.");
+
+        $this->assertSame(['photo' => 'Choose a file.'], $this->readFiles([], ['photo' => 'a.jpg'])->errors, 'A text was taken as a file.');
+        $this->assertSame(['photo' => $failed], $this->readFiles(['contact' => self::upload('a.jpg')['contact']] + ['x' => 1])->errors);
+
+        $form = \ContactForm::get('contact');
+        $this->assertTrue($form->read(['contact' => ['email' => 'ada@example.test', 'message' => 'Hi'], 'time' => $form->stamp(time() - 10), 'homepage' => '', 'hash' => 'key'],
+                                      self::upload('a.jpg')), 'A file for a form without file fields was refused.');
+        $this->assertSame([], $form->files);
+    }
+
+    public function testFileNames(): void {
+        $long = str_repeat('ü', 150);
+        $names = ['../../etc/passwd.jpg' => 'passwd.jpg', 'C:\\Users\\Ada\\photo.jpg' => 'photo.jpg', "a\r\nBcc: b@example.test.jpg" => 'a Bcc: b@example.test.jpg',
+                  "\u{202E}gpj.exe" => 'gpj.exe', ' ..hidden.jpg. . ' => 'hidden.jpg', "a\0b\x1F.png" => 'ab.png', "x.ph\u{200B}p.jpg" => 'x.php.jpg',
+                  "$long.jpeg" => mb_substr($long, 0, 95).'.jpeg', $long.'.'.str_repeat('a', 20) => mb_substr($long, 0, 100), 'Zoë 李 😀.pdf' => 'Zoë 李 😀.pdf',
+                  "a\xFFb.jpg" => 'a?b.jpg', '' => '', '/' => '', '..' => ''];
+        foreach ($names as $name => $clean)
+            $this->assertSame($clean, \ContactForm::filename((string) $name), "\"$name\" was cleaned wrongly.");
+        $this->assertSame('', \ContactForm::filename(['a.jpg']));
+        $this->assertSame(100, mb_strlen(\ContactForm::filename(str_repeat('a', 98).'.php.jpg')));
+    }
+
+    public function testARequestLargerThanPhpAccepts(): void {
+        $this->files();
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['CONTENT_LENGTH'] = (string) (ini_parse_quantity((string) ini_get('post_max_size')) + 1);
+        $form = \ContactForm::get('files');
+        $this->assertFalse($form->read([], []));
+        $this->assertStringStartsWith('The file is too large: the form and its files can be at most ', $form->errors['form']);
+
+        $form = \ContactForm::get('contact');
+        $this->assertFalse($form->read([], []));
+        $this->assertSame(['email', 'message'], array_keys($form->errors), 'A form without file fields changed.');
+
+        $_SERVER['CONTENT_LENGTH'] = '100';
+        $form = \ContactForm::get('files');
+        $this->assertFalse($form->read([], []));
+        $this->assertArrayNotHasKey('form', $form->errors);
+    }
+
+    public function testContactSentGetsTheForm(): void {
+        [, $form] = $this->read([]);
+        $message = $form->send();
+        $sent = array_values(array_filter(\Trigger::current()->calls, fn($call) => $call[0] == 'contact_sent'));
+        $this->assertSame([[$message, $form]], array_column($sent, 1));
+        $this->assertSame([], $form->files);
+    }
+
     public function testOtherModulesAddErrors(): void {
         $this->filter('contact_errors', fn($errors, $values, $form) => $values['message'] == 'spam' ? ['message' => 'No.'] + $errors : $errors);
         $this->assertTrue($this->read([])[0]);

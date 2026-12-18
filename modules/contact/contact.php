@@ -186,8 +186,8 @@
 
             $form = self::current_form();
             $posted = ($_SERVER['REQUEST_METHOD'] === 'POST');
-            $dialog = !empty($posted ? @$_POST['dialog'] : @$_GET['dialog']);
-            $sent = ($posted and $form->read($_POST));
+            $dialog = (!empty($_GET['dialog']) or ($posted and !empty($_POST['dialog'])));
+            $sent = ($posted and $form->read($_POST, $_FILES));
 
             self::uncached();
 

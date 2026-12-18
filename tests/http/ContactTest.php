@@ -40,7 +40,7 @@ final class ContactTest extends TestCase {
         $this->enabled_here[] = $module;
     }
 
-    /** Enables the module in tests/modules/test_contact, which adds the forms "booking" and "second" on the page "test-booking". */
+    /** Enables the module in tests/modules/test_contact, which adds the forms "booking" and "second" on the page "test-booking", and "files". */
     private function testModule(): void {
         if (!str_contains($this->page($this->admin(), '/admin/?action=modules')->body, 'module=test_contact&amp;'))
             $this->markTestSkipped('Needs the module in tests/modules/test_contact, which tests/site.sh copies to the test site.');
@@ -518,6 +518,107 @@ final class ContactTest extends TestCase {
             $this->deletePage($parent);
         }
         $own('booking', 'Book a Table');
+    }
+
+    /** What the test module recorded about the files of a message: "field name size sha1" lines. */
+    private function recorded(string $id): string {
+        preg_match('~<pre class="test_contact_files">(.*?)</pre>~s', $this->page($this->admin(), "/admin/?action=view_message&id=$id")->body, $record);
+        return html_entity_decode($record[1] ?? '', ENT_QUOTES);
+    }
+
+    public function testFileFields(): void {
+        $this->testModule();
+        $guest = $this->guest();
+        $file = fn(string $name, string $content = 'Some bytes.') => new \CURLStringFile($content, $name, 'application/octet-stream');
+
+        $builtin = $this->page($guest, '/?action=contact')->body;
+        $this->assertStringContainsString('<form class="contact" action="'.$guest->url('/?action=contact').'" method="post" accept-charset="utf-8"', $builtin);
+        $this->assertStringNotContainsString('type="file"', $builtin);
+        $body = $this->page($guest, '/?action=contact&form=files')->body;
+        $action = htmlspecialchars($guest->url('/?action=contact&form=files'));
+        $this->assertStringContainsString('<form class="contact" action="'.$action.'" method="post" enctype="multipart/form-data" accept-charset="utf-8"', $body);
+        $this->assertStringContainsString('<input type="file" name="contact[photo]" id="contact_photo" accept=".jpg,.png" aria-describedby="contact_photo_hint" aria-required="true" />', $body);
+        $this->assertStringContainsString('<p class="contact_hint" id="contact_photo_hint">Allowed types: jpg, png. At most 1 MB.</p>', $body);
+        $this->assertStringContainsString('<input type="file" name="contact[notes]" id="contact_notes" accept=".txt" aria-describedby="contact_notes_hint" />', $body);
+        $this->assertStringContainsString('action="'.htmlspecialchars($guest->url('/?action=contact&form=files&dialog=1')).'"', $this->page($guest, '/?action=contact&form=files&dialog=1')->body);
+
+        $form = $this->form($guest, '/?action=contact&form=files');
+        usleep(3_100_000);
+        $text = $this->entered("File $this->token");
+        $good = ['contact[photo]' => $file('photo.jpg')] + $text;
+        $upload = ini_parse_quantity((string) ini_get('upload_max_filesize'));
+        $post = ini_parse_quantity((string) ini_get('post_max_size'));
+        $cases = ['no file' => [['contact[photo]' => ''], 'photo', 'Choose a file.'],
+                  'a type that is not allowed' => [['contact[photo]' => $file('photo.gif')], 'photo', 'Choose a file of one of these types: jpg, png.'],
+                  'x.php.jpg' => [['contact[photo]' => $file('x.php.jpg')], 'photo', 'Files with &quot;.php&quot; in their name aren&#039;t accepted. Rename the file and choose it again.'],
+                  'a file larger than the field accepts' => [['contact[photo]' => $file('photo.jpg', str_repeat('a', 1048577))], 'photo', 'This file is too large. Choose one of at most 1 MB.'],
+                  'two files for one field' => [['contact[photo][0]' => $file('a.jpg'), 'contact[photo][1]' => $file('b.jpg')], 'photo', 'The file couldn&#039;t be uploaded. Please choose it again.'],
+                  'a text for a file field' => [['contact[photo]' => 'photo.jpg'], 'photo', 'Choose a file.']];
+        if ($upload > 0 and ($post <= 0 or $upload + 65536 < $post))
+            $cases['a file larger than PHP accepts'] = [['contact[photo]' => $file('photo.jpg'), 'contact[notes]' => $file('notes.txt', str_repeat('a', $upload + 1))], 'notes',
+                                                         'This file is too large. Choose one of at most '.rtrim(rtrim(number_format($upload / 1048576, 2, '.', ''), '0'), '.').' MB.'];
+        foreach ($cases as $case => [$fields, $field, $problem]) {
+            $response = $this->send($guest, $fields + $text, $form);
+            $this->assertSame(422, $response->status, "A message with $case was accepted.");
+            $this->assertStringContainsString('<p class="contact_error" id="contact_'.$field.'_error">'.$problem.'</p>', $response->body, "The wrong reason was given for $case.");
+            $this->assertSame([], $response->phpErrors());
+        }
+
+        $response = $this->send($guest, ['contact[email]' => 'visitor', 'contact[photo]' => $file('Zoë <b>.jpg')] + $good, $form);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('<p class="contact_again" id="contact_photo_again">Please choose Zoë &lt;b&gt;.jpg again.</p>', $response->body);
+        $this->assertStringContainsString('aria-describedby="contact_photo_hint contact_photo_again"', $response->body);
+
+        [$time, $signature] = explode('-', $form['time']);
+        foreach (['a wrong key' => ['hash' => 'wrong'], 'the honeypot' => ['homepage' => 'x'], 'a changed time' => ['time' => ($time - 100)."-$signature"]] as $case => $fields)
+            $this->assertSame(422, $this->send($guest, $fields + $good, $form)->status, "A message with a file and $case was accepted.");
+        $this->assertSame([], $this->saved("File $this->token"));
+
+        $content = random_bytes(2000);
+        $response = $this->send($guest, ['contact[photo]' => $file("../Zoë 李\t\u{202E}x <b>.php.JPG.png", $content)] + $good, $form);
+        $this->assertSame(422, $response->status, 'A name with .php was accepted.');
+        $response = $this->send($guest, ['contact[photo]' => $file("../Zoë 李\t\u{202E}x <b>.JPG", $content), 'contact[notes]' => $file('notes.txt', 'Notes.')] + $good, $form);
+        $this->assertSame(302, $response->status);
+        $ids = $this->saved("File $this->token");
+        $this->assertCount(1, $ids);
+        $this->assertSame('photo Zoë 李 x <b>.JPG 2000 '.sha1($content)."\nnotes notes.txt 6 ".sha1('Notes.'), $this->recorded($ids[0]));
+        $this->assertMatchesRegularExpression('~<dt>Photo</dt>\s*<dd>Zoë 李 x &lt;b&gt;.JPG</dd>~', $this->page($this->admin(), "/admin/?action=view_message&id=$ids[0]")->body);
+
+        $response = $guest->post('/?action=contact&form=files&dialog=1', ['dialog' => '1'] + $good + $form);
+        $this->assertSame(200, $response->status);
+        $this->assertStringContainsString('<p role="status" tabindex="-1">Thank you. Your message has been sent.</p>', $response->body);
+        $ids = $this->saved("File $this->token");
+        $this->assertCount(2, $ids);
+        $this->assertSame('photo photo.jpg 11 '.sha1('Some bytes.'), $this->recorded($ids[0]));
+
+        $this->set(['contact_limit' => (string) count($this->saved(''))]);
+        $response = $this->send($guest, $good, $form);
+        $this->assertSame(422, $response->status);
+        $this->assertStringContainsString('several messages in the last hour', $response->body);
+        $this->set(['contact_limit' => '0']);
+        $this->assertCount(2, $this->saved("File $this->token"));
+
+        # PHP's own server answers such a request with 413 itself, before Chyrp sees it; other servers hand it over without its fields.
+        if ($post > 0 and $post < 64 * 1048576) {
+            $too = 'The file is too large: the form and its files can be at most '.rtrim(rtrim(number_format($post / 1048576, 2, '.', ''), '0'), '.').' MB together.';
+            foreach (['/?action=contact&form=files', '/?action=contact&form=files&dialog=1'] as $path) {
+                $response = $guest->post($path, ['contact[photo]' => $file('photo.jpg', str_repeat('a', $post + 1024))] + $good + $form);
+                if ($response->status == 413)
+                    continue;
+
+                $this->assertStringContainsString($too, $response->body, "A request larger than PHP accepts wasn't recognised at $path.");
+                $this->assertStringNotContainsString('open for too long', $response->body);
+                $this->assertSame(str_contains($path, 'dialog'), !str_contains($response->body, '<html'));
+            }
+        }
+        $this->assertCount(2, $this->saved("File $this->token"));
+
+        $response = $this->send($guest, ['contact[photo]' => $file('photo.jpg')] + $this->entered("Builtin $this->token"));
+        $this->assertSame(302, $response->status, 'A file sent to a form without file fields was refused.');
+        $builtin = $this->saved("Builtin $this->token");
+        $this->assertSame('', $this->recorded($builtin[0]));
+
+        $this->remove(array_merge($this->saved("File $this->token"), $builtin));
     }
 
     public function testOtherModulesAddToTheMessages(): void {
