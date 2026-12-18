@@ -566,7 +566,7 @@ final class ContactTest extends TestCase {
 
         $response = $this->send($guest, ['contact[email]' => 'visitor', 'contact[photo]' => $file('Zoë <b>.jpg')] + $good, $form);
         $this->assertSame(422, $response->status);
-        $this->assertStringContainsString('<p class="contact_again" id="contact_photo_again">Please choose Zoë &lt;b&gt;.jpg again. Browsers can&#039;t keep a file when the form comes back.</p>', $response->body);
+        $this->assertStringContainsString('<p class="contact_again" id="contact_photo_again">Please choose Zoë &lt;b&gt;.jpg again.</p>', $response->body);
         $this->assertStringContainsString('aria-describedby="contact_photo_hint contact_photo_again"', $response->body);
 
         [$time, $signature] = explode('-', $form['time']);

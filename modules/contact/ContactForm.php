@@ -708,7 +708,7 @@
                                                       'accept' => $file ? '.'.implode(',.', $field['extensions']) : '',
                                                       'hint' => $file ? self::hint($field) : '',
                                                       'again' => ($file and !$sent and $this->values[$name] !== '') ?
-                                                                     _f('Please choose %s again. Browsers can\'t keep a file when the form comes back.', array($this->values[$name]), 'contact') :
+                                                                     _f('Please choose %s again.', array($this->values[$name]), 'contact') :
                                                                      ''));
             }
 
