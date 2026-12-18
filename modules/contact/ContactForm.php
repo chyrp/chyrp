@@ -572,7 +572,7 @@
          * Function: send
          * Saves the message, and emails it.
          *
-         * Calls the @contact_sent@ trigger with the <ContactMessage> afterwards.
+         * Calls the @contact_sent@ trigger with the <ContactMessage> and the form afterwards.
          *
          * Returns:
          *     The new <ContactMessage>.
@@ -612,7 +612,7 @@
             if ($this->mail($message, $choices))
                 $message->mark('emailed');
 
-            Trigger::current()->call('contact_sent', $message);
+            Trigger::current()->call('contact_sent', $message, $this);
 
             return $message;
         }
