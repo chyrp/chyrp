@@ -5,7 +5,7 @@
     {% if dialog %}<p class="contact_actions"><button type="button" class="contact_close">${ "Close" | translate("contact") }</button></p>{% endif %}
 </div>
 {% else %}
-<form class="contact" action="${ action | escape }" method="post"{% if uploads %} enctype="multipart/form-data"{% endif %} accept-charset="utf-8" novalidate="novalidate" data-failed="${ "The message couldn't be sent. Please check your connection and try again." | translate("contact") | escape }">
+<form class="contact" action="${ action | escape }" method="post"{% if uploads %} enctype="multipart/form-data"{% endif %} accept-charset="utf-8" novalidate="novalidate" data-failed="${ "The message couldn't be sent. Please check your connection and try again." | translate("contact") | escape }"{% if large %} data-large="${ large | escape(true, false, true) }"{% endif %}>
     {% if dialog %}<h2 id="contact_title">${ form.title | escape }</h2>{% endif %}
     {% if form.intro %}<p class="contact_intro">${ form.intro | escape }</p>{% endif %}
     {% if wrong or problems %}

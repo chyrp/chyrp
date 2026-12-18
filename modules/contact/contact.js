@@ -15,7 +15,7 @@
             field.value = page;
     }
 
-    function fail(form) {
+    function fail(form, large) {
         var box = form.querySelector('.contact_problems');
         if (!box) {
             box = document.createElement('div');
@@ -26,7 +26,7 @@
         }
 
         var text = document.createElement('p');
-        text.textContent = form.getAttribute('data-failed');
+        text.textContent = (large && form.getAttribute('data-large')) || form.getAttribute('data-failed');
         box.replaceChildren(text);
         box.focus();
     }
@@ -58,9 +58,9 @@
                 delete dialogs[dialog.address];
 
             focusForm(dialog);
-        }).catch(function () {
+        }).catch(function (error) {
             button.disabled = false;
-            fail(form);
+            fail(form, error.message == '413');
         });
     }
 
