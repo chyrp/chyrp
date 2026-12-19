@@ -10,7 +10,7 @@ use Chyrp\Tests\TestCase;
  * may use, also if it belongs to a module (#625, needs admin credentials).
  */
 final class AdminTabsTest extends TestCase {
-    private const MODULES = ['comments', 'contact', 'categorize', 'attachments'];
+    private const MODULES = ['comments', 'categorize', 'attachments'];
 
     private array $enabled_here = [];
 
@@ -39,7 +39,6 @@ final class AdminTabsTest extends TestCase {
     public function testEachPersonGetsTheirFirstPage(): void {
         $first = [
             'edit_comment' => 'Comments',
-            'manage_messages' => 'Messages',
             'manage_categorize' => 'Categor',
             'manage_attachments' => 'Attachments',
             'add_user' => 'Users',

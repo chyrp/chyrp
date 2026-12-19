@@ -1,7 +1,0 @@
-name: Test Contact
-url: https://chyrp.net/
-version: 1.0
-description: Adds forms on the page test-booking with their links, a form with file fields whose files it records, a column of the message list and a line on the message page to the Contact module, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
-author:
-  name: Chyrp
-  url: https://chyrp.net/
