@@ -5,7 +5,7 @@
 # Usage: tests/site.sh start|install|upgrade
 #
 #   start    Starts the server.
-#   install  Installs Chyrp in an empty database, with the modules in tests/modules/.
+#   install  Installs Chyrp in an empty database.
 #   upgrade  Runs upgrade.php twice.
 #
 # Environment variables:
@@ -50,8 +50,6 @@ case "${1:-}" in
         ;;
 
     install)
-        cp -R tests/modules/. modules/
-
         fields=()
         for field in "adapter=$SITE_ADAPTER" "host=${SITE_HOST:-}" "username=${SITE_USERNAME:-}" "password=${SITE_PASSWORD:-}" \
                      "database=$SITE_DATABASE" prefix= "name=Chyrp tests" description=Tests timezone=UTC \
