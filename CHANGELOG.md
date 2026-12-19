@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Removed
+
+- The Contact module ([#695](https://github.com/chyrp/chyrp/issues/695)).
+
 ### Fixes
 
 - Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
@@ -10,43 +14,6 @@
 - Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
   PHP error, and a page can have the address `resort`
   ([#676](https://github.com/chyrp/chyrp/issues/676)).
-- Switching Contact off while keeping the messages also keeps its settings and the
-  groups that may manage messages. Before, it started from its defaults when
-  switched on again: messages went to the site's own address, and with "Days to
-  keep messages" at 0, messages older than 180 days were deleted. Without
-  JavaScript, this happened every time
-  ([#683](https://github.com/chyrp/chyrp/issues/683)).
-
-### For authors of themes and modules
-
-- Contact forms can have date fields: a field of type `date` is the browser's own
-  date field, and Contact checks that the answer is a real date. With the key
-  `future`, days before today in the site's time zone are refused. The message page
-  and the e-mail show the date with the month's name in the site's language. A
-  theme's own `forms/contact/new.twig` shows the field without changes; add
-  `min="${ field.min | escape }"` to the `<input>` so that browsers refuse earlier
-  days too ([#682](https://github.com/chyrp/chyrp/issues/682)).
-- Modules can add columns to the list of Contact's messages with the triggers
-  `manage_messages_column_header()` and `manage_messages_column($message)`, and
-  show something after the text on the message page with
-  `view_message_end($message)` ([#680](https://github.com/chyrp/chyrp/issues/680)).
-- A Contact form that a module adds can be shown on one of the site's pages, as the
-  built-in form is on the page "contact": with the key `page` in `contact_forms`,
-  the page's own text comes first, and the form's links and its notice after
-  sending lead there. A page that doesn't exist, or that the visitor may not view,
-  is ignored, and the form keeps its own page. With the key `thanks`, a form says
-  its own text after sending instead of "Thank you. Your message has been sent."
-  A theme's own `forms/contact/new.twig` shows it with `${ form.thanks | escape }`
-  ([#681](https://github.com/chyrp/chyrp/issues/681)).
-- Contact forms can have file fields: a field of type `file` takes one file, of
-  the types in its key `extensions` and at most `size` megabytes, never more than
-  PHP accepts. Contact checks the file like other answers, and refuses names such
-  as `x.php.jpg`. It keeps no file: the message has the file's cleaned name, and
-  `contact_sent` gets the form as a second argument, whose `$form->files` holds the
-  checked files once every check has passed, for the module that added the field
-  to move them. A theme's own `forms/contact/new.twig` needs
-  `enctype="multipart/form-data"` and the field's `<input type="file">`; start from
-  the module's own ([#679](https://github.com/chyrp/chyrp/issues/679)).
 
 ## 2.16.0 — 2026-12-17
 
