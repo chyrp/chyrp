@@ -8,6 +8,8 @@
 
 ### Fixes
 
+- Passing `false` for `$updated_at` to `Post::update()` keeps the post's edit date
+  ([#675](https://github.com/chyrp/chyrp/issues/675)).
 - Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
   or `http://[::1]:8080`. The session cookie had the port in its domain, and browsers
   refused it ([#688](https://github.com/chyrp/chyrp/issues/688)).

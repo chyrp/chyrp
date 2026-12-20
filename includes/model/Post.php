@@ -321,9 +321,11 @@
             fallback($clean,      $this->clean);
             fallback($url,        oneof(@$_POST['slug'], $this->feather.".".$this->id));
             fallback($created_at, (!empty($_POST['created_at'])) ? datetime($_POST['created_at']) : $this->created_at);
-            fallback($updated_at, ($updated_at === false ?
-                                      $this->updated_at :
-                                      oneof($updated_at, @$_POST['updated_at'], datetime())));
+            if ($updated_at === false)
+                $updated_at = $this->updated_at;
+            else
+                fallback($updated_at, oneof(@$_POST['updated_at'], datetime()));
+
             fallback($options,    oneof(@$_POST['option'], array()));
             $options = self::named_options($options);
 
