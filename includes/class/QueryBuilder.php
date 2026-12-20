@@ -404,7 +404,7 @@
                             if (is_array($val))
                                 $cond = self::safecol($key).' IN '.self::build_list($val, $params, str_replace(array('(', ')', '.'), '_', $key).'_in');
                             elseif ($val === null and $insert)
-                                $cond = self::safecol($key)." = ''";
+                                $cond = self::safecol($key).' = NULL';
                             elseif ($val === null)
                                 $cond = self::safecol($key)." IS NULL";
                             else {

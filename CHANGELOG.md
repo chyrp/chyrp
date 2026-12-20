@@ -8,6 +8,8 @@
 
 ### Fixes
 
+- Updating a record now keeps a missing date or ID as NULL instead of writing an empty
+  string, which could cause a database error ([#673](https://github.com/chyrp/chyrp/issues/673)).
 - Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
   or `http://[::1]:8080`. The session cookie had the port in its domain, and browsers
   refused it ([#688](https://github.com/chyrp/chyrp/issues/688)).

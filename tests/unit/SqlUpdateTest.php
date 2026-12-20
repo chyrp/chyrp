@@ -55,6 +55,14 @@ final class SqlUpdateTest extends UnitTestCase {
         $this->assertSame([1 => 9, 2 => 2, 3 => 7], self::owners());
     }
 
+    public function testNullAndEmptyStringAreDistinct(): void {
+        $sql = \SQL::current();
+        $sql->update('things', ['id' => 1], ['owner' => null, 'title' => '']);
+        $row = $sql->select('things', 'owner, title', ['id' => 1])->fetch();
+        $this->assertNull($row['owner']);
+        $this->assertSame('', $row['title']);
+    }
+
     public function testOtherUpdatesAreBuiltAsBefore(): void {
         $params = [];
         $this->assertSame("UPDATE __things\nSET title = :title,\n    owner = :owner\nWHERE (__things.id = :id)",
