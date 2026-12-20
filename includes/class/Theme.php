@@ -352,7 +352,8 @@
             $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls, $index);
             $links = array(array("href" => $feedurl, "type" => "application/atom+xml", "title" => $config->name));
 
-            if ($request !== "/")
+            $archive_list = ($route->action === 'archive' and (empty($_GET['year']) or empty($_GET['month'])));
+            if ($request !== '/' and !$archive_list)
                 if ($pagefeedurl != $feedurl)
                     $links[] = array("href" => $pagefeedurl, "type" => "application/atom+xml", "title" => "$this->title");
 
