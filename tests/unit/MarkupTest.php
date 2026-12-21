@@ -285,6 +285,31 @@ final class MarkupTest extends UnitTestCase {
         $this->assertSame(1, $this->calls);
     }
 
+    public function testEachStepIsMeasuredAgainstTheFirstText(): void {
+        $grows = fn($text) => str_repeat($text, 5);
+        $text = str_repeat('a', 20000);
+        $first = $this->mark($text, $grows, 'first');
+        $this->assertSame(100000, strlen($first));
+        $this->assertSame(300000, strlen($this->mark($first, fn($text) => $text.str_repeat('b', 200000), 'second')));
+        $this->assertNull($this->mark($first, $grows, 'third'));
+        $this->assertSame(500000, strlen($this->mark(str_repeat('c', 100000), $grows, 'fourth')), 'Another text with the same size.');
+    }
+
+    public function testTheOldestFilesAreRemovedIfTheyAreTooLarge(): void {
+        foreach (['old' => 7200, 'newer' => 3600] as $name => $age) {
+            $file = fopen(INCLUDES_DIR."/caches/markup_$name.php", 'w');
+            ftruncate($file, 120000000);
+            fclose($file);
+            touch(INCLUDES_DIR."/caches/markup_$name.php", time() - $age);
+        }
+
+        $this->mark('new');
+        $names = array_map('basename', self::files('.php'));
+        $this->assertCount(2, $names);
+        $this->assertContains('markup_newer.php', $names);
+        $this->assertNotContains('markup_old.php', $names);
+    }
+
     public function testPlainHtmlShowsTheTextAsItIs(): void {
         $this->assertSame("<p>&lt;b onclick=x&gt; &amp; &lt;i&gt;\n*two*</p>\n\n<p>\"three\"</p>\n",
                           plain_html("\r\n<b onclick=x> & &lt;i>\r\n*two*\r\n \t\r\n\r\n\"three\"\n\n"));

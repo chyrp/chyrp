@@ -13,6 +13,10 @@
         # The number of texts to keep.
         const STORED = 5000;
 
+        # Integer: STORED_BYTES
+        # The size of all texts to keep.
+        const STORED_BYTES = 200000000;
+
         # Integer: SECONDS
         # The time to spend on texts from outside in one request.
         const SECONDS = 5;
@@ -37,6 +41,10 @@
         # The size of the texts from outside marked up so far.
         private static $size = 0;
 
+        # Array: $lengths
+        # The length of the text that each marked up text came from in the first step, by the result's hash.
+        private static $lengths = array();
+
         /**
          * Function: outside
          * Calls a function that marks up a text from outside.
@@ -58,7 +66,7 @@
         /**
          * Function: once
          * Marks up a text. If the text is from outside, it's done once and the result is used again. A text that
-         * ended the request, threw an error or became far larger is tried once more after a few hours, when the page
+         * ended the request, threw an error or became far larger than the text before the first step is tried once more after a few hours, when the page
          * is sent. One over a megabyte isn't tried.
          *
          * Parameters:
@@ -80,6 +88,8 @@
             if (strlen($text) > 1000000)
                 return null;
 
+            $length = self::$lengths[md5($text)] ?? strlen($text);
+
             $path = INCLUDES_DIR.'/caches/markup_'.
                     hash_hmac('sha256', CHYRP_VERSION.' '.$name.' '.$text, MARKUP_KEY);
             $stored = $path.'.php';
@@ -99,14 +109,14 @@
                     if (time() - (int) @filemtime($tried) < self::AGAIN)
                         return self::tried($tried);
 
-                    self::afterwards(function() use ($path, $again, $text, $markup) {
-                        self::attempt($path, $again, $text, $markup);
+                    self::afterwards(function() use ($path, $again, $text, $markup, $length) {
+                        self::attempt($path, $again, $text, $markup, $length);
                     });
 
                     return self::postpone();
                 }
 
-                $html = self::attempt($path, $tried, $text, $markup);
+                $html = self::attempt($path, $tried, $text, $markup, $length);
 
                 if ($html === null)
                     return null;
@@ -114,6 +124,7 @@
                 @touch($stored);
 
             self::$size+= strlen($html);
+            self::$lengths[md5($html)] = $length;
 
             return (self::$size > self::BYTES) ? self::postpone() : $html ;
         }
@@ -127,11 +138,12 @@
          *     $file - The file that says so.
          *     $text - The text.
          *     $markup - The function that marks up the text.
+         *     $length - The length of the text before the first step.
          *
          * Returns:
          *     The marked up text, or null.
          */
-        private static function attempt($path, $file, $text, $markup) {
+        private static function attempt($path, $file, $text, $markup, $length) {
             if (self::$time > self::SECONDS)
                 return self::postpone();
 
@@ -151,7 +163,7 @@
                 self::$time+= microtime(true) - $start;
             }
 
-            if (strlen($html) > 100000 + 10 * strlen($text))
+            if (strlen($html) > 100000 + 10 * $length)
                 return null;
 
             store_file($path.'.php', function($new) use ($html) {
@@ -215,7 +227,7 @@
 
         /**
          * Function: tidy
-         * Removes files that weren't in use for 30 days, and the oldest if there are too many.
+         * Removes files that weren't in use for 30 days, and the oldest if there are too many or they are too large.
          */
         private static function tidy() {
             static $done = false;
@@ -225,6 +237,7 @@
 
             $done = true;
             $stored = array();
+            $sizes = array();
 
             while (($file = readdir($folder)) !== false) {
                 if (strpos($file, 'markup_') !== 0)
@@ -235,14 +248,22 @@
 
                 if ($time < time() - 30 * 86400)
                     @unlink($path);
-                elseif (substr($file, -4) == '.php')
+                elseif (substr($file, -4) == '.php') {
                     $stored[$path] = $time;
+                    $sizes[$path] = (int) @filesize($path);
+                }
             }
 
             closedir($folder);
             asort($stored);
+            $size = array_sum($sizes);
 
-            foreach (array_slice(array_keys($stored), 0, max(count($stored) - self::STORED + 1, 0)) as $path)
+            foreach (array_keys($stored) as $index => $path) {
+                if (count($stored) - $index < self::STORED and $size < self::STORED_BYTES)
+                    break;
+
                 @unlink($path);
+                $size-= $sizes[$path];
+            }
         }
     }
