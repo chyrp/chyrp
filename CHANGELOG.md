@@ -46,12 +46,13 @@
   shown as plain text.
 - Manage Comments and Manage Spam show comments as they were written, without Markdown
   or Textile.
-- Comments can be up to 64 KB long, about 65,000 letters. The form refuses longer ones and
-  says how long the text is. Comments that are longer already stay as they are, and can
-  be edited if they don't get longer. Imports keep comments of any length.
+- Comments can be up to 64 KB long. The form refuses longer ones and says how long the
+  text is. Comments that are longer already stay as they are, and can be edited if they
+  don't get longer. Imports keep comments of any length.
 - A commenter's name can have up to 250 characters, their website and e-mail address up
   to 128, as many as the database has room for. The same goes for the name and address of
   a site that sends a trackback or pingback; its name is shortened, a longer address refused.
+  A pingback's excerpt is shortened to 500 characters.
 - Manage Comments opens with thousands of waiting comments, or with very long ones.
 
 ### For authors of themes and modules
