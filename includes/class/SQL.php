@@ -388,6 +388,10 @@
          *
          * This also handles calling the SQL connection method's "escape_string" functions.
          *
+         * Only integers, finite floats and booleans (as 1 or 0) are left without quotes.
+         * Strings are always quoted, even when they look like a number, so that MySQL
+         * compares them with text columns as text.
+         *
          * Parameters:
          *     $string - String to escape.
          *     $quotes - Auto-wrap the string in quotes (@'@)?
@@ -401,6 +405,8 @@
 
             if (is_null($string))
                 $string = '';
+
+            $number = (is_int($string) or (is_float($string) and is_finite($string)));
 
             switch($this->method) {
                 case "pdo":
@@ -418,7 +424,7 @@
             # $string = str_replace('\\', '\\\\', $string);
             $string = str_replace('$', '\$', $string);
 
-            if ($quotes and !is_numeric($string))
+            if ($quotes and !$number)
                 $string = "'".$string."'";
 
             return $string;

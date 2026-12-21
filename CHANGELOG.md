@@ -15,6 +15,9 @@
   `includes/` that can't be opened in a browser, and says where it is.
 - The upgrader points out `_users.bak.txt` and `_posts.bak.txt` if an older
   upgrader left them in the site's folder, so they can be deleted.
+- On MySQL and MariaDB, a value that looks like a number is sent to the
+  database as text, so it matches only the same text, as on PostgreSQL and
+  SQLite.
 
 ### Fixes
 
@@ -38,12 +41,20 @@
   stopped with a PHP error.
 - When an upgrade task fails, the upgrader shows the database's message without
   the stack trace.
+- On MySQL and MariaDB, text that looks like a number, such as a title `007`
+  or a tag `1e3`, is saved as written. Before, it was saved as the number
+  (`7`, `1000`).
 
 ### For developers
 
 - Debug mode is switched on with the environment variable `CHYRP_DEBUG=1`, or by
   defining `DEBUG` before `includes/common.php` loads, instead of by editing that
   file; see CONTRIBUTING.md ([#713](https://github.com/chyrp/chyrp/issues/713)).
+- `SQL::escape()` puts quotes around every string, including one that looks
+  like a number; only integers, floats and booleans are left bare. Query
+  parameters on MySQL and MariaDB go through it, so a module that writes a
+  parameter where SQL needs a bare number, such as `LIMIT`, has to pass an
+  integer, not a numeric string.
 
 ## 2.17.0 — 2026-12-21
 
