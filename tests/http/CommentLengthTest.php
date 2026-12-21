@@ -138,6 +138,24 @@ final class CommentLengthTest extends TestCase {
         $this->assertNotNull($this->listed("Named $this->token"));
     }
 
+    public function testListsAreRefusedLikeEmptyFields(): void {
+        $sent = fn(array $fields) => $this->guest()->postRaw('/?action=add_comment', http_build_query($fields + [
+            'post_id' => (string) $this->post, 'body' => "Listed $this->token", 'author' => 'Chyrp test', 'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+        ]), 'application/x-www-form-urlencoded')->body;
+
+        $this->assertSame("Message can't be blank.".self::ERROR, $sent(['body' => ["Listed $this->token"]]));
+        $this->assertSame("Author can't be blank.".self::ERROR, $sent(['author' => ['Chyrp test']]));
+        $this->assertSame('Invalid e-mail address.'.self::ERROR, $sent(['email' => ['chyrp-test@example.test']]));
+        $this->assertNull($this->listed("Listed $this->token"));
+        $this->assertStringStartsWith('{ "comment_id"', $sent(['url' => ['http://example.test/']]));
+
+        $comment = $this->listed("Listed $this->token");
+        $response = $this->admin()->postRaw('/admin/?action=update_comment', http_build_query([
+            'hash' => $this->hash(), 'id' => (string) $comment, 'body' => ['x'], 'author' => ['x'], 'author_email' => ['x'], 'author_url' => ['x'], 'ajax' => 'true',
+        ]), 'application/x-www-form-urlencoded');
+        $this->assertStringStartsWith('{ "comment_id"', $response->body);
+    }
+
     public function testAnOrdinaryCommentCantBeMadeTooLong(): void {
         $this->add("Short $this->token");
         $comment = $this->listed("Short $this->token");

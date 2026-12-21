@@ -132,6 +132,10 @@ final class TrackbackTest extends TestCase {
             $this->assertTrackbackResponse($response, '1');
             $this->assertStringContainsString("<message>Website can't be longer than 128 characters.</message>", $response->body);
             $this->assertCount(1, $this->exportedComments($token));
+
+            $listed = ['url' => "http://other-$token.example.test/", 'blog_name' => ['Blog'], 'title' => ['Title'], 'excerpt' => ["Excerpt $token"]];
+            $this->assertTrackbackResponse($this->sendTrackback($this->guest(), $id, $listed), '0');
+            $this->assertCount(2, $this->exportedComments($token));
         });
     }
 
@@ -229,7 +233,7 @@ final class TrackbackTest extends TestCase {
         }
     }
 
-    /** @param array<string, string> $fields Sent form-encoded, as trackback senders do. */
+    /** @param array<string, string|string[]> $fields Sent form-encoded, as trackback senders do. */
     private function sendTrackback(Client $sender, int $id, array $fields): Response {
         return $sender->postRaw("/includes/trackback.php?id=$id", http_build_query($fields), 'application/x-www-form-urlencoded');
     }
