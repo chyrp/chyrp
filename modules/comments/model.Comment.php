@@ -149,6 +149,8 @@
                                          null,
                                          $type);
 
+                    self::mark_up($comment->id);
+
                     if ($type != 'comment')
                         return $comment;
 
@@ -172,6 +174,8 @@
                                      null,
                                      null,
                                      $type);
+
+                self::mark_up($comment->id);
 
                 if ($type != 'comment')
                     return $comment;
@@ -242,6 +246,29 @@
                 self::notify(strip_tags($author), $body, $post, strip_tags($email));
 
             return $new;
+        }
+
+        /**
+         * Function: mark_up
+         * Marks up a saved comment for the first time, after this request's answer is sent. If that ends the request,
+         * nobody sees it.
+         *
+         * Parameters:
+         *     $comment_id - The comment's ID.
+         */
+        static function mark_up($comment_id) {
+            register_shutdown_function(function() use ($comment_id) {
+                session_write_close();
+
+                while (ob_get_level() and @ob_end_flush());
+                flush();
+
+                if (function_exists('fastcgi_finish_request'))
+                    fastcgi_finish_request();
+
+                ini_set('display_errors', 0);
+                new self($comment_id, array('markup' => true));
+            });
         }
 
         public function update($body, $author, $url, $email, $status, $notify, $timestamp, $update_timestamp = true) {

@@ -121,6 +121,7 @@
                              $notify,
                              $created_at);
 
+            Comment::mark_up($comment->id);
             Comment::notify_approved($comment, $comment->status, $status);
 
             if (isset($_POST['ajax']))
