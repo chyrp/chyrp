@@ -9,6 +9,8 @@
   port 443, as for the site's own addresses; behind a proxy, the web server has
   to pass that on. Sites on plain HTTP work as before
   ([#712](https://github.com/chyrp/chyrp/issues/712)).
+- The upgrader shows the names of the settings it changes, not their values,
+  and asks for the site's key on every run.
 
 ### Fixes
 

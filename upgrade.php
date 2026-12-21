@@ -5,7 +5,7 @@
      *
      * Performs upgrade functions based on individual tasks, and checks whether or not they need to be done.
      *
-     * Version-agnostic. Completely safe to be run at all times, by anyone.
+     * Version-agnostic. Completely safe to be run at all times, by whoever has the site's secure_hashkey.
      */
 
     header("Content-type: text/html; charset=UTF-8");
@@ -153,7 +153,7 @@
             if (array_key_exists($setting, Config::$yaml['config']) and Config::$yaml['config'][$setting] == $value) return;
 
             if (!isset($message))
-                $message = _f("Setting %s to %s...", array($setting, normalize(print_r($value, true))));
+                $message = _f('Setting %s...', array($setting));
 
             Config::$yaml["config"][$setting] = $value;
 
@@ -1643,10 +1643,11 @@
     <body>
         <div class="window">
 <?php
+    $hashkey = Config::get('secure_hashkey');
+    $has_key = (is_string($hashkey) and trim($hashkey) !== '');
     $key_given = (isset($_POST['upgrade'], $_POST['key']) and is_string($_POST['key']));
-    $authorized = (!Config::check('secure_hashkey') or
-                   ($key_given and is_string(Config::get('secure_hashkey')) and Config::get('secure_hashkey') !== '' and
-                    hash_equals(Config::get('secure_hashkey'), trim($_POST['key']))));
+    $authorized = ($has_key and $key_given and hash_equals($hashkey, trim($_POST['key'])));
+    $config_name = 'includes/'.basename(config_file());
 ?>
 <?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
             <pre class="pane"><?php
@@ -1834,7 +1835,7 @@
             <ol>
                 <li><?php echo __("Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."); ?></li>
                 <li><?php echo __("If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."); ?></li>
-                <li><?php echo __("When you are done, you can delete this file. It doesn't pose any real threat on its own, but you should delete it anyway, just to be sure."); ?></li>
+                <li><?php echo __('When you are done, you can delete this file. Each new version of Chyrp comes with its own.'); ?></li>
             </ol>
             <h1 class="tips"><?php echo __("Tips"); ?></h1>
             <ul>
@@ -1843,6 +1844,21 @@
                 <li><?php echo __("Check the group permissions &ndash; they might have changed, and certain Admin functionality would be disabled until you enabled the permissions for the particular groups. <a href=\"admin/index.php?action=manage_groups\">Manage Groups &rarr;</a>"); ?></li>
             </ul>
             <a class="big" href="<?php echo (Config::check("url") ? Config::get("url") : Config::get("chyrp_url")); ?>"><?php echo __("All done!"); ?></a>
+<?php elseif (!$has_key) : ?>
+            <h1 class="first"><?php echo __('Add a key first'); ?></h1>
+            <p><?php echo __('The upgrader asks for a key that only you know, so that nobody else can run it. This site doesn&rsquo;t have one yet.'); ?></p>
+            <ol>
+                <li><?php echo _f('Open <code>%s</code> on the server.', array($config_name)); ?></li>
+<?php if (basename(config_file()) == 'config.php') : ?>
+                <li><?php echo __('Add this line inside <code>class Config</code>, next to the other <code>var</code> lines, with a long random text of letters and digits instead of <code>your-key</code>:'); ?>
+                    <pre><code>var $secure_hashkey = "your-key";</code></pre></li>
+<?php else : ?>
+                <li><?php echo __('Add this line, with a long random text of letters and digits instead of <code>your-key</code>. If there is a <code>secure_hashkey:</code> line already, put the text after it:'); ?>
+                    <pre><code>secure_hashkey: your-key</code></pre></li>
+<?php endif; ?>
+                <li><?php echo __('Save the file, reload this page and enter the same text.'); ?></li>
+            </ol>
+            <a class="big" href="upgrade.php"><?php echo __('Reload'); ?></a>
 <?php else: ?>
             <h1 class="first"><?php echo __("Halt!"); ?></h1>
             <p><?php echo __("That button may look ready for a-clickin&rsquo;, but please take these preemptive measures before indulging:"); ?></p>
@@ -1853,13 +1869,11 @@
             </ol>
             <p><?php echo __('If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href="https://chyrp.net/discuss/">Chyrp Community</a>.'); ?></p>
             <form action="upgrade.php" method="post">
-<?php if (Config::check('secure_hashkey')) : ?>
-                <p><label for="key"><?php echo __('To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>includes/config.yaml.php</code>:'); ?></label></p>
+                <p><label for="key"><?php echo _f('To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>%s</code>:', array($config_name)); ?></label></p>
 <?php if ($key_given) : ?>
                 <p class="boo"><?php echo __('That is not this site&rsquo;s security key.'); ?></p>
 <?php endif; ?>
                 <input type="text" name="key" id="key" autocomplete="off" spellcheck="false" required />
-<?php endif; ?>
                 <button type="submit" name="upgrade" value="yes"><?php echo __("Upgrade me!"); ?></button>
             </form>
 <?php endif; ?>
