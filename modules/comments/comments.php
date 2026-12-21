@@ -253,6 +253,10 @@
             if ($source === '')
                 trackback_respond(true, __('The trackback needs the address of the page that links here.', 'comments'));
 
+            $too_long = Comment::too_long('', '', $source, '');
+            if ($too_long)
+                trackback_respond(true, $too_long);
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
                                                  'author_url' => $source));
@@ -260,7 +264,7 @@
                 trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
 
             Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
-                            $blog_name,
+                            truncate($blog_name, Comment::$limits['author']),
                             $url,
                             '',
                             $post,
@@ -277,14 +281,18 @@
             if ($source === '')
                 return new IXR_Error(16, __('The source URL does not exist.'));
 
+            $too_long = Comment::too_long('', '', $source, '');
+            if ($too_long)
+                return new IXR_Error(0, $too_long);
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
                                                  'author_url' => $source));
             if ($count)
                 return new IXR_Error(48, __('A ping from that URL is already registered.', 'comments'));
 
-            Comment::create($excerpt,
-                            $title,
+            Comment::create(truncate($excerpt, 500),
+                            truncate($title, Comment::$limits['author']),
                             $from,
                             '',
                             $post,
