@@ -33,6 +33,14 @@
   PHP error, and a page can have the address `resort`
   ([#676](https://github.com/chyrp/chyrp/issues/676)).
 
+### For authors of themes and modules
+
+- Modules can show notices on admin pages with the new `admin_notices` filter. It gets
+  an array; add your notices to it as HTML, and return it. They are shown on the page
+  being drawn, next to the notice of a new Chyrp version, and not kept for the next one.
+  An admin theme with a `layout.twig` of its own has to print `theme.admin_notices`
+  ([#692](https://github.com/chyrp/chyrp/issues/692)).
+
 ### Contributors
 
 Thanks to @Tips4tripsapp for #697, #698, #699 and #700, their first contributions to

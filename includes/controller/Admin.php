@@ -54,7 +54,7 @@
             $visitor = Visitor::current();
 
             # Protect non-responder functions.
-            if (in_array(strtolower((string) $route->action), array('__construct', 'parse', 'subnav_context', 'display', 'current')))
+            if (in_array(strtolower((string) $route->action), array('__construct', 'parse', 'subnav_context', 'display', 'current', 'notices')))
                 show_404();
 
             $tabs = array('write', 'manage', 'settings', 'extend');
