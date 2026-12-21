@@ -227,12 +227,20 @@
     }
 
     /**
+     * Function: is_https
+     * Checks whether the current request came over HTTPS, as the web server reports it.
+     */
+    function is_https() {
+        return ((!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== 'off') or
+                (isset($_SERVER['SERVER_PORT']) and $_SERVER['SERVER_PORT'] == 443));
+    }
+
+    /**
      * Function: self_url
      * Returns the current URL.
      */
     function self_url() {
-        $protocol = (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off" or $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://" ;
-        return $protocol.$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+        return (is_https() ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
     }
 
     /**

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+- On a site served over HTTPS, the session cookie is marked Secure, so browsers
+  send it only over HTTPS. Chyrp goes by the web server's `HTTPS` setting or
+  port 443, as for the site's own addresses; behind a proxy, the web server has
+  to pass that on. Sites on plain HTTP work as before
+  ([#712](https://github.com/chyrp/chyrp/issues/712)).
+
 ### Fixes
 
 - The translation templates name the copyright holder as COPYING does
