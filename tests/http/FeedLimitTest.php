@@ -66,7 +66,12 @@ final class FeedLimitTest extends TestCase {
                 $this->assertSame(2, substr_count($this->page($this->guest(), $address)->body, '<article class="post '), $address);
             }
 
-            $this->assertSame(4, substr_count($this->page($this->guest(), '/feed/')->body, '<entry>'));
+            $paths = ['/feed/', date('/\a\r\c\h\i\v\e/Y/m/\f\e\e\d/'), "/search/$token/feed/", "/tag/feed$token/feed/"];
+            if ($categorize)
+                $paths[] = "/category/feed-$token/feed/";
+
+            foreach ($paths as $path)
+                $this->assertSame(4, substr_count($this->page($this->guest(), $path)->body, '<entry>'), $path);
         } finally {
             foreach ($ids as $id)
                 $this->deletePost($id);
