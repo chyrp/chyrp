@@ -462,7 +462,7 @@
                         continue;
 
                     if ($comment->status == "spam")
-                        $false_positives[] = $comment;
+                        $false_positives[] = $comment->id;
 
                     $comment->moderate('denied');
                 }
@@ -477,7 +477,7 @@
                         continue;
 
                     if ($comment->status == "spam")
-                        $false_positives[] = $comment;
+                        $false_positives[] = $comment->id;
 
                     $comment->moderate('approved');
                     Comment::notify_approved($comment, $comment->status, 'approved');
@@ -494,17 +494,17 @@
 
                     $comment->moderate('spam');
 
-                    $false_negatives[] = $comment;
+                    $false_negatives[] = $comment->id;
                 }
 
                 Flash::notice(__("Selected comments marked as spam.", "comments"));
             }
 
             if (!empty($config->akismet_api_key)) {
-                if (!empty($false_positives))
-                    self::reportHam($false_positives);
-                if (!empty($false_negatives))
-                    self::reportSpam($false_negatives);
+                foreach ($false_positives as $id)
+                    self::reportHam(array(new Comment($id)));
+                foreach ($false_negatives as $id)
+                    self::reportSpam(array(new Comment($id)));
             }
 
             redirect("/admin/?action=".$from);

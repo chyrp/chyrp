@@ -21,6 +21,8 @@
         /**
          * Function: __construct
          *
+         * A comment longer than <$limits> isn't kept in memory for the rest of the request.
+         *
          * Options:
          *     filter - Clean the comment's text and mark it up. @true@ by default.
          *     markup - With @false@, the text is cleaned but not marked up. @true@ by default, @false@ in the admin area.
@@ -33,6 +35,9 @@
 
             if ($this->no_results)
                 return;
+
+            if (strlen((string) $this->body) + strlen((string) $this->author) + strlen((string) $this->author_url) > self::$limits['body'])
+                unset(self::$caches['comment'][$this->id]);
 
             $this->type = self::known_type($this->type ?? $this->status);
             $this->body_unfiltered = $this->body;
