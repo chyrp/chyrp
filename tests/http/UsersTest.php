@@ -47,6 +47,48 @@ final class UsersTest extends TestCase {
         }
     }
 
+    public function testConfirmationLinkWorksOnAPrivateSite(): void {
+        $original = $this->userSettings();
+        $response = $this->admin()->post('/admin/?action=user_settings', [
+            'hash' => $this->hash(), 'can_register' => 'on', 'email_activation' => 'on',
+            'default_group' => $original['default_group'], 'guest_group' => $original['guest_group'],
+        ]);
+        $this->assertSame(302, $response->status, "Changing the user settings didn't redirect.");
+
+        $open = $this->changeGuests([], ['view_site']);
+        $id = null;
+        try {
+            $login = 'chyrptest'.bin2hex(random_bytes(4));
+            $password = bin2hex(random_bytes(8));
+            $guest = $this->guest();
+            $this->assertStringContainsString('not allowed to view this site', $guest->get('/')->body, 'Guests can still view the site.');
+            $guest->get('/?action=register');
+            $guest->post('/?action=register', ['login' => $login, 'email' => "$login@example.test",
+                                               'password1' => $password, 'password2' => $password]);
+
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<div>\s*'.preg_quote($login, '~').'\s*</div>\s*</td>~',
+                       $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
+            $this->assertNotEmpty($m, "Registering $login on a private site didn't create the user.");
+            $id = (int) $m[1];
+
+            preg_match('~token: "?([0-9a-f]{40})~', $this->exportedUser($login), $t);
+            $this->assertNotEmpty($t, "No token stored for $login.");
+
+            $link = $guest->get("/?action=validate&login=$login&token=$t[1]");
+            $this->assertStringNotContainsString('not allowed to view this site', $link->body, 'The confirmation link was refused on a private site.');
+            $this->assertSame(302, $link->status);
+            $this->assertStringContainsString('action=login', (string) $link->header('location'));
+            $this->assertTrue($this->approved($this->exportedUser($login)), "Following the link on a private site didn't activate $login.");
+
+            $this->login($login, $password);
+        } finally {
+            $open();
+            if ($id !== null)
+                $this->deleteUser($id);
+            $this->admin()->post('/admin/?action=user_settings', $original);
+        }
+    }
+
     public function testLoggingInGetsANewSessionId(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
