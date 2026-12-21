@@ -12,6 +12,7 @@
             $domain = self::cookie_domain(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '');
 
             session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true,
+                                            'secure' => (is_https() or ini_get('session.cookie_secure')),
                                             'samesite' => ini_get('session.cookie_samesite') ?: 'Lax'));
             session_name('ChyrpSession');
         }
