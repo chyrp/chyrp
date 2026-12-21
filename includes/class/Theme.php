@@ -388,6 +388,27 @@
             return implode("\n\t", $tags);
         }
 
+        /**
+         * Function: admin_notices
+         * Returns the notices that modules have for the admin page being drawn. The admin's layout asks for them, so a
+         * page without it, or an answer to an AJAX request, collects none.
+         *
+         * A module adds its notices with the "admin_notices" filter. Each one is HTML, shown as a message on this page
+         * only: the module adds it again for as long as it applies. The filter runs for everybody who can open an admin
+         * page, so the module checks the visitor's permissions if a notice isn't for all of them.
+         *
+         * Returns:
+         *     An array of HTML strings.
+         */
+        public function admin_notices() {
+            $notices = array();
+
+            if (ADMIN and !AJAX)
+                Trigger::current()->filter($notices, 'admin_notices');
+
+            return (array) $notices;
+        }
+
         public function load_time() {
             return timer_stop();
         }
