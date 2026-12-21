@@ -320,17 +320,16 @@
          *     $base - The controller's base path, if it has one.
          *     $title - The page's title.
          *     $clean_urls - Are clean URLs enabled?
-         *     $index - Is this the index page with one query parameter?
          */
-        public static function page_feed($url, $request, $base, $title, $clean_urls, $index = false) {
-            if ($clean_urls and substr_count($request, '?'))
-                $clean_urls = $index = false;
+        public static function page_feed($url, $request, $base, $title, $clean_urls) {
+            if (substr_count($request, '?'))
+                $clean_urls = false;
 
             if ($clean_urls) {
                 $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $request);
                 $append = '/feed/'.urlencode($title);
             } else
-                $append = ($index ? '/?feed' : '&amp;feed').'&amp;title='.urlencode($title);
+                $append = (substr_count($request, '?') ? '&amp;feed' : '?feed').'&amp;title='.urlencode($title);
 
             return $url.self::feed_request($request, $base, $clean_urls).$append;
         }
@@ -344,12 +343,11 @@
             $config = Config::current();
             $route = Route::current();
             $base = isset($route->controller->base) ? $route->controller->base : null ;
-            $index = (count($_GET) == 1 and $route->action == 'index');
             $request = self::feed_request($route->request, $base, $config->clean_urls);
 
             # Create basic list of links (site and page Atom feeds):
             $feedurl = oneof(@$config->feed_url, url("feed"));
-            $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls, $index);
+            $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls);
             $links = array(array("href" => $feedurl, "type" => "application/atom+xml", "title" => $config->name));
 
             $archive_list = ($route->action === 'archive' and (empty($_GET['year']) or empty($_GET['month'])));

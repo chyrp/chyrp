@@ -58,9 +58,8 @@ final class PageFeedTest extends UnitTestCase {
                   '/?action=index' => '/?action=index',
                   '/?utm_source=x' => '/?utm_source=x',
                   '/index.php?action=tag&name=php' => '/index.php?action=tag&amp;name=php'] as $request => $address)
-            foreach ([false, true] as $index)
-                $this->assertSame(self::SITE.$address.'&amp;feed&amp;title=A+title',
-                                  \Theme::page_feed(self::SITE, $request, null, 'A title', true, $index), $request);
+            $this->assertSame(self::SITE.$address.'&amp;feed&amp;title=A+title',
+                              \Theme::page_feed(self::SITE, $request, null, 'A title', true), $request);
 
         $this->assertSame(self::SITE.'/forum/?action=topics&amp;feed&amp;title=Topics',
                           \Theme::page_feed(self::SITE, '?action=topics', 'forum', 'Topics', true));
@@ -69,8 +68,10 @@ final class PageFeedTest extends UnitTestCase {
     public function testMainControllerWithDirtyUrls(): void {
         $this->assertSame(self::SITE.'/?action=archive&amp;year=2026&amp;feed&amp;title=Archive',
                           \Theme::page_feed(self::SITE, '/?action=archive&year=2026', null, 'Archive', false));
-        $this->assertSame(self::SITE.'/?page=2/?feed&amp;title=My+Site',
-                          \Theme::page_feed(self::SITE, '/?page=2', null, 'My Site', false, true));
+        $this->assertSame(self::SITE.'/?action=index&amp;feed&amp;title=My+Site',
+                          \Theme::page_feed(self::SITE, '/?action=index', null, 'My Site', false));
+        $this->assertSame(self::SITE.'/archive/2026/12/?feed&amp;title=December+2026',
+                          \Theme::page_feed(self::SITE, '/archive/2026/12/', null, 'December 2026', false));
         $this->assertSame(self::SITE.'/chyrp/?action=search&amp;feed&amp;title=Search',
                           \Theme::page_feed(self::SITE.'/chyrp', '/?action=search', null, 'Search', false));
     }
