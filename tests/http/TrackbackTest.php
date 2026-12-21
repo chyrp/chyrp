@@ -116,6 +116,25 @@ final class TrackbackTest extends TestCase {
         });
     }
 
+    public function testLongNamesAreShortenedAndLongAddressesRefused(): void {
+        $this->withPings(true, function(int $id, string $token): void {
+            $long = ['blog_name' => "Blog $token ".str_repeat('name ', 1000), 'title' => str_repeat('title ', 1000)];
+            $this->assertTrackbackResponse($this->sendTrackback($this->guest(), $id, $long + self::fields($token)), '0');
+            $comments = $this->exportedComments($token);
+            $this->assertCount(1, $comments);
+            $atom = $comments[0]->children('http://www.w3.org/2005/Atom');
+            $this->assertStringStartsWith("Blog $token name", (string) $atom->author->name);
+            $this->assertLessThanOrEqual(250, strlen((string) $atom->author->name));
+            $this->assertLessThan(1000, strlen((string) $atom->content));
+
+            $address = ['url' => 'http://blog.example.test/'.str_repeat('u', 104)];
+            $response = $this->sendTrackback($this->guest(), $id, $address + self::fields($token));
+            $this->assertTrackbackResponse($response, '1');
+            $this->assertStringContainsString("<message>Website can't be longer than 128 characters.</message>", $response->body);
+            $this->assertCount(1, $this->exportedComments($token));
+        });
+    }
+
     public function testAHeldTrackbackIsModeratedLikeAComment(): void {
         $this->withPings(true, function(int $id, string $token): void {
             $this->assertTrackbackResponse($this->sendTrackback(new Client(self::baseUrl()), $id, self::fields($token)), '0');
