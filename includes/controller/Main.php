@@ -914,6 +914,8 @@
             $theme = Theme::current();
 
             $theme->title = $title;
+            $theme->has_feed = (http_response_code() != 404 and
+                                (isset($context['posts']) or $trigger->exists($route->action.'_feed')));
 
             $this->context["theme"]        = $theme;
             $this->context["flash"]        = Flash::current();

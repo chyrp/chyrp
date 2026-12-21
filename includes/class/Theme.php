@@ -9,6 +9,10 @@
         # The title for the current page.
         public $title = "";
 
+        # Boolean: $has_feed
+        # Does the current page have a feed of its own?
+        public $has_feed = true;
+
         /**
          * Function: __construct
          * Loads the Twig parser into <Theme>, and sets up the theme l10n domain.
@@ -355,8 +359,7 @@
             $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls);
             $links = array(array("href" => $feedurl, "type" => "application/atom+xml", "title" => $config->name));
 
-            $archive_list = ($route->action === 'archive' and (empty($_GET['year']) or empty($_GET['month'])));
-            if ($request !== '/' and !$archive_list)
+            if ($request !== '/' and $this->has_feed)
                 if ($pagefeedurl != $feedurl)
                     $links[] = array("href" => $pagefeedurl, "type" => "application/atom+xml", "title" => "$this->title");
 
