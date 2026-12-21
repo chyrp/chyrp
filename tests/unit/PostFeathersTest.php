@@ -58,6 +58,24 @@ final class PostFeathersTest extends UnitTestCase {
         $this->assertNull($error, 'A ping was sent: '.$error?->getMessage());
     }
 
+    public function testUpdateCanKeepTheEditDate(): void {
+        $post = new \Post(1, ['where' => ['status IS NOT NULL'], 'all_feathers' => true, 'filter' => false]);
+        $stored = fn() => \SQL::current()->select('posts', 'updated_at', ['id' => 1])->fetchColumn();
+
+        $date = '2001-02-03 04:05:06';
+        $post->update(url: $post->url, updated_at: $date);
+        $this->assertSame($date, $stored());
+
+        $post->update(url: $post->url, updated_at: false);
+        $this->assertSame($date, $stored());
+        $this->assertSame($date, $post->updated_at);
+
+        $before = datetime();
+        $post->update(url: $post->url);
+        $this->assertGreaterThanOrEqual($before, $stored());
+        $this->assertLessThanOrEqual(datetime(), $stored());
+    }
+
     public function testFeaturedImageKeepsItsAltText(): void {
         $config = \Config::current();
         $config->set('chyrp_url', 'https://blog.example.test');
