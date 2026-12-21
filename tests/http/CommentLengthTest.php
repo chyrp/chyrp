@@ -109,6 +109,23 @@ final class CommentLengthTest extends TestCase {
         $this->assertNotNull($this->listed("Fourth $this->token"));
     }
 
+    public function testTheListsShowTheBeginningAsText(): void {
+        $body = "<textarea>Open $this->token ".str_repeat('word ', 300).'</textarea> <script>alert(1)</script>';
+        $response = $this->admin()->post('/?action=add_comment', [
+            'post_id' => (string) $this->post, 'body' => $body, 'author' => 'Chyrp test', 'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+        ]);
+        $this->assertStringStartsWith('{ "comment_id"', $response->body);
+
+        foreach (['manage_comments', 'manage_spam'] as $page) {
+            $list = $this->page($this->admin(), "/admin/?action=$page&query=".urlencode("Open $this->token"))->body;
+            $this->assertStringContainsString("Open $this->token word", $list);
+            $this->assertDoesNotMatchRegularExpression('~<textarea|<script~', $list);
+            $this->assertMatchesRegularExpression('~name="comment\[(\d+)\]"~', $list);
+            preg_match('~name="comment\[(\d+)\]"~', $list, $comment);
+            $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment[1]]" => 'on', 'spam' => '']);
+        }
+    }
+
     public function testTheAuthorsDetailsFitTheirColumns(): void {
         $this->assertStringContainsString("Author can't be longer than 250 characters.", $this->add("Named $this->token", ['author' => str_repeat('n', 251)]));
         $this->assertStringContainsString("Website can't be longer than 128 characters.",

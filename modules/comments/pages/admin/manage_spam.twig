@@ -53,7 +53,7 @@
                         {% endif %}
                         </tr>
                         <tr class="excerpt">
-                            <td colspan="5">${ comment.body | truncate(100) }</td>
+                            <td colspan="5">${ comment.body | strip_tags | truncate(100) }</td>
                         </tr>
                     {% else %}
                         <tr class="last">
