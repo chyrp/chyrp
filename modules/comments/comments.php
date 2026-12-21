@@ -201,9 +201,26 @@
 
             $admin->display("manage_spam",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
+                                                                                  "select" => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
+        }
+
+        /**
+         * Function: list_columns
+         * Returns what Manage Comments and Manage Spam read of each comment: all columns, but only the first 1,000
+         * characters of its text and its author's details.
+         */
+        private static function list_columns() {
+            $row = SQL::current()->select('comments', '*', null, null, array(), 1)->fetch();
+            $columns = array_keys($row ?: array('*' => null));
+
+            foreach ($columns as &$column)
+                if (isset(Comment::$limits[$column]))
+                    $column = 'SUBSTR(__comments.'.$column.',1,1000) AS `'.$column.'`';
+
+            return $columns;
         }
 
         static function admin_purge_spam() {
@@ -402,6 +419,7 @@
 
             $admin->display("manage_comments",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
+                                                                                  "select" => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
