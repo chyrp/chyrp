@@ -284,8 +284,7 @@
             $total_length = $count($ending);
             $openTags = array();
             $truncate = "";
-            preg_match_all("/(<\/?([\w+]+)[^>]*>)?([^<>]*)/", $text, $tags, PREG_SET_ORDER);
-            foreach ($tags as $tag) {
+            for ($offset = 0; preg_match('/(<\/?([\w+]+)[^>]*>)?([^<>]*)/', $text, $tag, 0, $offset); $offset+= max(strlen($tag[0]), 1)) {
                 if (!preg_match('/img|br|input|hr|area|base|basefont|col|frame|isindex|link|meta|param/s', $tag[2])
                     and preg_match('/<[\w]+[^>]*>/s', $tag[0]))
                     array_unshift($openTags, $tag[2]);
