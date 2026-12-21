@@ -113,6 +113,42 @@ final class CommentMarkupTest extends TestCase {
         $this->assertStringNotContainsString("id=\"comment_$comment\"", $this->page($this->guest(), $this->path)->body);
     }
 
+    public function testEveryVisitorGetsTheResultOfTheFirstTry(): void {
+        $comment = $this->comment($this->nested());
+        $this->approve($comment);
+        $this->guest()->get($this->path);
+
+        $token = bin2hex(random_bytes(4));
+        $group = $this->createGroup("Chyrp test readers $token", ['view_site']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test readers $token", true, $password);
+        try {
+            $readers = ['an administrator' => $this->login(getenv('CHYRP_TEST_LOGIN'), getenv('CHYRP_TEST_PASSWORD')),
+                        'a member' => $this->login("chyrp-test-$token", $password)];
+            foreach ($readers as $reader => $client)
+                $this->assertStringEndsWith("Nested $this->token</p>", $this->shown($comment, $client), "The page of $reader.");
+        } finally {
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
+    public function testAnotherSessionStoresNoNewResults(): void {
+        $site = dirname(__DIR__, 2);
+        if (!file_exists("$site/includes/config.yaml.php"))
+            $this->markTestSkipped('This test needs a site that runs from this folder.');
+
+        $comment = $this->comment("Stored *once* $this->token");
+        $this->approve($comment);
+        $files = fn() => glob("$site/includes/caches/markup_*");
+
+        $this->assertSame("<p>Stored <em>once</em> $this->token</p>", $this->shown($comment, $this->admin()));
+        $before = $files();
+        foreach ([$this->login(getenv('CHYRP_TEST_LOGIN'), getenv('CHYRP_TEST_PASSWORD')), $this->guest()] as $client)
+            $this->assertSame("<p>Stored <em>once</em> $this->token</p>", $this->shown($comment, $client));
+        $this->assertSame([], array_diff($files(), $before));
+    }
+
     public function testOrdinaryCommentsAreMarkedUpAsBefore(): void {
         $comment = $this->comment("**Bold** and <em>HTML</em> $this->token<script>alert(1)</script>\n\n> quoted\n\n- [one](https://example.test/)\n- [two](javascript:alert)\n\n`a < b`");
         $this->approve($comment);

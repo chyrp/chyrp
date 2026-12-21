@@ -81,7 +81,7 @@
                 return null;
 
             $path = INCLUDES_DIR.'/caches/markup_'.
-                    hash_hmac('sha256', CHYRP_VERSION.' '.$name.' '.$text, (string) Config::current()->secure_hashkey);
+                    hash_hmac('sha256', CHYRP_VERSION.' '.$name.' '.$text, MARKUP_KEY);
             $stored = $path.'.php';
             $tried = $path.'.tried';
             $again = $path.'.again';

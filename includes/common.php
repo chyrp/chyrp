@@ -297,6 +297,9 @@
     # Example usage scenario: custom auth systems (e.g. OpenID)
     $trigger->filter($visitor, "visitor");
 
+    # A key of its own for the names of marked up texts, the same for every visitor.
+    define('MARKUP_KEY', hash_hmac('sha256', 'markup', (string) $config->secure_hashkey));
+
     # Give each logged-in visitor's session its own security key.
     $config->secure_hashkey = hash_hmac('sha1', logged_in() ? $visitor->id.'|'.session_id() : 'guest', $config->secure_hashkey);
 

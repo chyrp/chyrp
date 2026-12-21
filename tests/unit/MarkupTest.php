@@ -21,6 +21,7 @@ final class MarkupTest extends UnitTestCase {
 
         define('INCLUDES_DIR', $folder);
         define('CHYRP_VERSION', '2.0');
+        define('MARKUP_KEY', 'key');
 
         $level = error_reporting(E_ALL & ~E_DEPRECATED);
         require_once self::ROOT.'/includes/helpers.php';
@@ -158,6 +159,7 @@ final class MarkupTest extends UnitTestCase {
         $code = '$_SERVER["HTTP_USER_AGENT"] = "test";
                  define("INCLUDES_DIR", '.var_export(INCLUDES_DIR, true).');
                  define("CHYRP_VERSION", "2.0");
+                 define("MARKUP_KEY", "key");
                  error_reporting(E_ALL & ~E_DEPRECATED);
                  require '.var_export(self::ROOT.'/includes/helpers.php', true).';
                  require '.var_export(self::ROOT.'/includes/class/Model.php', true).';
