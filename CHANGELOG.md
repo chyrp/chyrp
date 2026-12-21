@@ -15,6 +15,8 @@
 - Chyrp no longer runs in debug mode: the Stardust theme stops showing the Admin
   group the database queries and load time under each page, and the admin's
   templates are cached ([#713](https://github.com/chyrp/chyrp/issues/713)).
+- The activation link in the welcome e-mail works on a site that guests aren't
+  allowed to view ([#730](https://github.com/chyrp/chyrp/issues/730)).
 - The translation templates name the copyright holder as COPYING does
   ([#705](https://github.com/chyrp/chyrp/issues/705)).
 
