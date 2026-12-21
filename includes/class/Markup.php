@@ -130,6 +130,22 @@
         }
 
         /**
+         * Function: plain
+         * Returns a text as HTML without markup, with <plain_html>, in place of a step of <once> that left it out.
+         * The next steps are measured against the text before it, as they would be after the step.
+         *
+         * Parameters:
+         *     $text - The text.
+         */
+        static function plain($text) {
+            $text = (string) $text;
+            $html = plain_html($text);
+            self::$lengths[md5($html)] = self::$lengths[md5($text)] ?? strlen($text);
+
+            return $html;
+        }
+
+        /**
          * Function: attempt
          * Marks up a text and stores the result. A file says so from the start, and is only removed if it worked.
          *

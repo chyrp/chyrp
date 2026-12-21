@@ -295,6 +295,16 @@ final class MarkupTest extends UnitTestCase {
         $this->assertSame(500000, strlen($this->mark(str_repeat('c', 100000), $grows, 'fourth')), 'Another text with the same size.');
     }
 
+    public function testTextShownPlainIsMeasuredAgainstTheFirstText(): void {
+        $text = str_repeat('&', 20000);
+        $this->assertNull($this->mark($text, fn() => throw new \RuntimeException, 'first'));
+        $plain = \Markup::plain($text);
+        $this->assertSame(100008, strlen($plain));
+        $this->assertNull($this->mark($plain, fn($text) => str_repeat($text, 3), 'second'));
+        $this->assertSame(300039, strlen($this->mark(plain_html(str_repeat('&', 20001)), fn($text) => str_repeat($text, 3), 'third')),
+                          'A text that was never left out.');
+    }
+
     public function testTheOldestFilesAreRemovedIfTheyAreTooLarge(): void {
         foreach (['old' => 7200, 'newer' => 3600] as $name => $age) {
             $file = fopen(INCLUDES_DIR."/caches/markup_$name.php", 'w');

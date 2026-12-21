@@ -7,6 +7,6 @@
             $this->addAlias("preview", "textile", 8);
         }
         public function textile($text, $post = null) {
-            return Markup::once('textile', $text, array($this->textile, 'parse'), $post) ?? plain_html($text);
+            return Markup::once('textile', $text, array($this->textile, 'parse'), $post) ?? Markup::plain($text);
         }
     }

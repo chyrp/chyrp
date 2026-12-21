@@ -6,6 +6,6 @@
             $this->addAlias("preview", "markdownify", 8);
         }
         static function markdownify($text, $post = null) {
-            return Markup::once('markdown', $text, array('\Michelf\MarkdownExtra', 'defaultTransform'), $post) ?? plain_html($text);
+            return Markup::once('markdown', $text, array('\Michelf\MarkdownExtra', 'defaultTransform'), $post) ?? Markup::plain($text);
         }
     }
