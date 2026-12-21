@@ -773,7 +773,10 @@
                               _f("%s,\n\nWe have received a request for a new password for your account at %s.\n\nTo have a new password sent to you, go to %s\n\nThe link works once, for a day. If you didn't ask for a new password, ignore this e-mail; your password hasn't changed.",
                                  array($user->login,
                                        $config->name,
-                                       $config->chyrp_url.'/?action=reset_password&login='.urlencode($user->login).'&token='.$token)));
+                                       $config->chyrp_url.'/?action=reset_password&login='.urlencode($user->login).'&token='.$token)),
+                              'From:'.$config->email."\r\n".
+                              'Reply-To:'.$config->email."\r\n".
+                              'X-Mailer: PHP/'.phpversion());
 
                 if ($sent) {
                     Flash::notice(__('An e-mail has been sent to your e-mail address with a link that sends you a new password.'));
@@ -800,12 +803,16 @@
             if (!User::reset_token_valid($user->no_results ? null : $user->token, (string) @$_GET['token'], time()) or !$user->approved)
                 error(__('Error'), __('This link is invalid or has expired.'));
 
+            $config = Config::current();
             $new_password = random(16);
 
             $sent = email($user->email,
                           __('Lost Password Request'),
                           _f("%s,\n\nHere is the new password for your account at %s:\n\t%s\n\nYou can change it at User Controls once you've logged in.",
-                             array($user->login, Config::current()->name, $new_password)));
+                             array($user->login, $config->name, $new_password)),
+                          'From:'.$config->email."\r\n".
+                          'Reply-To:'.$config->email."\r\n".
+                          'X-Mailer: PHP/'.phpversion());
 
             if (!$sent)
                 Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."), '/?action=lost_password');

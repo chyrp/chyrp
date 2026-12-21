@@ -1,0 +1,7 @@
+name: Test Mail
+url: https://chyrp.net/
+version: 1.0
+description: Keeps the e-mails Chyrp sends instead of sending them, and shows them to administrators at ?action=test_mail, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
+author:
+  name: Chyrp
+  url: https://chyrp.net/
