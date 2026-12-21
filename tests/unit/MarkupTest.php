@@ -106,7 +106,7 @@ final class MarkupTest extends UnitTestCase {
         }
     }
 
-    public function testATextThatFailedIsNotTriedAgain(): void {
+    public function testATextThatFailedIsNotTriedAgainAtOnce(): void {
         $failures = ['an exception' => fn() => throw new \RuntimeException, 'an error' => fn() => intdiv(1, 0),
                      'a far larger result' => fn($text) => str_repeat($text, 20000)];
         foreach ($failures as $label => $markup) {
@@ -120,7 +120,7 @@ final class MarkupTest extends UnitTestCase {
         $this->assertSame([], self::files('.php'));
     }
 
-    public function testATextThatEndedTheRequestIsNotTriedAgain(): void {
+    public function testATextThatEndedTheRequestIsNotTriedAgainAtOnce(): void {
         $this->mark('endless', function() {
             $this->assertNull($this->mark('endless'), 'Another request tried it at the same time.');
             $this->assertTrue(self::cancelled(), 'Cacher could keep a page made while another request was marking up the text.');
@@ -133,12 +133,90 @@ final class MarkupTest extends UnitTestCase {
         clearstatcache();
         $this->assertNull($this->mark('endless'));
         $this->assertFalse(self::cancelled(), 'Cacher should keep a page with a text that failed.');
+        $this->assertSame(1, $this->calls);
+    }
+
+    public function testATextThatFailedTwiceIsNotTriedAgain(): void {
+        $this->mark('endless', fn() => throw new \RuntimeException);
+        [$tried] = self::files('.tried');
+        $file = substr($tried, 0, -6).'.again';
+        rename($tried, $file);
+        $this->assertNull($this->mark('endless'));
+        $this->assertTrue(self::cancelled(), 'Another request could be trying it.');
 
         touch($file, time() - 20 * 86400);
         clearstatcache();
         $this->assertNull($this->mark('endless'));
         clearstatcache();
         $this->assertGreaterThan(time() - 60, filemtime($file), 'The mark of a text in use gets too old.');
+        $this->assertFalse(self::cancelled());
+        $this->assertSame(1, $this->calls);
+    }
+
+    /** Starts a request in a PHP of its own, whose page is what it shows for the text and whose markup runs $markup. */
+    private static function request(string $markup): mixed {
+        $code = '$_SERVER["HTTP_USER_AGENT"] = "test";
+                 define("INCLUDES_DIR", '.var_export(INCLUDES_DIR, true).');
+                 define("CHYRP_VERSION", "2.0");
+                 error_reporting(E_ALL & ~E_DEPRECATED);
+                 require '.var_export(self::ROOT.'/includes/helpers.php', true).';
+                 require '.var_export(self::ROOT.'/includes/class/Model.php', true).';
+                 require '.var_export(self::ROOT.'/includes/class/Markup.php', true).';
+                 require '.var_export(self::ROOT.'/tests/src/attachment_stubs.php', true).';
+                 ob_start();
+                 Markup::outside(function() {
+                     echo "Page: ".var_export(Markup::once("test", "one", function($text) {
+                         file_put_contents(INCLUDES_DIR."/caches/calls", "x", FILE_APPEND);
+                         '.$markup.'
+                     }), true);
+                 });';
+        return popen(escapeshellarg(PHP_BINARY).' -d display_errors=1 -d log_errors=0 -d memory_limit=64M -r '.escapeshellarg($code).' 2>&1', 'r');
+    }
+
+    private static function page(mixed $request): string {
+        $page = stream_get_contents($request);
+        pclose($request);
+        return $page;
+    }
+
+    private static function calls(): int {
+        return strlen(file_get_contents(INCLUDES_DIR.'/caches/calls'));
+    }
+
+    /** Makes the request's mark five hours old. */
+    private static function wait(): void {
+        clearstatcache();
+        foreach ([...self::files('.tried'), ...self::files('.again')] as $file)
+            touch($file, time() - 5 * 3600);
+    }
+
+    public function testATextThatFailedByAccidentIsTriedOnceMore(): void {
+        $works = 'usleep(300000); return "<p>$text</p>";';
+        self::page(self::request('exit;'));
+        $this->assertSame('Page: NULL', self::page(self::request($works)));
+        $this->assertSame(1, self::calls(), 'It was tried again at once.');
+
+        self::wait();
+        $requests = array_map(fn() => self::request($works), range(1, 4));
+        foreach ($requests as $request)
+            $this->assertContains(self::page($request), ['Page: NULL', "Page: '<p>one</p>'"]);
+        $this->assertSame(2, self::calls(), 'Requests at the same time all tried it.');
+
+        $this->assertSame("Page: '<p>one</p>'", self::page(self::request($works)));
+        $this->assertSame(2, self::calls());
+        $this->assertSame([[], []], [self::files('.tried'), self::files('.again')]);
+    }
+
+    public function testTheSecondTimeEndsNoPageAndIsTheLast(): void {
+        $fails = 'str_repeat($text, 100000000);';
+        $this->assertStringContainsString('Allowed memory size', self::page(self::request($fails)));
+
+        foreach ([2, 2, 2] as $visit => $calls) {
+            self::wait();
+            $this->assertSame('Page: NULL', self::page(self::request($fails)), "Visit $visit.");
+            $this->assertSame($calls, self::calls(), "Visit $visit.");
+        }
+        $this->assertSame([], self::files('.php'));
     }
 
     public function testTheTimeAndSizeOfOneRequestAreLimited(): void {

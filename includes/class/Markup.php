@@ -17,6 +17,10 @@
         # The time to spend on texts from outside in one request.
         const SECONDS = 5;
 
+        # Integer: AGAIN
+        # The seconds until a text that failed is tried once more.
+        const AGAIN = 14400;
+
         # Integer: BYTES
         # The size of all marked up texts from outside in one request.
         const BYTES = 20000000;
@@ -54,7 +58,8 @@
         /**
          * Function: once
          * Marks up a text. If the text is from outside, it's done once and the result is used again. A text that
-         * ended the request, threw an error or became far larger isn't tried again, and one over a megabyte isn't tried.
+         * ended the request, threw an error or became far larger is tried once more after a few hours, when the page
+         * is sent. One over a megabyte isn't tried.
          *
          * Parameters:
          *     $name - A name for the markup, such as "markdown". With another name, texts are marked up again.
@@ -79,6 +84,7 @@
                     hash_hmac('sha256', CHYRP_VERSION.' '.$name.' '.$text, (string) Config::current()->secure_hashkey);
             $stored = $path.'.php';
             $tried = $path.'.tried';
+            $again = $path.'.again';
 
             if (self::$size + (int) @filesize($stored) > self::BYTES)
                 return self::postpone();
@@ -86,42 +92,98 @@
             $html = @file_get_contents($stored, false, null, strlen(self::PROTECTION));
 
             if ($html === false) {
-                if (file_exists($tried))
-                    return self::tried($tried);
+                if (file_exists($again))
+                    return self::tried($again);
 
-                if (self::$time > self::SECONDS)
+                if (file_exists($tried)) {
+                    if (time() - (int) @filemtime($tried) < self::AGAIN)
+                        return self::tried($tried);
+
+                    self::afterwards(function() use ($path, $again, $text, $markup) {
+                        self::attempt($path, $again, $text, $markup);
+                    });
+
                     return self::postpone();
-
-                self::tidy();
-
-                if (!$mark = @fopen($tried, 'x'))
-                    return file_exists($tried) ? self::postpone() : null ;
-
-                fclose($mark);
-                $start = microtime(true);
-
-                try {
-                    $html = (string) $markup($text);
-                } catch (Throwable $error) {
-                    return null;
-                } finally {
-                    self::$time+= microtime(true) - $start;
                 }
 
-                if (strlen($html) > 100000 + 10 * strlen($text))
+                $html = self::attempt($path, $tried, $text, $markup);
+
+                if ($html === null)
                     return null;
-
-                store_file($stored, function($file) use ($html) {
-                    return file_put_contents($file, self::PROTECTION.$html);
-                });
-
-                @unlink($tried);
             } elseif (time() - (int) @filemtime($stored) > 86400)
                 @touch($stored);
 
             self::$size+= strlen($html);
 
             return (self::$size > self::BYTES) ? self::postpone() : $html ;
+        }
+
+        /**
+         * Function: attempt
+         * Marks up a text and stores the result. A file says so from the start, and is only removed if it worked.
+         *
+         * Parameters:
+         *     $path - The path of the text's files, without extension.
+         *     $file - The file that says so.
+         *     $text - The text.
+         *     $markup - The function that marks up the text.
+         *
+         * Returns:
+         *     The marked up text, or null.
+         */
+        private static function attempt($path, $file, $text, $markup) {
+            if (self::$time > self::SECONDS)
+                return self::postpone();
+
+            self::tidy();
+
+            if (!$mark = @fopen($file, 'x'))
+                return file_exists($file) ? self::postpone() : null ;
+
+            fclose($mark);
+            $start = microtime(true);
+
+            try {
+                $html = (string) $markup($text);
+            } catch (Throwable $error) {
+                return null;
+            } finally {
+                self::$time+= microtime(true) - $start;
+            }
+
+            if (strlen($html) > 100000 + 10 * strlen($text))
+                return null;
+
+            store_file($path.'.php', function($new) use ($html) {
+                return file_put_contents($new, self::PROTECTION.$html);
+            });
+
+            @unlink($path.'.tried');
+            @unlink($path.'.again');
+
+            return $html;
+        }
+
+        /**
+         * Function: afterwards
+         * Calls a function after this request's answer is sent. If it ends the request, nobody sees it.
+         *
+         * Parameters:
+         *     $function - The function.
+         */
+        static function afterwards($function) {
+            register_shutdown_function(function() use ($function) {
+                session_write_close();
+
+                while (ob_get_level() and @ob_end_flush());
+                flush();
+
+                if (function_exists('fastcgi_finish_request'))
+                    fastcgi_finish_request();
+
+                ini_set('display_errors', 0);
+                $function();
+            });
         }
 
         /**

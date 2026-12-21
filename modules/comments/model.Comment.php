@@ -260,23 +260,13 @@
 
         /**
          * Function: mark_up
-         * Marks up a saved comment for the first time, after this request's answer is sent. If that ends the request,
-         * nobody sees it.
+         * Marks up a saved comment for the first time, with <Markup::afterwards>.
          *
          * Parameters:
          *     $comment_id - The comment's ID.
          */
         static function mark_up($comment_id) {
-            register_shutdown_function(function() use ($comment_id) {
-                session_write_close();
-
-                while (ob_get_level() and @ob_end_flush());
-                flush();
-
-                if (function_exists('fastcgi_finish_request'))
-                    fastcgi_finish_request();
-
-                ini_set('display_errors', 0);
+            Markup::afterwards(function() use ($comment_id) {
                 new self($comment_id, array('markup' => true));
             });
         }
