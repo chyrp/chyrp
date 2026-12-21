@@ -227,7 +227,7 @@ Arguments:
 runtime
 -------
 Called from:
-	includes/common.php on line 299
+	includes/common.php on line 304
 
 
 import_chyrp_group
@@ -544,7 +544,7 @@ visitor
 Target:
 	$visitor
 Called from:
-	includes/common.php on line 293
+	includes/common.php on line 298
 
 
 admin_determine_action
