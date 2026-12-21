@@ -11,6 +11,7 @@
  *   --domain=NAME        Domain to scan for (a feather or module name, or "theme").
  *   --project=NAME       Project name for the header. Default: "Chyrp vX.Y" from CHYRP_VERSION.
  *   --maintainer=TEXT    "Name <email>" for the header. Default: "Chyrp <email@chyrp.net>".
+ *   --copyright=TEXT     Copyright holder for the header. Default: "Arian Xhezairi and individual contributors".
  *   --exclude=a,b        Top-level paths to skip (relative to the directory).
  *   --keys=a,b           YAML keys whose values are translatable.
  *   --msgstr=TEXT        Fill every msgstr with TEXT (for testing translations).
@@ -37,6 +38,7 @@ function chyrp_version($root) {
 
 $options = array('project'    => 'Chyrp v'.implode('.', array_slice(explode('.', chyrp_version($root)), 0, 2)),
                  'maintainer' => 'Chyrp <email@chyrp.net>',
+                 'copyright'  => 'Arian Xhezairi and individual contributors',
                  'domain'     => null,
                  'msgstr'     => '',
                  'exclude'    => array('.git', 'modules', 'lib', 'feathers', 'themes', 'config.yaml.php',
@@ -53,7 +55,7 @@ while ($args) {
         exit(0);
     } elseif ($arg === '--all') {
         $all = true;
-    } elseif (preg_match('/^--(project|maintainer|domain|msgstr|exclude|keys)(?:=(.*))?$/s', $arg, $m)) {
+    } elseif (preg_match('/^--(project|maintainer|copyright|domain|msgstr|exclude|keys)(?:=(.*))?$/s', $arg, $m)) {
         $value = isset($m[2]) ? $m[2] : array_shift($args);
         $options[$m[1]] = in_array($m[1], array('exclude', 'keys')) ? explode(',', $value) : $value;
     } elseif (substr($arg, 0, 2) === '--') {
@@ -200,7 +202,7 @@ class Gettext {
         $now = new DateTime('now', new DateTimeZone('UTC'));
 
         $out  = "# $project Translation File.\n";
-        $out .= '# Copyright (C) '.$now->format('Y').' '.preg_replace('/ <([^>]+)>/', '', $maintainer)."\n";
+        $out .= '# Copyright (C) '.$now->format('Y').' '.$this->options['copyright']."\n";
         $out .= "# This file is distributed under the same license as the $project package.\n";
         $out .= "# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.\n";
         $out .= "#\n";

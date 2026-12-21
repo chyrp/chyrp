@@ -55,7 +55,7 @@ Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [ch
 3. Copy your config files<sup>1</sup> and the `uploads/` folder somewhere safe, and your own `favicon.ico` if you have one.
 4. Disable any modules and feathers that didn't come with Chyrp.
 5. Replace your Chyrp files with the new ones, then put your config files back into `includes/` and your uploaded files back into `uploads/`, keeping the `uploads/.htaccess` that comes with the release. Put your own `favicon.ico` back too.
-6. Open `upgrade.php` in your browser and run the upgrader. It asks for the `secure_hashkey` value from `includes/config.yaml.php`.
+6. Open `upgrade.php` in your browser and run the upgrader. It asks for the `secure_hashkey` value from `includes/config.yaml.php`. A site from before Chyrp 1.1.3 has no key yet: the upgrader shows "Add a key first" and which line to add to the config file. Add it, then enter the same text.
 7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
 8. Delete `install.php` again; it came back with the new files.
 

@@ -1,5 +1,66 @@
 # Changelog
 
+## 2.18.0 — 2026-12-21
+
+### Security
+
+- On a site served over HTTPS, the session cookie is marked Secure, so browsers
+  send it only over HTTPS. Chyrp goes by the web server's `HTTPS` setting or
+  port 443, as for the site's own addresses; behind a proxy, the web server has
+  to pass that on. Sites on plain HTTP work as before
+  ([#712](https://github.com/chyrp/chyrp/issues/712)).
+- The upgrader shows the names of the settings it changes, not their values,
+  and asks for the site's key on every run. A site from before Chyrp 1.1.3 has
+  no key yet: the upgrader says which line to add to its configuration first.
+- When the upgrader can't put a table's rows back, it saves them in a file in
+  `includes/` that can't be opened in a browser, and says where it is.
+- The upgrader points out `_users.bak.txt` and `_posts.bak.txt` if an older
+  upgrader left them in the site's folder, so they can be deleted.
+- On MySQL and MariaDB, a value that looks like a number is sent to the
+  database as text, so it matches only the same text, as on PostgreSQL and
+  SQLite.
+- Chyrp accepts only session cookies of the form PHP gives session IDs, and
+  replaces any other with a new one (PHP's `session.use_strict_mode`).
+- The Likes module ignores a `likes_sh` cookie that isn't of the form it
+  sets.
+
+### Fixes
+
+- Editing an account that hasn't been activated yet selects the default group
+  for new users, and approving it puts it there, as its activation link would.
+  Before, nothing was selected, so the browser sent the first group, Admin
+  ([#729](https://github.com/chyrp/chyrp/issues/729)).
+- Chyrp no longer runs in debug mode: the Stardust theme stops showing the Admin
+  group the database queries and load time under each page, and the admin's
+  templates are cached ([#713](https://github.com/chyrp/chyrp/issues/713)).
+- The activation link in the welcome e-mail works on a site that guests aren't
+  allowed to view ([#730](https://github.com/chyrp/chyrp/issues/730)).
+- The translation templates name the copyright holder as COPYING does
+  ([#705](https://github.com/chyrp/chyrp/issues/705)).
+- The Lost Password e-mails come from the site's e-mail address, as Chyrp's
+  other e-mails do. Before, they had no From header, so many hosts refused them
+  or sent them from the server's own address
+  ([#720](https://github.com/chyrp/chyrp/issues/720)).
+- The installer and the upgrader say so when they can't reach a MySQL or
+  MariaDB server, and the upgrader skips its database tasks. Before, they
+  stopped with a PHP error.
+- When an upgrade task fails, the upgrader shows the database's message without
+  the stack trace.
+- On MySQL and MariaDB, text that looks like a number, such as a title `007`
+  or a tag `1e3`, is saved as written. Before, it was saved as the number
+  (`7`, `1000`).
+
+### For developers
+
+- Debug mode is switched on with the environment variable `CHYRP_DEBUG=1`, or by
+  defining `DEBUG` before `includes/common.php` loads, instead of by editing that
+  file; see CONTRIBUTING.md ([#713](https://github.com/chyrp/chyrp/issues/713)).
+- `SQL::escape()` puts quotes around every string, including one that looks
+  like a number; only integers, floats and booleans are left bare. Query
+  parameters on MySQL and MariaDB go through it, so a module that writes a
+  parameter where SQL needs a bare number, such as `LIMIT`, has to pass an
+  integer, not a numeric string.
+
 ## 2.17.0 — 2026-12-21
 
 ### Removed

@@ -199,7 +199,7 @@
                 $people = $like->fetchPeople();
                 if (count($people) != 0)
                     foreach ($people as $person)
-                        if ($person["session_hash"] == $like->session_hash) {
+                        if ($person['session_hash'] === $like->session_hash) {
                             $hasPersonLiked = true;
                             break;
                         }

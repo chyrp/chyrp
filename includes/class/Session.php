@@ -12,6 +12,7 @@
             $domain = self::cookie_domain(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '');
 
             session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true,
+                                            'secure' => (is_https() or ini_get('session.cookie_secure')),
                                             'samesite' => ini_get('session.cookie_samesite') ?: 'Lax'));
             session_name('ChyrpSession');
         }
@@ -49,6 +50,19 @@
         }
 
         /**
+         * Function: valid_id
+         * Checks that a session ID has the form of the IDs PHP and <create_sid> make:
+         * 22 to 40 of the characters 0-9, a-z, A-Z, comma and hyphen (any session.sid_bits_per_character,
+         * from session.sid_length's minimum to the size of the sessions table's ID column), and not a number.
+         *
+         * Parameters:
+         *     $id - Session ID.
+         */
+        public static function valid_id($id): bool {
+            return (is_string($id) and preg_match('/^[a-zA-Z0-9,-]{22,40}$/D', $id) and !is_numeric($id));
+        }
+
+        /**
          * Function: open
          *
          * Parameters:
@@ -71,12 +85,15 @@
 
         /**
          * Function: read
-         * Reads their session from the database.
+         * Reads their session from the database. An ID of another form reads as an empty session.
          *
          * Parameters:
          *     $id - Session ID.
          */
         public function read($id): string|false {
+            if (!self::valid_id($id))
+                return self::$data = '';
+
             self::$data = SQL::current()->select("sessions",
                                                  "data",
                                                  array("id" => $id),
@@ -88,12 +105,16 @@
         /**
          * Function: write
          * Writes their session to the database, or updates it if it already exists.
+         * Returns @false@ for an ID of another form, without writing anything.
          *
          * Parameters:
          *     $id - Session ID.
          *     $data - Data to write.
          */
         public function write($id, $data): bool {
+            if (!self::valid_id($id))
+                return false;
+
             if (empty($data)) {
                 if (!empty(self::$data))
                     SQL::current()->delete('sessions', array('id' => $id));
@@ -127,12 +148,15 @@
 
         /**
          * Function: destroy
-         * Destroys their session.
+         * Destroys their session. Returns @false@ for an ID of another form, without deleting anything.
          *
          * Parameters:
          *     $id - Session ID.
          */
         public function destroy($id): bool {
+            if (!self::valid_id($id))
+                return false;
+
             if (SQL::current()->delete("sessions", array("id" => $id)))
                 return true;
 
@@ -159,18 +183,23 @@
          * PHP 8.6 warns on every request without it; earlier versions don't call it.
          */
         public function create_sid() {
-            return bin2hex(random_bytes(16));
+            do
+                $id = bin2hex(random_bytes(16));
+            while (!self::valid_id($id));
+
+            return $id;
         }
 
         /**
          * Function: validateId
-         * Checks that a session with this ID exists (used with session.use_strict_mode).
-         * PHP 8.6 warns on every request without it; earlier versions don't call it.
+         * Checks that a session ID has the form of the IDs PHP makes (see <valid_id>). PHP calls it in strict mode,
+         * which <session> turns on, and replaces an ID it rejects with a new one. A well-formed ID is accepted
+         * even without a stored session, so that a guest, whose session isn't stored, keeps the same cookie.
          *
          * Parameters:
          *     $id - Session ID.
          */
         public function validateId($id) {
-            return (bool) SQL::current()->count('sessions', array('id' => $id));
+            return self::valid_id($id);
         }
     }

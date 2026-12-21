@@ -6,11 +6,12 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.17.0');
+    define('CHYRP_VERSION', '2.18.0');
 
     # Constant: DEBUG
-    # Should Chyrp use debugging processes?
-    define('DEBUG', true);
+    # Should Chyrp use debugging processes? Off unless defined before this file
+    # or switched on with the environment variable CHYRP_DEBUG=1.
+    if (!defined('DEBUG')) define('DEBUG', filter_var(getenv('CHYRP_DEBUG'), FILTER_VALIDATE_BOOLEAN));
 
     # Constant: CACHE_TWIG
     # If defined, this will take priority over DEBUG and toggle Twig template caching.

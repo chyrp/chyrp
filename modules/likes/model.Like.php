@@ -98,12 +98,14 @@
         /**
          * Function: cookieInit
          * Finds the random value that the visitor is recognised by, in their cookie. Sets a new one if there is an action.
+         * A cookie that isn't 32 hexadecimal digits, the form of every value the module has set, counts as no cookie.
          */
         public function cookieInit() {
             static $new = null;
 
-            if (isset($_COOKIE['likes_sh']))
-                $this->session_hash = fix($_COOKIE['likes_sh']);
+            if (isset($_COOKIE['likes_sh']) and is_string($_COOKIE['likes_sh']) and
+                preg_match('/^[0-9a-f]{32}$/D', $_COOKIE['likes_sh']))
+                $this->session_hash = $_COOKIE['likes_sh'];
             elseif ($this->action === null)
                 $this->session_hash = null;
             else {
