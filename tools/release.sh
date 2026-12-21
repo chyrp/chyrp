@@ -15,7 +15,7 @@
 #      (developer files are excluded via .gitattributes export-ignore).
 #   6. Unpack the archive and check it: required files present, developer
 #      files and site config absent, zip and tarball identical, bundled PHP
-#      packages load.
+#      packages load, DEBUG off.
 #   7. Write SHA-256 checksums.
 #
 # It never tags, commits or pushes; tools/publish.sh does that.
@@ -153,6 +153,14 @@ ok "zip and tarball contain the same $(tar -tzf "$TGZ" | grep -vc '/$') files"
     if (\Michelf\MarkdownExtra::defaultTransform("*ok*") !== "<p><em>ok</em></p>\n") exit(1);
 ' "$PKG" || die "Bundled PHP packages don't load from the package."
 ok "bundled PHP packages load"
+
+DEBUG_VALUE="$(cd "$WORK" && env -u CHYRP_DEBUG "$PHP_BIN" -d error_reporting=0 -r '
+    $_SERVER["SCRIPT_NAME"] = "/index.php";
+    register_shutdown_function(function() { while (ob_get_level()) ob_end_clean(); echo "\nDEBUG=", json_encode(DEBUG); });
+    require $argv[1]."/includes/common.php";
+' "$PKG" 2>/dev/null | sed -n 's/^DEBUG=//p' || true)"
+[ "$DEBUG_VALUE" = "false" ] || die "DEBUG is ${DEBUG_VALUE:-not defined} in the package's includes/common.php; releases ship with it off."
+ok "DEBUG is off"
 
 # --- 7. Checksums ------------------------------------------------------------
 step "Writing checksums"
