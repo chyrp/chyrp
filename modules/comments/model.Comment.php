@@ -15,6 +15,11 @@
 
         /**
          * Function: __construct
+         *
+         * Options:
+         *     filter - Clean the comment's text and mark it up. @true@ by default.
+         *     markup - With @false@, the text is cleaned but not marked up. @true@ by default, @false@ in the admin area.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -42,7 +47,10 @@
 
                 $this->body_unfiltered = $this->body;
 
-                $trigger->filter($this->body, array("markup_text", "markup_comment_text"));
+                if ($options['markup'] ?? !ADMIN)
+                    Markup::outside(function() use ($trigger) {
+                        $trigger->filter($this->body, array('markup_text', 'markup_comment_text'));
+                    });
 
                 if (!$group->can('code_in_comments'))
                     $this->body = safe_html($this->body);
@@ -226,7 +234,7 @@
             fallback($_SESSION['comments'], array());
             $_SESSION['comments'][] = $comment_id;
 
-            $new = new self($comment_id);
+            $new = new self($comment_id, array('markup' => false));
 
             Trigger::current()->call("add_comment", $new);
 
@@ -273,7 +281,7 @@
         static function delete($comment_id) {
             $trigger = Trigger::current();
             if ($trigger->exists("delete_comment"))
-                $trigger->call("delete_comment", new self($comment_id));
+                $trigger->call('delete_comment', new self($comment_id, array('markup' => false)));
 
             SQL::current()->delete("comments", array("id" => $comment_id));
         }

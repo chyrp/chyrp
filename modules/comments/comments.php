@@ -580,7 +580,7 @@
                     if (!valid_key($_POST))
                         show_403(__('Access Denied'), __('Invalid security key.'));
 
-                    $comment = new Comment($_POST['id'] ?? 0);
+                    $comment = new Comment($_POST['id'] ?? 0, array('markup' => false));
                     if (!$comment->deletable())
                         break;
 
