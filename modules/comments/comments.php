@@ -201,7 +201,7 @@
 
             $admin->display("manage_spam",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
-                                                                                  "select" => self::list_columns(),
+                                                                                  'select' => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
@@ -419,7 +419,7 @@
 
             $admin->display("manage_comments",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
-                                                                                  "select" => self::list_columns(),
+                                                                                  'select' => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
