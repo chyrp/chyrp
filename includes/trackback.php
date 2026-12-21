@@ -8,6 +8,9 @@
         exit;
 
     $post = new Post($_GET['id']);
+    foreach (array('url', 'title', 'excerpt', 'blog_name') as $field)
+        if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
+
     if (empty($_POST['title']) and empty($_POST['url']) and empty($_POST['blog_name']))
         redirect($post->url());
 

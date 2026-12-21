@@ -75,6 +75,9 @@
             if (!Comment::user_can($post) or !$post->visible_to(Visitor::current()))
                 show_403(__("Access Denied"), __("You cannot comment on this post.", "comments"));
 
+            foreach (array('body', 'author', 'email', 'url') as $field)
+                if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
+
             if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
             if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
@@ -112,6 +115,9 @@
 
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
+
+            foreach (array('body', 'author', 'author_url', 'author_email') as $field)
+                if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
 
             $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['author_url'], $_POST['author_email'],
                                           new Comment($comment->id, array('filter' => false)));
