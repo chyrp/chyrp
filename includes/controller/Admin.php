@@ -627,7 +627,8 @@
 
         /**
          * Function: edit_user
-         * User editing.
+         * User editing. An account that hasn't been activated yet is in the guest group, which isn't listed,
+         * so the default group for new users is selected for it.
          */
         public function edit_user() {
             if (!Visitor::current()->group->can("edit_user"))
@@ -636,11 +637,15 @@
             if (empty($_GET['id']))
                 error(__("No ID Specified"), __("An ID is required to edit a user."));
 
+            $config = Config::current();
+            $user = new User($_GET['id']);
+
             $this->display("edit_user",
-                array("user" => new User($_GET['id']),
+                array('user' => $user,
+                      'group_id' => ($user->group_id == $config->guest_group) ? $config->default_group : $user->group_id,
                       "groups" => Group::find(
                         array("order" => "id ASC",
-                              "where" => array("id not" => Config::current()->guest_group)
+                              'where' => array('id not' => $config->guest_group)
                         )
                     )
                 )
@@ -649,7 +654,8 @@
 
         /**
          * Function: update_user
-         * Updates a user when the form is submitted.
+         * Updates a user when the form is submitted. Approving an account in the guest group puts it in the
+         * default group for new users, as its activation link would.
          */
         public function update_user() {
             if (empty($_POST['id']))
@@ -693,13 +699,16 @@
                 Flash::warning(__("You can't deactivate your own account."),
                                '/admin/?action=edit_user&id='.$user->id);
 
-            $new_group = new Group((int) $_POST['group']);
+            $config = Config::current();
+            $group_id = ($approved and $_POST['group'] == $config->guest_group) ? $config->default_group : $_POST['group'];
+
+            $new_group = new Group((int) $group_id);
             if ($user->group->can('edit_user') and $user->approved and (!$approved or !$new_group->can('edit_user')) and
                 !Group::user_managers($user->id))
                 Flash::warning(__("You can't take the last account that can manage users out of a group that can."),
                                '/admin/?action=edit_user&id='.$user->id);
 
-            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $_POST['group']);
+            $user->update($_POST['login'], $password, $_POST['email'], $_POST['full_name'], $_POST['bio'], $website, null, $approved, $group_id);
 
             if ($_POST['id'] == $visitor->id)
                 $_SESSION['password'] = $password;
