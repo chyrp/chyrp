@@ -20,6 +20,8 @@
   SQLite.
 - Chyrp accepts only session cookies of the form PHP gives session IDs, and
   replaces any other with a new one (PHP's `session.use_strict_mode`).
+- The Likes module ignores a `likes_sh` cookie that isn't of the form it
+  sets.
 
 ### Fixes
 

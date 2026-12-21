@@ -64,6 +64,37 @@ final class LikePermissionTest extends TestCase {
         }
     }
 
+    public function testACookieThatReadsAsANumberIsNoOneElses(): void {
+        $slug = 'like-number-'.bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('like number'), 'A post to like.', 'public', ['slug' => $slug]);
+        $restore = $this->changeGuests(['like_post', 'unlike_post']);
+        $with = function (string $cookie): \Chyrp\Tests\Client {
+            $client = $this->guest();
+            $client->plantCookie('likes_sh', $cookie);
+            return $client;
+        };
+        try {
+            $liked = "~id='likes_post-$id'><a class='liked'~";
+            foreach (['a'.bin2hex(random_bytes(15)).'0' => ['0', '00', '0e0'], '2531'.bin2hex(random_bytes(14)) => ['2531', '2531.0']] as $cookie => $numbers) {
+                $this->assertTrue($this->send($with($cookie), 'like', $id));
+                $this->assertMatchesRegularExpression($liked, $this->page($with($cookie), "/?action=view&url=$slug")->body);
+
+                foreach ($numbers as $number) {
+                    $this->assertDoesNotMatchRegularExpression($liked, $this->page($with($number), "/?action=view&url=$slug")->body,
+                                                               "Likes cookie \"$number\" counted as another visitor's.");
+                    $this->send($with($number), 'unlike', $id);
+                }
+
+                $this->assertMatchesRegularExpression($liked, $this->page($with($cookie), "/?action=view&url=$slug")->body,
+                                                      'Another cookie took back the visitor\'s like.');
+                $this->assertTrue($this->send($with($cookie), 'unlike', $id));
+            }
+        } finally {
+            $restore();
+            $this->deletePost($id);
+        }
+    }
+
     public function testAGroupWithoutThePermissionsCannotLikeOrUnlike(): void {
         $token = bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
