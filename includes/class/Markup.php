@@ -60,7 +60,7 @@
          *     $name - A name for the markup, such as "markdown". With another name, texts are marked up again.
          *     $text - The text.
          *     $markup - The function that marks up the text. The result can depend on nothing but the text.
-         *     $post - The <Post> or <Page> with the text, if it has one.
+         *     $post - The <Post> with the text, if it has one.
          *
          * Returns:
          *     The marked up text, or null if the text has to be shown without this markup.

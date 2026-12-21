@@ -10,7 +10,7 @@
      *
      * Parameters:
      *     $text - The body of the post/page to parse.
-     *     $post - The <Post> or <Page>, if it's one.
+     *     $post - The <Post>, if it's one.
      */
     function emote($text, $post = null) {
         if (strpos($_SERVER['HTTP_USER_AGENT'], 'Chrome') !== false)
