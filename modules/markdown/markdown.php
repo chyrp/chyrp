@@ -5,7 +5,7 @@
             $this->addAlias("markup_text", "markdownify", 8);
             $this->addAlias("preview", "markdownify", 8);
         }
-        static function markdownify($text) {
-            return \Michelf\MarkdownExtra::defaultTransform((string) $text);
+        static function markdownify($text, $post = null) {
+            return Markup::once('markdown', $text, array('\Michelf\MarkdownExtra', 'defaultTransform'), $post) ?? Markup::plain($text);
         }
     }

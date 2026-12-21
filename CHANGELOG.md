@@ -1,5 +1,78 @@
 # Changelog
 
+## 2.17.0 — 2026-12-21
+
+### Removed
+
+- The Contact module ([#695](https://github.com/chyrp/chyrp/issues/695)).
+
+### Features
+
+- Modules and feathers can be uninstalled together with their data without dragging:
+  "Disable" on the Extend pages asks whether to keep or delete the data, for each one
+  that has data to delete. It works on a phone, with the keyboard and without
+  JavaScript. The Enable and Disable buttons are now also shown on wide screens
+  ([#694](https://github.com/chyrp/chyrp/issues/694)).
+
+### Fixes
+
+- Long titles and upload names keep whole UTF-8 characters when shortened, so generated
+  slugs and filenames stay valid ([#674](https://github.com/chyrp/chyrp/issues/674)).
+- The archive overview and year pages no longer link to feeds that do not exist.
+  The site, month and day feeds are still linked ([#672](https://github.com/chyrp/chyrp/issues/672)).
+  The same goes for static pages, the list of tags, the login and account forms and
+  the 404 page ([#701](https://github.com/chyrp/chyrp/issues/701)).
+- Feeds have as many posts as "Feed Posts Limit" allows. With Categorize on, the site's
+  feed had as many as "Posts Per Page", and so did the feeds of categories, of tags and
+  of most lists without clean URLs ([#702](https://github.com/chyrp/chyrp/issues/702)).
+- Without clean URLs, the feed links of `/?action=index` and of addresses such as
+  `/archive/2026/12/` lead to a feed ([#668](https://github.com/chyrp/chyrp/issues/668)).
+- On a "not found" page inside a part of the site that a module runs, such as a forum,
+  the links to log in, to the archive, to tags and to feeds lead to the site again
+  ([#693](https://github.com/chyrp/chyrp/issues/693)).
+- Updating a record now keeps a missing date or ID as NULL instead of writing an empty
+  string, which could cause a database error ([#673](https://github.com/chyrp/chyrp/issues/673)).
+- Passing `false` for `$updated_at` to `Post::update()` keeps the post's edit date
+  ([#675](https://github.com/chyrp/chyrp/issues/675)).
+- Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
+  or `http://[::1]:8080`. The session cookie had the port in its domain, and browsers
+  refused it ([#688](https://github.com/chyrp/chyrp/issues/688)).
+- Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
+  PHP error, and a page can have the address `resort`
+  ([#676](https://github.com/chyrp/chyrp/issues/676)).
+- A comment that Markdown or Textile can't mark up is shown as plain text instead of an
+  error. The same goes for posts by guests and posts from feeds. Marked up comments are
+  now kept in `includes/caches/`; if PHP can't write to that folder, all comments are
+  shown as plain text.
+- Manage Comments and Manage Spam show comments as they were written, without Markdown
+  or Textile.
+- Comments can be up to 64 KB long. The form refuses longer ones and says how long the
+  text is. Comments that are longer already stay as they are, and can be edited if they
+  don't get longer. Imports keep comments of any length.
+- A commenter's name can have up to 250 characters, their website and e-mail address up
+  to 128, as many as the database has room for. The same goes for the name and address of
+  a site that sends a trackback or pingback; its name is shortened, a longer address refused.
+  A pingback's excerpt is shortened to 500 characters.
+- Manage Comments opens with thousands of waiting comments, or with very long ones.
+
+### For authors of themes and modules
+
+- Modules can show notices on admin pages with the new `admin_notices` filter. It gets
+  an array; add your notices to it as HTML, and return it. They are shown on the page
+  being drawn, next to the notice of a new Chyrp version, and not kept for the next one.
+  An admin theme with a `layout.twig` of its own has to print `theme.admin_notices`
+  ([#692](https://github.com/chyrp/chyrp/issues/692)).
+- The filters `markup_text` and `markup_comment_text` don't run for comments in the admin
+  area, or for the comment that `add_comment`, `update_comment` and `delete_comment`
+  get. `new Comment($id, array('markup' => true))` marks a comment up anywhere.
+- A module with a markup library of its own can use `Markup::once()`, as Markdown does,
+  to mark up each comment only once.
+
+### Contributors
+
+Thanks to @Tips4tripsapp for #697, #698, #699 and #700, their first contributions to
+Chyrp.
+
 ## 2.16.0 — 2026-12-17
 
 This release fixes upgrades from 2.5, page numbers and feeds, and replaces three

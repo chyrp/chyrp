@@ -1,0 +1,8 @@
+name: Test Data
+url: https://chyrp.net/
+version: 1.0
+description: Keeps data and asks about it when it's disabled, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
+confirm: Do you want to delete "Test Data" & <all> of its data?
+author:
+  name: Chyrp
+  url: https://chyrp.net/

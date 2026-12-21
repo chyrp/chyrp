@@ -38,11 +38,8 @@
          */
         private function __construct($controller) {
             self::$instance = $this;
-            $this->controller = $controller;
 
-            $config = Config::current();
-
-            if (isset($_GET['action']) and preg_match('/[^(\w+)]/', $_GET['action']))
+            if (isset($_GET['action']) and (!is_string($_GET['action']) or preg_match('/[^(\w+)]/', $_GET['action'])))
                 exit("Nope!");
 
             $this->action =& $_GET['action'];
@@ -50,23 +47,7 @@
             if (isset($_GET['feed']))
                 $this->feed = true;
 
-            # Parse the current URL and extract information.
-            $parse = parse_url($config->url);
-            fallback($parse["path"], "/");
-
-            if (isset($controller->base))
-                $parse["path"] = trim($parse["path"], "/")."/".trim($controller->base, "/")."/";
-
-            $this->safe_path = str_replace("/", "\\/", $parse["path"]);
-            $this->request = $parse["path"] == "/" ?
-                                 $_SERVER['REQUEST_URI'] :
-                                 preg_replace("/{$this->safe_path}?/", "", $_SERVER['REQUEST_URI'], 1) ;
-
-            $path = explode('?', $this->request, 2)[0];
-            if (!in_array(trim($path, '/'), array('', 'index.php')) or $this->request === $path.'?')
-                $this->request = $path;
-
-            $this->arg = array_map("urldecode", explode("/", trim($this->request, "/")));
+            $this->set_controller($controller);
 
             if (substr_count($this->arg[0], "?") > 0 and !preg_match("/\?\w+/", $this->arg[0]))
                 exit("No-Go!");
@@ -90,6 +71,35 @@
             # it has to know if they're viewing /login, in which case
             # it should allow the page to display.
             fallback($this->action, end($this->try));
+        }
+
+        /**
+         * Function: set_controller
+         * Gives the request to a controller, and reads its path and arguments relative to the controller's base.
+         *
+         * Parameters:
+         *     $controller - The controller.
+         */
+        public function set_controller($controller) {
+            $this->controller = $controller;
+
+            # Parse the current URL and extract information.
+            $parse = parse_url(Config::current()->url);
+            fallback($parse["path"], "/");
+
+            if (isset($controller->base))
+                $parse["path"] = trim($parse["path"], "/")."/".trim($controller->base, "/")."/";
+
+            $this->safe_path = str_replace("/", "\\/", $parse["path"]);
+            $this->request = $parse["path"] == "/" ?
+                                 $_SERVER['REQUEST_URI'] :
+                                 preg_replace("/{$this->safe_path}?/", "", $_SERVER['REQUEST_URI'], 1) ;
+
+            $path = explode('?', $this->request, 2)[0];
+            if (!in_array(trim($path, '/'), array('', 'index.php')) or $this->request === $path.'?')
+                $this->request = $path;
+
+            $this->arg = array_map("urldecode", explode("/", trim($this->request, "/")));
         }
 
         /**
@@ -123,7 +133,7 @@
                 else
                     $call = false;
 
-                if ($call !== true and is_callable(array($this->controller, $method)))
+                if ($call !== true and self::is_responder($this->controller, $method, $args))
                     $response = call_user_func_array(array($this->controller, $method), $args);
                 else
                     $response = false;
@@ -140,6 +150,23 @@
             $trigger->call("route_done", $this);
 
             return true;
+        }
+
+        /**
+         * Function: is_responder
+         * Can an address lead to this method? It has to be public and need no more arguments than there are.
+         *
+         * Parameters:
+         *     $controller - The controller.
+         *     $method - The name of its method.
+         *     $args - The arguments for it.
+         */
+        private static function is_responder($controller, $method, $args) {
+            if (!is_callable(array($controller, $method)) or strtolower($method) == 'current')
+                return false;
+
+            return (!method_exists($controller, $method) or
+                    (new ReflectionMethod($controller, $method))->getNumberOfRequiredParameters() <= count($args));
         }
 
         /**

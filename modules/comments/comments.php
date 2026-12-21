@@ -75,10 +75,17 @@
             if (!Comment::user_can($post) or !$post->visible_to(Visitor::current()))
                 show_403(__("Access Denied"), __("You cannot comment on this post.", "comments"));
 
+            foreach (array('body', 'author', 'email', 'url') as $field)
+                if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
+
             if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
             if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
             if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'));
+
+            $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['url'], $_POST['email']);
+            if ($too_long)
+                error(__('Error'), $too_long);
 
             fallback($parent, (int) ($_POST['parent_id'] ?? 0), 0);
             fallback($notify, (int) !empty($_POST['notify']));
@@ -109,6 +116,14 @@
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
 
+            foreach (array('body', 'author', 'author_url', 'author_email') as $field)
+                if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
+
+            $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['author_url'], $_POST['author_email'],
+                                          new Comment($comment->id, array('filter' => false)));
+            if ($too_long)
+                error(__('Error'), $too_long);
+
             $visitor = Visitor::current();
             $status = ($visitor->group->can('edit_comment')) ? Comment::known_status($_POST['status'] ?? null, $comment->status) : $comment->status ;
             $created_at = ($visitor->group->can('edit_comment') and !empty($_POST['created_at'])) ? datetime($_POST['created_at']) : $comment->created_at ;
@@ -121,6 +136,7 @@
                              $notify,
                              $created_at);
 
+            Comment::mark_up($comment->id);
             Comment::notify_approved($comment, $comment->status, $status);
 
             if (isset($_POST['ajax']))
@@ -191,9 +207,26 @@
 
             $admin->display("manage_spam",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
+                                                                                  'select' => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
+        }
+
+        /**
+         * Function: list_columns
+         * Returns what Manage Comments and Manage Spam read of each comment: all columns, but only the first 1,000
+         * characters of its text and its author's details.
+         */
+        private static function list_columns() {
+            $empty = SQL::current()->query('SELECT comments.* FROM (SELECT 1 AS one) AS one LEFT JOIN __comments AS comments ON 1 = 0');
+            $columns = array_keys($empty->fetchAll()[0]);
+
+            foreach ($columns as &$column)
+                if (isset(Comment::$limits[$column]))
+                    $column = 'SUBSTR(__comments.'.$column.',1,1000) AS `'.$column.'`';
+
+            return $columns;
         }
 
         static function admin_purge_spam() {
@@ -243,6 +276,10 @@
             if ($source === '')
                 trackback_respond(true, __('The trackback needs the address of the page that links here.', 'comments'));
 
+            $too_long = Comment::too_long('', '', $source, '');
+            if ($too_long)
+                trackback_respond(true, $too_long);
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
                                                  'author_url' => $source));
@@ -250,7 +287,7 @@
                 trackback_respond(true, __('A ping from that URL is already registered.', 'comments'));
 
             Comment::create('<strong><a href="'.fix($url).'">'.fix($title).'</a></strong>'."\n".$excerpt,
-                            $blog_name,
+                            truncate($blog_name, Comment::$limits['author']),
                             $url,
                             '',
                             $post,
@@ -267,14 +304,18 @@
             if ($source === '')
                 return new IXR_Error(16, __('The source URL does not exist.'));
 
+            $too_long = Comment::too_long('', '', $source, '');
+            if ($too_long)
+                return new IXR_Error(0, $too_long);
+
             $count = SQL::current()->count('comments',
                                            array('post_id' => $post->id,
                                                  'author_url' => $source));
             if ($count)
                 return new IXR_Error(48, __('A ping from that URL is already registered.', 'comments'));
 
-            Comment::create($excerpt,
-                            $title,
+            Comment::create(truncate($excerpt, 500),
+                            truncate($title, Comment::$limits['author']),
                             $from,
                             '',
                             $post,
@@ -384,6 +425,7 @@
 
             $admin->display("manage_comments",
                             array("comments" => new Paginator(Comment::find(array("placeholders" => true,
+                                                                                  'select' => self::list_columns(),
                                                                                   "where" => $where,
                                                                                   "params" => $params)),
                                                               25)));
@@ -426,7 +468,7 @@
                         continue;
 
                     if ($comment->status == "spam")
-                        $false_positives[] = $comment;
+                        $false_positives[] = $comment->id;
 
                     $comment->moderate('denied');
                 }
@@ -441,7 +483,7 @@
                         continue;
 
                     if ($comment->status == "spam")
-                        $false_positives[] = $comment;
+                        $false_positives[] = $comment->id;
 
                     $comment->moderate('approved');
                     Comment::notify_approved($comment, $comment->status, 'approved');
@@ -458,17 +500,17 @@
 
                     $comment->moderate('spam');
 
-                    $false_negatives[] = $comment;
+                    $false_negatives[] = $comment->id;
                 }
 
                 Flash::notice(__("Selected comments marked as spam.", "comments"));
             }
 
             if (!empty($config->akismet_api_key)) {
-                if (!empty($false_positives))
-                    self::reportHam($false_positives);
-                if (!empty($false_negatives))
-                    self::reportSpam($false_negatives);
+                foreach ($false_positives as $id)
+                    self::reportHam(array(new Comment($id)));
+                foreach ($false_negatives as $id)
+                    self::reportSpam(array(new Comment($id)));
             }
 
             redirect("/admin/?action=".$from);
@@ -580,7 +622,7 @@
                     if (!valid_key($_POST))
                         show_403(__('Access Denied'), __('Invalid security key.'));
 
-                    $comment = new Comment($_POST['id'] ?? 0);
+                    $comment = new Comment($_POST['id'] ?? 0, array('markup' => false));
                     if (!$comment->deletable())
                         break;
 

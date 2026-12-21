@@ -43,4 +43,12 @@ final class TruncateTest extends UnitTestCase {
                     $this->assertLessThanOrEqual($length, mb_strlen(html_entity_decode(strip_tags($short)), 'UTF-8'));
                 }
     }
+
+    public function testOnlyTheStartOfALongTextIsRead(): void {
+        $text = str_repeat('<b>x</b>', 400000);
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $this->assertSame(str_repeat('<b>x</b>', 6).'<b>x...</b>', truncate($text, 10, '...', true, true));
+        $this->assertLessThan(20000000, memory_get_peak_usage() - $before);
+    }
 }

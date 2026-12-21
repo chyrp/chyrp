@@ -67,6 +67,9 @@ ${ trigger.call("admin_head") }
         <div class="clear"></div>
         <div class="column" id="content">
             {% if new_update %} $new_update {% endif %}
+            {% for notice in theme.admin_notices %}
+            <p class="message">$notice</p>
+            {% endfor %}
             {% for notice in flash.notices %}
             <p class="message yay">$notice</p>
             {% endfor %}

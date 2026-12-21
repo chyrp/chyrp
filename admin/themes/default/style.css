@@ -575,6 +575,7 @@ ul.extend .enable_button, ul.extend .disable_button {
 }
 ul.extend .enable_button { color: var(--chyrp-yay-text); }
 ul.extend .disable_button { color: var(--chyrp-boo-text); }
+.enable .disable_button, .disable .enable_button { display: none; }
 /* @end */
 
 /* @group Theme Changing */

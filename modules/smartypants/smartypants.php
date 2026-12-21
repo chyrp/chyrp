@@ -8,8 +8,8 @@
             $this->addAlias("unmarkup_text", "stupify", 9);
             $this->addAlias("unmarkup_title", "stupify", 9);
         }
-        static function smartify($text) {
-            return \Michelf\SmartyPantsTypographer::defaultTransform($text);
+        static function smartify($text, $post = null) {
+            return Markup::once('smartypants', $text, array('\Michelf\SmartyPantsTypographer', 'defaultTransform'), $post) ?? $text;
         }
 
 	static function stupify($text, $attr = -1) {

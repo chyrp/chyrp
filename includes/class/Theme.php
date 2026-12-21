@@ -9,6 +9,10 @@
         # The title for the current page.
         public $title = "";
 
+        # Boolean: $has_feed
+        # Does the current page have a feed of its own?
+        public $has_feed = true;
+
         /**
          * Function: __construct
          * Loads the Twig parser into <Theme>, and sets up the theme l10n domain.
@@ -311,7 +315,7 @@
 
         /**
          * Function: page_feed
-         * Returns the URL of the current page's feed. With clean URLs, all pages of a list have the same feed.
+         * Returns the URL of the current page's feed. All pages of a list have the same feed.
          * A request with a query string gets its feed as a parameter, also with clean URLs.
          *
          * Parameters:
@@ -320,17 +324,21 @@
          *     $base - The controller's base path, if it has one.
          *     $title - The page's title.
          *     $clean_urls - Are clean URLs enabled?
-         *     $index - Is this the index page with one query parameter?
          */
-        public static function page_feed($url, $request, $base, $title, $clean_urls, $index = false) {
-            if ($clean_urls and substr_count($request, '?'))
-                $clean_urls = $index = false;
+        public static function page_feed($url, $request, $base, $title, $clean_urls) {
+            $parts = explode('?', $request, 2);
+            $query = isset($parts[1]) ? ltrim(preg_replace('/(^|&)([^_&=]+_)?page=[0-9]+(?=&|$)/', '', $parts[1]), '&') : '' ;
+            $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $parts[0]);
 
-            if ($clean_urls) {
-                $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $request);
+            if ($query !== '') {
+                $clean_urls = false;
+                $request.= '?'.$query;
+            }
+
+            if ($clean_urls)
                 $append = '/feed/'.urlencode($title);
-            } else
-                $append = ($index ? '/?feed' : '&amp;feed').'&amp;title='.urlencode($title);
+            else
+                $append = (($query === '') ? '?feed' : '&amp;feed').'&amp;title='.urlencode($title);
 
             return $url.self::feed_request($request, $base, $clean_urls).$append;
         }
@@ -344,15 +352,14 @@
             $config = Config::current();
             $route = Route::current();
             $base = isset($route->controller->base) ? $route->controller->base : null ;
-            $index = (count($_GET) == 1 and $route->action == 'index');
             $request = self::feed_request($route->request, $base, $config->clean_urls);
 
             # Create basic list of links (site and page Atom feeds):
             $feedurl = oneof(@$config->feed_url, url("feed"));
-            $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls, $index);
+            $pagefeedurl = self::page_feed($config->url, $route->request, $base, $this->title, $config->clean_urls);
             $links = array(array("href" => $feedurl, "type" => "application/atom+xml", "title" => $config->name));
 
-            if ($request !== "/")
+            if ($request !== '/' and $this->has_feed)
                 if ($pagefeedurl != $feedurl)
                     $links[] = array("href" => $pagefeedurl, "type" => "application/atom+xml", "title" => "$this->title");
 
@@ -379,6 +386,27 @@
             }
 
             return implode("\n\t", $tags);
+        }
+
+        /**
+         * Function: admin_notices
+         * Returns the notices that modules have for the admin page being drawn. The admin's layout asks for them, so a
+         * page without it, or an answer to an AJAX request, collects none.
+         *
+         * A module adds its notices with the "admin_notices" filter. Each one is HTML, shown as a message on this page
+         * only: the module adds it again for as long as it applies. The filter runs for everybody who can open an admin
+         * page, so the module checks the visitor's permissions if a notice isn't for all of them.
+         *
+         * Returns:
+         *     An array of HTML strings.
+         */
+        public function admin_notices() {
+            $notices = array();
+
+            if (ADMIN and !AJAX)
+                Trigger::current()->filter($notices, 'admin_notices');
+
+            return (array) $notices;
         }
 
         public function load_time() {

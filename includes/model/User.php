@@ -354,15 +354,9 @@
 
             $trigger->filter($new_values, "before_update_user");
 
-            $values = $new_values;
-            if (array_key_exists('email', $values) and $values['email'] === null) {
-                unset($values['email']);
-                $values[] = 'email = NULL';
-            }
-
             $sql->update("users",
                          array("id" => $this->id),
-                         $values);
+                         $new_values);
 
             if ($new_values['password'] !== $old->password) {
                 $sessions = array('user_id' => $this->id);

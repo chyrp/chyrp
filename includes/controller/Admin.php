@@ -54,7 +54,7 @@
             $visitor = Visitor::current();
 
             # Protect non-responder functions.
-            if (in_array($route->action, array("__construct", "parse", "subnav_context", "display", "current")))
+            if (in_array(strtolower((string) $route->action), array('__construct', 'parse', 'subnav_context', 'display', 'current', 'notices')))
                 show_404();
 
             $tabs = array('write', 'manage', 'settings', 'extend');
@@ -1986,6 +1986,7 @@
                                                            "author" => $info["author"],
                                                            "help" => $info["help"],
                                                            "classes" => $classes[$folder],
+                                                           'confirm' => !empty($info['confirm']),
                                                            "dependencies_needed" => $dependencies_needed);
             }
 
@@ -2052,7 +2053,8 @@
                                                            "url" => $info["url"],
                                                            "description" => $info["description"],
                                                            "author" => $info["author"],
-                                                           "help" => $info["help"]);
+                                                           'help' => $info['help'],
+                                                           'confirm' => !empty($info['confirm']));
             }
 
             $this->display("feathers");
@@ -2235,7 +2237,8 @@
 
         /**
          * Function: disable
-         * Disables a module or feather.
+         * Disables a module or feather. With "confirm" in the address, it first asks the question that the extension has
+         * for this, if any. The answer is posted: "1" deletes its data, anything else keeps it.
          */
         public function disable() {
             $config  = Config::current();
@@ -2249,9 +2252,6 @@
                 else
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
-            if (!valid_key($_GET))
-                show_403(__('Access Denied'), __('Invalid security key.'));
-
             if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
                 error(__('Error'), __('No such extension.'));
 
@@ -2264,14 +2264,25 @@
             $enabled_array = ($type == "module") ? "enabled_modules" : "enabled_feathers" ;
             $folder        = ($type == "module") ? MODULES_DIR : FEATHERS_DIR ;
 
+            $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
+            fallback($info['confirm'], '');
+
+            if (!empty($info['confirm']) and isset($_GET['confirm']) and !isset($_POST['confirm']))
+                return $this->display('disable', array('type' => $type,
+                                                       'safename' => $_GET[$type],
+                                                       'extension' => $info),
+                                      __('Disable'));
+
+            if (!valid_key(isset($_POST['confirm']) ? $_POST : $_GET))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+
             $class_name = camelize($_GET[$type]);
             if (method_exists($class_name, "__uninstall"))
-                call_user_func(array($class_name, "__uninstall"), false);
+                call_user_func(array($class_name, '__uninstall'), (!empty($info['confirm']) and @$_POST['confirm'] === '1'));
 
             $config->set(($type == "module" ? "enabled_modules" : "enabled_feathers"),
                          array_values(array_diff($config->$enabled_array, array($_GET[$type]))));
 
-            $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
             if ($type == "module")
                 Flash::notice(_f("&#8220;%s&#8221; module disabled.",
                                  array($info["name"])),
@@ -2653,13 +2664,15 @@
 
             # Extend navs
             $subnav["extend"] = array("modules"  => array("title" => __("Modules"),
-                                                          "show" => $visitor->group->can("toggle_extensions")),
+                                                          'show' => $visitor->group->can('toggle_extensions'),
+                                                          'selected' => isset($_GET['module']) ? array('disable') : array()),
                                       "feathers" => array("title" => __("Feathers"),
-                                                          "show" => $visitor->group->can("toggle_extensions")),
+                                                          'show' => $visitor->group->can('toggle_extensions'),
+                                                          'selected' => isset($_GET['module']) ? array() : array('disable')),
                                       "themes"   => array("title" => __("Themes"),
                                                           "show" => $visitor->group->can("toggle_extensions")));
             $trigger->filter($subnav["extend"], "extend_nav");
-            $pages["extend"] = array_keys($subnav["extend"]);
+            $pages['extend'] = array_merge(array('disable'), array_keys($subnav['extend']));
 
             foreach (array_keys($subnav) as $main_nav)
                 foreach ($trigger->filter($pages[$main_nav], $main_nav."_nav_pages") as $extend)
@@ -2696,7 +2709,7 @@
             foreach (array("write" => array(),
                            "manage" => array("import", "export"),
                            "settings" => array(),
-                           "extend" => array("modules", "feathers", "themes")) as $main_nav => $val) {
+                           'extend' => array('modules', 'feathers', 'themes', 'disable')) as $main_nav => $val) {
                 $$main_nav = $val;
                 $trigger->filter($$main_nav, $main_nav."_pages");
             }

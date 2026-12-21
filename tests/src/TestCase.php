@@ -105,6 +105,22 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
         }
     }
 
+    /** Enables or disables a module, and returns a function that changes it back. */
+    protected function setModule(string $module, bool $on): \Closure {
+        $enabled = str_contains($this->page($this->admin(), '/admin/?action=modules')->body, "action=disable&amp;module=$module&amp;");
+        $set = function (bool $on) use ($module) {
+            $action = $on ? 'enable' : 'disable';
+            $response = $this->admin()->get("/admin/?action=$action&module=$module&hash=".$this->hash());
+            $this->assertSame(302, $response->status, "Couldn't $action the $module module.");
+        };
+
+        if ($enabled === $on)
+            return function () {};
+
+        $set($on);
+        return fn() => $set($enabled);
+    }
+
     /** Turns XML-RPC support on or off in the content settings; it's set back after the test. */
     protected function setXmlRpc(bool $on): void {
         $form = new \DOMDocument();

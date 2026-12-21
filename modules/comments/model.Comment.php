@@ -13,8 +13,20 @@
 
         public $has_many = array("children" => array("model" => "comment", "by" => "parent"));
 
+        # Array: $limits
+        # The longest text a comment can have, in bytes, and the longest details of its author, in characters.
+        # Imported comments can be longer.
+        public static $limits = array('body' => 65536, 'author' => 250, 'author_url' => 128, 'author_email' => 128);
+
         /**
          * Function: __construct
+         *
+         * A comment longer than <$limits> isn't kept in memory for the rest of the request.
+         *
+         * Options:
+         *     filter - Clean the comment's text and mark it up. @true@ by default.
+         *     markup - With @false@, the text is cleaned but not marked up. @true@ by default, @false@ in the admin area.
+         *
          * See Also:
          *     <Model::grab>
          */
@@ -23,6 +35,9 @@
 
             if ($this->no_results)
                 return;
+
+            if (strlen((string) $this->body) + strlen((string) $this->author) + strlen((string) $this->author_url) > self::$limits['body'])
+                unset(self::$caches['comment'][$this->id]);
 
             $this->type = self::known_type($this->type ?? $this->status);
             $this->body_unfiltered = $this->body;
@@ -42,7 +57,10 @@
 
                 $this->body_unfiltered = $this->body;
 
-                $trigger->filter($this->body, array("markup_text", "markup_comment_text"));
+                if ($options['markup'] ?? !ADMIN)
+                    Markup::outside(function() use ($trigger) {
+                        $trigger->filter($this->body, array('markup_text', 'markup_comment_text'));
+                    });
 
                 if (!$group->can('code_in_comments'))
                     $this->body = safe_html($this->body);
@@ -141,6 +159,8 @@
                                          null,
                                          $type);
 
+                    self::mark_up($comment->id);
+
                     if ($type != 'comment')
                         return $comment;
 
@@ -164,6 +184,8 @@
                                      null,
                                      null,
                                      $type);
+
+                self::mark_up($comment->id);
 
                 if ($type != 'comment')
                     return $comment;
@@ -226,7 +248,7 @@
             fallback($_SESSION['comments'], array());
             $_SESSION['comments'][] = $comment_id;
 
-            $new = new self($comment_id);
+            $new = new self($comment_id, array('markup' => false));
 
             Trigger::current()->call("add_comment", $new);
 
@@ -234,6 +256,19 @@
                 self::notify(strip_tags($author), $body, $post, strip_tags($email));
 
             return $new;
+        }
+
+        /**
+         * Function: mark_up
+         * Marks up a saved comment for the first time, with <Markup::afterwards>.
+         *
+         * Parameters:
+         *     $comment_id - The comment's ID.
+         */
+        static function mark_up($comment_id) {
+            Markup::afterwards(function() use ($comment_id) {
+                new self($comment_id, array('markup' => true));
+            });
         }
 
         public function update($body, $author, $url, $email, $status, $notify, $timestamp, $update_timestamp = true) {
@@ -273,7 +308,7 @@
         static function delete($comment_id) {
             $trigger = Trigger::current();
             if ($trigger->exists("delete_comment"))
-                $trigger->call("delete_comment", new self($comment_id));
+                $trigger->call('delete_comment', new self($comment_id, array('markup' => false)));
 
             SQL::current()->delete("comments", array("id" => $comment_id));
         }
@@ -330,6 +365,49 @@
                 return true;
 
             return false;
+        }
+
+        /**
+         * Function: too_long
+         * Returns the message for a comment that is longer than <$limits>, or an empty string. A line break counts as
+         * one byte. What is longer in the saved comment already can be saved again, if it isn't made longer.
+         *
+         * Parameters:
+         *     $body - The comment.
+         *     $author - The name of the commenter.
+         *     $url - The commenter's website.
+         *     $email - The commenter's email.
+         *     $saved - The <Comment> being edited, with its text as saved.
+         */
+        static function too_long($body, $author, $url, $email, $saved = null) {
+            $length = function($name, $value) {
+                if ($name == 'body')
+                    return strlen((string) $value) - substr_count((string) $value, "\r\n");
+
+                return function_exists('mb_strlen') ? mb_strlen((string) $value, 'UTF-8') : strlen((string) $value);
+            };
+
+            $messages = array('author' => __('Author can\'t be longer than %d characters.', 'comments'),
+                              'author_url' => __('Website can\'t be longer than %d characters.', 'comments'),
+                              'author_email' => __('E-Mail address can\'t be longer than %d characters.', 'comments'));
+
+            $values = array('body' => $body, 'author' => $author, 'author_url' => self::website($url), 'author_email' => $email);
+
+            foreach ($values as $name => $value) {
+                $limit = self::$limits[$name];
+                $size = $length($name, $value);
+
+                if ($size <= $limit or ($saved and $size <= $length($name, $saved->$name)))
+                    continue;
+
+                if ($name == 'body')
+                    return _f('Message can\'t be longer than %s KB. This one has %s KB.',
+                              array(round($limit / 1024, 1), ceil($size / 102.4) / 10), 'comments');
+
+                return sprintf($messages[$name], $limit);
+            }
+
+            return '';
         }
 
         /**

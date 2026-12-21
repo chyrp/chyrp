@@ -9,16 +9,43 @@
         public static $data = "";
 
         public function __construct() {
-            $domain = '';
-            $host = $_SERVER['HTTP_HOST'];
-            if (is_numeric(str_replace('.', '', $host)))
-                $domain = $host;
-            elseif (count(explode('.', $host)) >= 2)
-                $domain = preg_replace("/^www\./", '.', $host);
+            $domain = self::cookie_domain(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '');
 
             session_set_cookie_params(array('lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'domain' => $domain, 'httponly' => true,
                                             'samesite' => ini_get('session.cookie_samesite') ?: 'Lax'));
             session_name('ChyrpSession');
+        }
+
+        /**
+         * Function: cookie_domain
+         * Works out the domain of the session cookie from the requested host.
+         *
+         * Parameters:
+         *     $host - The requested host, as in @$_SERVER['HTTP_HOST']@, possibly with a port.
+         *
+         * Returns:
+         *     The host name without its port, "www." replaced by a dot so the cookie also holds
+         *     for the bare domain, or an empty string (the host only) for IP addresses,
+         *     single-label hosts such as @localhost@ and anything that isn't a valid host name.
+         */
+        public static function cookie_domain($host): string {
+            if (!is_string($host))
+                return '';
+
+            if (!preg_match('/^([a-z0-9.-]+)(?::[0-9]{1,5})?$/D', strtolower($host), $match))
+                return '';
+
+            $name = preg_replace('/\.$/D', '', $match[1]);
+            if (strlen($name) > 253 or !preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $name))
+                return '';
+
+            if (strpos($name, 'www.') === 0) {
+                $name = substr($name, 3);
+                if (substr_count($name, '.') < 2)
+                    return '';
+            }
+
+            return $name;
         }
 
         /**

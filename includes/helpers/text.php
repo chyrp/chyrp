@@ -10,8 +10,9 @@
      *
      * Parameters:
      *     $text - The body of the post/page to parse.
+     *     $post - The <Post>, if it's one.
      */
-    function emote($text) {
+    function emote($text, $post = null) {
         if (strpos($_SERVER['HTTP_USER_AGENT'], 'Chrome') !== false)
             return $text; # User agent is Google Chrome
 
@@ -60,11 +61,12 @@
             ';)'      => '&#x1f609;'
         );
 
-        foreach($emoji as $key => $value) {
-            $text =  str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
-        }
+        return Markup::once('emoji', $text, function($text) use ($emoji) {
+            foreach ($emoji as $key => $value)
+                $text = str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
 
-        return $text;
+            return $text;
+        }, $post) ?? $text;
     }
 
     /**
@@ -79,6 +81,22 @@
     function fix($string, $quotes = false, $double = false) {
         $quotes = ($quotes) ? ENT_QUOTES : ENT_NOQUOTES ;
         return htmlspecialchars((string) $string, $quotes, 'utf-8', $double);
+    }
+
+    /**
+     * Function: plain_html
+     * Returns a text as HTML that shows it as it is, with its paragraphs. Only the first megabyte of a longer text is shown.
+     *
+     * Parameters:
+     *     $text - The text.
+     */
+    function plain_html($text) {
+        if (strlen($text) > 1000000)
+            $text = substr($text, 0, 1000000).'…';
+
+        $text = htmlspecialchars(trim(str_replace(array("\r\n", "\r"), "\n", $text)), ENT_NOQUOTES | ENT_SUBSTITUTE, 'utf-8', false);
+
+        return '<p>'.(preg_replace('/\n[ \t\n]*\n/', "</p>\n\n<p>", $text) ?? $text)."</p>\n";
     }
 
     /**
@@ -214,7 +232,7 @@
      *     $string - The string to sanitize.
      *     $force_lowercase - Force the string to lowercase?
      *     $anal - If set to *true*, will remove all non-alphanumeric characters.
-     *     $trunc - Number of characters to truncate to (default 100, 0 to disable).
+     *     $trunc - Number of bytes to truncate to (default 100, 0 to disable).
      */
     function sanitize($string, $force_lowercase = true, $anal = false, $trunc = 100) {
         $strip = array("~", "`", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_", "=", "+", "[", "{", "]",
@@ -223,12 +241,18 @@
         $clean = trim(str_replace($strip, "", strip_tags($string)));
         $clean = preg_replace('/\s+/', "-", $clean);
         $clean = ($anal ? preg_replace("/[^a-zA-Z0-9]/", "", $clean) : $clean);
-        $clean = ($trunc ? substr($clean, 0, $trunc) : $clean);
-        return ($force_lowercase) ?
-            (function_exists('mb_strtolower')) ?
-                mb_strtolower($clean, 'UTF-8') :
-                strtolower($clean) :
-            $clean;
+
+        if ($force_lowercase)
+            $clean = (function_exists('mb_strtolower') ? mb_strtolower($clean, 'UTF-8') : strtolower($clean));
+
+        if (!$trunc)
+            return $clean;
+
+        # A continuation byte at the cut would leave an incomplete UTF-8 character.
+        while ($trunc and isset($clean[$trunc]) and (ord($clean[$trunc]) & 0xC0) === 0x80)
+            $trunc--;
+
+        return substr($clean, 0, $trunc);
     }
 
     /**
@@ -278,8 +302,7 @@
             $total_length = $count($ending);
             $openTags = array();
             $truncate = "";
-            preg_match_all("/(<\/?([\w+]+)[^>]*>)?([^<>]*)/", $text, $tags, PREG_SET_ORDER);
-            foreach ($tags as $tag) {
+            for ($offset = 0; preg_match('/(<\/?([\w+]+)[^>]*>)?([^<>]*)/', $text, $tag, 0, $offset); $offset+= max(strlen($tag[0]), 1)) {
                 if (!preg_match('/img|br|input|hr|area|base|basefont|col|frame|isindex|link|meta|param/s', $tag[2])
                     and preg_match('/<[\w]+[^>]*>/s', $tag[0]))
                     array_unshift($openTags, $tag[2]);
