@@ -141,7 +141,8 @@
 
     /**
      * Function: show_404
-     * Shows a 404 error message and immediately exits.
+     * Shows a 404 error message and immediately exits. The page is the site's, also when another controller
+     * than <MainController> had the request, so its links don't get that controller's base.
      */
      function show_404() {
         header("HTTP/1.1 404 Not Found");
@@ -154,6 +155,12 @@
         $main->feed = false;
 
         Trigger::current()->call("not_found");
+
+        if (!ADMIN and Route::current($main)->controller !== $main) {
+            $route = Route::current();
+            $route->set_controller($main);
+            $route->action = explode('?', $route->arg[0], 2)[0];
+        }
 
         if (ob_get_level())
             clear_output();
