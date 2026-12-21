@@ -24,6 +24,33 @@ final class UsersTest extends TestCase {
         $this->deleteUser($pending_id);
     }
 
+    public function testRegisteringWithALongDomainEnding(): void {
+        $original = $this->userSettings();
+        $this->admin()->post('/admin/?action=user_settings', [
+            'hash' => $this->hash(), 'can_register' => 'on',
+            'default_group' => $original['default_group'], 'guest_group' => $original['guest_group'],
+        ]);
+
+        $id = null;
+        try {
+            $login = 'chyrptest'.bin2hex(random_bytes(4));
+            $password = bin2hex(random_bytes(8));
+            $guest = $this->guest();
+            $guest->get('/?action=register');
+            $guest->post('/?action=register', ['login' => $login, 'email' => "$login@example.photography",
+                                               'password1' => $password, 'password2' => $password]);
+
+            preg_match('~<tr id="user_(\d+)"[^>]*>\s*<td class="main">\s*<div>\s*'.preg_quote($login, '~').'\s*</div>\s*</td>~',
+                       $this->page($this->admin(), '/admin/?action=manage_users')->body, $m);
+            $this->assertNotEmpty($m, "Registering with a .photography address didn't create the user.");
+            $id = (int) $m[1];
+        } finally {
+            if ($id !== null)
+                $this->deleteUser($id);
+            $this->admin()->post('/admin/?action=user_settings', $original);
+        }
+    }
+
     public function testNewUserIsApprovedByDefault(): void {
         $form = $this->page($this->admin(), '/admin/?action=new_user')->body;
         $this->assertMatchesRegularExpression('~<input[^>]*name="approved"[^>]*checked="checked"~', $form,
