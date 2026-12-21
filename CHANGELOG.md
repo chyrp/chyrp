@@ -40,6 +40,12 @@
 - Addresses such as `/?action=display` or `/resort/` show the 404 page instead of a
   PHP error, and a page can have the address `resort`
   ([#676](https://github.com/chyrp/chyrp/issues/676)).
+- A comment that Markdown or Textile can't mark up is shown as plain text instead of an
+  error. The same goes for posts by guests and posts from feeds. Marked up comments are
+  now kept in `includes/caches/`; if PHP can't write to that folder, all comments are
+  shown as plain text.
+- Manage Comments and Manage Spam show comments as they were written, without Markdown
+  or Textile.
 
 ### For authors of themes and modules
 
@@ -48,6 +54,11 @@
   being drawn, next to the notice of a new Chyrp version, and not kept for the next one.
   An admin theme with a `layout.twig` of its own has to print `theme.admin_notices`
   ([#692](https://github.com/chyrp/chyrp/issues/692)).
+- The filters `markup_text` and `markup_comment_text` don't run for comments in the admin
+  area, or for the comment that `add_comment`, `update_comment` and `delete_comment`
+  get. `new Comment($id, array('markup' => true))` marks a comment up anywhere.
+- A module with a markup library of its own can use `Markup::once()`, as Markdown does,
+  to mark up each comment only once.
 
 ### Contributors
 
