@@ -224,6 +224,48 @@ final class UsersTest extends TestCase {
         }
     }
 
+    public function testApprovingAnUnactivatedAccountPutsItInTheDefaultGroup(): void {
+        $settings = $this->userSettings();
+        $body = $this->page($this->admin(), '/admin/?action=user_settings')->body;
+        $names = [];
+        foreach (['default_group', 'guest_group'] as $select) {
+            preg_match('~<select name="'.$select.'".*?<option value="\d+" selected="selected">([^<]+)<~s', $body, $m);
+            $this->assertNotEmpty($m, "User Settings shows no $select.");
+            $names[$select] = trim($m[1]);
+        }
+
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $id = $this->createUser($login, 'Friend', false);
+        $fields = ['id' => (string) $id, 'login' => $login, 'email' => "$login@example.test", 'full_name' => '', 'bio' => '', 'website' => ''];
+        try {
+            foreach (['form', 'guest group'] as $way) {
+                $this->assertSame(302, $this->admin()->post('/admin/?action=update_user',
+                                                            $fields + ['hash' => $this->hash(), 'group' => $settings['guest_group']])->status);
+                $this->assertSame($names['guest_group'], $this->field($this->exportedUser($login), 'group'), "$login isn't waiting for activation.");
+
+                if ($way === 'form') {
+                    preg_match('~<select name="group"[^>]*>(.*?)</select>~s', $this->page($this->admin(), "/admin/?action=edit_user&id=$id")->body, $select);
+                    $this->assertNotEmpty($select, 'Edit User has no group list.');
+                    preg_match_all('~<option value="(\d+)"( selected="selected")?>~', $select[1], $options, PREG_SET_ORDER);
+                    $chosen = array_values(array_filter($options, fn($option) => !empty($option[2])));
+                    $this->assertCount(1, $chosen, "Edit User selects no group for $login, so the browser sends the first one.");
+                    $group = $chosen[0][1];
+                } else {
+                    $group = $settings['guest_group'];
+                }
+
+                $response = $this->admin()->post('/admin/?action=update_user', $fields + ['hash' => $this->hash(), 'group' => $group, 'approved' => 'on']);
+                $this->assertSame(302, $response->status);
+                $approved = $this->exportedUser($login);
+                $this->assertTrue($this->approved($approved), "Approving $login through the $way didn't approve it.");
+                $this->assertSame($names['default_group'], $this->field($approved, 'group'),
+                                  "Approving $login through the $way didn't put it in the default group.");
+            }
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testUserSettingsSaveTheGravatarSettings(): void {
         $original = $this->userSettings();
         $others = array_diff_key($original, ['enable_gravatar' => true, 'gravatar_default' => true]);

@@ -12,6 +12,10 @@
 
 ### Fixes
 
+- Editing an account that hasn't been activated yet selects the default group
+  for new users, and approving it puts it there, as its activation link would.
+  Before, nothing was selected, so the browser sent the first group, Admin
+  ([#729](https://github.com/chyrp/chyrp/issues/729)).
 - Chyrp no longer runs in debug mode: the Stardust theme stops showing the Admin
   group the database queries and load time under each page, and the admin's
   templates are cached ([#713](https://github.com/chyrp/chyrp/issues/713)).
