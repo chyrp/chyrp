@@ -188,6 +188,23 @@ final class MarkupTest extends UnitTestCase {
         $this->assertCount(5000, self::files('.php'));
     }
 
+    public function testAStoredTextInUseIsKept(): void {
+        $this->mark('one');
+        [$file] = self::files('.php');
+
+        foreach ([3600, 20 * 86400] as $age) {
+            touch($file, $time = time() - $age);
+            clearstatcache();
+            $this->assertSame('<p>one</p>', $this->mark('one'));
+            clearstatcache();
+            if ($age < 86400)
+                $this->assertSame($time, filemtime($file), 'The file is touched each time.');
+            else
+                $this->assertGreaterThan(time() - 60, filemtime($file), 'The result of a text in use gets too old.');
+        }
+        $this->assertSame(1, $this->calls);
+    }
+
     public function testPlainHtmlShowsTheTextAsItIs(): void {
         $this->assertSame("<p>&lt;b onclick=x&gt; &amp; &lt;i&gt;\n*two*</p>\n\n<p>\"three\"</p>\n",
                           plain_html("\r\n<b onclick=x> & &lt;i>\r\n*two*\r\n \t\r\n\r\n\"three\"\n\n"));

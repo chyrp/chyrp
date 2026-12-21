@@ -116,7 +116,8 @@
                 });
 
                 @unlink($tried);
-            }
+            } elseif (time() - (int) @filemtime($stored) > 86400)
+                @touch($stored);
 
             self::$size+= strlen($html);
 
