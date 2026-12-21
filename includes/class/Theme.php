@@ -311,7 +311,7 @@
 
         /**
          * Function: page_feed
-         * Returns the URL of the current page's feed. With clean URLs, all pages of a list have the same feed.
+         * Returns the URL of the current page's feed. All pages of a list have the same feed.
          * A request with a query string gets its feed as a parameter, also with clean URLs.
          *
          * Parameters:
@@ -322,14 +322,19 @@
          *     $clean_urls - Are clean URLs enabled?
          */
         public static function page_feed($url, $request, $base, $title, $clean_urls) {
-            if (substr_count($request, '?'))
-                $clean_urls = false;
+            $parts = explode('?', $request, 2);
+            $query = isset($parts[1]) ? ltrim(preg_replace('/(^|&)([^_&=]+_)?page=[0-9]+(?=&|$)/', '', $parts[1]), '&') : '' ;
+            $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $parts[0]);
 
-            if ($clean_urls) {
-                $request = preg_replace('/(^|\/)([^_\/]+_)?page\/[0-9]+(?=\/|$)/', '', $request);
+            if ($query !== '') {
+                $clean_urls = false;
+                $request.= '?'.$query;
+            }
+
+            if ($clean_urls)
                 $append = '/feed/'.urlencode($title);
-            } else
-                $append = (substr_count($request, '?') ? '&amp;feed' : '?feed').'&amp;title='.urlencode($title);
+            else
+                $append = (($query === '') ? '?feed' : '&amp;feed').'&amp;title='.urlencode($title);
 
             return $url.self::feed_request($request, $base, $clean_urls).$append;
         }
