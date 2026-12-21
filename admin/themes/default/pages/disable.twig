@@ -1,0 +1,23 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Disable &#8220;%s&#8221;?" | translate | format(extension.name | translate(safename) | escape) }{% endblock %}
+
+{% block content %}
+            <h1>${ "Disable &#8220;%s&#8221;?" | translate | format(extension.name | translate(safename) | escape) }</h1>
+            <form class="split delete" action="{% admin "disable&"~type~"="~safename %}" method="post" accept-charset="utf-8">
+                <fieldset>
+                    <div class="field">
+                        <span class="label">${ "Data" | translate }</span>
+                        ${ extension.confirm | translate(safename) | escape }
+                    </div>
+
+                    <p class="buttons">
+                        <button name="confirm" value="0" type="submit">${ "Disable and Keep Data" | translate }</button>
+                        <button name="confirm" value="1" type="submit" class="boo">${ "Disable and Delete Data" | translate }</button>
+                        <a class="button yay" href="{% admin type~"s" %}">${ "Cancel" | translate }</a>
+                    </p>
+
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}

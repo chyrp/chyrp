@@ -12,10 +12,7 @@
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
-                        <a class="enable_button mobile" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                        <noscript>
-                            <a class="enable_button desktop" href="{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                        </noscript>
+                        <a class="enable_button" href="{% if feather.confirm %}{% admin "disable&feather="~safename~"&confirm" %}{% else %}{% admin "disable&feather="~safename ~"&hash="~ site.secure_hashkey %}{% endif %}">${ "Disable" | translate }</a>
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
                             <div class="description">
@@ -35,10 +32,7 @@
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
-                        <a class="disable_button mobile" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                        <noscript>
-                            <a class="disable_button desktop" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                        </noscript>
+                        <a class="disable_button" href="{% admin "enable&feather="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(feather.url, feather.name | translate(safename), feather.version, feather.author.link) }
                         <div class="expand">
                             <div class="description">

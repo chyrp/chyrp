@@ -13,10 +13,7 @@
                         <a href="{% admin "help&id="~module.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
                         {% if not module.dependencies_needed %}
-                        <a class="enable_button mobile" href="{% admin "disable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                        <noscript>
-                            <a class="enable_button desktop" href="{% admin "disable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Disable" | translate }</a>
-                        </noscript>
+                        <a class="enable_button" href="{% if module.confirm %}{% admin "disable&module="~safename~"&confirm" %}{% else %}{% admin "disable&module="~safename ~"&hash="~ site.secure_hashkey %}{% endif %}">${ "Disable" | translate }</a>
                         {% endif %}
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(module.url, module.name | translate(safename), module.version, module.author.link) }
                         <div class="expand">
@@ -47,10 +44,7 @@
                         <a href="{% admin "help&id="~module.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
                         {% if not module.dependencies_needed %}
-                        <a class="disable_button mobile" href="{% admin "enable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                        <noscript>
-                            <a class="disable_button desktop" href="{% admin "enable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
-                        </noscript>
+                        <a class="disable_button" href="{% admin "enable&module="~safename ~"&hash="~ site.secure_hashkey %}">${ "Enable" | translate }</a>
                         {% endif %}
                         ${ "<a href=\"%s\">%s</a> v%s <span class=\"sub\">by %s</span>" | translate | format(module.url, module.name | translate(safename), module.version, module.author.link) }
                         <div class="expand">

@@ -6,6 +6,14 @@
 
 - The Contact module ([#695](https://github.com/chyrp/chyrp/issues/695)).
 
+### Features
+
+- Modules and feathers can be uninstalled together with their data without dragging:
+  "Disable" on the Extend pages asks whether to keep or delete the data, for each one
+  that has data to delete. It works on a phone, with the keyboard and without
+  JavaScript. The Enable and Disable buttons are now also shown on wide screens
+  ([#694](https://github.com/chyrp/chyrp/issues/694)).
+
 ### Fixes
 
 - Long titles and upload names keep whole UTF-8 characters when shortened, so generated
