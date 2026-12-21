@@ -17,6 +17,10 @@
   templates are cached ([#713](https://github.com/chyrp/chyrp/issues/713)).
 - The translation templates name the copyright holder as COPYING does
   ([#705](https://github.com/chyrp/chyrp/issues/705)).
+- The Lost Password e-mails come from the site's e-mail address, as Chyrp's
+  other e-mails do. Before, they had no From header, so many hosts refused them
+  or sent them from the server's own address
+  ([#720](https://github.com/chyrp/chyrp/issues/720)).
 
 ### For developers
 
