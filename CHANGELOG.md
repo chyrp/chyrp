@@ -12,6 +12,13 @@
   slugs and filenames stay valid ([#674](https://github.com/chyrp/chyrp/issues/674)).
 - The archive overview and year pages no longer link to feeds that do not exist.
   The site, month and day feeds are still linked ([#672](https://github.com/chyrp/chyrp/issues/672)).
+  The same goes for static pages, the list of tags, the login and account forms and
+  the 404 page ([#701](https://github.com/chyrp/chyrp/issues/701)).
+- Feeds have as many posts as "Feed Posts Limit" allows. With Categorize on, the site's
+  feed had as many as "Posts Per Page", and so did the feeds of categories, of tags and
+  of most lists without clean URLs ([#702](https://github.com/chyrp/chyrp/issues/702)).
+- Without clean URLs, the feed links of `/?action=index` and of addresses such as
+  `/archive/2026/12/` lead to a feed ([#668](https://github.com/chyrp/chyrp/issues/668)).
 - Updating a record now keeps a missing date or ID as NULL instead of writing an empty
   string, which could cause a database error ([#673](https://github.com/chyrp/chyrp/issues/673)).
 - Passing `false` for `$updated_at` to `Post::update()` keeps the post's edit date
