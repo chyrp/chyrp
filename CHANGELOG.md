@@ -34,6 +34,8 @@
 - The installer and the upgrader say so when they can't reach a MySQL or
   MariaDB server, and the upgrader skips its database tasks. Before, they
   stopped with a PHP error.
+- When an upgrade task fails, the upgrader shows the database's message without
+  the stack trace.
 
 ### For developers
 

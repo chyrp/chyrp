@@ -251,7 +251,7 @@
         $sql = SQL::current();
 
         if (!empty($sql->error)) {
-            $message.= "\n".$sql->error."\n\n";
+            $message.= "\n".fix(($sql->error instanceof Throwable) ? $sql->error->getMessage() : $sql->error)."\n\n";
             $sql->error = "";
         }
 
