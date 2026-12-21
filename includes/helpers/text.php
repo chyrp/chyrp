@@ -214,7 +214,7 @@
      *     $string - The string to sanitize.
      *     $force_lowercase - Force the string to lowercase?
      *     $anal - If set to *true*, will remove all non-alphanumeric characters.
-     *     $trunc - Number of characters to truncate to (default 100, 0 to disable).
+     *     $trunc - Number of bytes to truncate to (default 100, 0 to disable).
      */
     function sanitize($string, $force_lowercase = true, $anal = false, $trunc = 100) {
         $strip = array("~", "`", "!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_", "=", "+", "[", "{", "]",
@@ -223,12 +223,18 @@
         $clean = trim(str_replace($strip, "", strip_tags($string)));
         $clean = preg_replace('/\s+/', "-", $clean);
         $clean = ($anal ? preg_replace("/[^a-zA-Z0-9]/", "", $clean) : $clean);
-        $clean = ($trunc ? substr($clean, 0, $trunc) : $clean);
-        return ($force_lowercase) ?
-            (function_exists('mb_strtolower')) ?
-                mb_strtolower($clean, 'UTF-8') :
-                strtolower($clean) :
-            $clean;
+
+        if ($force_lowercase)
+            $clean = (function_exists('mb_strtolower') ? mb_strtolower($clean, 'UTF-8') : strtolower($clean));
+
+        if (!$trunc)
+            return $clean;
+
+        # A continuation byte at the cut would leave an incomplete UTF-8 character.
+        while ($trunc and isset($clean[$trunc]) and (ord($clean[$trunc]) & 0xC0) === 0x80)
+            $trunc--;
+
+        return substr($clean, 0, $trunc);
     }
 
     /**
