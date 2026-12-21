@@ -293,6 +293,16 @@
     #---------------------------------------------
 
     /**
+     * Function: warn_old_backups
+     * Points out the table backups that older upgraders left in the site's folder, where anyone can open them.
+     */
+    function warn_old_backups() {
+        foreach (array('_users.bak.txt', '_posts.bak.txt') as $file)
+            if (file_exists(MAIN_DIR.'/'.$file))
+                echo '<span class="boo">'._f('%s, left by an earlier upgrade, can be opened by anyone. Keep a copy outside the site if you still need it, then delete it from the server.', array($file))."</span>\n";
+    }
+
+    /**
      * Function: fix_htaccess
      * Repairs their .htaccess file.
      */
@@ -1670,6 +1680,8 @@
 ?>
 <?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
             <pre class="pane"><?php
+        warn_old_backups();
+
         # Begin with file/config upgrade tasks.
         fix_htaccess();
 

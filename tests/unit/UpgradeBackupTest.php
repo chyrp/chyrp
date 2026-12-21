@@ -80,6 +80,6 @@ final class UpgradeBackupTest extends UnitTestCase {
     }
 
     public function testNoTextFilesInTheWebRoot(): void {
-        $this->assertStringNotContainsString('.bak.txt', file_get_contents(self::ROOT.'/upgrade.php'));
+        $this->assertDoesNotMatchRegularExpression('/file_put_contents\([^;]*\.bak\.txt/', file_get_contents(self::ROOT.'/upgrade.php'));
     }
 }

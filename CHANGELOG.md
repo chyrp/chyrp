@@ -13,6 +13,8 @@
   and asks for the site's key on every run.
 - When the upgrader can't put a table's rows back, it saves them in a file in
   `includes/` that can't be opened in a browser, and says where it is.
+- The upgrader points out `_users.bak.txt` and `_posts.bak.txt` if an older
+  upgrader left them in the site's folder, so they can be deleted.
 
 ### Fixes
 
