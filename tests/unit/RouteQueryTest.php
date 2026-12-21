@@ -59,6 +59,24 @@ final class RouteQueryTest extends UnitTestCase {
         $this->assertSame(array('?action=topics'), $this->route('http://localhost', '/forum/?action=topics', 'forum')->arg);
     }
 
+    public static function refusedAddresses(): array {
+        return array(array('/forum/topics/open/?a=1', array('forum', 'topics', 'open'), '/forum/topics/open/'),
+                     array('/forum/?action=topics', array('forum'), '/forum/'),
+                     array('/forum', array('forum'), '/forum'));
+    }
+
+    #[DataProvider('refusedAddresses')]
+    public function testARequestGivenToAControllerWithoutABase(string $address, array $arg, string $request): void {
+        foreach (array('', '/blog') as $folder) {
+            $route = $this->route('http://localhost'.$folder, $folder.$address, 'forum');
+            $site = new \RouteTestController();
+            $route->set_controller($site);
+            $this->assertSame($site, $route->controller);
+            $this->assertSame($arg, $route->arg);
+            $this->assertSame($request, $route->request);
+        }
+    }
+
     public function testTheRouteIsAvailableWhileItIsParsed(): void {
         \Config::current()->url = 'http://localhost';
         $_SERVER['REQUEST_URI'] = '/about/';

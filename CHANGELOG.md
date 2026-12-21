@@ -19,6 +19,9 @@
   of most lists without clean URLs ([#702](https://github.com/chyrp/chyrp/issues/702)).
 - Without clean URLs, the feed links of `/?action=index` and of addresses such as
   `/archive/2026/12/` lead to a feed ([#668](https://github.com/chyrp/chyrp/issues/668)).
+- On a "not found" page inside a part of the site that a module runs, such as a forum,
+  the links to log in, to the archive, to tags and to feeds lead to the site again
+  ([#693](https://github.com/chyrp/chyrp/issues/693)).
 - Updating a record now keeps a missing date or ID as NULL instead of writing an empty
   string, which could cause a database error ([#673](https://github.com/chyrp/chyrp/issues/673)).
 - Passing `false` for `$updated_at` to `Post::update()` keeps the post's edit date
