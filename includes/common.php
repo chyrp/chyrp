@@ -193,6 +193,11 @@
     #     <Feathers>
     require_once INCLUDES_DIR."/class/Feathers.php";
 
+    # File: Markup
+    # See Also:
+    #     <Markup>
+    require_once INCLUDES_DIR.'/class/Markup.php';
+
     # File: Paginator
     # See Also:
     #     <Paginator>

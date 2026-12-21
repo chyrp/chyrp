@@ -10,8 +10,9 @@
      *
      * Parameters:
      *     $text - The body of the post/page to parse.
+     *     $post - The <Post> or <Page>, if it's one.
      */
-    function emote($text) {
+    function emote($text, $post = null) {
         if (strpos($_SERVER['HTTP_USER_AGENT'], 'Chrome') !== false)
             return $text; # User agent is Google Chrome
 
@@ -60,11 +61,12 @@
             ';)'      => '&#x1f609;'
         );
 
-        foreach($emoji as $key => $value) {
-            $text =  str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
-        }
+        return Markup::once('emoji', $text, function($text) use ($emoji) {
+            foreach ($emoji as $key => $value)
+                $text = str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
 
-        return $text;
+            return $text;
+        }, $post) ?? $text;
     }
 
     /**
@@ -79,6 +81,22 @@
     function fix($string, $quotes = false, $double = false) {
         $quotes = ($quotes) ? ENT_QUOTES : ENT_NOQUOTES ;
         return htmlspecialchars((string) $string, $quotes, 'utf-8', $double);
+    }
+
+    /**
+     * Function: plain_html
+     * Returns a text as HTML that shows it as it is, with its paragraphs. Only the first megabyte of a longer text is shown.
+     *
+     * Parameters:
+     *     $text - The text.
+     */
+    function plain_html($text) {
+        if (strlen($text) > 1000000)
+            $text = substr($text, 0, 1000000).'…';
+
+        $text = htmlspecialchars(trim(str_replace(array("\r\n", "\r"), "\n", $text)), ENT_NOQUOTES | ENT_SUBSTITUTE, 'utf-8', false);
+
+        return '<p>'.(preg_replace('/\n[ \t\n]*\n/', "</p>\n\n<p>", $text) ?? $text)."</p>\n";
     }
 
     /**
