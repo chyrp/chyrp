@@ -10,7 +10,8 @@
   to pass that on. Sites on plain HTTP work as before
   ([#712](https://github.com/chyrp/chyrp/issues/712)).
 - The upgrader shows the names of the settings it changes, not their values,
-  and asks for the site's key on every run.
+  and asks for the site's key on every run. A site from before Chyrp 1.1.3 has
+  no key yet: the upgrader says which line to add to its configuration first.
 - When the upgrader can't put a table's rows back, it saves them in a file in
   `includes/` that can't be opened in a browser, and says where it is.
 - The upgrader points out `_users.bak.txt` and `_posts.bak.txt` if an older
