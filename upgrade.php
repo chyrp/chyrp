@@ -263,6 +263,31 @@
             return " <span class=\"boo\">".__("failed!")."</span>\n".$info;
     }
 
+    /**
+     * Function: save_backup
+     * Saves the rows of a table that could not be put back in a PHP file that only shows "Access denied." when it's opened
+     * in a browser, and says where it is.
+     *
+     * Parameters:
+     *     $table - The table's name.
+     *     $rows - The table's rows.
+     */
+    function save_backup($table, $rows) {
+        $name = 'backup-'.$table.'-'.random(16).'.php';
+        $contents = "<?php header(\"Status: 403\"); exit(\"Access denied.\"); __halt_compiler();\n".var_export($rows, true)."\n";
+
+        echo ' - '._f('Saving the rows of the `%s` table...', array($table));
+
+        foreach (array('includes/'.$name, $name) as $file)
+            if (@file_put_contents(MAIN_DIR.'/'.$file, $contents) !== false) {
+                echo test(true).'   '._f('They are in %s, after its first line. Delete that file once they are back in the database.', array($file))."\n";
+                return true;
+            }
+
+        echo test(false);
+        return false;
+    }
+
     #---------------------------------------------
     # Upgrading Actions
     #---------------------------------------------
@@ -771,17 +796,15 @@
                                              updated_at DATETIME DEFAULT NULL
                                          ) DEFAULT CHARSET=utf8"));
 
-        if (!$create) {
-            echo " -".test(false, _f("Backup written to %s.", array("./_posts.bak.txt")));
-            return file_put_contents("./_posts.bak.txt", var_export($backups, true));
-        }
+        if (!$create)
+            return save_backup('posts', $backups);
 
         foreach ($backups as $backup) {
             echo " - "._f("Restoring post #%d...", array($backup["id"])).
-                 test($insert = $sql->insert("posts", $backup), _f("Backup written to %s.", array("./_posts.bak.txt")));
+                 test($insert = $sql->insert('posts', $backup));
 
             if (!$insert)
-                return file_put_contents("./_posts.bak.txt", var_export($backups, true));
+                return save_backup('posts', $backups);
         }
 
         echo " -".test(true);
@@ -885,7 +908,7 @@
                                              ) DEFAULT CHARSET=utf8"));
 
             if (!$create)
-                return file_put_contents("./_posts.bak.txt", var_export($backups, true));
+                return save_backup('posts', $backups);
 
             foreach ($backups as $backup) {
                 unset($backup["xml"]);
@@ -893,7 +916,7 @@
                      test($insert = $sql->insert("posts", $backup));
 
                 if (!$insert)
-                    return file_put_contents("./_posts.bak.txt", var_export($backups, true));
+                    return save_backup('posts', $backups);
             }
 
             echo " -".test(true);
@@ -1056,17 +1079,15 @@
                                             UNIQUE KEY `login` (`login`)
                                         ) DEFAULT CHARSET=utf8"));
 
-        if (!$create) {
-            echo " -".test(false, _f("Backup written to %s.", array("./_users.bak.txt")));
-            return file_put_contents("./_users.bak.txt", var_export($backups, true));
-        }
+        if (!$create)
+            return save_backup('users', $backups);
 
         foreach ($backups as $backup) {
             echo " - "._f("Restoring user #%d...", array($backup["id"])).
-                 test($insert = $sql->insert("users", $backup), _f("Backup written to %s.", array("./_users.bak.txt")));
+                 test($insert = $sql->insert('users', $backup));
 
             if (!$insert)
-                return file_put_contents("./_users.bak.txt", var_export($backups, true));
+                return save_backup('users', $backups);
         }
 
         echo " -".test(true);
@@ -1130,17 +1151,15 @@
                                             UNIQUE KEY `login` (`login`)
                                         ) DEFAULT CHARSET=utf8"));
 
-        if (!$create) {
-            echo " -".test(false, _f("Backup written to %s.", array("./_users.bak.txt")));
-            return file_put_contents("./_users.bak.txt", var_export($backups, true));
-        }
+        if (!$create)
+            return save_backup('users', $backups);
 
         foreach ($backups as $backup) {
             echo " - "._f("Restoring user #%d...", array($backup["id"])).
-                 test($insert = $sql->insert("users", $backup), _f("Backup written to %s.", array("./_users.bak.txt")));
+                 test($insert = $sql->insert('users', $backup));
 
             if (!$insert)
-                return file_put_contents("./_users.bak.txt", var_export($backups, true));
+                return save_backup('users', $backups);
         }
 
         echo " -".test(true);

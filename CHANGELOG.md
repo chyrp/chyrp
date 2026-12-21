@@ -11,6 +11,8 @@
   ([#712](https://github.com/chyrp/chyrp/issues/712)).
 - The upgrader shows the names of the settings it changes, not their values,
   and asks for the site's key on every run.
+- When the upgrader can't put a table's rows back, it saves them in a file in
+  `includes/` that can't be opened in a browser, and says where it is.
 
 ### Fixes
 
