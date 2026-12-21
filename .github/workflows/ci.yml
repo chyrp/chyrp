@@ -155,7 +155,7 @@ jobs:
             sqlite)      export SITE_DATABASE="$RUNNER_TEMP/chyrp.db" ;;
           esac
           tests/site.sh install
-          CHYRP_TEST_ADAPTER="$SITE_ADAPTER" composer test -- tests/unit/CommentUpdateTest.php
+          CHYRP_TEST_ADAPTER="$SITE_ADAPTER" composer test -- tests/unit/CommentUpdateTest.php tests/unit/SqlEscapeTest.php tests/unit/SessionStoreTest.php
 
       - name: Upgrade Chyrp
         run: |

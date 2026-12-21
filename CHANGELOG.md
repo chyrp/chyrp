@@ -18,6 +18,8 @@
 - On MySQL and MariaDB, a value that looks like a number is sent to the
   database as text, so it matches only the same text, as on PostgreSQL and
   SQLite.
+- Chyrp accepts only session cookies of the form PHP gives session IDs, and
+  replaces any other with a new one (PHP's `session.use_strict_mode`).
 
 ### Fixes
 

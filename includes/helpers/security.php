@@ -7,8 +7,10 @@
     /**
      * Function: session
      * Begins Chyrp's custom session storage whatnots.
+     * In strict mode, PHP replaces a session ID of another form than its own with a new one.
      */
     function session() {
+        ini_set('session.use_strict_mode', '1');
         session_set_save_handler(new Session, true);
         session_start();
     }
