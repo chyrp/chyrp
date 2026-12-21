@@ -85,11 +85,13 @@ final class CommentLengthTest extends UnitTestCase {
 
     public function testTheListsReadTheBeginningOfLongTexts(): void {
         $columns = new \ReflectionMethod(\Comments::class, 'list_columns');
-        $this->assertSame(['*'], $columns->invoke(null));
+        \SQL::current()->query('ALTER TABLE __comments ADD COLUMN module_column INTEGER DEFAULT 7');
+        $this->assertSame([], \SQL::current()->select('comments', $columns->invoke(null))->fetchAll());
 
         self::add(str_repeat('é', 1500), str_repeat('n', 1500));
         $row = \SQL::current()->select('comments', $columns->invoke(null))->fetch();
         $this->assertSame([str_repeat('é', 1000), str_repeat('n', 1000), 'ann@example.test'], [$row['body'], $row['author'], $row['author_email']]);
+        $this->assertSame(7, $row['module_column']);
         $this->assertSame(array_keys(\SQL::current()->select('comments')->fetch()), array_keys($row));
     }
 

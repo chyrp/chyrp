@@ -213,8 +213,8 @@
          * characters of its text and its author's details.
          */
         private static function list_columns() {
-            $row = SQL::current()->select('comments', '*', null, null, array(), 1)->fetch();
-            $columns = array_keys($row ?: array('*' => null));
+            $empty = SQL::current()->query('SELECT comments.* FROM (SELECT 1 AS one) AS one LEFT JOIN __comments AS comments ON 1 = 0');
+            $columns = array_keys($empty->fetchAll()[0]);
 
             foreach ($columns as &$column)
                 if (isset(Comment::$limits[$column]))
