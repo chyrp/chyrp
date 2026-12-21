@@ -37,7 +37,7 @@
          */
         private function __construct() {
             $this->feed = (isset($_GET['feed']) or (isset($_GET['action']) and $_GET['action'] == "feed"));
-            $this->post_limit = Config::current()->posts_per_page;
+            $this->post_limit = $this->feed ? Config::current()->feed_items : Config::current()->posts_per_page ;
 
             $cache = (is_writable(INCLUDES_DIR."/caches") and
                       !DEBUG and
