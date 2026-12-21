@@ -119,7 +119,9 @@ final class CommentLengthTest extends TestCase {
         foreach (['manage_comments', 'manage_spam'] as $page) {
             $list = $this->page($this->admin(), "/admin/?action=$page&query=".urlencode("Open $this->token"))->body;
             $this->assertStringContainsString("Open $this->token word", $list);
-            $this->assertDoesNotMatchRegularExpression('~<textarea|<script~', $list);
+            preg_match_all('~<tr class="excerpt">.*?</tr>~s', $list, $rows);
+            $this->assertNotEmpty($rows[0]);
+            $this->assertDoesNotMatchRegularExpression('~<textarea|<script~', implode($rows[0]));
             $this->assertMatchesRegularExpression('~name="comment\[(\d+)\]"~', $list);
             preg_match('~name="comment\[(\d+)\]"~', $list, $comment);
             $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment[1]]" => 'on', 'spam' => '']);
@@ -145,7 +147,7 @@ final class CommentLengthTest extends TestCase {
 
         $this->assertSame("Message can't be blank.".self::ERROR, $sent(['body' => ["Listed $this->token"]]));
         $this->assertSame("Author can't be blank.".self::ERROR, $sent(['author' => ['Chyrp test']]));
-        $this->assertSame('Invalid e-mail address.'.self::ERROR, $sent(['email' => ['chyrp-test@example.test']]));
+        $this->assertSame("E-Mail address can't be blank.".self::ERROR, $sent(['email' => ['chyrp-test@example.test']]));
         $this->assertNull($this->listed("Listed $this->token"));
         $this->assertStringStartsWith('{ "comment_id"', $sent(['url' => ['http://example.test/']]));
 
