@@ -1716,114 +1716,115 @@
             $sql->$name = $value;
 
         # Initialize connection to SQL server.
-        $sql->connect();
+        if ($sql->connect()) {
+            tweets_to_posts();
 
-        tweets_to_posts();
+            pages_parent_id_column();
 
-        pages_parent_id_column();
+            pages_list_order_column();
 
-        pages_list_order_column();
+            make_posts_safe();
 
-        make_posts_safe();
+            rss_posts_to_feed_items();
 
-        rss_posts_to_feed_items();
+            update_groups_to_yaml();
 
-        update_groups_to_yaml();
+            add_permissions_table();
 
-        add_permissions_table();
+            add_sessions_table();
 
-        add_sessions_table();
+            update_permissions_table();
 
-        update_permissions_table();
+            update_post_status_column();
 
-        update_post_status_column();
+            add_post_attributes_table();
 
-        add_post_attributes_table();
+            post_xml_to_db();
 
-        post_xml_to_db();
+            add_group_id_to_permissions();
 
-        add_group_id_to_permissions();
+            group_permissions_to_db();
 
-        group_permissions_to_db();
+            remove_old_files();
 
-        remove_old_files();
+            update_user_password_column();
 
-        update_user_password_column();
+            add_user_approved_column();
 
-        add_user_approved_column();
+            pages_public_column();
 
-        pages_public_column();
+            add_user_bio_column();
 
-        add_user_bio_column();
+            add_user_avatar_column();
 
-        add_user_avatar_column();
+            add_user_token_column();
 
-        add_user_token_column();
+            remove_old_thumbnails();
 
-        remove_old_thumbnails();
+            remove_extension_manager();
 
-        remove_extension_manager();
+            remove_dropbox();
 
-        remove_dropbox();
+            remove_orphaned_permissions();
 
-        remove_orphaned_permissions();
+            add_view_permissions();
 
-        add_view_permissions();
+            fix_session_owners();
 
-        fix_session_owners();
+            clean_user_websites();
 
-        clean_user_websites();
+            add_posts_index();
 
-        add_posts_index();
+            unique_user_emails();
 
-        unique_user_emails();
+            unique_user_logins();
 
-        unique_user_logins();
+            unique_urls();
 
-        unique_urls();
+            convert_tables_to_utf8mb4();
 
-        convert_tables_to_utf8mb4();
+            clear_template_caches();
 
-        clear_template_caches();
+            Config::fallback('locale', 'en_US');
+            Config::fallback('theme', 'stardust');
+            Config::fallback('posts_per_page', 5);
+            Config::fallback('feed_items', 20);
+            Config::fallback('feed_url', '');
+            Config::fallback('enable_trackbacking', true);
+            Config::fallback('send_pingbacks', false);
+            Config::fallback('can_register', false);
+            Config::fallback('clean_urls', false);
+            Config::fallback('post_url', '(year)/(month)/(day)/(url)/');
+            Config::fallback('enabled_modules', array());
+            Config::fallback('enabled_feathers', array('text'));
 
-        Config::fallback('locale', 'en_US');
-        Config::fallback('theme', 'stardust');
-        Config::fallback('posts_per_page', 5);
-        Config::fallback('feed_items', 20);
-        Config::fallback('feed_url', '');
-        Config::fallback('enable_trackbacking', true);
-        Config::fallback('send_pingbacks', false);
-        Config::fallback('can_register', false);
-        Config::fallback('clean_urls', false);
-        Config::fallback('post_url', '(year)/(month)/(day)/(url)/');
-        Config::fallback('enabled_modules', array());
-        Config::fallback('enabled_feathers', array('text'));
+            # Perform Module/Feather upgrades.
 
-        # Perform Module/Feather upgrades.
+            foreach ((array) Config::get('enabled_modules') as $module)
+                if (file_exists(MAIN_DIR.'/modules/'.$module.'/upgrades.php')) {
+                    ob_start();
+                    echo $begin = _f("Calling <span class=\"yay\">%s</span> Module's upgrader...", array($module))."\n";
+                    require MAIN_DIR.'/modules/'.$module.'/upgrades.php';
+                    $buf = ob_get_contents();
+                    if (ob_get_contents() == $begin)
+                        ob_end_clean();
+                    else
+                        ob_end_flush();
+                }
 
-        foreach ((array) Config::get("enabled_modules") as $module)
-            if (file_exists(MAIN_DIR."/modules/".$module."/upgrades.php")) {
-                ob_start();
-                echo $begin = _f("Calling <span class=\"yay\">%s</span> Module's upgrader...", array($module))."\n";
-                require MAIN_DIR."/modules/".$module."/upgrades.php";
-                $buf = ob_get_contents();
-                if (ob_get_contents() == $begin)
-                    ob_end_clean();
-                else
-                    ob_end_flush();
-            }
-
-        foreach ((array) Config::get("enabled_feathers") as $feather)
-            if (file_exists(MAIN_DIR."/feathers/".$feather."/upgrades.php")) {
-                ob_start();
-                echo $begin = _f("Calling <span class=\"yay\">%s</span> Feather's upgrader...", array($feather))."\n";
-                require MAIN_DIR."/feathers/".$feather."/upgrades.php";
-                $buf = ob_get_contents();
-                if (ob_get_contents() == $begin)
-                    ob_end_clean();
-                else
-                    ob_end_flush();
-            }
+            foreach ((array) Config::get('enabled_feathers') as $feather)
+                if (file_exists(MAIN_DIR.'/feathers/'.$feather.'/upgrades.php')) {
+                    ob_start();
+                    echo $begin = _f("Calling <span class=\"yay\">%s</span> Feather's upgrader...", array($feather))."\n";
+                    require MAIN_DIR.'/feathers/'.$feather.'/upgrades.php';
+                    $buf = ob_get_contents();
+                    if (ob_get_contents() == $begin)
+                        ob_end_clean();
+                    else
+                        ob_end_flush();
+                }
+        } else
+            echo __('Connecting to the database...').test(false);
 ?>
 
 <?php echo __("Done!"); ?>

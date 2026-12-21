@@ -27,6 +27,9 @@
   other e-mails do. Before, they had no From header, so many hosts refused them
   or sent them from the server's own address
   ([#720](https://github.com/chyrp/chyrp/issues/720)).
+- The installer and the upgrader say so when they can't reach a MySQL or
+  MariaDB server, and the upgrader skips its database tasks. Before, they
+  stopped with a PHP error.
 
 ### For developers
 

@@ -183,7 +183,16 @@
                     }
                     break;
                 case "mysqli":
-                    $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database);
+                    try {
+                        $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database);
+                    } catch (mysqli_sql_exception $error) {
+                        if (!$checking)
+                            throw $error;
+
+                        $this->error = $error->getMessage();
+                        return false;
+                    }
+
                     $this->error = mysqli_connect_error();
 
                     if (mysqli_connect_errno())
