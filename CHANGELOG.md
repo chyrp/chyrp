@@ -10,6 +10,8 @@
 
 - Long titles and upload names keep whole UTF-8 characters when shortened, so generated
   slugs and filenames stay valid ([#674](https://github.com/chyrp/chyrp/issues/674)).
+- The archive overview and year pages no longer link to feeds that do not exist.
+  The site, month and day feeds are still linked ([#672](https://github.com/chyrp/chyrp/issues/672)).
 - Logging in works on a site whose address has a port, such as `http://127.0.0.1:8080`
   or `http://[::1]:8080`. The session cookie had the port in its domain, and browsers
   refused it ([#688](https://github.com/chyrp/chyrp/issues/688)).
