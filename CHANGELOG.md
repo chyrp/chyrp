@@ -12,8 +12,17 @@
 
 ### Fixes
 
+- Chyrp no longer runs in debug mode: the Stardust theme stops showing the Admin
+  group the database queries and load time under each page, and the admin's
+  templates are cached ([#713](https://github.com/chyrp/chyrp/issues/713)).
 - The translation templates name the copyright holder as COPYING does
   ([#705](https://github.com/chyrp/chyrp/issues/705)).
+
+### For developers
+
+- Debug mode is switched on with the environment variable `CHYRP_DEBUG=1`, or by
+  defining `DEBUG` before `includes/common.php` loads, instead of by editing that
+  file; see CONTRIBUTING.md ([#713](https://github.com/chyrp/chyrp/issues/713)).
 
 ## 2.17.0 — 2026-12-21
 

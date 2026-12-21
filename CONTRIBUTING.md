@@ -29,6 +29,16 @@ Security problems don't go on the board or in public issues. Report them private
 - CI must pass: PHP lint, whitespace, [STYLE](STYLE) on the lines you add, unit tests and HTTP tests. `composer run style -- --diff=develop --fix` fixes most style problems before you push; it lists the ones to fix by hand.
 - Contributors are credited in the changelog and the release notes.
 
+### Debug mode
+
+Chyrp runs with `DEBUG` off, and releases ship that way (`tools/release.sh` checks it). To switch it on while you work, set the environment variable `CHYRP_DEBUG=1` for PHP instead of changing `includes/common.php`:
+
+- PHP's built-in server: `CHYRP_DEBUG=1 php -S localhost:8080`
+- DDEV: add `web_environment: [CHYRP_DEBUG=1]` to `.ddev/config.local.yaml` (not committed), then `ddev restart`
+- Apache: `SetEnv CHYRP_DEBUG 1`; nginx with PHP-FPM: `fastcgi_param CHYRP_DEBUG 1;`
+
+A script that loads `includes/common.php` can also define `DEBUG` itself before it. With debug on, the Stardust theme shows the Admin group the database queries and the load time of each page, the admin's templates are compiled on every request instead of cached, deprecated functions raise notices for logged-in users and the Cacher module logs what it does. The tests and CI run with it off, as releases do.
+
 ### Git the Source
 
 Another method of grabbing Chyrp and staying up to date with its development, is to use our Git repository. 
