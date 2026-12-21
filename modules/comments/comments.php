@@ -80,6 +80,10 @@
             if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
             if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'));
 
+            $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['url'], $_POST['email']);
+            if ($too_long)
+                error(__('Error'), $too_long);
+
             fallback($parent, (int) ($_POST['parent_id'] ?? 0), 0);
             fallback($notify, (int) !empty($_POST['notify']));
 
@@ -108,6 +112,11 @@
 
             if (!$comment->editable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this comment.", "comments"));
+
+            $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['author_url'], $_POST['author_email'],
+                                          new Comment($comment->id, array('filter' => false)));
+            if ($too_long)
+                error(__('Error'), $too_long);
 
             $visitor = Visitor::current();
             $status = ($visitor->group->can('edit_comment')) ? Comment::known_status($_POST['status'] ?? null, $comment->status) : $comment->status ;

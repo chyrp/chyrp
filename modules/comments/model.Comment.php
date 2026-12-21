@@ -13,6 +13,11 @@
 
         public $has_many = array("children" => array("model" => "comment", "by" => "parent"));
 
+        # Array: $limits
+        # The longest text a comment can have, in bytes, and the longest details of its author, in characters.
+        # Imported comments can be longer.
+        public static $limits = array('body' => 65536, 'author' => 250, 'author_url' => 128, 'author_email' => 128);
+
         /**
          * Function: __construct
          *
@@ -365,6 +370,49 @@
                 return true;
 
             return false;
+        }
+
+        /**
+         * Function: too_long
+         * Returns the message for a comment that is longer than <$limits>, or an empty string. A line break counts as
+         * one byte. What is longer in the saved comment already can be saved again, if it isn't made longer.
+         *
+         * Parameters:
+         *     $body - The comment.
+         *     $author - The name of the commenter.
+         *     $url - The commenter's website.
+         *     $email - The commenter's email.
+         *     $saved - The <Comment> being edited, with its text as saved.
+         */
+        static function too_long($body, $author, $url, $email, $saved = null) {
+            $length = function($name, $value) {
+                if ($name == 'body')
+                    return strlen((string) $value) - substr_count((string) $value, "\r\n");
+
+                return function_exists('mb_strlen') ? mb_strlen((string) $value, 'UTF-8') : strlen((string) $value);
+            };
+
+            $messages = array('author' => __('Author can\'t be longer than %d characters.', 'comments'),
+                              'author_url' => __('Website can\'t be longer than %d characters.', 'comments'),
+                              'author_email' => __('E-Mail address can\'t be longer than %d characters.', 'comments'));
+
+            $values = array('body' => $body, 'author' => $author, 'author_url' => self::website($url), 'author_email' => $email);
+
+            foreach ($values as $name => $value) {
+                $limit = self::$limits[$name];
+                $size = $length($name, $value);
+
+                if ($size <= $limit or ($saved and $size <= $length($name, $saved->$name)))
+                    continue;
+
+                if ($name == 'body')
+                    return _f('Message can\'t be longer than %s KB. This one has %s KB.',
+                              array(round($limit / 1024, 1), ceil($size / 102.4) / 10), 'comments');
+
+                return sprintf($messages[$name], $limit);
+            }
+
+            return '';
         }
 
         /**
