@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- The translation templates name the copyright holder as COPYING does
+  ([#705](https://github.com/chyrp/chyrp/issues/705)).
+
 ## 2.17.0 — 2026-12-21
 
 ### Removed
