@@ -539,6 +539,14 @@ Called from:
 	includes/class/Theme.php on line 407
 
 
+update_latest
+-------------
+Target:
+	$release
+Called from:
+	includes/class/Update.php on line 25
+
+
 visitor
 -------
 Target:

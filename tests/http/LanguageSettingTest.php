@@ -24,8 +24,10 @@ final class LanguageSettingTest extends TestCase {
         $form = \Dom\HTMLDocument::createFromString($this->page($this->admin(), self::SETTINGS)->body, LIBXML_NOERROR)
                     ->querySelector('select[name="locale"]')->closest('form');
         $fields = [];
-        foreach ($form->querySelectorAll('input[name]:not([type="checkbox"]), input[type="checkbox"][checked], textarea[name]') as $field)
+        foreach ($form->querySelectorAll('input[name]:not([type="checkbox"]), textarea[name]') as $field)
             $fields[$field->getAttribute('name')] = $field->getAttribute('value') ?? $field->textContent;
+        foreach ($form->querySelectorAll('input[type="checkbox"][checked]') as $field)
+            $fields[$field->getAttribute('name')] = $field->getAttribute('value') ?? 'on';
         foreach ($form->querySelectorAll('select') as $select)
             $fields[$select->getAttribute('name')] = ($select->querySelector('option[selected]') ?? $select->querySelector('option'))->getAttribute('value');
         return $fields;
