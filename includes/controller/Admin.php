@@ -603,7 +603,7 @@
 
             if (empty($_POST['email']))
                 error(__("Error"), __("E-mail address cannot be blank."));
-            elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
+            elseif (!valid_email($_POST['email']))
                 error(__("Error"), __("Invalid e-mail address."));
             elseif (User::email_used($_POST['email']))
                 error(__('Error'), __('That e-mail address is already in use.'));
@@ -678,7 +678,13 @@
             if ($user->no_results)
                 Flash::warning(__("User not found."), "/admin/?action=manage_users");
 
-            if (User::email_used($_POST['email'], $user->id))
+            if (empty($_POST['email']))
+                Flash::warning(__('E-mail address cannot be blank.'),
+                               '/admin/?action=edit_user&id='.$user->id);
+            elseif (!valid_email($_POST['email']))
+                Flash::warning(__('Invalid e-mail address.'),
+                               '/admin/?action=edit_user&id='.$user->id);
+            elseif (User::email_used($_POST['email'], $user->id))
                 Flash::warning(__('That e-mail address is already in use.'),
                                '/admin/?action=edit_user&id='.$user->id);
 
