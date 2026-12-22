@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Features
+
+- Chyrp can be installed with Composer:
+  `composer create-project chyrp/chyrp blog` puts the latest release into the
+  folder `blog`. Then run the installer as usual
+  ([#762](https://github.com/chyrp/chyrp/issues/762)).
+
+### For developers
+
+- The PHP packages bundled in `includes/lib/packages/` are listed in
+  `tools/composer.json`. Install them with
+  `composer install --working-dir=tools` before `composer run build`. The
+  root `composer.json` requires only PHP, and release archives include it.
+
 ### Fixes
 
 - E-mail addresses with long domain endings, such as `.photography` or
