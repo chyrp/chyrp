@@ -104,7 +104,7 @@
         ob_start();
 
     # File: Package autoloader
-    # Third-party PHP packages, copied from Composer by `composer run build` (see composer.json).
+    # Third-party PHP packages, copied from Composer by `composer run build` (see tools/composer.json).
     require_once INCLUDES_DIR.'/lib/packages/autoload.php';
 
     # File: Helpers

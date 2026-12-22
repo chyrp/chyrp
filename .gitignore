@@ -17,6 +17,7 @@ node_modules/
 
 # Composer is a developer tool; `composer run build` copies what Chyrp needs into includes/lib/packages/.
 /vendor/
+/tools/vendor/
 
 # Release archives built by tools/release.sh.
 /dist/

@@ -65,7 +65,7 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-          composer install --no-dev --no-scripts --no-plugins --no-interaction --no-progress
+          composer install --working-dir=tools --no-dev --no-scripts --no-plugins --no-interaction --no-progress
           composer run build
           if [ -n "$(git status --porcelain)" ]; then
             git status --short
