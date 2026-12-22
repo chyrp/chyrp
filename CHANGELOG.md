@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### For authors of themes and modules
+
+- The new `update_latest` filter lets a module answer Chyrp's check for a new
+  release instead of GitHub: return the release as GitHub's API gives it, or
+  `false` for no answer. Chyrp's HTTP tests use it, so they no longer depend on
+  GitHub or on the latest release
+  ([#766](https://github.com/chyrp/chyrp/issues/766)).
+
 ## 2.19.0 — 2026-12-22
 
 ### Features
