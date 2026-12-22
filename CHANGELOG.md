@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.19.0 — 2026-12-22
 
 ### Features
 
