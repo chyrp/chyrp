@@ -21,6 +21,7 @@ final class ValidEmailTest extends UnitTestCase {
         $this->assertFalse(valid_email('a@exa`mple.com'));
         $this->assertFalse(valid_email('a@exa^mple.com'));
         $this->assertFalse(valid_email('"<script>alert(1)</script>"@example.com'));
+        $this->assertFalse(valid_email('a."<b>"@example.com'));
         $this->assertFalse(valid_email('a@[127.0.0.1]'));
     }
 

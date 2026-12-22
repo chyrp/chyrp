@@ -47,7 +47,7 @@
      *     @true@ if the address is valid, @false@ otherwise.
      */
     function valid_email($email) {
-        return (is_string($email) and strpos($email, '"') !== 0 and
+        return (is_string($email) and strpos($email, '"') === false and
                 strpos($email, '@[') === false and
                 filter_var($email, FILTER_VALIDATE_EMAIL) !== false);
     }
