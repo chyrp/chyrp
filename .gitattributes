@@ -9,8 +9,6 @@
 
 /package.json        export-ignore
 /package-lock.json   export-ignore
-/composer.json       export-ignore
-/composer.lock       export-ignore
 
 /CONTRIBUTING.md     export-ignore
 /SECURITY.md         export-ignore

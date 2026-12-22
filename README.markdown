@@ -43,6 +43,12 @@ Installation
 5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.
 6. Delete `install.php` once the installer says it's done.
 
+With [Composer](https://getcomposer.org), steps 1 and 3 are one command on the server:
+
+    composer create-project chyrp/chyrp blog
+
+It puts the latest release into a new folder, `blog`. Make it your site's web root, or move its contents there, then go on with step 2.
+
 The installer refuses to run on a site that's already installed. To start over on purpose, delete `includes/config.yaml.php` first and use an empty database.
 
 Upgrading
