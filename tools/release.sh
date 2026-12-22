@@ -7,7 +7,7 @@
 # Steps:
 #   1. Check tools, a clean working tree, and the version (CHYRP_VERSION in
 #      includes/common.php; --version must match it if given).
-#   2. Install build dependencies (npm ci, composer install) unless --skip-install.
+#   2. Install build dependencies (npm ci, composer install in tools/) unless --skip-install.
 #   3. Rebuild the bundled libraries (npm run build, composer run build) and
 #      fail if that changes anything: the committed output must be current.
 #   4. Lint every PHP file.
@@ -83,11 +83,11 @@ fi
 if [ "$SKIP_INSTALL" -eq 0 ]; then
     step "Installing build dependencies"
     npm ci --ignore-scripts --no-audit --no-fund
-    composer install --no-dev --no-scripts --no-plugins --no-interaction
+    composer install --working-dir=tools --no-dev --no-scripts --no-plugins --no-interaction
 else
     step "Skipping dependency install (--skip-install)"
     [ -d node_modules ] || die "node_modules/ is missing; run without --skip-install."
-    [ -d vendor ] || die "vendor/ is missing; run without --skip-install."
+    [ -d tools/vendor ] || die "tools/vendor/ is missing; run without --skip-install."
 fi
 
 # --- 3. Build and check the committed output is current ----------------------

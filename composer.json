@@ -4,15 +4,9 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": ">=8.3",
-        "michelf/php-markdown": "2.0.0",
-        "michelf/php-smartypants": "1.8.1",
-        "netcarver/textile": "4.1.13"
+        "php": ">=8.3"
     },
     "config": {
-        "platform": {
-            "php": "8.3.0"
-        },
         "sort-packages": true,
         "allow-plugins": {},
         "process-timeout": 0
@@ -29,7 +23,7 @@
         "publish": "tools/publish.sh"
     },
     "scripts-descriptions": {
-        "build": "Copy the packages' runtime code into includes/lib/packages/ (committed).",
+        "build": "Copy the runtime code of the packages in tools/composer.json into includes/lib/packages/ (committed).",
         "whitespace": "Check Chyrp's source for whitespace problems (add -- --fix to fix them).",
         "style": "Check Chyrp's PHP against STYLE (add -- --diff=develop to check only your changes, -- --fix to fix what can be fixed).",
         "gettext": "Regenerate the locale/en_US.pot translation templates (core, feathers, modules, themes).",

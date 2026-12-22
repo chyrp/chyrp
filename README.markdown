@@ -116,14 +116,14 @@ Chyrp is multilingual. To use it in another language:
 Development
 ===========
 
-You need only PHP to run Chyrp. To work on it, you also need [Composer](https://getcomposer.org) and [Node.js](https://nodejs.org) with npm. Third-party libraries come from Composer and npm, and the parts Chyrp needs are built into `includes/lib/` and committed, so that installing Chyrp never needs either tool.
+You need only PHP to run Chyrp. To work on it, you also need [Composer](https://getcomposer.org) and [Node.js](https://nodejs.org) with npm. Third-party libraries come from Composer and npm, and the parts Chyrp needs are built into `includes/lib/` and committed, so that running Chyrp never needs either tool.
 
 ## Local environment
 
 The repository includes a [DDEV](https://ddev.com) configuration (PHP 8.6, nginx and MariaDB 11.8):
 
     ddev start
-    composer install && npm ci --ignore-scripts
+    composer install --working-dir=tools && npm ci --ignore-scripts
 
 Then open the site DDEV shows (for example `https://chyrp-legacy.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
 
@@ -156,7 +156,7 @@ The first switch to PostgreSQL or SQLite installs Chyrp there with the login `ad
 | `composer release` | Build and verify the release archives in `dist/`. |
 | `composer publish` | Release a new version on GitHub (see below). |
 
-To update a library, change its version in `composer.json` or `package.json`, run the update (`composer update <package>` or `npm install`), rebuild and commit the result.
+To update a library, change its version in `tools/composer.json` or `package.json`, run the update (`composer update <package> --working-dir=tools` or `npm install`), rebuild and commit the result.
 
 ## Tests
 
