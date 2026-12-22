@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- E-mail addresses with long domain endings, such as `.photography` or
+  `.museum`, are accepted when registering, adding a user, or changing an
+  account's address. Before, endings longer than four letters were refused
+  as invalid ([#732](https://github.com/chyrp/chyrp/issues/732)).
+
+### Contributors
+
+Thanks to @GeorgeShaijuu for #758, their first contribution to Chyrp.
+
 ## 2.18.0 — 2026-12-21
 
 ### Security
@@ -26,10 +39,6 @@
 
 ### Fixes
 
-- E-mail addresses with long domain endings, such as `.photography` or
-  `.museum`, are accepted when registering, adding a user, or changing an
-  account's address. Before, endings longer than four letters were refused
-  as invalid ([#732](https://github.com/chyrp/chyrp/issues/732)).
 - Editing an account that hasn't been activated yet selects the default group
   for new users, and approving it puts it there, as its activation link would.
   Before, nothing was selected, so the browser sent the first group, Admin
