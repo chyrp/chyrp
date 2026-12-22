@@ -39,6 +39,22 @@
     }
 
     /**
+     * Function: valid_email
+     * Checks whether an e-mail address is valid.
+     *
+     * Parameters:
+     *     $email - The address to check.
+     *
+     * Returns:
+     *     @true@ if the address is valid, @false@ otherwise.
+     */
+    function valid_email($email) {
+        return (is_string($email) and strpos($email, '"') === false and
+                strpos($email, '@[') === false and
+                filter_var($email, FILTER_VALIDATE_EMAIL) !== false);
+    }
+
+    /**
      * Function: same_origin
      * Checks that a request comes from a page of this site (the requested host,
      * or the host of the url or chyrp_url setting, with or without "www."),

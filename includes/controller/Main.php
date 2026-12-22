@@ -552,7 +552,7 @@
 
                 if (empty($_POST['email']))
                     Flash::warning(__("E-mail address cannot be blank."));
-                elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
+                elseif (!valid_email($_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
                 elseif (User::email_used($_POST['email']))
                     Flash::warning(__('That e-mail address is already in use.'));
@@ -717,7 +717,7 @@
 
                 if (empty($_POST['email']))
                     Flash::warning(__("E-mail address cannot be blank."));
-                elseif (!preg_match("/^[_A-z0-9-]+((\.|\+)[_A-z0-9-]+)*@[A-z0-9-]+(\.[A-z0-9-]+)*(\.[A-z]{2,4})$/", $_POST['email']))
+                elseif (!valid_email($_POST['email']))
                     Flash::warning(__("Invalid e-mail address."));
                 elseif (User::email_used($_POST['email'], $visitor->id))
                     Flash::warning(__('That e-mail address is already in use.'));

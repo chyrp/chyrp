@@ -6,7 +6,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.18.0');
+    define('CHYRP_VERSION', '2.19.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes? Off unless defined before this file
@@ -104,7 +104,7 @@
         ob_start();
 
     # File: Package autoloader
-    # Third-party PHP packages, copied from Composer by `composer run build` (see composer.json).
+    # Third-party PHP packages, copied from Composer by `composer run build` (see tools/composer.json).
     require_once INCLUDES_DIR.'/lib/packages/autoload.php';
 
     # File: Helpers

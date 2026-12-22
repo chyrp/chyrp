@@ -43,6 +43,12 @@ Installation
 5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.
 6. Delete `install.php` once the installer says it's done.
 
+With [Composer](https://getcomposer.org), steps 1 and 3 are one command on the server:
+
+    composer create-project chyrp/chyrp blog
+
+It puts the latest release into a new folder, `blog`. Make it your site's web root, or move its contents there, then go on with step 2.
+
 The installer refuses to run on a site that's already installed. To start over on purpose, delete `includes/config.yaml.php` first and use an empty database.
 
 Upgrading
@@ -116,14 +122,14 @@ Chyrp is multilingual. To use it in another language:
 Development
 ===========
 
-You need only PHP to run Chyrp. To work on it, you also need [Composer](https://getcomposer.org) and [Node.js](https://nodejs.org) with npm. Third-party libraries come from Composer and npm, and the parts Chyrp needs are built into `includes/lib/` and committed, so that installing Chyrp never needs either tool.
+You need only PHP to run Chyrp. To work on it, you also need [Composer](https://getcomposer.org) and [Node.js](https://nodejs.org) with npm. Third-party libraries come from Composer and npm, and the parts Chyrp needs are built into `includes/lib/` and committed, so that running Chyrp never needs either tool.
 
 ## Local environment
 
 The repository includes a [DDEV](https://ddev.com) configuration (PHP 8.6, nginx and MariaDB 11.8):
 
     ddev start
-    composer install && npm ci --ignore-scripts
+    composer install --working-dir=tools && npm ci --ignore-scripts
 
 Then open the site DDEV shows (for example `https://chyrp-legacy.ddev.site`) and run the installer with database host `db`, user `db`, password `db` and database `db`.
 
@@ -156,7 +162,7 @@ The first switch to PostgreSQL or SQLite installs Chyrp there with the login `ad
 | `composer release` | Build and verify the release archives in `dist/`. |
 | `composer publish` | Release a new version on GitHub (see below). |
 
-To update a library, change its version in `composer.json` or `package.json`, run the update (`composer update <package>` or `npm install`), rebuild and commit the result.
+To update a library, change its version in `tools/composer.json` or `package.json`, run the update (`composer update <package> --working-dir=tools` or `npm install`), rebuild and commit the result.
 
 ## Tests
 

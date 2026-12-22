@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.19.0 — 2026-12-22
+
+### Features
+
+- Chyrp can be installed with Composer:
+  `composer create-project chyrp/chyrp blog` puts the latest release into the
+  folder `blog`. Then run the installer as usual
+  ([#762](https://github.com/chyrp/chyrp/issues/762)).
+
+### For developers
+
+- The PHP packages bundled in `includes/lib/packages/` are listed in
+  `tools/composer.json`. Install them with
+  `composer install --working-dir=tools` before `composer run build`. The
+  root `composer.json` requires only PHP, and release archives include it.
+
+### Fixes
+
+- E-mail addresses with long domain endings, such as `.photography` or
+  `.museum`, are accepted when registering, adding a user, or changing an
+  account's address. Before, endings longer than four letters were refused
+  as invalid ([#732](https://github.com/chyrp/chyrp/issues/732)).
+
+### Contributors
+
+Thanks to @GeorgeShaijuu for #758, their first contribution to Chyrp.
+
 ## 2.18.0 — 2026-12-21
 
 ### Security

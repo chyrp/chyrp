@@ -7,7 +7,7 @@
 # Steps:
 #   1. Check tools, a clean working tree, and the version (CHYRP_VERSION in
 #      includes/common.php; --version must match it if given).
-#   2. Install build dependencies (npm ci, composer install) unless --skip-install.
+#   2. Install build dependencies (npm ci, composer install in tools/) unless --skip-install.
 #   3. Rebuild the bundled libraries (npm run build, composer run build) and
 #      fail if that changes anything: the committed output must be current.
 #   4. Lint every PHP file.
@@ -83,11 +83,11 @@ fi
 if [ "$SKIP_INSTALL" -eq 0 ]; then
     step "Installing build dependencies"
     npm ci --ignore-scripts --no-audit --no-fund
-    composer install --no-dev --no-scripts --no-plugins --no-interaction
+    composer install --working-dir=tools --no-dev --no-scripts --no-plugins --no-interaction
 else
     step "Skipping dependency install (--skip-install)"
     [ -d node_modules ] || die "node_modules/ is missing; run without --skip-install."
-    [ -d vendor ] || die "vendor/ is missing; run without --skip-install."
+    [ -d tools/vendor ] || die "tools/vendor/ is missing; run without --skip-install."
 fi
 
 # --- 3. Build and check the committed output is current ----------------------
@@ -129,14 +129,14 @@ trap 'rm -rf "$WORK"' EXIT
 tar -xzf "$TGZ" -C "$WORK"
 PKG="$WORK/chyrp"
 
-for required in index.php install.php upgrade.php COPYING includes/common.php \
+for required in index.php install.php upgrade.php COPYING composer.json composer.lock includes/common.php \
                 includes/lib/jquery.js includes/lib/plugins.js includes/lib/pico.css includes/lib/tiptap/editor.min.js modules/theme_editor/lib/codemirror/editor.min.js \
                 includes/lib/LICENSES.txt modules/comments/lib/LICENSES.txt includes/lib/packages/autoload.php admin/index.php themes/stardust uploads/.gitignore uploads/.htaccess includes/caches/.htaccess; do
     [ -e "$PKG/$required" ] || die "Package is missing $required."
 done
 ok "required files present"
 
-for excluded in .ddev .tx .vscode tools node_modules vendor package.json composer.json \
+for excluded in .ddev .tx .vscode tools node_modules vendor package.json \
                 .gitignore .gitattributes includes/config.yaml.php CLAUDE.md tester.rb; do
     [ ! -e "$PKG/$excluded" ] || die "Package contains $excluded, which shouldn't ship."
 done
