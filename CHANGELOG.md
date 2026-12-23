@@ -54,6 +54,8 @@
 - Bundled modules, feathers and themes show their whole version, such as
   v1.0 instead of v1
   ([#737](https://github.com/chyrp/chyrp/issues/737)).
+- Closing the admin bar in a browser without JavaScript keeps it closed
+  ([#745](https://github.com/chyrp/chyrp/issues/745)).
 
 ### Contributors
 
