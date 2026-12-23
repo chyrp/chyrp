@@ -17,6 +17,9 @@
 - An admin address with an action that doesn't exist answers with a 404
   instead of a "Template Missing" page with status 200
   ([#760](https://github.com/chyrp/chyrp/issues/760)).
+- "Allow everyone to view?" starts ticked when you write a new page, so new
+  pages are public unless you untick it
+  ([#738](https://github.com/chyrp/chyrp/issues/738)).
 
 ### Contributors
 
