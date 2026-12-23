@@ -47,8 +47,8 @@
     define('INSTALLING', false);
 
     # Constant: TESTER
-    # Is the site being run by the automated tester?
-    define('TESTER', isset($_SERVER['HTTP_USER_AGENT']) and $_SERVER['HTTP_USER_AGENT'] == "tester.rb");
+    # Is the site being run by the automated tester? (false)
+    define('TESTER', false);
 
     # Constant: INDEX
     # Is the requested file /index.php?

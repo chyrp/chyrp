@@ -23,4 +23,17 @@ final class DatabaseErrorTest extends TestCase {
         }
     }
 
+    public function testAUserAgentDoesntTurnOnTheTester(): void {
+        $restore = $this->setModule('test_database', true);
+        try {
+            $guest = $this->guest();
+            $guest->sendHeader('User-Agent: tester.rb');
+            $response = $guest->get('/?action=test_database_error');
+            $this->assertSame(500, $response->status);
+            $this->assertStringStartsNotWith('ERROR:', ltrim($response->body));
+            $this->assertStringContainsString('<html', $response->body);
+        } finally {
+            $restore();
+        }
+    }
 }
