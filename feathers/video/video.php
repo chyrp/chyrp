@@ -92,22 +92,15 @@
 
             $post->embed = preg_replace("/&([[:alnum:]_]+)=/", "&amp;\\1=", $post->embed);
 
-            if (preg_match("/width(=\"|='|:\s*)([0-9]+)/", $post->embed, $width)) {
-                $sep_w = $width[1];
-                $original_width = $width[2];
-            } else
+            if (!preg_match('/width(="|=\'|:\s*)([0-9]+)/', $post->embed, $width) or $width[2] == 0)
                 return $post->embed;
 
-            if (preg_match("/height(=\"|='|:\s*)([0-9]+)/", $post->embed, $height)) {
-                $sep_h  = $height[1];
-                $original_height = $height[2];
+            $sizes = array($width[0] => 'width'.$width[1].$max_width);
 
-                $new_height = (int) (($max_width / $original_width) * $original_height);
-            }
+            if (preg_match('/height(="|=\'|:\s*)([0-9]+)/', $post->embed, $height))
+                $sizes[$height[0]] = 'height'.$height[1].(int) (($max_width / $width[2]) * $height[2]);
 
-            $post->embed = str_replace(array($width[0], $height[0]),
-                array("width".$sep_w.$max_width, "height".$sep_h.$new_height),
-                $post->embed);
+            $post->embed = strtr($post->embed, $sizes);
 
             return $post->embed;
         }

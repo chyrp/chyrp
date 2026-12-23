@@ -125,4 +125,34 @@ final class VideoEmbedTest extends UnitTestCase {
                   'https://vimeo.com.example.test/76979871', 'https://www.youtube.com/watch?xv=aqz-KE-bpKQ'] as $url)
             $this->assertStringNotContainsString('<iframe src="https://', self::video()->embed_tag($url), $url);
     }
+
+    public static function sizes(): array {
+        return ['width and height' => ['<iframe width="560" height="315" src="https://example.com/v">', 'width="500" height="281"'],
+                'only a width'     => ['<iframe width="560" src="https://example.com/v">', '<iframe width="500" src="https://example.com/v">'],
+                'only a height'    => ['<iframe height="315" src="https://example.com/v">', '<iframe height="315" src="https://example.com/v">'],
+                'zero width'       => ['<iframe width="0" height="315" src="https://example.com/v">', 'width="0" height="315"'],
+                'style'            => ['<video style="width: 640px; height: 360px" src="https://example.com/v.mp4">', 'width: 500px; height: 281px'],
+                'repeated'         => ['<object width="400" height="300"><embed width="400" height="300"></object>',
+                                       '<object width="500" height="375"><embed width="500" height="375"></object>']];
+    }
+
+    #[DataProvider('sizes')]
+    public function testOtherEmbedCodeIsScaledWithoutWarnings(string $code, string $expected): void {
+        $post = new \stdClass;
+        $post->embed = $code;
+
+        $warnings = [];
+        set_error_handler(function (int $level, string $message) use (&$warnings) {
+            $warnings[] = $message;
+            return true;
+        });
+        try {
+            $embed = self::video()->embed_tag_for($post);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $warnings);
+        $this->assertStringContainsString($expected, $embed);
+    }
 }
