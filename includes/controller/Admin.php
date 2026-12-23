@@ -1731,12 +1731,18 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
+                if (!is_string($_POST[$field] ?? null))
+                    $_POST[$field] = '';
 
-            if ($mysqli->connect_errno) {
-                Flash::warning(__("Could not connect to the specified TextPattern database."),
-                    "/admin/?action=import");
+            try {
+                $mysqli = @new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            } catch (mysqli_sql_exception $error) {
+                $mysqli = null;
             }
+
+            if (!isset($mysqli) or $mysqli->connect_errno)
+                Flash::warning(__('Could not connect to the specified TextPattern database.'), '/admin/?action=import');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
@@ -1806,12 +1812,18 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
+                if (!is_string($_POST[$field] ?? null))
+                    $_POST[$field] = '';
 
-            if ($mysqli->connect_errno) {
-                Flash::warning(__("Could not connect to the specified MovableType database."),
-                    "/admin/?action=import");
+            try {
+                $mysqli = @new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            } catch (mysqli_sql_exception $error) {
+                $mysqli = null;
             }
+
+            if (!isset($mysqli) or $mysqli->connect_errno)
+                Flash::warning(__('Could not connect to the specified MovableType database.'), '/admin/?action=import');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
