@@ -32,6 +32,9 @@
   a number or a date, finds nothing. On PostgreSQL it showed a database error,
   and on MySQL and MariaDB `pinned:abc` listed every post that isn't pinned
   ([#778](https://github.com/chyrp/chyrp/issues/778)).
+- Comments posted in the same second are always listed in the order they were
+  added. On PostgreSQL their order could change between visits
+  ([#779](https://github.com/chyrp/chyrp/issues/779)).
 
 ### Contributors
 
