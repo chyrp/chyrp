@@ -9,6 +9,9 @@
   `false` for no answer. Chyrp's HTTP tests use it, so they no longer depend on
   GitHub or on the latest release
   ([#766](https://github.com/chyrp/chyrp/issues/766)).
+- `error()` takes the HTTP status to send as an optional fourth parameter.
+  Without one, it keeps an error status that was already set, or sends 500
+  ([#718](https://github.com/chyrp/chyrp/issues/718)).
 
 ### Fixes
 
@@ -22,6 +25,9 @@
   ([#738](https://github.com/chyrp/chyrp/issues/738)).
 - Preview in the admin shows the formatted post instead of its HTML source
   ([#739](https://github.com/chyrp/chyrp/issues/739)).
+- Error pages answer with an error status instead of 200: 404 when something
+  isn't found, 403 when it isn't allowed, and 500 otherwise
+  ([#718](https://github.com/chyrp/chyrp/issues/718)).
 
 ### Contributors
 
