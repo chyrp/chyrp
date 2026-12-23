@@ -469,6 +469,14 @@ Arguments:
  Trigger Filters
 ==============================================
 
+preview_comment
+---------------
+Target:
+	$_POST['content']
+Called from:
+	includes/ajax.php on line 100
+
+
 flash_message
 -------------
 Target:

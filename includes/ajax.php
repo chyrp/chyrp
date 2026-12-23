@@ -91,16 +91,22 @@
                                       'edit_own_draft', 'add_page', 'edit_page', 'edit_comment', 'edit_own_comment'))
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to preview.'));
 
-            if (empty($_POST['content']))
+            if (empty($_POST['content']) or !is_string($_POST['content']))
                 break;
 
-            $trigger->filter($_POST['content'],
-                             array("preview_".$_POST['feather'], "preview"),
-                             $_POST['field'],
-                             $_POST['feather']);
+            if (($_POST['type'] ?? '') === 'comment' or
+                !$visitor->group->can('add_post', 'add_draft', 'edit_post', 'edit_draft', 'edit_own_post',
+                                      'edit_own_draft', 'add_page', 'edit_page')) {
+                $trigger->filter($_POST['content'], 'preview_comment');
+                $_POST['content'] = safe_html($_POST['content']);
+            } else
+                $trigger->filter($_POST['content'],
+                                 array('preview_'.$_POST['feather'], 'preview'),
+                                 $_POST['field'],
+                                 $_POST['feather']);
 
             echo "<h2 class=\"preview-header\">".__("Preview")."</h2>\n".
-                 "<div class=\"preview-content\">".fix($_POST['content'])."</div>";
+                 '<div class="preview-content">'.$_POST['content'].'</div>';
             break;
 
         case "check_confirm":

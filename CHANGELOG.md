@@ -20,6 +20,8 @@
 - "Allow everyone to view?" starts ticked when you write a new page, so new
   pages are public unless you untick it
   ([#738](https://github.com/chyrp/chyrp/issues/738)).
+- Preview in the admin shows the formatted post instead of its HTML source
+  ([#739](https://github.com/chyrp/chyrp/issues/739)).
 
 ### Contributors
 
