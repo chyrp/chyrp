@@ -1,6 +1,6 @@
 name: Textilize
 url: https://chyrp.net/
-version: 2.2
+version: "2.2"
 description: A Textile wrapper for posts, pages, and comments. Uses <a href="http://textile.thresholdstate.com/">Textile 2.2</a>.
 author:
   name: Chyrp
