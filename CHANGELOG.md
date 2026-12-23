@@ -51,6 +51,9 @@
 - The first upgrade after a new install no longer adds a second set of
   rewrite rules to `.htaccess`
   ([#744](https://github.com/chyrp/chyrp/issues/744)).
+- Bundled modules, feathers and themes show their whole version, such as
+  v1.0 instead of v1
+  ([#737](https://github.com/chyrp/chyrp/issues/737)).
 
 ### Contributors
 
