@@ -27,6 +27,45 @@
     }
 
     /**
+     * Function: typed_keyword
+     * Returns the value of a keyword search in a form the column's type accepts, or @null@ if it doesn't fit.
+     * Booleans become 1 or 0.
+     *
+     * Parameters:
+     *     $value - The value searched for.
+     *     $type - The column's type as PostgreSQL names it, or an empty string to accept any value.
+     */
+    function typed_keyword($value, $type) {
+        if (str_starts_with($type, 'int')) {
+            $limits = array('int2' => '32767', 'int4' => '2147483647');
+            $limit = $limits[$type] ?? (string) PHP_INT_MAX;
+            $digits = ltrim(ltrim($value, '+-'), '0');
+
+            if (!preg_match('/^[+-]?[0-9]+$/', $value) or strlen($digits) > strlen($limit) or
+                (strlen($digits) == strlen($limit) and strcmp($digits, $limit) > 0))
+                return null;
+
+            return $value;
+        }
+
+        if ($type == 'bool') {
+            $bool = (trim($value) === '') ? null : filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ;
+            return isset($bool) ? (string) (int) $bool : null ;
+        }
+
+        if (str_starts_with($type, 'timestamp') or $type == 'date') {
+            $time = preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}/', $value) ? strtotime($value) : false ;
+
+            if ($time === false or date('Y', $time) < 1 or date('Y', $time) > 9999)
+                return null;
+
+            return date('Y-m-d H:i:s', $time);
+        }
+
+        return $value;
+    }
+
+    /**
      * Function: keywords
      * Handle keyword-searching.
      *
@@ -48,9 +87,31 @@
         $params  = array();
 
         $columns = null;
+        $types = array();
         if ($table) {
-            $row = SQL::current()->select($table, '*', null, null, array(), 1)->fetch();
+            $result = SQL::current()->select($table, '*', null, null, array(), 1);
+            $row = $result->fetch();
             $columns = is_array($row) ? array_keys($row) : array();
+
+            if (SQL::current()->adapter == 'pgsql' and $result->query instanceof PDOStatement)
+                for ($index = 0; $index < $result->query->columnCount(); $index++) {
+                    $meta = $result->query->getColumnMeta($index);
+                    $types[$meta['name']] = $meta['native_type'] ?? '';
+                }
+
+            if ($result->query instanceof mysqli_result) {
+                $names = array(MYSQLI_TYPE_TINY => 'bool',
+                               MYSQLI_TYPE_SHORT => 'int2',
+                               MYSQLI_TYPE_INT24 => 'int4',
+                               MYSQLI_TYPE_LONG => 'int4',
+                               MYSQLI_TYPE_LONGLONG => 'int8',
+                               MYSQLI_TYPE_DATETIME => 'timestamp',
+                               MYSQLI_TYPE_TIMESTAMP => 'timestamp',
+                               MYSQLI_TYPE_DATE => 'date');
+
+                foreach ($result->query->fetch_fields() as $field)
+                    $types[$field->name] = $names[$field->type] ?? '';
+            }
         }
 
         $queries = explode(" ", $query);
@@ -88,6 +149,8 @@
                     $where["created_at like"] = date("%Y-m-d %", now("-1 day"));
                 elseif ($equals == "tomorrow")
                     error(__("Error"), "Unfortunately our flux capacitor is currently having issues. Try again yesterday.");
+                elseif (!ctype_digit($equals) or strlen($equals) > 9)
+                    $where[] = '0 = 1';
                 else
                     $where[strtoupper($test)."(created_at)"] = $equals;
             } elseif ($test == "author") {
@@ -101,9 +164,14 @@
             } elseif ($test == "group") {
                 $group = new Group(array("name" => $equals));
                 $where["group_id"] = $equals = ($group->no_results) ? 0 : $group->id;
-            } elseif (!isset($columns) or in_array($test, $columns, true))
-                $where[$test] = $equals;
-            elseif ($table == 'posts') {
+            } elseif (!isset($columns) or in_array($test, $columns, true)) {
+                $equals = typed_keyword($equals, $types[$test] ?? '');
+
+                if (isset($equals))
+                    $where[$test] = $equals;
+                else
+                    $where[] = '0 = 1';
+            } elseif ($table == 'posts') {
                 $where['post_attributes.name'] = $test;
                 $where['post_attributes.value like'] = '%'.str_replace('\\', $backslash, $equals).'%';
             }

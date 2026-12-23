@@ -28,6 +28,10 @@
 - Error pages answer with an error status instead of 200: 404 when something
   isn't found, 403 when it isn't allowed, and 500 otherwise
   ([#718](https://github.com/chyrp/chyrp/issues/718)).
+- A search such as `pinned:abc` or `year:abc`, with text where the field holds
+  a number or a date, finds nothing. On PostgreSQL it showed a database error,
+  and on MySQL and MariaDB `pinned:abc` listed every post that isn't pinned
+  ([#778](https://github.com/chyrp/chyrp/issues/778)).
 
 ### Contributors
 
