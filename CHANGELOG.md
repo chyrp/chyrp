@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Security
+
+- Comments by groups that may use HTML in comments keep HTML for text, lists,
+  quotes, code, tables, links and images, with only harmless attributes and
+  web or mail addresses, as in other comments. Other tags are shown as their
+  text.
+
 ### For authors of themes and modules
 
 - The new `update_latest` filter lets a module answer Chyrp's check for a new
