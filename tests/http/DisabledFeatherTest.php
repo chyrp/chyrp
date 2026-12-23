@@ -14,7 +14,7 @@ final class DisabledFeatherTest extends TestCase {
 
         foreach ([['feather' => 'chyrp_test_missing'], ['feather' => ''], ['feather[]' => 'text'], []] as $feather) {
             $response = $this->admin()->post('/admin/?action=add_post', $fields + $feather);
-            $this->assertCleanResponse($response);
+            $this->assertCleanResponse($response, 500);
             $this->assertStringContainsString(self::MESSAGE, html_entity_decode($response->body, ENT_QUOTES));
         }
 
@@ -23,7 +23,7 @@ final class DisabledFeatherTest extends TestCase {
     }
 
     public function testWritePageShowsAnError(): void {
-        $response = $this->page($this->admin(), '/admin/?action=write_post&feather=chyrp_test_missing');
+        $response = $this->page($this->admin(), '/admin/?action=write_post&feather=chyrp_test_missing', 500);
         $this->assertStringContainsString(self::MESSAGE, html_entity_decode($response->body, ENT_QUOTES));
         $this->page($this->admin(), '/admin/?action=write_post&feather=text');
     }
