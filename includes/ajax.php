@@ -18,7 +18,7 @@
         else
             show_403(__("Access Denied"), __("You are not allowed to view this site."));
 
-    switch($_POST['action']) {
+    switch($_POST['action'] ?? '') {
         case "edit_post":
             if (!isset($_POST['id']))
                 error(__("No ID Specified"), __("Please specify an ID of the post you would like to edit."));

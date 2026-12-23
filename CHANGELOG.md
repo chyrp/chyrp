@@ -12,9 +12,15 @@
 
 ### Fixes
 
+- A request to `includes/ajax.php` without an action no longer logs a PHP
+  warning ([#759](https://github.com/chyrp/chyrp/issues/759)).
 - An admin address with an action that doesn't exist answers with a 404
   instead of a "Template Missing" page with status 200
   ([#760](https://github.com/chyrp/chyrp/issues/760)).
+
+### Contributors
+
+Thanks to @fazal-bhinder for #772 and #773, their first contributions to Chyrp.
 
 ## 2.19.0 — 2026-12-22
 
