@@ -242,7 +242,7 @@
 
             $details = "\n\n<pre>".print_r($this->queryString, true)."\n\n<pre>".print_r($this->params, true)."</pre>\n\n<pre>".$error->getTraceAsString().'</pre>';
 
-            if (XML_RPC or $this->throw_exceptions)
+            if ($this->throw_exceptions or (XML_RPC and class_exists('XMLRPC', false)))
                 throw new Exception($message.$details);
 
             database_error($message, $details);

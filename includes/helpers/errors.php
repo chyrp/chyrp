@@ -91,18 +91,25 @@
     /**
      * Function: database_error
      * Logs a database error and shows an error page with its details only when debugging is on.
+     * If the error page causes another database error, it's replaced by a line of text.
      *
      * Parameters:
      *     $message - The database's message.
      *     $details - Optional. More about the error, as HTML: the query, its values and the trace.
      */
     function database_error($message, $details = '') {
-        error_log('Chyrp database error: '.preg_replace('/\s+/', ' ', $message.' ('.($_SERVER['REQUEST_URI'] ?? '').')'));
+        static $shown = false;
 
-        error(__('Database Error'),
-              (defined('DEBUG') and DEBUG) ?
-                  $message.$details :
-                  __('The database couldn\'t answer this request. The details are in the server\'s error log.'));
+        $text = __('The database couldn\'t answer this request. The details are in the server\'s error log.');
+        error_log('Chyrp database error: '.preg_replace('/[\s[:cntrl:]]+/', ' ', $message.' ('.($_SERVER['REQUEST_URI'] ?? '').')'));
+
+        if ($shown) {
+            clear_output();
+            exit($text);
+        }
+
+        $shown = true;
+        error(__('Database Error'), (defined('DEBUG') and DEBUG) ? $message.$details : $text);
     }
 
     /**
