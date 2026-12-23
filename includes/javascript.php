@@ -56,7 +56,9 @@ var Post = {
                     })
                     $("#post_edit_form_"+id).ajaxForm({ beforeSubmit: function(){
                         $("#post_edit_form_"+id).loader()
-                    }, success: Post.updated })
+                    }, success: Post.updated, error: function(){
+                        $("#post_edit_form_"+id).loader(true)
+                    } })
                     $("#post_cancel_edit_"+id).click(function(){
                         $("#post_edit_form_"+id).loader()
                         $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", {
@@ -75,7 +77,9 @@ var Post = {
                     })
                 })
             })
-        }, "html")
+        }, "html").fail(function(){
+            $("#post_"+id).loader(true)
+        })
     },
     updated: function(response){
         id = Post.id
@@ -125,7 +129,9 @@ var Post = {
                     if (Route.action == "view")
                         window.location = "<?php echo $config->url; ?>"
                 })
-        }, "html")
+        }, "html").fail(function(){
+            $("#post_"+id).loader(true)
+        })
     },
     prepare_links: function(id) {
         $(document).off("click.post_links")
