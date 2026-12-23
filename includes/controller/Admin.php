@@ -2824,7 +2824,7 @@
                             $template = $path."/".$extension."/pages/admin/".$action.".twig";
 
                 if (!file_exists($template))
-                    error(__('Template Missing'), _f("Couldn't load template: <code>%s</code>", array(str_replace(MAIN_DIR.'/', '', $template))));
+                    show_404();
             }
 
             # Try the theme first

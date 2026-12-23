@@ -34,11 +34,10 @@ final class AdminPagesTest extends TestCase {
         $this->assertStringContainsString('ChyrpEditor', $bundle->body);
     }
 
-    public function testUnknownPagesDoNotShowTheServersFolders(): void {
+    public function testUnknownPagesAreNotFound(): void {
         foreach ([$this->guest(), $this->admin()] as $client) {
-            $body = $client->get('/admin/?action=chyrp_test_missing')->body;
-            $this->assertStringContainsString('admin/themes/default/pages/chyrp_test_missing.twig', $body);
-            $this->assertStringNotContainsString('/admin/themes/default/pages/chyrp_test_missing.twig', $body);
+            $response = $this->page($client, '/admin/?action=chyrp_test_missing', 404);
+            $this->assertStringNotContainsString('chyrp_test_missing.twig', $response->body);
         }
     }
 }
