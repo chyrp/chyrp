@@ -29,6 +29,7 @@
     /**
      * Function: typed_keyword
      * Returns the value of a keyword search in a form the column's type accepts, or @null@ if it doesn't fit.
+     * Booleans become 1 or 0.
      *
      * Parameters:
      *     $value - The value searched for.
@@ -47,10 +48,10 @@
             return $value;
         }
 
-        if ($type == 'bool')
-            return (trim($value) === '' or filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) ?
-                       null :
-                       $value ;
+        if ($type == 'bool') {
+            $bool = (trim($value) === '') ? null : filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ;
+            return isset($bool) ? (string) (int) $bool : null ;
+        }
 
         if (str_starts_with($type, 'timestamp') or $type == 'date') {
             $time = preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}/', $value) ? strtotime($value) : false ;
@@ -97,6 +98,20 @@
                     $meta = $result->query->getColumnMeta($index);
                     $types[$meta['name']] = $meta['native_type'] ?? '';
                 }
+
+            if ($result->query instanceof mysqli_result) {
+                $names = array(MYSQLI_TYPE_TINY => 'bool',
+                               MYSQLI_TYPE_SHORT => 'int2',
+                               MYSQLI_TYPE_INT24 => 'int4',
+                               MYSQLI_TYPE_LONG => 'int4',
+                               MYSQLI_TYPE_LONGLONG => 'int8',
+                               MYSQLI_TYPE_DATETIME => 'timestamp',
+                               MYSQLI_TYPE_TIMESTAMP => 'timestamp',
+                               MYSQLI_TYPE_DATE => 'date');
+
+                foreach ($result->query->fetch_fields() as $field)
+                    $types[$field->name] = $names[$field->type] ?? '';
+            }
         }
 
         $queries = explode(" ", $query);

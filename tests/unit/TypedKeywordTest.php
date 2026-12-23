@@ -12,9 +12,12 @@ final class TypedKeywordTest extends UnitTestCase {
         self::load('helpers/content.php');
 
         foreach ([['12', 'int4'], ['-0', 'int2'], ['+7', 'int8'], ['32767', 'int2'], ['-2147483647', 'int4'], ['0002147483647', 'int4'],
-                  ['9223372036854775807', 'int8'], ['1', 'bool'], ['false', 'bool'], ['yes', 'bool'],
+                  ['9223372036854775807', 'int8'], ['1', 'bool'], ['0', 'bool'],
                   ['abc', 'varchar'], ['-0)OR(1=1)#', 'text'], ['abc', ''], ['', ''], ['', 'varchar']] as [$value, $type])
             $this->assertSame($value, typed_keyword($value, $type), "$value as $type");
+
+        foreach (['true' => '1', 'yes' => '1', 'on' => '1', 'false' => '0', 'no' => '0', 'off' => '0'] as $value => $bool)
+            $this->assertSame($bool, typed_keyword($value, 'bool'), "$value as bool");
 
         $this->assertSame('2020-01-02 03:04:05', typed_keyword('2020-01-02 03:04:05', 'timestamp'));
         $this->assertSame('2020-01-02 00:00:00', typed_keyword('2020-01-02', 'timestamp'));
