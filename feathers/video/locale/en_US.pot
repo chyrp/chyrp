@@ -1,14 +1,14 @@
-# Chyrp v2.19 Translation File.
+# Chyrp v2.20 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.19 package.
+# This file is distributed under the same license as the Chyrp v2.20 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.19\n"
+"Project-Id-Version: Chyrp v2.20\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-22 12:41+0000\n"
+"POT-Creation-Date: 2026-12-23 21:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -30,15 +30,15 @@ msgstr ""
 msgid "Caption"
 msgstr ""
 
-#: feathers/video/video.php:140
+#: feathers/video/video.php:133
 msgid "Video Embeds"
 msgstr ""
 
-#: feathers/video/video.php:142
+#: feathers/video/video.php:135
 msgid "Enter a YouTube or Vimeo link and Chyrp embeds its player for you, for example:"
 msgstr ""
 
-#: feathers/video/video.php:144
+#: feathers/video/video.php:137
 msgid "For a video on another site, paste the embed code from its Share or Embed button."
 msgstr ""
 

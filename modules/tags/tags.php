@@ -267,7 +267,7 @@
 
         public function admin_edit_tags($admin) {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("Please specify the ID of the post whose tags you would like to edit.", "tags"));
+                error(__('No ID Specified'), __('Please specify the ID of the post whose tags you would like to edit.', 'tags'), array(), 400);
 
             $post = new Post($_GET['id']);
             if (!$post->editable())
@@ -281,7 +281,7 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (!isset($_POST['id']))
-                error(__("No ID Specified"), __("Please specify the ID of the post whose tags you would like to edit.", "tags"));
+                error(__('No ID Specified'), __('Please specify the ID of the post whose tags you would like to edit.', 'tags'), array(), 400);
 
             $post = new Post($_POST['id']);
             if (!$post->editable())

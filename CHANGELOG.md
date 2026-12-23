@@ -1,5 +1,79 @@
 # Changelog
 
+## 2.20.0 — 2026-12-23
+
+### For authors of themes and modules
+
+- The new `update_latest` filter lets a module answer Chyrp's check for a new
+  release instead of GitHub: return the release as GitHub's API gives it, or
+  `false` for no answer. Chyrp's HTTP tests use it, so they no longer depend on
+  GitHub or on the latest release
+  ([#766](https://github.com/chyrp/chyrp/issues/766)).
+- `error()` takes the HTTP status to send as an optional fourth parameter.
+  Without one, it keeps an error status that was already set, or sends 500
+  ([#718](https://github.com/chyrp/chyrp/issues/718)).
+
+### Fixes
+
+- Comments by groups that may use HTML in comments keep HTML for text, lists,
+  quotes, code, tables, links and images, with only harmless attributes and
+  web or mail addresses, as in other comments. Other tags are shown as their
+  text.
+- When the database can't answer, the error page no longer shows the query,
+  its values, the database's user or the server's folders. The server's error
+  log gets the database's message, and everything is shown only with
+  `CHYRP_DEBUG` on. A like that can't be saved no longer sends these details
+  either, and a visitor can no longer switch on the old tester mode, which
+  showed the server's folders in PHP warnings.
+- A request to `includes/ajax.php` without an action no longer logs a PHP
+  warning ([#759](https://github.com/chyrp/chyrp/issues/759)).
+- An admin address with an action that doesn't exist answers with a 404
+  instead of a "Template Missing" page with status 200
+  ([#760](https://github.com/chyrp/chyrp/issues/760)).
+- "Allow everyone to view?" starts ticked when you write a new page, so new
+  pages are public unless you untick it
+  ([#738](https://github.com/chyrp/chyrp/issues/738)).
+- Preview in the admin shows the formatted post instead of its HTML source
+  ([#739](https://github.com/chyrp/chyrp/issues/739)).
+- Error pages answer with an error status instead of 200: 404 when something
+  isn't found, 403 when it isn't allowed, and 500 otherwise
+  ([#718](https://github.com/chyrp/chyrp/issues/718)).
+- A search such as `pinned:abc` or `year:abc`, with text where the field holds
+  a number or a date, finds nothing. On PostgreSQL it showed a database error,
+  and on MySQL and MariaDB `pinned:abc` listed every post that isn't pinned
+  ([#778](https://github.com/chyrp/chyrp/issues/778)).
+- Comments posted in the same second are always listed in the order they were
+  added. On PostgreSQL their order could change between visits
+  ([#779](https://github.com/chyrp/chyrp/issues/779)).
+- Errors caused by the request answer 400, 403 or 404 instead of 500: refused
+  input and missing details, things that don't exist, and what the visitor
+  can't do while logged in or out
+  ([#776](https://github.com/chyrp/chyrp/issues/776)).
+- An address with extra parts after a post's address or after `/feed/`
+  answers 404 instead of showing the post or the feed again
+  ([#756](https://github.com/chyrp/chyrp/issues/756)).
+- Searches find text in any letter case on PostgreSQL, and on SQLite also
+  for letters beyond A to Z, as they do on MariaDB
+  ([#768](https://github.com/chyrp/chyrp/issues/768)).
+- Video posts with embed code that has a width but no height no longer show
+  PHP warnings, and a width of 0 no longer stops the page
+  ([#755](https://github.com/chyrp/chyrp/issues/755)).
+- The first upgrade after a new install no longer adds a second set of
+  rewrite rules to `.htaccess`
+  ([#744](https://github.com/chyrp/chyrp/issues/744)).
+- Bundled modules, feathers and themes show their whole version, such as
+  v1.0 instead of v1
+  ([#737](https://github.com/chyrp/chyrp/issues/737)).
+- Closing the admin bar in a browser without JavaScript keeps it closed
+  ([#745](https://github.com/chyrp/chyrp/issues/745)).
+- The TextPattern and Movable Type importers say they couldn't connect when
+  the database details are wrong, instead of stopping with an error
+  ([#751](https://github.com/chyrp/chyrp/issues/751)).
+
+### Contributors
+
+Thanks to @fazal-bhinder for #772 and #773, their first contributions to Chyrp.
+
 ## 2.19.0 — 2026-12-22
 
 ### Features

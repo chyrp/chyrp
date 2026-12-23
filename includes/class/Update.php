@@ -16,8 +16,17 @@
          *
          * Returns:
          *     The decoded release (tag_name, html_url, body, assets, …), or null.
+         *
+         * The "update_latest" filter can give the release instead of GitHub,
+         * or false for no answer.
          */
         public static function latest() {
+            $release = null;
+            Trigger::current()->filter($release, 'update_latest');
+
+            if (isset($release))
+                return (is_array($release) and !empty($release['tag_name'])) ? $release : null;
+
             $headers = array('Accept: application/vnd.github+json',
                              'User-Agent: Chyrp/'.CHYRP_VERSION.' (+'.Config::current()->chyrp_url.')');
 

@@ -469,6 +469,14 @@ Arguments:
  Trigger Filters
 ==============================================
 
+preview_comment
+---------------
+Target:
+	$_POST['content']
+Called from:
+	includes/ajax.php on line 100
+
+
 flash_message
 -------------
 Target:
@@ -537,6 +545,14 @@ Target:
 	$notices
 Called from:
 	includes/class/Theme.php on line 407
+
+
+update_latest
+-------------
+Target:
+	$release
+Called from:
+	includes/class/Update.php on line 25
 
 
 visitor

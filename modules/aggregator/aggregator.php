@@ -354,7 +354,7 @@
 
         public function admin_edit_aggregate($admin) {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit an aggregate.", "aggregator"));
+                error(__('No ID Specified'), __('An ID is required to edit an aggregate.', 'aggregator'), array(), 400);
 
             if (!Visitor::current()->group->can("edit_aggregate"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this aggregate.", "aggregator"));
@@ -364,7 +364,7 @@
             $config = Config::current();
 
             if (!is_string($_GET['id']) or !isset($config->aggregates[$_GET['id']]))
-                error(__('Error'), __('Aggregate not found.', 'aggregator'));
+                error(__('Error'), __('Aggregate not found.', 'aggregator'), array(), 404);
 
             $aggregate = $config->aggregates[$_GET['id']];
 
@@ -403,7 +403,7 @@
 
         public function admin_delete_aggregate($admin) {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to delete an aggregate.", "aggregator"));
+                error(__('No ID Specified'), __('An ID is required to delete an aggregate.', 'aggregator'), array(), 400);
 
             if (!Visitor::current()->group->can("delete_aggregate"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this aggregate.", "aggregator"));
@@ -411,7 +411,7 @@
             $config = Config::current();
 
             if (!is_string($_GET['id']) or !isset($config->aggregates[$_GET['id']]))
-                error(__('Error'), __('Aggregate not found.', 'aggregator'));
+                error(__('Error'), __('Aggregate not found.', 'aggregator'), array(), 404);
 
             $aggregate = $config->aggregates[$_GET['id']];
 
@@ -425,7 +425,7 @@
             $config = Config::current();
 
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete an aggregate.", "aggregator"));
+                error(__('No ID Specified'), __('An ID is required to delete an aggregate.', 'aggregator'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_aggregates");

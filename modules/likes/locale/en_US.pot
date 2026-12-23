@@ -1,14 +1,14 @@
-# Chyrp v2.19 Translation File.
+# Chyrp v2.20 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.19 package.
+# This file is distributed under the same license as the Chyrp v2.20 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.19\n"
+"Project-Id-Version: Chyrp v2.20\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-22 12:41+0000\n"
+"POT-Creation-Date: 2026-12-23 21:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -41,11 +41,15 @@ msgstr ""
 msgid "You do not have sufficient privileges to unlike this post."
 msgstr ""
 
-#: modules/likes/model.Like.php:172
+#: modules/likes/model.Like.php:61
+msgid "The like couldn't be saved."
+msgstr ""
+
+#: modules/likes/model.Like.php:174
 msgid "Like Posts"
 msgstr ""
 
-#: modules/likes/model.Like.php:173
+#: modules/likes/model.Like.php:175
 msgid "Unlike Posts"
 msgstr ""
 

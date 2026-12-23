@@ -194,7 +194,7 @@
          */
         private function check_feather($feather) {
             if (!is_string($feather) or !isset(Feathers::$instances[$feather]))
-                error(__('Feather Not Enabled'), __('This kind of post can\'t be written because its feather isn\'t enabled.'));
+                error(__('Feather Not Enabled'), __('This kind of post can\'t be written because its feather isn\'t enabled.'), array(), 400);
         }
 
         /**
@@ -233,7 +233,7 @@
          */
         public function edit_post() {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a post."));
+                error(__('No ID Specified'), __('An ID is required to edit a post.'), array(), 400);
 
             $post = new Post($_GET['id'], array("drafts" => true, "filter" => false));
 
@@ -295,7 +295,7 @@
          */
         public function delete_post() {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a post."));
+                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
 
             $post = new Post($_GET['id'], array("drafts" => true));
 
@@ -311,7 +311,7 @@
          */
         public function destroy_post() {
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a post."));
+                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_posts");
@@ -412,7 +412,7 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['title']) and empty($_POST['slug']))
-                error(__("Error"), __("Title and slug cannot be blank."));
+                error(__('Error'), __('Title and slug cannot be blank.'), array(), 400);
 
             $page = Page::add($_POST['title'],
                               $_POST['body'],
@@ -435,7 +435,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this page."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a page."));
+                error(__('No ID Specified'), __('An ID is required to edit a page.'), array(), 400);
 
             $this->display("edit_page",
                            array("page" => new Page($_GET['id'], array("filter" => false)),
@@ -454,7 +454,7 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['title']) and empty($_POST['slug']))
-                error(__("Error"), __("Title and slug cannot be blank."));
+                error(__('Error'), __('Title and slug cannot be blank.'), array(), 400);
 
             $page = new Page($_POST['id']);
 
@@ -500,7 +500,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete pages."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a page."));
+                error(__('No ID Specified'), __('An ID is required to delete a page.'), array(), 400);
 
             $this->display("delete_page", array("page" => new Page($_GET['id'])));
         }
@@ -514,7 +514,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete pages."));
 
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a post."));
+                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_pages");
@@ -591,22 +591,22 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             if (empty($_POST['login']))
-                error(__("Error"), __("Please enter a username for your account."));
+                error(__('Error'), __('Please enter a username for your account.'), array(), 400);
 
             if (User::login_used($_POST['login']) or User::email_used($_POST['login']))
-                error(__("Error"), __("That username is already in use."));
+                error(__('Error'), __('That username is already in use.'), array(), 400);
 
             if (empty($_POST['password1']) or empty($_POST['password2']))
-                error(__("Error"), __("Password cannot be blank."));
+                error(__('Error'), __('Password cannot be blank.'), array(), 400);
             elseif ($_POST['password1'] != $_POST['password2'])
-                error(__("Error"), __("Passwords do not match."));
+                error(__('Error'), __('Passwords do not match.'), array(), 400);
 
             if (empty($_POST['email']))
-                error(__("Error"), __("E-mail address cannot be blank."));
+                error(__('Error'), __('E-mail address cannot be blank.'), array(), 400);
             elseif (!valid_email($_POST['email']))
-                error(__("Error"), __("Invalid e-mail address."));
+                error(__('Error'), __('Invalid e-mail address.'), array(), 400);
             elseif (User::email_used($_POST['email']))
-                error(__('Error'), __('That e-mail address is already in use.'));
+                error(__('Error'), __('That e-mail address is already in use.'), array(), 400);
 
             if (!empty($_POST['website']) and strpos($_POST['website'], '://') === false) {
                 $_POST['website'] = 'http://' . $_POST['website'];
@@ -635,7 +635,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this user."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a user."));
+                error(__('No ID Specified'), __('An ID is required to edit a user.'), array(), 400);
 
             $config = Config::current();
             $user = new User($_GET['id']);
@@ -659,7 +659,7 @@
          */
         public function update_user() {
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a user."));
+                error(__('No ID Specified'), __('An ID is required to edit a user.'), array(), 400);
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
@@ -731,7 +731,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete users."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a user."));
+                error(__('No ID Specified'), __('An ID is required to delete a user.'), array(), 400);
 
             $user = new User((int) $_GET['id']);
             if ($user->no_results)
@@ -770,7 +770,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete users."));
 
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a user."));
+                error(__('No ID Specified'), __('An ID is required to delete a user.'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_users");
@@ -885,7 +885,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit groups."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a group."));
+                error(__('No ID Specified'), __('An ID is required to edit a group.'), array(), 400);
 
             $this->display("edit_group",
                            array("group" => new Group($_GET['id']),
@@ -936,7 +936,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete groups."));
 
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a group."));
+                error(__('No ID Specified'), __('An ID is required to delete a group.'), array(), 400);
 
             $this->display("delete_group",
                            array("group" => new Group($_GET['id']),
@@ -953,7 +953,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete groups."));
 
             if (!isset($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a group."));
+                error(__('No ID Specified'), __('An ID is required to delete a group.'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_groups");
@@ -963,15 +963,15 @@
 
             $group = new Group((int) $_POST['id']);
             if ($group->no_results)
-                error(__('Error'), __('Invalid group specified.'));
+                error(__('Error'), __('Invalid group specified.'), array(), 400);
 
             $replacement = function($name) use ($group) {
                 if (empty($_POST[$name]) or !is_numeric($_POST[$name]))
-                    error(__('Error'), __('Invalid group specified.'));
+                    error(__('Error'), __('Invalid group specified.'), array(), 400);
 
                 $target = new Group((int) $_POST[$name]);
                 if ($target->no_results or $target->id == $group->id)
-                    error(__('Error'), __('Invalid group specified.'));
+                    error(__('Error'), __('Invalid group specified.'), array(), 400);
 
                 return $target;
             };
@@ -1731,12 +1731,18 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
+                if (!is_string($_POST[$field] ?? null))
+                    $_POST[$field] = '';
 
-            if ($mysqli->connect_errno) {
-                Flash::warning(__("Could not connect to the specified TextPattern database."),
-                    "/admin/?action=import");
+            try {
+                $mysqli = @new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            } catch (mysqli_sql_exception $error) {
+                $mysqli = null;
             }
+
+            if (!isset($mysqli) or $mysqli->connect_errno)
+                Flash::warning(__('Could not connect to the specified TextPattern database.'), '/admin/?action=import');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
@@ -1806,12 +1812,18 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            @$mysqli = new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
+                if (!is_string($_POST[$field] ?? null))
+                    $_POST[$field] = '';
 
-            if ($mysqli->connect_errno) {
-                Flash::warning(__("Could not connect to the specified MovableType database."),
-                    "/admin/?action=import");
+            try {
+                $mysqli = @new mysqli($_POST['host'], $_POST['username'], $_POST['password'], $_POST['database']);
+            } catch (mysqli_sql_exception $error) {
+                $mysqli = null;
             }
+
+            if (!isset($mysqli) or $mysqli->connect_errno)
+                Flash::warning(__('Could not connect to the specified MovableType database.'), '/admin/?action=import');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
@@ -2193,7 +2205,7 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
-                error(__('Error'), __('No such extension.'));
+                error(__('Error'), __('No such extension.'), array(), 404);
 
             if ($type == "module" and module_enabled($_GET[$type]))
                 Flash::warning(__("Module already enabled."), "/admin/?action=modules");
@@ -2268,7 +2280,7 @@
                     show_403(__("Access Denied"), __("You do not have sufficient privileges to enable/disable feathers."));
 
             if (!isset($_GET[$type]) or !is_string($_GET[$type]) or !preg_match('/^[a-z0-9_-]+$/i', $_GET[$type]) or !is_dir((($type == 'module') ? MODULES_DIR : FEATHERS_DIR).'/'.$_GET[$type]))
-                error(__('Error'), __('No such extension.'));
+                error(__('Error'), __('No such extension.'), array(), 404);
 
             if ($type == "module" and !module_enabled($_GET[$type]))
                 Flash::warning(__("Module already disabled."), "/admin/?action=modules");
@@ -2320,10 +2332,10 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (empty($_GET['theme']))
-                error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+                error(__('No Theme Specified'), __('You did not specify a theme to switch to.'), array(), 400);
 
             if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(THEMES_DIR.'/'.$_GET['theme']))
-                error(__('Error'), __('No such theme.'));
+                error(__('Error'), __('No such theme.'), array(), 404);
 
             $config = Config::current();
             $config->set("theme", $_GET['theme']);
@@ -2359,10 +2371,10 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (empty($_GET['theme']))
-                error(__("No Theme Specified"), __("You did not specify a theme to switch to."));
+                error(__('No Theme Specified'), __('You did not specify a theme to switch to.'), array(), 400);
 
             if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(ADMIN_THEMES_DIR.'/'.$_GET['theme']))
-                error(__('Error'), __('No such theme.'));
+                error(__('Error'), __('No such theme.'), array(), 404);
 
             $config = Config::current();
             $config->set("admin_theme", $_GET['theme']);
@@ -2398,10 +2410,10 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (empty($_GET['theme']))
-                error(__("No Theme Specified"), __("You did not specify a theme to preview."));
+                error(__('No Theme Specified'), __('You did not specify a theme to preview.'), array(), 400);
 
             if (!is_string($_GET['theme']) or !preg_match('/^[a-z0-9_-]+$/i', $_GET['theme']) or !is_dir(THEMES_DIR.'/'.$_GET['theme']))
-                error(__('Error'), __('No such theme.'));
+                error(__('Error'), __('No such theme.'), array(), 404);
 
             $info = YAML::load(THEMES_DIR."/".$_GET['theme']."/info.yaml");
 
@@ -2741,7 +2753,7 @@
             $this->context["logged_in"]  = logged_in();
             $this->context["new_update"] = Update::check_update();
             $this->context["route"]      = $route;
-            $this->context["hide_admin"] = isset($_SESSION["hide_admin"]);
+            $this->context['hide_admin'] = isset($_COOKIE['hide_admin']);
             $this->context["now"]        = time();
             $this->context["version"]    = CHYRP_VERSION;
             $this->context["debug"]      = DEBUG;
@@ -2824,7 +2836,7 @@
                             $template = $path."/".$extension."/pages/admin/".$action.".twig";
 
                 if (!file_exists($template))
-                    error(__('Template Missing'), _f("Couldn't load template: <code>%s</code>", array(str_replace(MAIN_DIR.'/', '', $template))));
+                    show_404();
             }
 
             # Try the theme first

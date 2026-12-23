@@ -1,14 +1,14 @@
-# Chyrp v2.19 Translation File.
+# Chyrp v2.20 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.19 package.
+# This file is distributed under the same license as the Chyrp v2.20 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.19\n"
+"Project-Id-Version: Chyrp v2.20\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-22 12:41+0000\n"
+"POT-Creation-Date: 2026-12-23 21:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -72,12 +72,12 @@ msgstr ""
 #: modules/comments/comments.php:158
 #: modules/comments/comments.php:178
 #: modules/comments/comments.php:181
-#: modules/comments/comments.php:405
+#: modules/comments/comments.php:415
 msgid "Comment not found."
 msgstr ""
 
 #: modules/comments/comments.php:117
-#: modules/comments/comments.php:408
+#: modules/comments/comments.php:418
 msgid "You do not have sufficient privileges to edit this comment."
 msgstr ""
 
@@ -91,7 +91,7 @@ msgid "An ID is required to delete a comment."
 msgstr ""
 
 #: modules/comments/comments.php:201
-#: modules/comments/comments.php:415
+#: modules/comments/comments.php:425
 msgid "You do not have sufficient privileges to manage any comments."
 msgstr ""
 
@@ -133,7 +133,7 @@ msgid "A ping from that URL is already registered."
 msgstr ""
 
 #: modules/comments/comments.php:372
-#: modules/comments/comments.php:550
+#: modules/comments/comments.php:560
 msgid "Comments"
 msgstr ""
 
@@ -147,31 +147,31 @@ msgstr ""
 msgid "Spam (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:400
+#: modules/comments/comments.php:410
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:445
+#: modules/comments/comments.php:455
 msgid "You do not have sufficient privileges to moderate comments."
 msgstr ""
 
-#: modules/comments/comments.php:456
+#: modules/comments/comments.php:466
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:476
+#: modules/comments/comments.php:486
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:492
+#: modules/comments/comments.php:502
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:506
+#: modules/comments/comments.php:516
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:752
+#: modules/comments/comments.php:762
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
@@ -222,19 +222,19 @@ msgstr ""
 msgid "Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this."
 msgstr ""
 
-#: modules/comments/model.Comment.php:145
+#: modules/comments/model.Comment.php:147
 msgid "Your comment has been marked as spam. It has to be reviewed and/or approved by an admin."
 msgstr ""
 
-#: modules/comments/model.Comment.php:390
+#: modules/comments/model.Comment.php:392
 msgid "Author can't be longer than %d characters."
 msgstr ""
 
-#: modules/comments/model.Comment.php:391
+#: modules/comments/model.Comment.php:393
 msgid "Website can't be longer than %d characters."
 msgstr ""
 
-#: modules/comments/model.Comment.php:392
+#: modules/comments/model.Comment.php:394
 msgid "E-Mail address can't be longer than %d characters."
 msgstr ""
 

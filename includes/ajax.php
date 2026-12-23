@@ -18,10 +18,10 @@
         else
             show_403(__("Access Denied"), __("You are not allowed to view this site."));
 
-    switch($_POST['action']) {
+    switch($_POST['action'] ?? '') {
         case "edit_post":
             if (!isset($_POST['id']))
-                error(__("No ID Specified"), __("Please specify an ID of the post you would like to edit."));
+                error(__('No ID Specified'), __('Please specify an ID of the post you would like to edit.'), array(), 400);
 
             $post = new Post($_POST['id'], array("filter" => false, "drafts" => true));
 
@@ -91,16 +91,22 @@
                                       'edit_own_draft', 'add_page', 'edit_page', 'edit_comment', 'edit_own_comment'))
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to preview.'));
 
-            if (empty($_POST['content']))
+            if (empty($_POST['content']) or !is_string($_POST['content']))
                 break;
 
-            $trigger->filter($_POST['content'],
-                             array("preview_".$_POST['feather'], "preview"),
-                             $_POST['field'],
-                             $_POST['feather']);
+            if (($_POST['type'] ?? '') === 'comment' or
+                !$visitor->group->can('add_post', 'add_draft', 'edit_post', 'edit_draft', 'edit_own_post',
+                                      'edit_own_draft', 'add_page', 'edit_page')) {
+                $trigger->filter($_POST['content'], 'preview_comment');
+                $_POST['content'] = safe_html($_POST['content']);
+            } else
+                $trigger->filter($_POST['content'],
+                                 array('preview_'.$_POST['feather'], 'preview'),
+                                 $_POST['field'],
+                                 $_POST['feather']);
 
             echo "<h2 class=\"preview-header\">".__("Preview")."</h2>\n".
-                 "<div class=\"preview-content\">".fix($_POST['content'])."</div>";
+                 '<div class="preview-content">'.$_POST['content'].'</div>';
             break;
 
         case "check_confirm":
@@ -179,10 +185,10 @@
             $class_name = camelize($_POST["extension"]);
 
             if ($type == "module" and !is_subclass_of($class_name, "Modules"))
-                error("", __("Item is not a module."));
+                error('', __('Item is not a module.'), array(), 400);
 
             if ($type == "feather" and !is_subclass_of($class_name, "Feathers"))
-                error("", __("Item is not a feather."));
+                error('', __('Item is not a feather.'), array(), 400);
 
             if (method_exists($class_name, "__install"))
                 call_user_func(array($class_name, "__install"));

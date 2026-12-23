@@ -23,8 +23,18 @@
      *     $title - The title for the error dialog.
      *     $body - The message for the error dialog.
      *     $backtrace - The trace of the error.
+     *     $status - Optional. The HTTP status to send, unless output has started.
+     *               Default: an error status already set, or 500.
      */
-    function error($title, $body, $backtrace = array()) {
+    function error($title, $body, $backtrace = array(), $status = null) {
+        $current = http_response_code();
+
+        if (!isset($status))
+            $status = ($current >= 400) ? $current : 500;
+
+        if (!headers_sent())
+            http_response_code($status);
+
         # Sanitize input
         $title = fix($title);
         $body = sanitize_html($body);
@@ -76,6 +86,30 @@
             ob_end_flush();
 
         exit;
+    }
+
+    /**
+     * Function: database_error
+     * Logs a database error and shows an error page with its details only when debugging is on.
+     * If the error page causes another database error, it's replaced by a line of text.
+     *
+     * Parameters:
+     *     $message - The database's message.
+     *     $details - Optional. More about the error, as HTML: the query, its values and the trace.
+     */
+    function database_error($message, $details = '') {
+        static $shown = false;
+
+        $text = __('The database couldn\'t answer this request. The details are in the server\'s error log.');
+        error_log('Chyrp database error: '.preg_replace('/[\s[:cntrl:]]+/', ' ', $message.' ('.($_SERVER['REQUEST_URI'] ?? '').')'));
+
+        if ($shown) {
+            clear_output();
+            exit($text);
+        }
+
+        $shown = true;
+        error(__('Database Error'), (defined('DEBUG') and DEBUG) ? $message.$details : $text);
     }
 
     /**
@@ -135,8 +169,7 @@
      *     $body - The message for the error dialog.
      */
     function show_403($title, $body) {
-        http_response_code(403);
-        error($title, $body);
+        error($title, $body, array(), 403);
     }
 
     /**
@@ -168,7 +201,7 @@
         if (!ADMIN and $theme->file_exists('pages/404'))
             $main->display("pages/404", array(), "404");
         else
-            error(__("404 Not Found"), __("The requested page could not be located."));
+            error(__('404 Not Found'), __('The requested page could not be located.'), array(), 404);
 
         exit;
     }

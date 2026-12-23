@@ -15,23 +15,23 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class HelpersTest extends UnitTestCase {
     private const HELPERS = [
         '__', '_f', '_p', 'arr2xml', 'asset_url', 'camelize', 'cancel_module', 'check_captcha', 'checked', 'clear_output', 'comma_sep',
-        'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
+        'database_error', 'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
         'error_panicker', 'exception_origin', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'fix_xml',
         'generate_captcha', 'get_gravatar', 'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls',
-        'harmless_html', 'init_extensions', 'ip_in_range',
+        'harmless_html', 'harmless_tags', 'init_extensions', 'ip_in_range',
         'is_executable_extension', 'is_https', 'is_public_ip', 'is_upload_name', 'keywords', 'lang_code', 'list_notate',
         'load_translator', 'logged_in', 'match_it', 'module_enabled', 'normalize', 'now', 'oneof',
         'pingback_source', 'pingback_url', 'plain_html', 'pluralize', 'public_address', 'raise_memory_limit', 'random', 'redirect', 'relative_time',
         'safe_html', 'same_origin', 'sanitize', 'sanitize_html', 'selected', 'self_url',
         'send_pingbacks', 'session', 'set_locale', 'set_timezone', 'show_403', 'show_404', 'store_file', 'strftime_format',
         'time_in_timezone', 'timer_start', 'timer_stop', 'timezones', 'trackback_respond', 'trackback_send',
-        'truncate', 'unfix', 'unique_filename', 'unreadable_config', 'unused_url', 'upload', 'upload_from_url', 'uploaded', 'url',
+        'truncate', 'typed_keyword', 'unfix', 'unique_filename', 'unreadable_config', 'unused_url', 'upload', 'upload_from_url', 'uploaded', 'url',
         'url_is_under', 'valid_email', 'valid_key', 'web_address', 'when', 'xml2arr', 'xml_text',
     ];
 
     private const SCHEMA = [
         'add_index', 'add_posts_status_index', 'add_url_index', 'add_users_email_index', 'add_users_lower_index',
-        'shared_urls', 'shared_user_emails', 'shared_user_logins',
+        'htaccess_has_rules', 'htaccess_rules', 'shared_urls', 'shared_user_emails', 'shared_user_logins',
     ];
 
     /** @return array<string, string> The functions defined under includes/helpers*, by name, with their file. */

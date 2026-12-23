@@ -1,0 +1,7 @@
+name: Test Update
+url: https://chyrp.net/
+version: "1.0"
+description: Answers Chyrp's update check instead of GitHub, for Chyrp's HTTP tests. Administrators choose the answer at ?action=test_update&answer=newer, current or unreachable, with the security key as hash, which also forgets the last answer unless &keep=1 is added. tests/site.sh copies it to modules/ on the test site.
+author:
+  name: Chyrp
+  url: https://chyrp.net/

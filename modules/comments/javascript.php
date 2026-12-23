@@ -134,6 +134,8 @@ var Comment = {
                             $(this).replaceWith(data).fadeIn("fast")
                         })
                     }, "html")
+                }, error: function(){
+                    $("#comment_"+id).loader(true)
                 } })
             }) })
         }, "html").fail(failed)
@@ -160,7 +162,9 @@ var Comment = {
                 var plural = (count == 1) ? "" : "s"
                 $(".comment_plural").text(plural)
             }
-        }, "html")
+        }, "html").fail(function(){
+            $("#comment_"+id).loader(true)
+        })
     }
 }
 <?php Trigger::current()->call("comments_javascript"); ?>

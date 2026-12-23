@@ -1,6 +1,6 @@
 name: Test Kind
 url: https://chyrp.net/
-version: 1.0
+version: "1.0"
 description: Keeps data and asks about it when it's disabled, for Chyrp's HTTP tests. tests/site.sh copies it to feathers/ on the test site.
 confirm: Do you want to delete the posts of this kind?
 author:

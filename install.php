@@ -9,7 +9,7 @@
     define('TRACKBACK',    false);
     define('UPGRADING',    false);
     define('INSTALLING',   true);
-    define('TESTER',       isset($_SERVER['HTTP_USER_AGENT']) and $_SERVER['HTTP_USER_AGENT'] == "tester.rb");
+    define('TESTER',       false);
     define('MAIN_DIR',     __DIR__);
     define('INCLUDES_DIR', MAIN_DIR."/includes");
     define('USE_ZLIB',     false);
@@ -47,15 +47,8 @@
     $protocol = (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off" or $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://" ;
     $url = $protocol.$_SERVER['HTTP_HOST'].str_replace("/install.php", "", $_SERVER['REQUEST_URI']);
     $index = (parse_url($url, PHP_URL_PATH)) ? "/".trim(parse_url($url, PHP_URL_PATH), "/")."/" : "/" ;
-    $htaccess = "<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteBase {$index}\nRewriteCond %{REQUEST_FILENAME} !-f\n".
-                "RewriteCond %{REQUEST_FILENAME} !-d\nRewriteRule ^.+$ index.php [L]\n</IfModule>";
-
-    $path = preg_quote($index, "/");
-    $htaccess_has_chyrp = (file_exists(MAIN_DIR."/.htaccess") and
-                           preg_match("/<IfModule mod_rewrite\.c>\n([\s]*)RewriteEngine On\n([\s]*)RewriteBase {$path}\n".
-                                      "([\s]*)RewriteCond %\{REQUEST_FILENAME\} !-f\n([\s]*)RewriteCond %\{REQUEST_FILENAME\}".
-                                      " !-d\n([\s]*)RewriteRule \^\.\+\\$ index\.php \[L\]\n([\s]*)<\/IfModule>/",
-                                      file_get_contents(MAIN_DIR."/.htaccess")));
+    $htaccess = htaccess_rules($index);
+    $htaccess_has_chyrp = (file_exists(MAIN_DIR.'/.htaccess') and htaccess_has_rules(file_get_contents(MAIN_DIR.'/.htaccess'), $index));
 
     $errors = array();
     $installed = false;
@@ -73,7 +66,7 @@
         }
 
         if ($installed)
-            error(__("Already Installed"), __("Chyrp is already correctly installed and configured."));
+            error(__('Already Installed'), __('Chyrp is already correctly installed and configured.'), array(), 403);
     }
 
     if ((!is_writable(MAIN_DIR) and !file_exists(MAIN_DIR."/.htaccess")) or
@@ -95,7 +88,7 @@
                                       "adapter"  => $_POST['adapter']));
 
             if (!$sql->connect(true))
-                $errors[] = _f("Could not connect to the specified database:\n<pre>%s</pre>", array($sql->error));
+                $errors[] = _f("Could not connect to the specified database:\n<pre>%s</pre>", array(fix($sql->error)));
             elseif ($_POST['adapter'] == "pgsql") {
                 new Query($sql, "CREATE FUNCTION year(timestamp) RETURNS double precision AS 'select extract(year from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
                 new Query($sql, "CREATE FUNCTION month(timestamp) RETURNS double precision AS 'select extract(month from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");

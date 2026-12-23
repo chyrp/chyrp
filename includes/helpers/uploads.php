@@ -81,7 +81,7 @@
         $file_ext = $has_ext ? end($file_split) : '' ;
 
         if (is_executable_extension($file_ext) or is_executable_extension($original_ext))
-            error(__('Invalid Extension'), __("Files of this type can't be uploaded."));
+            error(__('Invalid Extension'), __("Files of this type can't be uploaded."), array(), 400);
 
         if (is_array($extension)) {
             if (!in_array(strtolower($file_ext), $extension) and !in_array(strtolower($original_ext), $extension)) {
@@ -92,12 +92,12 @@
                     if (($i + 2) == count($extension)) $comma = ", and ";
                     $list.= "<code>*.".$extension[$i]."</code>".$comma;
                 }
-                error(__("Invalid Extension"), _f("Only %s files are accepted.", array($list)));
+                error(__('Invalid Extension'), _f('Only %s files are accepted.', array($list)), array(), 400);
             }
         } elseif (isset($extension) and
                   strtolower($file_ext) != strtolower($extension) and
                   strtolower($original_ext) != strtolower($extension))
-            error(__("Invalid Extension"), _f("Only %s files are supported.", array("*.".$extension)));
+            error(__('Invalid Extension'), _f('Only %s files are supported.', array('*.'.$extension)), array(), 400);
 
         if ($has_ext)
             array_pop($file_split);

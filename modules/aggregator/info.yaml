@@ -1,6 +1,6 @@
 name: Aggregator
 url: https://chyrp.net/
-version: 1.1
+version: "1.1"
 description: Pulls content RSS2/Atom feeds into your Chyrp installation as posts.
 author:
   name: Chyrp

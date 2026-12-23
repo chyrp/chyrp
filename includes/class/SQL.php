@@ -170,6 +170,8 @@
                             $create = method_exists($this->db, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
                             foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)
                                 $this->db->$create(strtoupper($part), array($this, $part.'_from_datetime'), 1);
+
+                            $this->db->$create('chyrp_like', array($this, 'like'), 2);
                         } else
                             $this->db = new PDO($this->adapter.":host=".$this->host.";".((isset($this->port)) ? "port=".$this->port.";" : "")."dbname=".$this->database,
                                                 $this->username,
@@ -179,24 +181,21 @@
                         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
                     } catch (PDOException $error) {
                         $this->error = $error->getMessage();
-                        return ($checking) ? false : error(__("Database Error"), $this->error) ;
+                        return ($checking) ? false : database_error($this->error) ;
                     }
                     break;
                 case "mysqli":
                     try {
                         $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database);
                     } catch (mysqli_sql_exception $error) {
-                        if (!$checking)
-                            throw $error;
-
                         $this->error = $error->getMessage();
-                        return false;
+                        return ($checking) ? false : database_error($this->error) ;
                     }
 
                     $this->error = mysqli_connect_error();
 
                     if (mysqli_connect_errno())
-                        return ($checking) ? false : error(__("Database Error"), $this->error) ;
+                        return ($checking) ? false : database_error($this->error) ;
 
                     break;
             }
@@ -494,6 +493,67 @@
          */
         public function second_from_datetime($datetime) {
             return when("s", $datetime);
+        }
+
+        /**
+         * Function: like
+         * A LIKE comparison for SQLite that ignores letter case beyond ASCII, used by <keywords> as chyrp_like().
+         *
+         * Parameters:
+         *     $pattern - The pattern, with % and _ as wildcards.
+         *     $value - The text to compare.
+         */
+        public function like($pattern, $value) {
+            if (!isset($pattern) or !isset($value))
+                return null;
+
+            $pattern = (string) $pattern;
+            $value = (string) $value;
+            $flags = 's';
+
+            if (mb_check_encoding($pattern, 'UTF-8') and mb_check_encoding($value, 'UTF-8')) {
+                $pattern = mb_convert_case($pattern, MB_CASE_FOLD_SIMPLE, 'UTF-8');
+                $value = mb_convert_case($value, MB_CASE_FOLD_SIMPLE, 'UTF-8');
+                $flags.= 'u';
+            } else {
+                $pattern = strtolower($pattern);
+                $value = strtolower($value);
+            }
+
+            $regexes = array();
+            foreach (explode('%', $pattern) as $segment)
+                $regexes[] = implode('.', array_map(fn ($part) => preg_quote($part, '/'), explode('_', $segment)));
+
+            $first = array_shift($regexes);
+            $last = array_pop($regexes);
+
+            if (!isset($last))
+                return (int) preg_match('/\A'.$first.'\z/'.$flags, $value);
+
+            if (!preg_match('/\A'.$first.'/'.$flags, $value, $match))
+                return 0;
+
+            $at = strlen($match[0]);
+
+            if ($last === '')
+                $end = strlen($value);
+            elseif (preg_match('/'.$last.'\z/'.$flags, $value, $match, PREG_OFFSET_CAPTURE, $at))
+                $end = $match[0][1];
+            else
+                return 0;
+
+            foreach ($regexes as $regex) {
+                if ($regex === '')
+                    continue;
+
+                if (!preg_match('/'.$regex.'/'.$flags, $value, $match, PREG_OFFSET_CAPTURE, $at) or
+                    $match[0][1] + strlen($match[0][0]) > $end)
+                    return 0;
+
+                $at = $match[0][1] + strlen($match[0][0]);
+            }
+
+            return 1;
         }
 
         /**

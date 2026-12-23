@@ -1,6 +1,6 @@
 name: Test Base
 url: https://chyrp.net/
-version: 1.0
+version: "1.0"
 description: A controller with a base that refuses every address, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
 author:
   name: Chyrp
