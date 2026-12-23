@@ -8,6 +8,13 @@
   quotes, code, tables, links and images, with only harmless attributes and
   web or mail addresses, as in other comments. Other tags are shown as their
   text.
+- When the database can't answer, the error page no longer shows the query,
+  its values, the database's user or the server's folders. The server's error
+  log gets the database's message, and everything is shown only with
+  `CHYRP_DEBUG` on. A like that can't be saved no longer sends these details
+  either, and a visitor can no longer switch on the old tester mode, which
+  showed the server's folders in PHP warnings
+  ([GHSA-6wfc-c6x5-h87w](https://github.com/chyrp/chyrp/security/advisories/GHSA-6wfc-c6x5-h87w)).
 
 ### For authors of themes and modules
 

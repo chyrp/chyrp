@@ -181,24 +181,21 @@
                         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
                     } catch (PDOException $error) {
                         $this->error = $error->getMessage();
-                        return ($checking) ? false : error(__("Database Error"), $this->error) ;
+                        return ($checking) ? false : database_error($this->error) ;
                     }
                     break;
                 case "mysqli":
                     try {
                         $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database);
                     } catch (mysqli_sql_exception $error) {
-                        if (!$checking)
-                            throw $error;
-
                         $this->error = $error->getMessage();
-                        return false;
+                        return ($checking) ? false : database_error($this->error) ;
                     }
 
                     $this->error = mysqli_connect_error();
 
                     if (mysqli_connect_errno())
-                        return ($checking) ? false : error(__("Database Error"), $this->error) ;
+                        return ($checking) ? false : database_error($this->error) ;
 
                     break;
             }
