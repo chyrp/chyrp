@@ -39,6 +39,9 @@
   input and missing details, things that don't exist, and what the visitor
   can't do while logged in or out
   ([#776](https://github.com/chyrp/chyrp/issues/776)).
+- An address with extra parts after a post's address or after `/feed/`
+  answers 404 instead of showing the post or the feed again
+  ([#756](https://github.com/chyrp/chyrp/issues/756)).
 
 ### Contributors
 
