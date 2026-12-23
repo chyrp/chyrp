@@ -157,8 +157,7 @@
      *     $value - The text to clean.
      */
     function harmless_html($value) {
-        $value = preg_replace(array('/<(script|style)\b.*?<\/\1\s*>/is', '/<(?![a-z\/!?])/i'), array('', '&lt;'), $value);
-        $value = safe_html(strip_tags((string) $value, '<a><abbr><b><blockquote><br><caption><cite><code><dd><del><dfn><div><dl><dt><em><figcaption><figure><h1><h2><h3><h4><h5><h6><hr><i><img><ins><kbd><li><mark><ol><p><pre><q><s><samp><small><span><strong><sub><sup><table><tbody><td><tfoot><th><thead><tr><u><ul><var>'));
+        $value = safe_html(harmless_tags(preg_replace('/<(?![a-z\/!?])/i', '&lt;', (string) $value)));
 
         $value = preg_replace_callback('/<[a-z\/][^>]*>|"/i', function($match) { return ($match[0] === '"') ? '&quot;' : $match[0]; }, $value);
 
@@ -172,6 +171,21 @@
             $value = str_replace('{', '&#123;', $value);
 
         return $value;
+    }
+
+    /**
+     * Function: harmless_tags
+     * Removes scripts and styles from HTML, and every tag that isn't for text, lists,
+     * quotes, code, tables, links or images. The text inside other tags is kept.
+     *
+     * Parameters:
+     *     $html - The HTML to clean.
+     */
+    function harmless_tags($html) {
+        return strip_tags(preg_replace('/<(script|style)\b.*?<\/\1\s*>/is', '', (string) $html),
+                          '<a><abbr><b><blockquote><br><caption><cite><code><dd><del><dfn><div><dl><dt><em><figcaption><figure>'.
+                          '<h1><h2><h3><h4><h5><h6><hr><i><img><ins><kbd><li><mark><ol><p><pre><q><s><samp><small><span>'.
+                          '<strong><sub><sup><table><tbody><td><tfoot><th><thead><tr><u><ul><var>');
     }
 
     /**
