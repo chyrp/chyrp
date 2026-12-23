@@ -180,7 +180,8 @@ var Admin = {
                         action: "preview",
                         content: $("#"+ id).val(),
                         feather: feather,
-                        field: id
+                        field: id,
+                        type: $("#"+ id).data("preview") || ""
                     }, function(){
                         $(this).fadeIn("fast")
                     })

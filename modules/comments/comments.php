@@ -395,6 +395,16 @@
             return $pages;
         }
 
+        public function preview_comment($text) {
+            $text = strip_tags($text, '<'.join('><', Config::current()->allowed_comment_html).'>');
+
+            Markup::outside(function() use (&$text) {
+                Trigger::current()->filter($text, array('markup_text', 'markup_comment_text'));
+            });
+
+            return $text;
+        }
+
         public function admin_edit_comment($admin) {
             if (empty($_GET['id']))
                 error(__("No ID Specified"), __("An ID is required to edit a comment.", "comments"));
