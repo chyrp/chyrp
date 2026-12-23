@@ -68,6 +68,9 @@
             if (in_array($route->arg[0], array("__construct", "parse", "post_from_url", "display", "current")))
                 show_404();
 
+            if ($route->arg[0] == 'feed' and !preg_match('/^\/feed(\/[^\/]+)?\/?$/', $route->request))
+                show_404();
+
             # Feed
             if (preg_match("/\/feed\/?$/", $route->request)) {
                 $this->feed = true;
@@ -409,6 +412,10 @@
                 $post = new Post(array("url" => @$_GET['url']), array("drafts" => true));
 
             if ($post->no_results)
+                return false;
+
+            $parts = trim($rest, '/');
+            if ($parts !== '' and !preg_match('/^(?:(?:[^_\/]+_)?page\/[^\/]+\/)*(?:feed\/(?:[^\/]+\/)?)?$/', $parts.'/'))
                 return false;
 
             if (oneof(@$attrs['url'], @$attrs['clean']) == 'feed' and !preg_match('/^\/?feed(\/|$)/', $rest))
