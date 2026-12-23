@@ -88,7 +88,7 @@
                                       "adapter"  => $_POST['adapter']));
 
             if (!$sql->connect(true))
-                $errors[] = _f("Could not connect to the specified database:\n<pre>%s</pre>", array($sql->error));
+                $errors[] = _f("Could not connect to the specified database:\n<pre>%s</pre>", array(fix($sql->error)));
             elseif ($_POST['adapter'] == "pgsql") {
                 new Query($sql, "CREATE FUNCTION year(timestamp) RETURNS double precision AS 'select extract(year from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
                 new Query($sql, "CREATE FUNCTION month(timestamp) RETURNS double precision AS 'select extract(month from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
