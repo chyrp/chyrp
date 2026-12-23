@@ -1,6 +1,6 @@
 name: SmartyPants
 url: https://chyrp.net/
-version: 2.5
+version: "2.5"
 description: A SmartyPants wrapper for posts, pages, and comments. Uses <a href="http://michelf.ca/projects/php-smartypants/">SmartyPants Typographer 1.0.1</a>.
 author:
   name: Chyrp

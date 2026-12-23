@@ -1,6 +1,6 @@
 name: Test Notices
 url: https://chyrp.net/
-version: 1.0
+version: "1.0"
 description: Notices on one admin page, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
 author:
   name: Chyrp
