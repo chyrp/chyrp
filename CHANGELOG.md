@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.20.0 — 2026-12-23
 
 ### For authors of themes and modules
 
