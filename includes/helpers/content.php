@@ -35,12 +35,6 @@
      *     $type - The column's type as PostgreSQL names it, or an empty string to accept any value.
      */
     function typed_keyword($value, $type) {
-        if ($type === '')
-            return $value;
-
-        if (trim($value) === '')
-            return null;
-
         if (str_starts_with($type, 'int')) {
             $limits = array('int2' => '32767', 'int4' => '2147483647');
             $limit = $limits[$type] ?? (string) PHP_INT_MAX;
@@ -54,7 +48,9 @@
         }
 
         if ($type == 'bool')
-            return (filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) ? null : $value ;
+            return (trim($value) === '' or filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === null) ?
+                       null :
+                       $value ;
 
         if (str_starts_with($type, 'timestamp') or $type == 'date') {
             $time = preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}/', $value) ? strtotime($value) : false ;

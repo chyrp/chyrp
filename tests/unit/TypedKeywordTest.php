@@ -13,7 +13,7 @@ final class TypedKeywordTest extends UnitTestCase {
 
         foreach ([['12', 'int4'], ['-0', 'int2'], ['+7', 'int8'], ['32767', 'int2'], ['-2147483647', 'int4'], ['0002147483647', 'int4'],
                   ['9223372036854775807', 'int8'], ['1', 'bool'], ['false', 'bool'], ['yes', 'bool'],
-                  ['abc', 'varchar'], ['-0)OR(1=1)#', 'text'], ['abc', ''], ['', '']] as [$value, $type])
+                  ['abc', 'varchar'], ['-0)OR(1=1)#', 'text'], ['abc', ''], ['', ''], ['', 'varchar']] as [$value, $type])
             $this->assertSame($value, typed_keyword($value, $type), "$value as $type");
 
         $this->assertSame('2020-01-02 03:04:05', typed_keyword('2020-01-02 03:04:05', 'timestamp'));
