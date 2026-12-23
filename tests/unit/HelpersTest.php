@@ -18,7 +18,7 @@ final class HelpersTest extends UnitTestCase {
         'datetime', 'decamelize', 'delete_dir', 'depluralize', 'deprecated', 'email', 'emote', 'error',
         'error_panicker', 'exception_origin', 'fallback', 'feather_enabled', 'fetch_url', 'fix', 'fix_xml',
         'generate_captcha', 'get_gravatar', 'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls',
-        'harmless_html', 'init_extensions', 'ip_in_range',
+        'harmless_html', 'harmless_tags', 'init_extensions', 'ip_in_range',
         'is_executable_extension', 'is_https', 'is_public_ip', 'is_upload_name', 'keywords', 'lang_code', 'list_notate',
         'load_translator', 'logged_in', 'match_it', 'module_enabled', 'normalize', 'now', 'oneof',
         'pingback_source', 'pingback_url', 'plain_html', 'pluralize', 'public_address', 'raise_memory_limit', 'random', 'redirect', 'relative_time',

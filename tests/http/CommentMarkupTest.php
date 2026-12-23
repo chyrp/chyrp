@@ -4,6 +4,7 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\Client;
 use Chyrp\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Comments that Markdown can't mark up are shown as plain text, and can be read, managed and deleted.
@@ -174,5 +175,30 @@ final class CommentMarkupTest extends TestCase {
             if ($restore)
                 $restore();
         }
+    }
+
+    /** @return array<string, array{string, string}> The markup module to turn on, and a comment for it. */
+    public static function htmlComments(): array {
+        return [
+            'Markdown' => ['markdown', '<sup>Kept</sup> [link](javascript:go()) <img src=x onerror="go()"'],
+            'no markup' => ['', '<sup>Kept</sup> <img src=x onerror="go()"'],
+            'Textile' => ['textilize', '<sup>Kept</sup> ==<script== *1* /;go()// ==</script== *ok*'],
+            'Textile with an image' => ['textilize', '<sup>Kept</sup> ==<script== !https://example.test/x.js! ==</script== *b*'],
+        ];
+    }
+
+    #[DataProvider('htmlComments')]
+    public function testHtmlInCommentsCarriesNoScript(string $markup, string $body): void {
+        $this->restore[] = $this->changeGuests(['code_in_comments']);
+        $this->restore[] = $this->setModule('markdown', $markup === 'markdown');
+        $this->restore[] = $this->setModule('textilize', $markup === 'textilize');
+
+        $comment = $this->comment("$body $this->token");
+        $this->approve($comment);
+        $shown = $this->shown($comment);
+        $this->assertStringContainsString('<sup>Kept</sup>', $shown);
+        $this->assertDoesNotMatchRegularExpression('~<[a-z][^<]*\son\w+\s*=~i', $shown);
+        $this->assertDoesNotMatchRegularExpression('~<[a-z][^<]*javascript:~i', $shown);
+        $this->assertDoesNotMatchRegularExpression('~<(script|style|iframe|base)\b~i', $shown);
     }
 }
