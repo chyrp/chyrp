@@ -31,7 +31,7 @@ final class HelpersTest extends UnitTestCase {
 
     private const SCHEMA = [
         'add_index', 'add_posts_status_index', 'add_url_index', 'add_users_email_index', 'add_users_lower_index',
-        'shared_urls', 'shared_user_emails', 'shared_user_logins',
+        'htaccess_has_rules', 'htaccess_rules', 'shared_urls', 'shared_user_emails', 'shared_user_logins',
     ];
 
     /** @return array<string, string> The functions defined under includes/helpers*, by name, with their file. */

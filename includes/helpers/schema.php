@@ -159,3 +159,30 @@
 
         return (bool) $sql->query('CREATE '.($unique ? 'UNIQUE ' : '').'INDEX '.$name.' ON __'.$table.' ('.$columns.')');
     }
+
+    /**
+     * Function: htaccess_rules
+     * Returns the rewrite rules for Chyrp's clean URLs in .htaccess.
+     *
+     * Parameters:
+     *     $base - The path of Chyrp's address, with a slash at each end.
+     */
+    function htaccess_rules($base) {
+        return "<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteBase {$base}\nRewriteCond %{REQUEST_FILENAME} !-f\n".
+               "RewriteCond %{REQUEST_FILENAME} !-d\nRewriteRule ^.+\$ index.php [L]\nRewriteRule ^.+\\.twig\$ index.php [L]\n</IfModule>";
+    }
+
+    /**
+     * Function: htaccess_has_rules
+     * Checks whether the text of a .htaccess file has Chyrp's rewrite rules, as this or an earlier version wrote them.
+     *
+     * Parameters:
+     *     $text - The text of the .htaccess file.
+     *     $base - The path of Chyrp's address, with a slash at each end.
+     */
+    function htaccess_has_rules($text, $base) {
+        return (bool) preg_match('/<IfModule mod_rewrite\.c>\r?\n\s*RewriteEngine On\r?\n\s*RewriteBase '.preg_quote($base, '/').'\r?\n'.
+                                 '\s*RewriteCond %\{REQUEST_FILENAME\} !-f\r?\n\s*RewriteCond %\{REQUEST_FILENAME\} !-d\r?\n'.
+                                 '\s*RewriteRule (\^\.\+\$|!\\\\?\.\(gif\|jpg\|png\|css\)) index\.php \[L\]\r?\n'.
+                                 '(\s*RewriteRule \^\.\+\\\\\.twig\$ index\.php \[L\]\r?\n)?\s*<\/IfModule>/', $text);
+    }
