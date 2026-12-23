@@ -23,8 +23,18 @@
      *     $title - The title for the error dialog.
      *     $body - The message for the error dialog.
      *     $backtrace - The trace of the error.
+     *     $status - Optional. The HTTP status to send, unless output has started.
+     *               Default: an error status already set, or 500.
      */
-    function error($title, $body, $backtrace = array()) {
+    function error($title, $body, $backtrace = array(), $status = null) {
+        $current = http_response_code();
+
+        if (!isset($status))
+            $status = ($current >= 400) ? $current : 500;
+
+        if (!headers_sent())
+            http_response_code($status);
+
         # Sanitize input
         $title = fix($title);
         $body = sanitize_html($body);
@@ -135,8 +145,7 @@
      *     $body - The message for the error dialog.
      */
     function show_403($title, $body) {
-        http_response_code(403);
-        error($title, $body);
+        error($title, $body, array(), 403);
     }
 
     /**
@@ -168,7 +177,7 @@
         if (!ADMIN and $theme->file_exists('pages/404'))
             $main->display("pages/404", array(), "404");
         else
-            error(__("404 Not Found"), __("The requested page could not be located."));
+            error(__('404 Not Found'), __('The requested page could not be located.'), array(), 404);
 
         exit;
     }
