@@ -56,8 +56,10 @@
                                  array(),
                                  true);
                 } catch (Exception $error) {
-                    if (!$sql->count('likes', $pair))
-                        throw $error;
+                    if (!$sql->count('likes', $pair)) {
+                        error_log('Chyrp database error: '.strtok($error->getMessage(), "\n"));
+                        throw new Exception(__("The like couldn't be saved.", 'likes'));
+                    }
 
                     $sql->error = '';
                 }
