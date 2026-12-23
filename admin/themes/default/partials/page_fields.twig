@@ -29,7 +29,7 @@ ${ page.body | escape(false, false, true) }</textarea>
                         </p>
                         <p>
                             <label for="public">${ "Allow everyone to view?" | translate }</label>
-                            <input type="checkbox" name="public" id="public" tabindex="4"{% if page.public %} checked="checked"{% endif %} />&nbsp;
+                            <input type="checkbox" name="public" id="public" tabindex="4"{% if page.public or route.action == "write_page" %} checked="checked"{% endif %} />&nbsp;
                         </p>
                         <p>
                             <label for="slug">${ "Slug" | translate }</label>
