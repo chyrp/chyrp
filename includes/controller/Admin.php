@@ -2741,7 +2741,7 @@
             $this->context["logged_in"]  = logged_in();
             $this->context["new_update"] = Update::check_update();
             $this->context["route"]      = $route;
-            $this->context["hide_admin"] = isset($_SESSION["hide_admin"]);
+            $this->context['hide_admin'] = isset($_COOKIE['hide_admin']);
             $this->context["now"]        = time();
             $this->context["version"]    = CHYRP_VERSION;
             $this->context["debug"]      = DEBUG;
