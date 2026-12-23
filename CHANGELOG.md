@@ -56,6 +56,9 @@
   ([#737](https://github.com/chyrp/chyrp/issues/737)).
 - Closing the admin bar in a browser without JavaScript keeps it closed
   ([#745](https://github.com/chyrp/chyrp/issues/745)).
+- The TextPattern and Movable Type importers say they couldn't connect when
+  the database details are wrong, instead of stopping with an error
+  ([#751](https://github.com/chyrp/chyrp/issues/751)).
 
 ### Contributors
 
