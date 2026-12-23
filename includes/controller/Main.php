@@ -515,10 +515,10 @@
          * Toggles the Admin control panel (if available).
          */
         public function toggle_admin() {
-            if (!isset($_SESSION['hide_admin']))
-                $_SESSION['hide_admin'] = true;
+            if (isset($_COOKIE['hide_admin']))
+                setcookie('hide_admin', '', time() - 3600, '/');
             else
-                unset($_SESSION['hide_admin']);
+                setcookie('hide_admin', 'true', time() + 60 * 60 * 24 * 30, '/');
 
             redirect("/");
         }
