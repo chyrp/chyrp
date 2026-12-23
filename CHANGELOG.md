@@ -48,6 +48,9 @@
 - Video posts with embed code that has a width but no height no longer show
   PHP warnings, and a width of 0 no longer stops the page
   ([#755](https://github.com/chyrp/chyrp/issues/755)).
+- The first upgrade after a new install no longer adds a second set of
+  rewrite rules to `.htaccess`
+  ([#744](https://github.com/chyrp/chyrp/issues/744)).
 
 ### Contributors
 

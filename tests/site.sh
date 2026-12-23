@@ -71,6 +71,7 @@ case "${1:-}" in
 
     upgrade)
         key="$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
+        htaccess="$(cat .htaccess 2>/dev/null || true)"
         for run in 1 2; do
             curl -sf -o "$SITE_TEMP/upgrade.html" "$CHYRP_TEST_URL/upgrade.php" \
                 --data-urlencode "key=$key" --data-urlencode upgrade=yes
@@ -79,6 +80,9 @@ case "${1:-}" in
                 fail "upgrade.php didn't finish cleanly (run $run)."
             fi
         done
+        if [ "$(cat .htaccess 2>/dev/null || true)" != "$htaccess" ]; then
+            fail "upgrade.php changed .htaccess."
+        fi
         ;;
 
     *)
