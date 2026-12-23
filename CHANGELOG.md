@@ -10,6 +10,11 @@
   GitHub or on the latest release
   ([#766](https://github.com/chyrp/chyrp/issues/766)).
 
+### Fixes
+
+- A request to `includes/ajax.php` without an action no longer logs a PHP
+  warning ([#759](https://github.com/chyrp/chyrp/issues/759)).
+
 ## 2.19.0 — 2026-12-22
 
 ### Features
