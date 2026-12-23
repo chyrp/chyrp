@@ -45,6 +45,9 @@
 - Searches find text in any letter case on PostgreSQL, and on SQLite also
   for letters beyond A to Z, as they do on MariaDB
   ([#768](https://github.com/chyrp/chyrp/issues/768)).
+- Video posts with embed code that has a width but no height no longer show
+  PHP warnings, and a width of 0 no longer stops the page
+  ([#755](https://github.com/chyrp/chyrp/issues/755)).
 
 ### Contributors
 
