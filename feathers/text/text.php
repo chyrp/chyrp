@@ -18,7 +18,7 @@
 
         public function submit() {
             if (empty($_POST['body']))
-                error(__("Error"), __("Body can't be blank."));
+                error(__('Error'), __("Body can't be blank."), array(), 400);
 
             fallback($_POST['slug'], sanitize($_POST['title']));
 
@@ -30,7 +30,7 @@
 
         public function update($post) {
             if (empty($_POST['body']))
-                error(__("Error"), __("Body can't be blank."));
+                error(__('Error'), __("Body can't be blank."), array(), 400);
 
             $post->update(array("title" => $_POST['title'],
                                 "body" => $_POST['body']));

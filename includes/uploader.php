@@ -28,6 +28,6 @@
             echo stripslashes(json_encode(array("filelink" => $path.$file)));
         }
     } else {
-        error(__("Upload Error"), __("ERROR: Invalid Upload"));
+        error(__('Upload Error'), __('ERROR: Invalid Upload'), array(), 400);
         exit(0);
     }

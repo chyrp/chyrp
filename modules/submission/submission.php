@@ -25,7 +25,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to submit articles."));
 
             if (!isset(Feathers::$instances['text']))
-                error(__('Text Not Enabled', 'submission'), __('Posts can\'t be submitted while the Text feather isn\'t enabled.', 'submission'));
+                error(__('Text Not Enabled', 'submission'), __('Posts can\'t be submitted while the Text feather isn\'t enabled.', 'submission'), array(), 400);
 
             if (!empty($_POST)) {
                 if (!valid_key($_POST))

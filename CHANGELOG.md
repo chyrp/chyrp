@@ -35,6 +35,10 @@
 - Comments posted in the same second are always listed in the order they were
   added. On PostgreSQL their order could change between visits
   ([#779](https://github.com/chyrp/chyrp/issues/779)).
+- Errors caused by the request answer 400, 403 or 404 instead of 500: refused
+  input and missing details, things that don't exist, and what the visitor
+  can't do while logged in or out
+  ([#776](https://github.com/chyrp/chyrp/issues/776)).
 
 ### Contributors
 

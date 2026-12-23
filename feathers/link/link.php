@@ -25,7 +25,7 @@
 
         public function submit() {
             if (empty($_POST['source']))
-                error(__("Error"), __("URL can't be empty."));
+                error(__('Error'), __("URL can't be empty."), array(), 400);
 
             if (!@parse_url($_POST['source'], PHP_URL_SCHEME))
                 $_POST['source'] = "http://".$_POST['source'];
@@ -41,7 +41,7 @@
 
         public function update($post) {
             if (empty($_POST['source']))
-                error(__("Error"), __("URL can't be empty."));
+                error(__('Error'), __("URL can't be empty."), array(), 400);
 
             if (!@parse_url($_POST['source'], PHP_URL_SCHEME))
                 $_POST['source'] = "http://".$_POST['source'];

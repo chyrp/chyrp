@@ -62,7 +62,7 @@
          */
         static function add($filename, $path, $entity_type, $entity_id, $uploaded = false) {
             if ($problem = self::check($path, $uploaded))
-                error(__('Error'), $problem);
+                error(__('Error'), $problem, array(), 400);
 
             $sql = SQL::current();
             $sql->insert('attachments',
@@ -92,18 +92,18 @@
          */
         static function upload($file, $entity_type, $entity_id) {
             if (!is_array($file) or !isset($file['name'], $file['tmp_name'], $file['error']) or !is_string($file['name']))
-                error(__('Error'), __('No file was uploaded.', 'attachments'));
+                error(__('Error'), __('No file was uploaded.', 'attachments'), array(), 400);
 
             if (in_array($file['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE)) or
                 (isset($file['size']) and $file['size'] > self::max_size()))
-                error(__('Error'), self::too_large());
+                error(__('Error'), self::too_large(), array(), 400);
 
             if ($file['error'] != UPLOAD_ERR_OK)
                 error(__('Error'), __("Couldn't upload the file.", 'attachments'));
 
             $extensions = self::extensions();
             if (empty($extensions))
-                error(__('Invalid Extension'), __('No file types are allowed for attachments.', 'attachments'));
+                error(__('Invalid Extension'), __('No file types are allowed for attachments.', 'attachments'), array(), 400);
 
             $path = upload($file, $extensions, 'attachments');
 
@@ -127,7 +127,7 @@
                 return false;
 
             if (isset($path) and $path !== $this->path and ($problem = self::problem($path)))
-                error(__('Error'), $problem);
+                error(__('Error'), $problem, array(), 400);
 
             $old = clone $this;
 

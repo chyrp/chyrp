@@ -124,11 +124,11 @@
 
         static function admin_delete_attachment($admin) {
             if (empty($_GET['id']) or !is_string($_GET['id']) or !ctype_digit($_GET['id']))
-                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'));
+                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'), array(), 400);
 
             $attachment = new Attachment($_GET['id']);
             if ($attachment->no_results)
-                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'));
+                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'), array(), 404);
 
             if (!$attachment->deletable())
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to delete this attachment.', 'attachments'));
@@ -142,7 +142,7 @@
         public function main_delete_attachment() {
             $id = isset($_POST['id']) ? $_POST['id'] : @$_GET['id'] ;
             if (!is_string($id) or !ctype_digit($id))
-                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'));
+                error(__('No ID Specified'), __('An ID is required to delete an attachment.', 'attachments'), array(), 400);
 
             if ($_SERVER['REQUEST_METHOD'] !== 'POST')
                 redirect('/admin/?action=delete_attachment&id='.$id, true);
@@ -157,7 +157,7 @@
 
             $attachment = new Attachment($id);
             if ($attachment->no_results)
-                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'));
+                error(__('Error'), __('Invalid attachment ID specified.', 'attachments'), array(), 404);
 
             if (!$attachment->deletable())
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to delete this attachment.', 'attachments'));

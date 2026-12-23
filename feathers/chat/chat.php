@@ -24,7 +24,7 @@
 
         public function submit() {
             if (empty($_POST['dialogue']))
-                error(__("Error"), __("Dialogue can't be blank."));
+                error(__('Error'), __("Dialogue can't be blank."), array(), 400);
 
             fallback($_POST['slug'], sanitize($_POST['title']));
 
@@ -36,7 +36,7 @@
 
         public function update($post) {
             if (empty($_POST['dialogue']))
-                error(__("Error"), __("Dialogue can't be blank."));
+                error(__('Error'), __("Dialogue can't be blank."), array(), 400);
 
             $post->update(array("title" => $_POST['title'],
                                 "dialogue" => $_POST['dialogue']));

@@ -43,7 +43,7 @@
                 $filename = upload($_FILES['audio'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm'));
             elseif (!empty($_POST['from_url']))
                 $filename = upload_from_url($_POST['from_url'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm')) or
-                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."), array(), 400);
             else
                 error(__('Error'), __("Couldn't upload audio file.", 'audio'));
 
@@ -60,7 +60,7 @@
                 $this->delete_file($post);
             } elseif (!empty($_POST['from_url'])) {
                 $filename = upload_from_url($_POST['from_url'], array('mp3', 'm4a', 'mp4', 'oga', 'ogg', 'webm')) or
-                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."));
+                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."), array(), 400);
                 $this->delete_file($post);
             } else
                 $filename = $post->filename;

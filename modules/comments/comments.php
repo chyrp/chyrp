@@ -78,14 +78,14 @@
             foreach (array('body', 'author', 'email', 'url') as $field)
                 if (!is_string($_POST[$field] ?? '')) $_POST[$field] = '';
 
-            if (empty($_POST['body']))   error(__("Error"), __("Message can't be blank.", "comments"));
-            if (empty($_POST['author'])) error(__("Error"), __("Author can't be blank.", "comments"));
-            if (empty($_POST['email']))  error(__("Error"), __("E-Mail address can't be blank.", "comments"));
-            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'));
+            if (empty($_POST['body']))   error(__('Error'), __("Message can't be blank.", 'comments'), array(), 400);
+            if (empty($_POST['author'])) error(__('Error'), __("Author can't be blank.", 'comments'), array(), 400);
+            if (empty($_POST['email']))  error(__('Error'), __("E-Mail address can't be blank.", 'comments'), array(), 400);
+            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) error(__('Error'), __('Invalid e-mail address.', 'comments'), array(), 400);
 
             $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['url'], $_POST['email']);
             if ($too_long)
-                error(__('Error'), $too_long);
+                error(__('Error'), $too_long, array(), 400);
 
             fallback($parent, (int) ($_POST['parent_id'] ?? 0), 0);
             fallback($notify, (int) !empty($_POST['notify']));
@@ -108,7 +108,7 @@
 
             $comment = new Comment($_POST['id'] ?? 0);
             if ($comment->no_results and isset($_POST['ajax']))
-                error(__('Error'), __('Comment not found.', 'comments'));
+                error(__('Error'), __('Comment not found.', 'comments'), array(), 404);
 
             if ($comment->no_results)
                 Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
@@ -122,7 +122,7 @@
             $too_long = Comment::too_long($_POST['body'], $_POST['author'], $_POST['author_url'], $_POST['author_email'],
                                           new Comment($comment->id, array('filter' => false)));
             if ($too_long)
-                error(__('Error'), $too_long);
+                error(__('Error'), $too_long, array(), 400);
 
             $visitor = Visitor::current();
             $status = ($visitor->group->can('edit_comment')) ? Comment::known_status($_POST['status'] ?? null, $comment->status) : $comment->status ;
@@ -165,7 +165,7 @@
 
         static function admin_destroy_comment() {
             if (empty($_POST['id']))
-                error(__("No ID Specified"), __("An ID is required to delete a comment.", "comments"));
+                error(__('No ID Specified'), __('An ID is required to delete a comment.', 'comments'), array(), 400);
 
             if ($_POST['destroy'] == "bollocks")
                 redirect("/admin/?action=manage_comments");
@@ -175,7 +175,7 @@
 
             $comment = new Comment($_POST['id']);
             if ($comment->no_results and isset($_POST['ajax']))
-                error(__('Error'), __('Comment not found.', 'comments'));
+                error(__('Error'), __('Comment not found.', 'comments'), array(), 404);
 
             if ($comment->no_results)
                 Flash::warning(__('Comment not found.', 'comments'), '/admin/?action=manage_comments');
@@ -407,7 +407,7 @@
 
         public function admin_edit_comment($admin) {
             if (empty($_GET['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a comment.", "comments"));
+                error(__('No ID Specified'), __('An ID is required to edit a comment.', 'comments'), array(), 400);
 
             $comment = new Comment($_GET['id'], array("filter" => false));
 

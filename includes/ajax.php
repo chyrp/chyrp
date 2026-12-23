@@ -21,7 +21,7 @@
     switch($_POST['action'] ?? '') {
         case "edit_post":
             if (!isset($_POST['id']))
-                error(__("No ID Specified"), __("Please specify an ID of the post you would like to edit."));
+                error(__('No ID Specified'), __('Please specify an ID of the post you would like to edit.'), array(), 400);
 
             $post = new Post($_POST['id'], array("filter" => false, "drafts" => true));
 
@@ -185,10 +185,10 @@
             $class_name = camelize($_POST["extension"]);
 
             if ($type == "module" and !is_subclass_of($class_name, "Modules"))
-                error("", __("Item is not a module."));
+                error('', __('Item is not a module.'), array(), 400);
 
             if ($type == "feather" and !is_subclass_of($class_name, "Feathers"))
-                error("", __("Item is not a feather."));
+                error('', __('Item is not a feather.'), array(), 400);
 
             if (method_exists($class_name, "__install"))
                 call_user_func(array($class_name, "__install"));
