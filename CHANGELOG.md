@@ -22,9 +22,10 @@
   ([#738](https://github.com/chyrp/chyrp/issues/738)).
 - Preview in the admin shows the formatted post instead of its HTML source
   ([#739](https://github.com/chyrp/chyrp/issues/739)).
-- On PostgreSQL, a search such as `pinned:abc` or `year:abc`, with text where
-  the field holds a number or a date, finds nothing instead of showing a
-  database error ([#778](https://github.com/chyrp/chyrp/issues/778)).
+- A search such as `pinned:abc` or `year:abc`, with text where the field holds
+  a number or a date, finds nothing. On PostgreSQL it showed a database error,
+  and on MySQL and MariaDB `pinned:abc` listed every post that isn't pinned
+  ([#778](https://github.com/chyrp/chyrp/issues/778)).
 
 ### Contributors
 
