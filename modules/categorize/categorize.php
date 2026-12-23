@@ -277,7 +277,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage categories.", "categorize"));
 
             if (empty($_REQUEST['id']))
-                error(__("No ID Specified"), __("An ID is required to edit a category.", "categorize"));
+                error(__('No ID Specified'), __('An ID is required to edit a category.', 'categorize'), array(), 400);
 
             if (isset($_POST['update']) and !valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));

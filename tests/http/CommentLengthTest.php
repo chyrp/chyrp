@@ -71,7 +71,7 @@ final class CommentLengthTest extends TestCase {
         $response = $this->guest()->post('/?action=add_comment', $fields + [
             'post_id' => (string) $this->post, 'body' => $body, 'author' => 'Chyrp test', 'email' => 'chyrp-test@example.test', 'url' => '',
         ]);
-        $this->assertContains($response->status, [200, 302, 500]);
+        $this->assertContains($response->status, [200, 302, 400]);
         return ($response->status == 302) ? '' : $response->body;
     }
 
@@ -87,7 +87,7 @@ final class CommentLengthTest extends TestCase {
             'hash' => $this->hash(), 'id' => (string) $comment, 'body' => $body, 'author' => 'Chyrp test',
             'author_email' => 'chyrp-test@example.test', 'author_url' => '', 'status' => 'denied',
         ]);
-        $this->assertContains($response->status, [200, 302, 500]);
+        $this->assertContains($response->status, [200, 302, 400]);
         return ($response->status == 302) ? '' : $response->body;
     }
 

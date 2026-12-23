@@ -21,7 +21,7 @@
 
         public function submit() {
             if (empty($_POST['quote']))
-                error(__("Error"), __("Quote can't be empty.", "quote"));
+                error(__('Error'), __("Quote can't be empty.", 'quote'), array(), 400);
 
             return Post::add(array("quote" => $_POST['quote'],
                                    "source" => $_POST['source']),
@@ -31,7 +31,7 @@
 
         public function update($post) {
             if (empty($_POST['quote']))
-                error(__("Error"), __("Quote can't be empty."));
+                error(__('Error'), __("Quote can't be empty."), array(), 400);
 
             $post->update(array("quote" => $_POST['quote'],
                                 "source" => $_POST['source']));

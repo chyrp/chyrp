@@ -73,7 +73,7 @@
         }
 
         if ($installed)
-            error(__("Already Installed"), __("Chyrp is already correctly installed and configured."));
+            error(__('Already Installed'), __('Chyrp is already correctly installed and configured.'), array(), 403);
     }
 
     if ((!is_writable(MAIN_DIR) and !file_exists(MAIN_DIR."/.htaccess")) or

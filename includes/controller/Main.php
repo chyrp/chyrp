@@ -315,7 +315,7 @@
                                __("Archive"));
             } else {
                 if (!is_numeric($_GET['year']) or !is_numeric($_GET['month']))
-                    error(__("Error"), __("Please enter a valid year and month."));
+                    error(__('Error'), __('Please enter a valid year and month.'), array(), 400);
 
                 $timestamp = mktime(0, 0, 0, $_GET['month'], oneof(@$_GET['day'], 1), $_GET['year']);
                 $depth = isset($_GET['day']) ? "day" : (isset($_GET['month']) ? "month" : (isset($_GET['year']) ? "year" : ""));
@@ -534,10 +534,10 @@
         public function register() {
             $config = Config::current();
             if (!$config->can_register)
-                error(__("Registration Disabled"), __("I'm sorry, but this site is not allowing registration."));
+                error(__('Registration Disabled'), __("I'm sorry, but this site is not allowing registration."), array(), 403);
 
             if (logged_in())
-                error(__("Error"), __("You're already logged in."));
+                error(__('Error'), __("You're already logged in."), array(), 403);
 
             if (!empty($_POST)) {
                 if (empty($_POST['login']))
@@ -603,10 +603,10 @@
          */
         public function validate() {
             if (logged_in())
-                error(__("Error"), __("You're already logged in."));
+                error(__('Error'), __("You're already logged in."), array(), 403);
 
             if (empty($_GET['token']))
-                error(__("Error"), __("No token found."));
+                error(__('Error'), __('No token found.'), array(), 400);
 
             $user = new User(array("login" => strip_tags($_GET['login'])));
 
@@ -617,7 +617,7 @@
                 Flash::notice(__('Your account has already been activated.'), '/');
 
             if (empty($user->token) or strpos($user->token, 'reset-') === 0 or !hash_equals($user->token, (string) $_GET['token']))
-                error(__('Error'), __('Invalid token.'));
+                error(__('Error'), __('Invalid token.'), array(), 403);
 
             $config = Config::current();
             SQL::current()->update('users',
@@ -637,7 +637,7 @@
          */
         public function login() {
             if (logged_in())
-                error(__("Error"), __("You're already logged in."));
+                error(__('Error'), __("You're already logged in."), array(), 403);
 
             if (empty($_POST)) {
                 $config = Config::current();
@@ -692,7 +692,7 @@
          */
         public function logout() {
             if (!logged_in())
-                error(__("Error"), __("You aren't logged in."));
+                error(__('Error'), __("You aren't logged in."), array(), 403);
 
             session_destroy();
 
@@ -707,7 +707,7 @@
          */
         public function controls() {
             if (!logged_in())
-                error(__("Error"), __("You must be logged in to access this area."));
+                error(__('Error'), __('You must be logged in to access this area.'), array(), 403);
 
             if (!empty($_POST)) {
                 $visitor = Visitor::current();
@@ -796,12 +796,12 @@
          */
         public function reset_password() {
             if (logged_in())
-                error(__('Error'), __("You're already logged in."));
+                error(__('Error'), __("You're already logged in."), array(), 403);
 
             $user = new User(array('login' => (string) @$_GET['login']));
 
             if (!User::reset_token_valid($user->no_results ? null : $user->token, (string) @$_GET['token'], time()) or !$user->approved)
-                error(__('Error'), __('This link is invalid or has expired.'));
+                error(__('Error'), __('This link is invalid or has expired.'), array(), 403);
 
             $config = Config::current();
             $new_password = random(16);
