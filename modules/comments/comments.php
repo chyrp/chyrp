@@ -594,7 +594,7 @@
                                                               (user_id != 0 AND user_id = :visitor_id) OR (
                                                                     id IN ".self::visitor_comments()."))"
                                                            ),
-                                                     "created_at ASC",
+                                                     'created_at ASC, id ASC',
                                                      array(":visitor_id" => $visitor->id));
 
                         $ids = array();
@@ -837,7 +837,7 @@
                                  (user_id != 0 AND user_id = :visitor_id) OR (
                                        id IN ".self::visitor_comments()."))";
             if ($options['order'] == 'id DESC')
-                $options['order'] = 'created_at ASC';
+                $options['order'] = 'created_at ASC, id ASC';
 
             $options["params"][":visitor_id"] = Visitor::current()->id;
         }
