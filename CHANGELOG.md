@@ -42,6 +42,9 @@
 - An address with extra parts after a post's address or after `/feed/`
   answers 404 instead of showing the post or the feed again
   ([#756](https://github.com/chyrp/chyrp/issues/756)).
+- Searches find text in any letter case on PostgreSQL, and on SQLite also
+  for letters beyond A to Z, as they do on MariaDB
+  ([#768](https://github.com/chyrp/chyrp/issues/768)).
 
 ### Contributors
 

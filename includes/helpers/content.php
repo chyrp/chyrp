@@ -81,6 +81,8 @@
         if (!trim($query))
             return array(array(), array());
 
+        $query = mb_substr($query, 0, 255);
+
         $search  = array();
         $matches = array();
         $where   = array();
@@ -122,6 +124,16 @@
                 $matches[] = $query;
 
         $backslash = (SQL::current()->adapter == 'sqlite') ? '\\' : '\\\\' ;
+        $adapter = SQL::current()->adapter;
+        $like = function ($column, $param) use ($adapter) {
+            if ($adapter == 'pgsql')
+                return $column.' ILIKE '.$param;
+
+            if ($adapter == 'sqlite')
+                return 'chyrp_like('.$param.', '.$column.')';
+
+            return $column.' LIKE '.$param;
+        };
 
         $times = array("year", "month", "day", "hour", "minute", "second");
 
@@ -173,12 +185,13 @@
                     $where[] = '0 = 1';
             } elseif ($table == 'posts') {
                 $where['post_attributes.name'] = $test;
-                $where['post_attributes.value like'] = '%'.str_replace('\\', $backslash, $equals).'%';
+                $where[] = $like('post_attributes.value', ':attribute');
+                $params[':attribute'] = '%'.str_replace('\\', $backslash, $equals).'%';
             }
         }
 
         if (!empty($search)) {
-            $where[] = $plain;
+            $where[] = preg_replace_callback('/\b(?!NOT\b)([\w.]+) LIKE (:\w+)/i', fn ($match) => $like($match[1], $match[2]), $plain);
             $params[':query'] = '%'.str_replace('\\', $backslash, join(' ', $search)).'%';
         }
 
