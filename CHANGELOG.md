@@ -10,6 +10,12 @@
   GitHub or on the latest release
   ([#766](https://github.com/chyrp/chyrp/issues/766)).
 
+### Fixes
+
+- An admin address with an action that doesn't exist answers with a 404
+  instead of a "Template Missing" page with status 200
+  ([#760](https://github.com/chyrp/chyrp/issues/760)).
+
 ## 2.19.0 — 2026-12-22
 
 ### Features
