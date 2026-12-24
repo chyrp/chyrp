@@ -51,6 +51,31 @@ final class SearchTest extends TestCase {
         }
     }
 
+    public function testTodayAndYesterdayFindTheirWholeDay(): void {
+        $token = bin2hex(random_bytes(4));
+        $day = fn (int $ago): string => gmdate('Y-m-d', time() - $ago * 86400);
+        $times = ['today' => $day(0).' 00:00:00', 'late' => $day(1).' 23:59:59', 'early' => $day(1).' 00:00:00', 'older' => $day(2).' 23:59:59'];
+        $ids = [];
+        try {
+            foreach ($times as $name => $time)
+                $ids[$name] = $this->createPost($name.$token, 'A post from another day.', 'public', ['created_at' => $time]);
+
+            foreach (['today' => ['today'], 'yesterday' => ['late', 'early']] as $value => $expected)
+                foreach (['year', 'month', 'day'] as $field) {
+                    $body = $this->search("$field:$value $token");
+                    $list = $this->page($this->admin(), '/admin/?action=manage_posts&query='.urlencode("$field:$value $token"))->body;
+
+                    $this->assertSame($expected, array_values(array_filter(array_keys($ids), fn ($name) => str_contains($body, $name.$token))),
+                                      "The search \"$field:$value\" listed the wrong posts.");
+                    $this->assertSame($expected, array_keys(array_filter($ids, fn ($id) => str_contains($list, "id=\"post_$id\""))),
+                                      "The admin search \"$field:$value\" listed the wrong posts.");
+                }
+        } finally {
+            foreach ($ids as $id)
+                $this->deletePost($id);
+        }
+    }
+
     public function testSearchesIgnoreLetterCase(): void {
         $token = bin2hex(random_bytes(4));
         $title = "Chyrp Über Case$token";
