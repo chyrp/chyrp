@@ -13,6 +13,9 @@
 - With the Comments module on, a request to `includes/ajax.php` without an
   action no longer logs an "Undefined array key" warning
   ([#798](https://github.com/chyrp/chyrp/issues/798)).
+- A request to `includes/ajax.php` with an array as its action no longer logs
+  an "Array to string conversion" warning
+  ([#799](https://github.com/chyrp/chyrp/issues/799)).
 
 ### Contributors
 
