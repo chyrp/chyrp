@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A quoted value in a YAML file that starts with `&` or `*`, such as a site
+  description beginning with `&lt;`, is read as written instead of losing its
+  first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
+
 ## 2.20.0 — 2026-12-23
 
 ### For authors of themes and modules
