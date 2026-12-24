@@ -13,7 +13,7 @@
 
 ### Contributors
 
-Thanks to @enezmeric for #796, their first contribution to Chyrp.
+Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp.
 
 ## 2.20.0 — 2026-12-23
 
