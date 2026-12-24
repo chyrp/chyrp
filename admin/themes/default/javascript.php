@@ -15,6 +15,9 @@ $(function(){
     if (Route.action == "manage_pages")
         Manage.pages.init()
 
+    if (Route.action == "export")
+        Manage.exporting.init()
+
     if (Route.action == "modules" || Route.action == "feathers")
         Extend.init()
 
@@ -169,6 +172,35 @@ var Write = {
 }
 
 var Manage = {
+    exporting: {
+        init: function(){
+            var list = $("[data-io-summary]")
+            if (!list.length)
+                return
+
+            var form = list.closest("form")
+            form.on("change", "input[type='checkbox']", function(){
+                Manage.exporting.summarize(form, list)
+            })
+            Manage.exporting.summarize(form, list)
+        },
+        summarize: function(form, list){
+            list.empty()
+
+            form.find("input[type='checkbox']:checked").each(function(){
+                var label = form.find("label[for='" + this.id + "']")
+                var item = $("<li>").text(label.length ? label.first().text().trim() : this.name)
+
+                if ($(this).data("file"))
+                    item.append(" ", $("<span>", {"class": "sub"}).text($(this).data("file")))
+
+                list.append(item)
+            })
+
+            if (!list.children().length)
+                list.append($("<li>", {"class": "sub"}).text(list.data("empty")))
+        }
+    },
     pages: {
         init: function(){
             Manage.pages.prepare_reordering()

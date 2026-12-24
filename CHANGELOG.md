@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Features
+
+- The Import and Export pages are easier to read. Import lists the sources as
+  rows that open one at a time, and shows an import's error or success inside
+  its own row. Export groups what it can include, folds each filter away, and
+  lists the chosen files beside the button. The labels say plainly what each
+  field wants, and the pages say that Chyrp's .zip export must be unzipped
+  before it is imported. Importing from Chyrp or WordPress without a file, or
+  exporting with nothing chosen, now says so instead of doing nothing. A
+  module's importer from `import_choose` shows once instead of twice
+  ([#809](https://github.com/chyrp/chyrp/issues/809)).
+
 ### Fixes
 
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
@@ -31,6 +43,19 @@
   and `-shm`, in the same folder, which the web server must be able to write
   to. An existing database switches on its first request after the update
   ([#804](https://github.com/chyrp/chyrp/issues/804)).
+
+### For authors of themes and modules
+
+- On the Import page, what `import_choose` returns goes into a "More sources"
+  row, so a module's import form posts to its own action instead of landing
+  inside Chyrp's, and `import_wordpress_enhancement` stays inside the
+  WordPress form. On
+  the Export page, what `export_choose` returns goes under "From your modules".
+  The field names and form addresses are unchanged. An admin theme of its own
+  can show an import's messages inside its source: the page gets `import_from`
+  (`chyrp`, `wordpress`, `tumblr`, `textpattern` or `movabletype`) and
+  `flash_inline`, and the layout leaves those messages out when `flash_inline`
+  is set ([#809](https://github.com/chyrp/chyrp/issues/809)).
 
 ### Contributors
 

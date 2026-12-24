@@ -70,12 +70,14 @@ ${ trigger.call("admin_head") }
             {% for notice in theme.admin_notices %}
             <p class="message">$notice</p>
             {% endfor %}
+            {% if not flash_inline %}
             {% for notice in flash.notices %}
             <p class="message yay">$notice</p>
             {% endfor %}
             {% for warning in flash.warnings %}
             <p class="message boo">$warning</p>
             {% endfor %}
+            {% endif %}
             {% for message in flash.messages %}
             <p class="message">$message</p>
             {% endfor %}
