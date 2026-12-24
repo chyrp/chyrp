@@ -7,6 +7,9 @@
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
   description beginning with `&lt;`, is read as written instead of losing its
   first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
+- A comment from a browser with a User-Agent longer than 255 characters is
+  saved on PostgreSQL and strict MariaDB instead of ending in a database error
+  ([#793](https://github.com/chyrp/chyrp/issues/793)).
 
 ### Contributors
 
