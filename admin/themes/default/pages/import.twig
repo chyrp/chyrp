@@ -3,176 +3,45 @@
 {% block title %}${ "Import" | translate }{% endblock %}
 
 {% block content %}
-            <h2>Chyrp</h2>
-            <form id="import_chyrp_form" class="split" action="{% admin "import_chyrp" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
-                <fieldset>
-                    <p>
-                        <label for="posts_file">${ "Posts .atom File" | translate }</label>
-                        <input type="file" name="posts_file" value="" id="posts_file" />
-                    </p>
-                    <p>
-                        <label for="pages_file">${ "Pages .atom File" | translate }</label>
-                        <input type="file" name="pages_file" value="" id="pages_file" />
-                    </p>
-                    <p>
-                        <label for="groups_file">${ "Groups .yaml File" | translate }</label>
-                        <input type="file" name="groups_file" value="" id="groups_file" />
-                    </p>
-                    <p>
-                        <label for="users_file">${ "Users .yaml File" | translate }</label>
-                        <input type="file" name="users_file" value="" id="users_file" />
-                    </p>
-                    <p>
-                        <label for="media_url">
-                            ${ "What URL is used for embedded media?" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
-                        </label>
-                        <input class="text" type="text" name="media_url" value="" id="media_url" />
-                        <small>
-                            ${ "Usually something like <code>http://example.com/uploads/</code>." | translate }
-                        </small>
-                    </p>
-                    <p>${ "When importing posts make sure that the required feathers are enabled otherwise the posts won't display." | translate }</p>
-                    ${ trigger.call("import_choose") }
-
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
-            </form>
-            <br />
-            <hr />
-            <br />
-            <h2>WordPress</h2>
-            <form id="import_wordpress_form" class="split" action="{% admin "import_wordpress" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
-                <fieldset>
-                    <p>
-                        <label for="xml_file">${ "eXtended .XML File" | translate }</label>
-                        <input type="file" name="xml_file" value="" id="xml_file" />
-                    </p>
-                    <p>
-                        <label for="media_url">
-                            ${ "What URL is used for embedded media?" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
-                        </label>
-                        <input class="text" type="text" name="media_url" value="" id="media_url" />
-                        <small>
-                            ${ "Usually something like <code>http://example.com/wp-content/uploads/</code>." | translate }
-                        </small>
-                    </p>
-                    
-                    ${ trigger.call("import_wordpress_enhancement") }
-                    
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
-            </form>
-            <br />
-            <hr />
-            <br />
-            <h2>Tumblr</h2>
-            <form id="import_tumblr_form" class="split" action="{% admin "import_tumblr" %}" method="post" accept-charset="utf-8">
-                <fieldset>
-                    <p>
-                        <label for="tumblr_url">${ "Your Tumblr URL" | translate }</label>
-                        <input class="text" type="text" name="tumblr_url" value="" id="tumblr_url" />
-                        <small>${ "Note: Audio tumbles cannot be imported." | translate }</small>
-                    </p>
-
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
-            </form>
-            <br />
-            <hr />
-            <br />
-            <h2>TextPattern</h2>
-            <form id="import_textpattern_form" class="split" action="{% admin "import_textpattern" %}" method="post" accept-charset="utf-8">
-                <fieldset>
-                    <p>
-                        <label for="host">${ "Host" | translate }</label>
-                        <input class="text" type="text" name="host" value="localhost" id="host" />
-                    </p>
-                    <p>
-                        <label for="username">${ "Username" | translate }</label>
-                        <input class="text" type="text" name="username" value="" id="username" />
-                    </p>
-                    <p>
-                        <label for="password">${ "Password" | translate }</label>
-                        <input class="text" type="password" name="password" value="" id="password" />
-                    </p>
-                    <p>
-                        <label for="database">${ "Database" | translate }</label>
-                        <input class="text" type="text" name="database" value="" id="database" />
-                    </p>
-                    <p>
-                        <label for="prefix">${ "Table Prefix" | translate }</label>
-                        <input class="text" type="text" name="prefix" value="" id="prefix" />
-                        <span class="sub">${ "(if any)" | translate }</span>
-                    </p>
-                    <p>
-                        <label for="media_url">
-                            ${ "What URL is used for embedded media?" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
-                        </label>
-                        <input class="text" type="text" name="media_url" value="" id="media_url" />
-                        <small>
-                            ${ "Usually something like <code>http://example.com/images/</code>." | translate }
-                        </small>
-                    </p>
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
-            </form>
-            <br />
-            <hr />
-            <br />
-            <h2>MovableType</h2>
-            <form id="import_movabletype_form" class="split" action="{% admin "import_movabletype" %}" method="post" accept-charset="utf-8">
-                <fieldset>
-                    <p>
-                        <label for="host">${ "Host" | translate }</label>
-                        <input class="text" type="text" name="host" value="localhost" id="host" />
-                    </p>
-                    <p>
-                        <label for="username">${ "Username" | translate }</label>
-                        <input class="text" type="text" name="username" value="" id="username" />
-                    </p>
-                    <p>
-                        <label for="password">${ "Password" | translate }</label>
-                        <input class="text" type="password" name="password" value="" id="password" />
-                    </p>
-                    <p>
-                        <label for="database">${ "Database" | translate }</label>
-                        <input class="text" type="text" name="database" value="" id="database" />
-                    </p>
-                    <p>
-                        <label for="media_url">
-                            ${ "What URL is used for embedded media?" | translate }
-                            <span class="sub">${ "(optional)" | translate }</span>
-                        </label>
-                        <input class="text" type="text" name="media_url" value="" id="media_url" />
-                        <small>
-                            ${ "Usually something like <code>http://example.com/images/</code>." | translate }
-                        </small>
-                    </p>
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
-            </form>
-            ${ trigger.call("import_choose") }
+            <p class="io-intro">${ "Bring posts, pages and people in from another site. Pick where they come from." | translate }</p>
+            <div class="io-accordion">
+                <details name="import-source" id="import-chyrp"{% if import_from == "chyrp" %} open{% endif %}>
+                    <summary><span class="io-name">Chyrp</span> <span class="io-desc">${ "Files from another Chyrp site's Export page." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/chyrp.twig" %}
+                    </div>
+                </details>
+                <details name="import-source" id="import-wordpress"{% if import_from == "wordpress" %} open{% endif %}>
+                    <summary><span class="io-name">WordPress</span> <span class="io-desc">${ "The export file from WordPress's Tools menu." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/wordpress.twig" %}
+                    </div>
+                </details>
+                <details name="import-source" id="import-tumblr"{% if import_from == "tumblr" %} open{% endif %}>
+                    <summary><span class="io-name">Tumblr</span> <span class="io-desc">${ "Read from a public Tumblr blog." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/tumblr.twig" %}
+                    </div>
+                </details>
+                <details name="import-source" id="import-textpattern"{% if import_from == "textpattern" %} open{% endif %}>
+                    <summary><span class="io-name">Textpattern</span> <span class="io-desc">${ "Read straight from its database." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/textpattern.twig" %}
+                    </div>
+                </details>
+                <details name="import-source" id="import-movabletype"{% if import_from == "movabletype" %} open{% endif %}>
+                    <summary><span class="io-name">Movable Type</span> <span class="io-desc">${ "Read straight from its database." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/movabletype.twig" %}
+                    </div>
+                </details>
+{% if import_extra %}
+                <details name="import-source" id="import-more">
+                    <summary><span class="io-name">${ "More sources" | translate }</span> <span class="io-desc">${ "Added by your modules." | translate }</span></summary>
+                    <div class="io-body io-module-sources">
+                        $import_extra
+                    </div>
+                </details>
+{% endif %}
+            </div>
 {% endblock %}

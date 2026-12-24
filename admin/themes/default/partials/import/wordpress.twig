@@ -1,0 +1,32 @@
+{% if import_from == "wordpress" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_wordpress_form" class="io-form" action="{% admin "import_wordpress" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
+{% if not feathers.text %}
+                <p class="message boo">${ "Importing from WordPress needs the Text feather. Turn it on under Extend → Feathers." | translate }</p>
+{% endif %}
+                <div class="io-fields">
+                    <div class="io-field">
+                        <label for="xml_file">${ "WordPress export file" | translate } <span class="sub">.xml</span></label>
+                        <input type="file" name="xml_file" id="xml_file" accept=".xml" required aria-describedby="xml_file_hint" />
+                        <small id="xml_file_hint">${ "In WordPress, go to Tools → Export and choose All content." | translate }</small>
+                    </div>
+                    <div class="io-field io-wide">
+                        <label for="wordpress_media_url">${ "Old address of uploaded files" | translate } <span class="sub">${ "(optional)" | translate }</span></label>
+                        <input class="text" type="text" inputmode="url" name="media_url" value="" id="wordpress_media_url" aria-describedby="wordpress_media_url_hint" />
+                        <small id="wordpress_media_url_hint">${ "Files linked from this address are copied into your uploads. Usually something like <code>http://example.com/wp-content/uploads/</code>." | translate }</small>
+                    </div>
+                </div>
+                <div class="io-module">
+                    ${ trigger.call("import_wordpress_enhancement") }
+                </div>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from WordPress" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>

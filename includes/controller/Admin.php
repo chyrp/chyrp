@@ -1037,7 +1037,8 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to export content."));
 
             if (empty($_POST))
-                return $this->display("export");
+                return $this->display('export',
+                                      array('export_extra' => Trigger::current()->call('export_choose')));
 
             $config = Config::current();
             $trigger = Trigger::current();
@@ -1256,7 +1257,16 @@
             if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
-            $this->display("import");
+            $source = $_GET['source'] ?? '';
+            $sources = array('chyrp', 'wordpress', 'tumblr', 'textpattern', 'movabletype');
+
+            if (!is_string($source) or !in_array($source, $sources, true))
+                $source = '';
+
+            $this->display('import',
+                           array('import_from' => $source,
+                                 'flash_inline' => ($source !== ''),
+                                 'import_extra' => Trigger::current()->call('import_choose')));
         }
 
         /**
@@ -1283,15 +1293,15 @@
                     $chosen = true;
 
             if (!$chosen)
-                Flash::warning(__('Choose at least one file to import.'), '/admin/?action=import');
+                Flash::warning(__('Choose at least one file to import.'), '/admin/?action=import&source=chyrp#import-chyrp');
 
             if (isset($_FILES['posts_file']) and $_FILES['posts_file']['error'] == 0)
                 if (!$posts = simplexml_load_file($_FILES['posts_file']['tmp_name']) or $posts->generator != "Chyrp")
-                    Flash::warning(__("Chyrp Posts export file is invalid."), "/admin/?action=import");
+                    Flash::warning(__('Chyrp Posts export file is invalid.'), '/admin/?action=import&source=chyrp#import-chyrp');
 
             if (isset($_FILES['pages_file']) and $_FILES['pages_file']['error'] == 0)
                 if (!$pages = simplexml_load_file($_FILES['pages_file']['tmp_name']) or $pages->generator != "Chyrp")
-                    Flash::warning(__("Chyrp Pages export file is invalid."), "/admin/?action=import");
+                    Flash::warning(__('Chyrp Pages export file is invalid.'), '/admin/?action=import&source=chyrp#import-chyrp');
 
             raise_memory_limit('20M');
 
@@ -1401,7 +1411,7 @@
                     $trigger->call("import_chyrp_page", $entry, $page);
                 }
 
-            Flash::notice(__("Chyrp content successfully imported!"), "/admin/?action=import");
+            Flash::notice(__('Chyrp content successfully imported!'), '/admin/?action=import&source=chyrp#import-chyrp');
         }
 
         /**
@@ -1443,7 +1453,7 @@
             $trigger = Trigger::current();
 
             if (!isset($_FILES['xml_file']['error']) or $_FILES['xml_file']['error'] != 0)
-                Flash::warning(__('Choose a WordPress export file.'), '/admin/?action=import');
+                Flash::warning(__('Choose a WordPress export file.'), '/admin/?action=import&source=wordpress#import-wordpress');
 
             $stupid_xml = file_get_contents($_FILES['xml_file']['tmp_name']);
             $sane_xml = $stupid_xml;
@@ -1481,7 +1491,7 @@
 
             if (!$xml or !(substr_count($xml->channel->generator, "wordpress.org") || substr_count($xml->channel->generator, "wordpress.com")))
                 Flash::warning(__("File does not seem to be a valid WordPress export file, or could not be parsed. Please check your PHP error log."),
-                               "/admin/?action=import");
+                               '/admin/?action=import&source=wordpress#import-wordpress');
 
             foreach ($xml->channel->item as $item) {
                 $wordpress = $item->children("http://wordpress.org/export/1.2/");
@@ -1583,7 +1593,7 @@
                 }
             }
 
-            Flash::notice(__("WordPress content successfully imported!"), "/admin/?action=import");
+            Flash::notice(__('WordPress content successfully imported!'), '/admin/?action=import&source=wordpress#import-wordpress');
         }
 
         /**
@@ -1623,7 +1633,7 @@
 
             if (!isset($xml->tumblelog))
                 Flash::warning(__('Content could not be retrieved from the given URL.'),
-                                  "/admin/?action=import");
+                                  '/admin/?action=import&source=tumblr#import-tumblr');
 
             $already_in = $posts = array();
             foreach ($xml->posts->post as $post) {
@@ -1724,7 +1734,7 @@
                 Trigger::current()->call("import_tumble", $post, $new_post);
             }
 
-            Flash::notice(__("Tumblr content successfully imported!"), "/admin/?action=import");
+            Flash::notice(__('Tumblr content successfully imported!'), '/admin/?action=import&source=tumblr#import-tumblr');
         }
 
         /**
@@ -1756,7 +1766,7 @@
             }
 
             if (!isset($mysqli) or $mysqli->connect_errno)
-                Flash::warning(__('Could not connect to the specified TextPattern database.'), '/admin/?action=import');
+                Flash::warning(__('Could not connect to the specified TextPattern database.'), '/admin/?action=import&source=textpattern#import-textpattern');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
@@ -1805,7 +1815,7 @@
 
             $mysqli->close();
 
-            Flash::notice(__("TextPattern content successfully imported!"), "/admin/?action=import");
+            Flash::notice(__('TextPattern content successfully imported!'), '/admin/?action=import&source=textpattern#import-textpattern');
         }
 
         /**
@@ -1837,7 +1847,7 @@
             }
 
             if (!isset($mysqli) or $mysqli->connect_errno)
-                Flash::warning(__('Could not connect to the specified MovableType database.'), '/admin/?action=import');
+                Flash::warning(__('Could not connect to the specified MovableType database.'), '/admin/?action=import&source=movabletype#import-movabletype');
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
@@ -1930,7 +1940,7 @@
 
             $mysqli->close();
 
-            Flash::notice(__("MovableType content successfully imported!"), "/admin/?action=import");
+            Flash::notice(__('MovableType content successfully imported!'), '/admin/?action=import&source=movabletype#import-movabletype');
         }
 
         /**

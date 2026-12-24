@@ -3,60 +3,84 @@
 {% block title %}${ "Export" | translate }{% endblock %}
 
 {% block content %}
-            <h2>${ "What would you like to export?" | translate }</h2>
-            <form id="export_form" class="split" action="{% admin "export" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
-                <fieldset>
-                    <p>
-                        <label for="posts">${ "Posts" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="posts" value="" id="posts" checked="checked" />
-                        <small>
-                            ${ "filter:" | translate }
-                            <input class="text" type="text" name="filter_posts" value="" id="filter_posts" />
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                            ${ "(optional)" | translate }
-                        </small>
-                    </p>
-                    <p>
-                        <label for="pages">${ "Pages" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="pages" value="" id="pages" checked="checked" />
-                        <small>
-                            ${ "filter:" | translate }
-                            <input class="text" type="text" name="filter_pages" value="" id="filter_pages" />
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                            ${ "(optional)" | translate }
-                        </small>
-                    </p>
-                    <p>
-                        <label for="groups">${ "Groups" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="groups" value="" id="groups" checked="checked" />
-                        <small>
-                            ${ "filter:" | translate }
-                            <input class="text" type="text" name="filter_groups" value="" id="filter_groups" />
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                            ${ "(optional)" | translate }
-                        </small>
-                    </p>
-                    <p>
-                        <label for="users">${ "Users" | translate }</label>
-                        <input class="checkbox" type="checkbox" name="users" value="" id="users" checked="checked" />
-                        <span class="sub">
-                            ${ "(warning: this also exports the hashed passwords, keep it safe)" | translate }
-                        </span>
-                        <small>
-                            ${ "filter:" | translate }
-                            <input class="text" type="text" name="filter_users" value="" id="filter_users" />
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                            ${ "(optional)" | translate }
-                        </small>
-                    </p>
-
-                    ${ trigger.call("export_choose") }
-
-                    <p class="buttons">
-                        <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Export" | translate }</button>
-                    </p>
-
-                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                </fieldset>
+            <form id="export_form" class="io-form io-export" action="{% admin "export" %}" method="post" accept-charset="utf-8">
+                <div class="io-main">
+                    <p class="io-intro">${ "Download your site as one .zip file. To move it to another Chyrp site, unzip it and use that site's Import page." | translate }</p>
+                    <fieldset class="io-list">
+                        <legend>${ "Content" | translate }</legend>
+                        <div class="io-line">
+                            <input class="checkbox" type="checkbox" name="posts" value="" id="posts" checked="checked" aria-describedby="posts_hint" data-file="posts.atom" />
+                            <div class="io-what">
+                                <label for="posts">${ "Posts" | translate }</label>
+                                <small id="posts_hint">posts.atom, ${ "drafts too." | translate }{% if modules.comments %}{% if modules.tags %} ${ "With their comments and tags." | translate }{% else %} ${ "With their comments." | translate }{% endif %}{% else %}{% if modules.tags %} ${ "With their tags." | translate }{% endif %}{% endif %}</small>
+                                <details class="io-only">
+                                    <summary>${ "Only some posts" | translate }</summary>
+                                    <label for="filter_posts">${ "Posts matching" | translate }</label>
+                                    <input class="text" type="text" name="filter_posts" value="" id="filter_posts" aria-describedby="filter_help" />
+                                </details>
+                            </div>
+                        </div>
+                        <div class="io-line">
+                            <input class="checkbox" type="checkbox" name="pages" value="" id="pages" checked="checked" aria-describedby="pages_hint" data-file="pages.atom" />
+                            <div class="io-what">
+                                <label for="pages">${ "Pages" | translate }</label>
+                                <small id="pages_hint">pages.atom</small>
+                                <details class="io-only">
+                                    <summary>${ "Only some pages" | translate }</summary>
+                                    <label for="filter_pages">${ "Pages matching" | translate }</label>
+                                    <input class="text" type="text" name="filter_pages" value="" id="filter_pages" aria-describedby="filter_help" />
+                                </details>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="io-list">
+                        <legend>${ "People" | translate }</legend>
+                        <div class="io-line">
+                            <input class="checkbox" type="checkbox" name="users" value="" id="users" checked="checked" aria-describedby="users_hint" data-file="users.yaml" />
+                            <div class="io-what">
+                                <label for="users">${ "Users" | translate }</label>
+                                <small id="users_hint">users.yaml. <strong class="io-warn">${ "Includes their hashed passwords: keep the file private." | translate }</strong></small>
+                                <details class="io-only">
+                                    <summary>${ "Only some users" | translate }</summary>
+                                    <label for="filter_users">${ "Users matching" | translate }</label>
+                                    <input class="text" type="text" name="filter_users" value="" id="filter_users" aria-describedby="filter_help" />
+                                </details>
+                            </div>
+                        </div>
+                        <div class="io-line">
+                            <input class="checkbox" type="checkbox" name="groups" value="" id="groups" checked="checked" aria-describedby="groups_hint" data-file="groups.yaml" />
+                            <div class="io-what">
+                                <label for="groups">${ "Groups" | translate }</label>
+                                <small id="groups_hint">groups.yaml, ${ "with their permissions." | translate }</small>
+                                <details class="io-only">
+                                    <summary>${ "Only some groups" | translate }</summary>
+                                    <label for="filter_groups">${ "Groups matching" | translate }</label>
+                                    <input class="text" type="text" name="filter_groups" value="" id="filter_groups" aria-describedby="filter_help" />
+                                </details>
+                            </div>
+                        </div>
+                    </fieldset>
+{% if export_extra %}
+                    <fieldset class="io-list">
+                        <legend>${ "From your modules" | translate }</legend>
+                        <div class="io-module-items">
+                            $export_extra
+                        </div>
+                    </fieldset>
+{% endif %}
+                    <p class="io-note" id="filter_help">${ "A filter takes words, or <code>name:value</code> pairs such as <code>status:draft</code>." | translate } <a href="{% admin "help&id=filtering_results" %}" class="help">${ "How filters work" | translate }</a></p>
+                </div>
+                <aside class="io-summary" aria-labelledby="io-summary-title">
+                    <h2 id="io-summary-title">${ "Your download" | translate }</h2>
+                    <ul data-io-summary data-empty="${ "Nothing chosen yet." | translate }" aria-live="polite">
+                        <li>${ "Posts" | translate } <span class="sub">posts.atom</span></li>
+                        <li>${ "Pages" | translate } <span class="sub">pages.atom</span></li>
+                        <li>${ "Users" | translate } <span class="sub">users.yaml</span></li>
+                        <li>${ "Groups" | translate } <span class="sub">groups.yaml</span></li>
+                    </ul>
+                    <p class="sub">${ "In one .zip file." | translate }</p>
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Download .zip" | translate }</button>
+                </aside>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
             </form>
 {% endblock %}

@@ -1,0 +1,39 @@
+{% if import_from == "chyrp" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_chyrp_form" class="io-form" action="{% admin "import_chyrp" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
+                <fieldset class="io-fields io-two">
+                    <legend class="io-legend">${ "Files from the export, unzipped. Choose any of them." | translate }</legend>
+                    <div class="io-field">
+                        <label for="posts_file">${ "Posts" | translate } <span class="sub">posts.atom</span></label>
+                        <input type="file" name="posts_file" id="posts_file" accept=".atom,.xml" />
+                    </div>
+                    <div class="io-field">
+                        <label for="pages_file">${ "Pages" | translate } <span class="sub">pages.atom</span></label>
+                        <input type="file" name="pages_file" id="pages_file" accept=".atom,.xml" />
+                    </div>
+                    <div class="io-field">
+                        <label for="groups_file">${ "Groups" | translate } <span class="sub">groups.yaml</span></label>
+                        <input type="file" name="groups_file" id="groups_file" accept=".yaml,.yml" />
+                    </div>
+                    <div class="io-field">
+                        <label for="users_file">${ "Users" | translate } <span class="sub">users.yaml</span></label>
+                        <input type="file" name="users_file" id="users_file" accept=".yaml,.yml" />
+                    </div>
+                    <div class="io-field io-wide">
+                        <label for="chyrp_media_url">${ "Old address of uploaded files" | translate } <span class="sub">${ "(optional)" | translate }</span></label>
+                        <input class="text" type="text" inputmode="url" name="media_url" value="" id="chyrp_media_url" aria-describedby="chyrp_media_url_hint" />
+                        <small id="chyrp_media_url_hint">${ "Files linked from this address are copied into your uploads. Usually something like <code>http://example.com/uploads/</code>." | translate }</small>
+                    </div>
+                </fieldset>
+                <p class="io-note">${ "Posts of a feather that's off here stay hidden until you turn it on." | translate }</p>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from Chyrp" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>
