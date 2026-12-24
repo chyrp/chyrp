@@ -577,7 +577,7 @@
             $theme   = Theme::current();
             $main    = MainController::current();
 
-            switch($_POST['action']) {
+            switch($_POST['action'] ?? '') {
                 case "reload_comments":
                     $post = new Post($_POST['post_id']);
                     $last_comment = fallback($_POST['last_comment'], $post->created_at);
