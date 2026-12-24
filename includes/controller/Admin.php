@@ -1229,6 +1229,9 @@
 
             $trigger->filter($exports, "export");
 
+            if (empty($exports))
+                Flash::warning(__('Choose at least one thing to export.'), '/admin/?action=export');
+
             require INCLUDES_DIR.'/class/Zip.php';
 
             $zip = new Zip();
@@ -1273,6 +1276,14 @@
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
+
+            $chosen = false;
+            foreach (array('posts_file', 'pages_file', 'groups_file', 'users_file') as $field)
+                if (isset($_FILES[$field]['error']) and $_FILES[$field]['error'] == 0)
+                    $chosen = true;
+
+            if (!$chosen)
+                Flash::warning(__('Choose at least one file to import.'), '/admin/?action=import');
 
             if (isset($_FILES['posts_file']) and $_FILES['posts_file']['error'] == 0)
                 if (!$posts = simplexml_load_file($_FILES['posts_file']['tmp_name']) or $posts->generator != "Chyrp")
@@ -1430,6 +1441,9 @@
             raise_memory_limit('20M');
 
             $trigger = Trigger::current();
+
+            if (!isset($_FILES['xml_file']['error']) or $_FILES['xml_file']['error'] != 0)
+                Flash::warning(__('Choose a WordPress export file.'), '/admin/?action=import');
 
             $stupid_xml = file_get_contents($_FILES['xml_file']['tmp_name']);
             $sane_xml = $stupid_xml;
