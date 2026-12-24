@@ -16,4 +16,24 @@ final class AjaxActionTest extends TestCase {
             $this->assertSame($unknown->body, $response->body);
         }
     }
+
+    public function testRequestWithoutAnActionShowsNoWarningWithComments(): void {
+        $restore = $this->setModule('comments', true);
+
+        try {
+            $unknown = $this->guest()->post('/includes/ajax.php', ['action' => 'chyrp_test_missing']);
+            $this->assertSame([], $unknown->phpErrors());
+
+            foreach ([['id' => '1'], ['action' => '']] as $fields) {
+                $response = $this->guest()->post('/includes/ajax.php', $fields);
+                $this->assertSame([], $response->phpErrors());
+                $this->assertSame($unknown->status, $response->status);
+                $this->assertSame($unknown->body, $response->body);
+            }
+
+            $this->assertSame([], $this->guest()->get('/includes/ajax.php')->phpErrors());
+        } finally {
+            $restore();
+        }
+    }
 }
