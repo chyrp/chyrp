@@ -1038,7 +1038,7 @@
 
             if (empty($_POST))
                 return $this->display('export',
-                                      array('export_extra' => Trigger::current()->call('export_choose')));
+                                      array('export_extra' => trim((string) Trigger::current()->call('export_choose'))));
 
             $config = Config::current();
             $trigger = Trigger::current();
@@ -1266,7 +1266,7 @@
             $this->display('import',
                            array('import_from' => $source,
                                  'flash_inline' => ($source !== ''),
-                                 'import_extra' => Trigger::current()->call('import_choose')));
+                                 'import_extra' => trim((string) Trigger::current()->call('import_choose'))));
         }
 
         /**
