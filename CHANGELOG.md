@@ -16,6 +16,9 @@
 - A request to `includes/ajax.php` with an array as its action no longer logs
   an "Array to string conversion" warning
   ([#799](https://github.com/chyrp/chyrp/issues/799)).
+- With the Likes module on, `/?action=like` without a `post_id`, or with an
+  array as its `post_id`, no longer logs a warning
+  ([#800](https://github.com/chyrp/chyrp/issues/800)).
 
 ### Contributors
 
