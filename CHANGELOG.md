@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- With the Categorize module on, Manage → Categories starts like the other
+  Manage pages, with a search and the Add Category button. It shows each
+  category's address and translates its column headers. Saving a category
+  without a name says so and keeps what was typed. Before, Add redisplayed
+  the form without a word, and Edit lost the category and logged a warning
+  ([#812](https://github.com/chyrp/chyrp/issues/812)).
+
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
   description beginning with `&lt;`, is read as written instead of losing its
   first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
@@ -31,6 +38,13 @@
   and `-shm`, in the same folder, which the web server must be able to write
   to. An existing database switches on its first request after the update
   ([#804](https://github.com/chyrp/chyrp/issues/804)).
+
+### For authors of themes and modules
+
+- Columns in Manage → Categories come from `manage_categories_column_header`
+  and `manage_categories_column` (with the category) instead of Comments'
+  `manage_comments_column_header`
+  ([#812](https://github.com/chyrp/chyrp/issues/812)).
 
 ### Contributors
 
