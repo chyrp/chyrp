@@ -10,6 +10,9 @@
 - A comment from a browser with a User-Agent longer than 255 characters is
   saved on PostgreSQL and strict MariaDB instead of ending in a database error
   ([#793](https://github.com/chyrp/chyrp/issues/793)).
+- With the Comments module on, a request to `includes/ajax.php` without an
+  action no longer logs an "Undefined array key" warning
+  ([#798](https://github.com/chyrp/chyrp/issues/798)).
 
 ### Contributors
 
