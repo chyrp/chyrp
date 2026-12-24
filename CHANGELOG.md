@@ -8,6 +8,10 @@
   description beginning with `&lt;`, is read as written instead of losing its
   first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
 
+### Contributors
+
+Thanks to @enezmeric for #796, their first contribution to Chyrp.
+
 ## 2.20.0 — 2026-12-23
 
 ### For authors of themes and modules
