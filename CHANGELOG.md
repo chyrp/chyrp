@@ -19,6 +19,9 @@
 - With the Likes module on, `/?action=like` without a `post_id`, or with an
   array as its `post_id`, no longer logs a warning
   ([#800](https://github.com/chyrp/chyrp/issues/800)).
+- Searching for `year:today`, `day:yesterday` and the like finds that day's
+  posts on PostgreSQL instead of ending in a database error
+  ([#792](https://github.com/chyrp/chyrp/issues/792)).
 
 ### Other changes
 
