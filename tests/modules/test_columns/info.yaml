@@ -1,0 +1,7 @@
+name: Test Columns
+url: https://chyrp.net/
+version: "1.0"
+description: "Columns for admin tables, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site."
+author:
+  name: Chyrp
+  url: https://chyrp.net/
