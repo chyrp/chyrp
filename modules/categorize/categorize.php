@@ -243,9 +243,22 @@
             if (!Visitor::current()->group->can('manage_categorize'))
                 show_403(__("Access Denied"), __('You do not have sufficient privileges to manage categories.', 'categorize'));
 
-            $admin->display("manage_category", array(
-                "categorize" => Category::getCategory()
-                ));
+            $categories = Category::getCategory();
+            $query = $_GET['query'] ?? '';
+            $term = is_string($query) ? trim($query) : '';
+
+            if ($term !== '')
+                $categories = array_values(array_filter($categories, function($category) use ($term) {
+                    return mb_stripos($category['name'], $term) !== false or
+                           mb_stripos($category['clean'], $term) !== false;
+                }));
+
+            $headers = trim((string) Trigger::current()->call('manage_categories_column_header'));
+
+            $admin->display('manage_category',
+                            array('categorize' => $categories,
+                                  'column_headers' => $headers,
+                                  'columns' => 5 + substr_count($headers, '<th')));
         }
 
         public function admin_add_category($admin) {
