@@ -252,5 +252,5 @@
 
     $trigger->call("ajax");
 
-    if (!empty($_POST['action']))
+    if (!empty($_POST['action']) and is_string($_POST['action']))
         $trigger->call("ajax_".$_POST['action']);
