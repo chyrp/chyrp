@@ -36,8 +36,11 @@
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`
   and `-shm`, in the same folder, which the web server must be able to write
-  to. An existing database switches on its first request after the update
-  ([#804](https://github.com/chyrp/chyrp/issues/804)).
+  to. An existing database switches on the first request after the update
+  that finds no other request reading it. Until then it keeps working as
+  before. The upgrader says whether the switch has happened
+  ([#804](https://github.com/chyrp/chyrp/issues/804),
+  [#816](https://github.com/chyrp/chyrp/issues/816)).
 
 ### For authors of themes and modules
 

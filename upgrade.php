@@ -1481,6 +1481,23 @@
     }
 
     /**
+     * Function: sqlite_wal_mode
+     * Says whether the SQLite database is in WAL mode, and tries once more to switch it if connecting couldn't.
+     */
+    function sqlite_wal_mode() {
+        $sql = SQL::current();
+
+        if ($sql->adapter != 'sqlite')
+            return;
+
+        $switched = ($sql->wal_switch === false) ? $sql->wal() : $sql->wal_switch;
+
+        echo __('Checking that the SQLite database is in WAL mode...').
+             test($switched !== false,
+                  __('Other requests were reading the database. Run the upgrader again when the site is quiet. Until then, Chyrp tries again each time it connects.'));
+    }
+
+    /**
      * Function: fix_session_owners
      * Stores the owner of logged-in sessions that were saved without one.
      */
@@ -1812,6 +1829,8 @@
             unique_urls();
 
             convert_tables_to_utf8mb4();
+
+            sqlite_wal_mode();
 
             clear_template_caches();
 
