@@ -37,7 +37,7 @@ Installation
 ============
 
 1. Download the latest `chyrp-X.Y.Z.zip` (or `.tar.gz`) from the [releases page](https://github.com/chyrp/chyrp/releases). Each archive has a `.sha256` file you can use to check the download.
-2. Create a database and a user that can access it. For SQLite, pick a folder outside the web root that the web server can write to; the installer creates the database file there.
+2. Create a database and a user that can access it. For SQLite, pick a folder outside the web root that the web server can write to; the installer creates the database file there, and SQLite keeps two more files next to it, ending in `-wal` and `-shm`.
 3. Unzip Chyrp and upload its contents to your web server.
 4. Make sure the web server can write to `includes/` (for the configuration file) and `uploads/` (for uploaded files).
 5. Open `install.php` in your browser, for example `https://example.com/install.php`, and fill in the form.

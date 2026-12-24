@@ -162,10 +162,13 @@
                             throw new PDOException("No database specified.");
 
                         if ($this->adapter == "sqlite") {
-                            $options = array(PDO::ATTR_PERSISTENT => true);
+                            $options = array(PDO::ATTR_PERSISTENT => true, PDO::ATTR_TIMEOUT => 60);
                             $this->db = method_exists('PDO', 'connect') ?
                                 PDO::connect('sqlite:'.$this->database, null, null, $options) :
                                 new PDO('sqlite:'.$this->database, null, null, $options);
+
+                            $this->db->exec('PRAGMA synchronous = NORMAL');
+                            $this->db->query('PRAGMA journal_mode = WAL')->closeCursor();
 
                             $create = method_exists($this->db, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
                             foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)

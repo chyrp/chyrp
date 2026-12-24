@@ -20,6 +20,15 @@
   array as its `post_id`, no longer logs a warning
   ([#800](https://github.com/chyrp/chyrp/issues/800)).
 
+### Other changes
+
+- SQLite databases run in WAL mode: a page can be read while another request
+  saves something, and requests that save wait for each other instead of
+  failing. SQLite keeps two more files next to the database, ending in `-wal`
+  and `-shm`, in the same folder, which the web server must be able to write
+  to. An existing database switches on its first request after the update
+  ([#804](https://github.com/chyrp/chyrp/issues/804)).
+
 ### Contributors
 
 Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp.
