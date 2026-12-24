@@ -35,6 +35,8 @@
 ### Contributors
 
 Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp.
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #808, their first
+contribution to Chyrp.
 
 ## 2.20.0 — 2026-12-23
 
