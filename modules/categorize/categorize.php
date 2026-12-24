@@ -272,13 +272,18 @@
 
             # deal with a good submission
             if (isset($_POST['add']))
-                if (empty($_POST['name']))
-                    $fields['categorize'] = array("name" => $_POST['name']);
-                elseif (Category::addCategory($_POST))
+                if (empty($_POST['name'])) {
+                    Flash::warning(__('Please enter a name for the category.', 'categorize'));
+                    $fields['categorize'] = array('name' => '',
+                                                  'clean' => is_string($_POST['clean'] ?? null) ? $_POST['clean'] : '',
+                                                  'show_on_home' => isset($_POST['show_on_home']));
+                } elseif (Category::addCategory($_POST))
                     Flash::notice(__('Category added.', 'categorize'), '/admin/?action=manage_category');
                 else {
                     Flash::warning(__('A category with that URL already exists.', 'categorize'));
-                    $fields['categorize'] = array('name' => $_POST['name'], 'clean' => @$_POST['clean']);
+                    $fields['categorize'] = array('name' => $_POST['name'],
+                                                  'clean' => @$_POST['clean'],
+                                                  'show_on_home' => isset($_POST['show_on_home']));
                 }
 
             $admin->display('add_category', $fields);
@@ -296,9 +301,13 @@
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             if (isset($_POST['update']))
-                if (empty($_POST['name']))
-                    $fields["categorize"] = array("name" => $_POST['name'], "show_on_home" => $_POST['show_on_home']);
-                elseif (Category::updateCategory($_POST))
+                if (empty($_POST['name'])) {
+                    Flash::warning(__('Please enter a name for the category.', 'categorize'));
+                    $fields['categorize'] = array('id' => (int) $_POST['id'],
+                                                  'name' => '',
+                                                  'clean' => is_string($_POST['clean'] ?? null) ? $_POST['clean'] : '',
+                                                  'show_on_home' => isset($_POST['show_on_home']));
+                } elseif (Category::updateCategory($_POST))
                     Flash::notice(__('Category updated.', 'categorize'), '/admin/?action=manage_category');
                 else {
                     Flash::warning(__('A category with that URL already exists.', 'categorize'));
