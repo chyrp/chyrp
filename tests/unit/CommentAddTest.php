@@ -62,6 +62,12 @@ final class CommentAddTest extends UnitTestCase {
         return array_values(\SQL::current()->select('comments', ['status', 'type'], ['id' => $comment->id])->fetch());
     }
 
+    public function testLongUserAgentIsCutToTheColumnsLength(): void {
+        $comment = \Comment::add('Hello', 'Ann', '', '', '127.0.0.1', str_repeat('é', 300), 'approved', 1, 0, 0, false);
+        $stored = \SQL::current()->select('comments', 'author_agent', ['id' => $comment->id])->fetchColumn();
+        $this->assertSame(str_repeat('é', 255), $stored);
+    }
+
     public function testEveryCommentHasAKnownType(): void {
         $this->assertSame(['approved', 'comment'], self::typed('approved'));
         $this->assertSame(['trackback', 'trackback'], self::typed('trackback'));
