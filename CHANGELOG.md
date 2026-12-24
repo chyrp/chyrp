@@ -47,7 +47,9 @@
 ### For authors of themes and modules
 
 - On the Import page, what `import_choose` returns goes into a "More sources"
-  row, and `import_wordpress_enhancement` stays inside the WordPress form. On
+  row, so a module's import form posts to its own action instead of landing
+  inside Chyrp's, and `import_wordpress_enhancement` stays inside the
+  WordPress form. On
   the Export page, what `export_choose` returns goes under "From your modules".
   The field names and form addresses are unchanged. An admin theme of its own
   can show an import's messages inside its source: the page gets `import_from`
