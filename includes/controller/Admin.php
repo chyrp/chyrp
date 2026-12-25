@@ -1253,7 +1253,14 @@
             if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
-            $this->display("import");
+            $formats = array();
+            foreach (array('link' => __('Link'), 'quote' => __('Quote'), 'video' => __('Video'), 'photo' => __('Photo')) as $feather => $name)
+                if (feather_enabled($feather))
+                    $formats[] = $name;
+
+            $this->display('import',
+                           array('wordpress_formats' => empty($formats) ? '' :
+                                                        _f('%s posts keep their type; other posts become Text posts.', array(list_notate($formats)))));
         }
 
         /**
@@ -1429,6 +1436,8 @@
 
             raise_memory_limit('20M');
 
+            require_once INCLUDES_DIR.'/class/WordPressImport.php';
+
             $trigger = Trigger::current();
 
             $stupid_xml = file_get_contents($_FILES['xml_file']['tmp_name']);
@@ -1533,11 +1542,9 @@
                     }
 
                     if ($wp_post_format) {
-                        $trigger->filter(
-                            $data,
-                            "import_wordpress_post_".str_replace('post-format-', '', $wp_post_format),
-                            $item
-                         );
+                        $format = str_replace('post-format-', '', $wp_post_format);
+                        $trigger->filter($data, 'import_wordpress_post_'.$format, $item);
+                        $data = WordPressImport::post($data, $format);
                     }
 
                     $post = Post::add($data["content"],

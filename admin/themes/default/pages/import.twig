@@ -62,6 +62,9 @@
                             ${ "Usually something like <code>http://example.com/wp-content/uploads/</code>." | translate }
                         </small>
                     </p>
+{% if wordpress_formats %}
+                    <p class="wordpress-formats">$wordpress_formats</p>
+{% endif %}
                     
                     ${ trigger.call("import_wordpress_enhancement") }
                     

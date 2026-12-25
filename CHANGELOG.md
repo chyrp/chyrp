@@ -53,6 +53,16 @@
 
 ### Other changes
 
+- Importing from WordPress keeps link, quote, video and image posts as Link,
+  Quote, Video and Photo posts while those feathers are on; before, this
+  needed the Wordpress Post Types Importer module. A link post needs a link
+  to a web address, a video post an address the Video feather has a player
+  for, and an image post a picture that the import copied with "Old address
+  of uploaded files". Anything else, and posts whose feather is off, become
+  Text posts as before. The Import page says which formats keep their type.
+  The module is gone: the upgrader turns it off and deletes its folder, and a
+  site that used it imports the same posts without it
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
 - SQLite databases run in WAL mode: a page can be read while another request
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`
@@ -65,6 +75,12 @@
 
 ### For authors of themes and modules
 
+- The Wordpress Post Types Importer module (`wordpresstypeimport`) is
+  removed; `WordPressImport::post()` maps WordPress's link, quote, video and
+  image formats in core. `import_wordpress_post_<format>` and
+  `import_wordpress_post` still run, and a module's filter goes first: the
+  importer only maps a post whose feather the filters left as Text
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
 - Columns in Manage → Categories come from `manage_categories_column_header`
   and `manage_categories_column` (with the category) instead of Comments'
   `manage_comments_column_header`
