@@ -2895,7 +2895,7 @@
 
         /**
          * Function: admin_menu
-         * Returns how the admin menu is shown: "row" (Manage grouped in a labelled row)
+         * Returns how the admin menu is shown: "row" (Manage as a row of tabs)
          * or "side" (Manage and Settings grouped in a side column).
          */
         public static function admin_menu() {
@@ -2904,7 +2904,7 @@
 
         /**
          * Function: menu_context
-         * Sorts the current section's menu into groups. With the labelled row, items with a "tab_of" become tabs of
+         * Sorts the current section's menu into groups. With the tab row, items with a "tab_of" become tabs of
          * their page; the side column lists them as items of their own.
          *
          * Parameters:

@@ -23,6 +23,7 @@
     --chyrp-tab: #dcdfe4;
     --chyrp-tab-hover: #e6e8ec;
     --chyrp-tab-text: #555b67;
+    --chyrp-tab-gap: .25rem;
     --chyrp-table-head: #4b4f58;
     --chyrp-table-main: #f8f8f9;
     --chyrp-table-hover: #f0f1f4;
@@ -165,7 +166,7 @@ body {
 #header h1 a, #header h1 a:visited { color: #fff; text-decoration: none; }
 #header #navigation {
     display: flex;
-    gap: .25rem;
+    gap: var(--chyrp-tab-gap);
     margin: 0;
     padding: 0;
 }
@@ -249,7 +250,7 @@ div.menu-button .touch-button .navicon { top: .75rem; color: var(--pico-muted-co
     #sub-nav.flexnav {
         display: flex;
         flex-wrap: wrap;
-        gap: .5rem;
+        gap: var(--chyrp-tab-gap);
         max-height: none;
     }
     #sub-nav a { border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0; }
@@ -796,6 +797,7 @@ br#after_options { display: none; }
 .bookmarklet_window .navigation {
     display: flex;
     flex-wrap: wrap;
+    gap: var(--chyrp-tab-gap);
     margin: 0;
     padding: 0;
 }
@@ -1007,7 +1009,7 @@ nav.menu-row .menu-groups ul { align-items: stretch; }
 .page-tabs ul {
     display: flex;
     flex-wrap: wrap;
-    gap: .25rem;
+    gap: var(--chyrp-tab-gap);
     border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
 }
 nav.page-tabs { margin-bottom: 1.5rem; }
@@ -1023,10 +1025,10 @@ nav.page-tabs { margin-bottom: 1.5rem; }
 
 @media (min-width: 800px) {
     .menu-toggle { display: none; }
-    .menu-row .menu-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1.5rem; }
-    .menu-group { display: flex; flex-direction: column; gap: .2rem; }
-    .menu-group > ul { display: flex; flex-wrap: wrap; gap: .5rem; }
-    .menu-group-label, .menu-side-heading {
+    .menu-row .menu-groups { display: flex; flex-wrap: wrap; gap: var(--chyrp-tab-gap); }
+    .menu-group > ul { display: flex; flex-wrap: wrap; gap: var(--chyrp-tab-gap); }
+    .menu-group-label { display: none; }
+    .menu-side-heading {
         padding-inline: .2rem;
         color: var(--pico-muted-color);
         font-size: .68rem;
