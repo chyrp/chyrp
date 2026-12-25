@@ -10,6 +10,17 @@
   without a name says so and keeps what was typed. Before, Add redisplayed
   the form without a word, and Edit lost the category and logged a warning
   ([#812](https://github.com/chyrp/chyrp/issues/812)).
+- With the Aggregator module on, Manage → Aggregates starts like the other
+  Manage pages too, with a search over names and addresses and the Add
+  Aggregate button. Add and Edit refuse an aggregate without a name, source
+  URL or attributes, or with another one's name, and keep what was typed.
+  Before, Add showed a blank page, and Edit saved an empty name or replaced
+  the other aggregate. The New form keeps the chosen feather and offers group
+  statuses, and deleting an aggregate without its posts no longer logs a
+  warning ([#824](https://github.com/chyrp/chyrp/issues/824)).
+- The search and filter fields on every Manage page have labels, so screen
+  readers name them, and "Search…" on Manage → Categories is no longer bold
+  ([#824](https://github.com/chyrp/chyrp/issues/824)).
 
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
   description beginning with `&lt;`, is read as written instead of losing its
