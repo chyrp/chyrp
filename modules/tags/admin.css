@@ -35,12 +35,10 @@
 .tag_cloud {
     text-align: center;
 }
-.tag_cloud span,
-.post_tags a.tag {
+.tag_cloud span {
     display: inline-block;
 }
-.tag_cloud span a.tag,
-.post_tags a.tag {
+.tag_cloud span a.tag {
     display: block;
     line-height: 2.5em;
     padding: 0 .75em;
@@ -61,79 +59,43 @@
     -moz-border-radius-bottomleft: .5em;
 }
 
-.post_tags {
-    list-style: none;
-}
-.detail .post_tags {
-    flex: 1 1 20em;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    margin: 1em 0 0;
-    padding: 0;
-}
-.detail .post_tags + .pad {
-    margin-top: 1em;
-}
-@media (min-width: 769px) {
-    .detail .post_tags + .pad {
-        flex: none;
-    }
-}
-.post_tags li {
-    display: block;
-    margin-bottom: .5em;
-    padding: .75em;
-}
-.post_tags li.hover {
-    background: var(--chyrp-tag-plain, #eee) !important;
-}
-.post_tags input,
-.post_tags h3 {
-    margin: 0 .5em 0 .25em;
-}
-.post_tags li.odd {
-    background: var(--chyrp-tag-row, #fafafa);
-}
-.post_tags li a.tag,
-.post_tags li a.edit_tag {
-    margin: -.85em 0;
-}
-.post_tags li a.tag.dropped {
-    margin-right: .3625em;
-}
-.post_tags li a.tag {
+.post_tags td.tags a.tag {
     display: inline-block;
-    padding: 0 .75em;
+    margin: .1em 0;
+    padding: 0 .6em;
+    line-height: 1.8em;
+    border-radius: .5em;
     background: var(--chyrp-tag-plain, #e5e5e5);
-    -webkit-border-radius: .5em;
-    -moz-border-radius: .5em;
-}
-.post_tags li a.edit_tag {
-    display: inline-block;
-    position: relative;
-    bottom: -.2em;
-    padding: .5em .75em .4em;
-    background: var(--chyrp-tag-plain, #f0f0f0);
-    -webkit-border-radius: .5em;
-    -moz-border-radius: .5em;
-}
-.post_tags li a.edit_tag:hover {
-    background: var(--chyrp-tag-plain-hover, #f5f5f5);
-}
-.post_tags li a.tag:hover {
-    background: var(--chyrp-tag-plain-hover, #f0f0f0);
-}
-
-/* @Conform style to core admin pages */
-.post_tags li h3, .post_tags li h3 {
-    font-family: sans-serif !important;
-    font-size: 1em !important;
-}
-
-.post_tags li a:link, .post_tags li a:visited {
+    color: var(--chyrp-tag-plain-text, #777);
+    font-weight: bold;
     text-decoration: none;
 }
-/* @end */
+.post_tags td.tags a.tag:hover,
+.post_tags td.tags a.tag:focus-visible {
+    background: var(--chyrp-tag-plain-hover, #f0f0f0);
+}
+.post_tags tr.hover td {
+    background: var(--chyrp-tag-plain, #eee);
+}
+.post_tags + .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1.5rem;
+}
+.post_tags + .controls label {
+    margin: 0;
+    font-weight: bold;
+}
+.post_tags + .controls input {
+    flex: 0 1 18rem;
+    width: auto;
+    margin: 0;
+}
+.post_tags + .controls button {
+    margin: 0;
+}
 
 /* @media-query for small screens */
 @media screen and (max-width: 768px) {
@@ -164,30 +126,5 @@
     }
     .tag_cloud span .controls a {
         padding: 0em 1em;
-    }
-    .post_tags li {
-        padding-top: 1em;
-        border-top: 1px solid #ddd;
-    }
-    .post_tags li.toggler {
-        border: 1px solid transparent;
-        margin-top: 0em;
-    }
-    .post_tags li.odd,
-    .post_tags li.even {
-        background-color: inherit;
-    }
-    .post_tags input[type="checkbox"] {
-        width: auto !important;
-        float: left !important;
-        margin: 0em 1em 1em 0em !important;
-    }
-    .post_tags li a.tag, .post_tags li a.edit_tag {
-        float: none;
-        clear: both;
-        display: block;
-        margin: 1em 0em;
-        padding: 0.5em 1em;
-        text-align: center;
     }
 }
