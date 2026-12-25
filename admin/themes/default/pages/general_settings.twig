@@ -63,11 +63,11 @@ ${ site.description | escape(false, false, true) }</textarea>
                     <p>
                         <label for="admin_menu">${ "Admin Menu" | translate }</label>
                         <select name="admin_menu" id="admin_menu">
-                            <option value="row"${ "row" | option_selected(site.admin_menu) }>${ "Labelled row" | translate }</option>
+                            <option value="row"${ "row" | option_selected(site.admin_menu) }>${ "Tab row" | translate }</option>
                             <option value="side"${ "side" | option_selected(site.admin_menu) }>${ "Side column" | translate }</option>
                         </select>
                         <small>
-                            ${ "Labelled row: Manage's pages are tabs in groups above a centered page. Side column: Manage's and Settings' pages are in a column beside the page." | translate }
+                            ${ "Tab row: Manage's pages are tabs above a centered page. Side column: Manage's and Settings' pages are in a column beside the page." | translate }
                         </small>
                     </p>
 

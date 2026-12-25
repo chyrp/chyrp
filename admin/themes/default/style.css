@@ -987,10 +987,10 @@ nav.page-tabs { margin-bottom: 1.5rem; }
 
 @media (min-width: 800px) {
     .menu-toggle { display: none; }
-    .menu-row .menu-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem var(--chyrp-tab-gap); }
-    .menu-group { display: flex; flex-direction: column; gap: .2rem; }
+    .menu-row .menu-groups { display: flex; flex-wrap: wrap; gap: var(--chyrp-tab-gap); }
     .menu-group > ul { display: flex; flex-wrap: wrap; gap: var(--chyrp-tab-gap); }
-    .menu-group-label, .menu-side-heading {
+    .menu-group-label { display: none; }
+    .menu-side-heading {
         padding-inline: .2rem;
         color: var(--pico-muted-color);
         font-size: .68rem;
