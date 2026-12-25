@@ -36,9 +36,10 @@
   `year:2026`, and what is active shows as chips you can remove one by one or
   all at once. An empty list says whether there is nothing yet or nothing
   matches, and offers to clear the search. Groups are a table with their
-  members and role. This covers Posts, Pages, Users, Groups, Comments, Spam,
-  Tags, Categories, Attachments and Aggregates. Manage → Spam's search stays on
-  Spam instead of going to Comments
+  members and role. Each list starts in date order, the date's header marked,
+  so Manage → Posts no longer puts a pinned post first. This covers Posts,
+  Pages, Users, Groups, Comments, Spam, Tags, Categories, Attachments and
+  Aggregates. Manage → Spam's search stays on Spam instead of going to Comments
   ([#827](https://github.com/chyrp/chyrp/issues/827)).
 
 ### Fixes
