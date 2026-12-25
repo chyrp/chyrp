@@ -145,6 +145,14 @@
     returns Manage → Posts' columns for other lists of posts.
   - On Chyrp 2.20 and earlier `class_exists("Listing")` is false: keep the
     old page there.
+- Every public and admin page has a data block, `<script type="application/json"
+  id="chyrp-data">`, printed by `$theme.javascripts` and by the admin's layout
+  before the scripts. Scripts read it as `Chyrp.data`, from `plugins.js`: the
+  site's `chyrp_url` and `url`, and the page's `action`. Modules add their own
+  values with the `script_data` filter, which gets `"site"` or `"admin"` as its
+  second argument. Only put values there that are the same for every visitor,
+  because a cached page is sent to every guest
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 

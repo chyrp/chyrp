@@ -299,6 +299,18 @@ var Cookie = {
   }
 }
 
+// The page's values from Theme::script_data, or from a script that set ChyrpData.
+var Chyrp = window.Chyrp || {}
+Chyrp.data = window.ChyrpData || (function() {
+  var block = document.getElementById("chyrp-data")
+
+  try {
+    return JSON.parse(block ? block.textContent : "{}") || {}
+  } catch (e) {
+    return {}
+  }
+})()
+
 // Used to check if AJAX responses are errors.
 function isError(text) {
   return /HEY_JAVASCRIPT_THIS_IS_AN_ERROR_JUST_SO_YOU_KNOW$/m.test(text);
