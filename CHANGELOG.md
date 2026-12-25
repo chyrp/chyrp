@@ -20,11 +20,10 @@
   groups as a row of tabs above the page, which stays centered as before.
   **Side column** lists the groups in a column beside the page, and Settings'
   pages too; pages then start right at the column, with form labels above the
-  fields, and forms and text keep a readable width. With the side column,
-  Import and Export are in Settings instead of Manage, at the same addresses.
-  With the labelled row, someone who may change settings but not manage
-  content now finds Import and Export under Manage. Write and Extend keep
-  their menus ([#818](https://github.com/chyrp/chyrp/issues/818),
+  fields, and forms and text keep a readable width. Import and Export are in
+  Manage's Data group in both layouts, so someone who may change settings but
+  not manage content now finds them under Manage. Write and Extend keep their
+  menus ([#818](https://github.com/chyrp/chyrp/issues/818),
   [#820](https://github.com/chyrp/chyrp/issues/820)).
 
 ### Fixes
@@ -85,13 +84,12 @@
   ([#812](https://github.com/chyrp/chyrp/issues/812)).
 - Items from `manage_nav` and `settings_nav` may say which group they belong
   to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
-  `site`, `data` or `modules` in Settings. Without one they go under Modules.
+  `site` or `modules` in Settings. Without one they go under Modules.
   `"tab_of"` names the page an item is a tab of. `"waiting"` is a number the
   menu shows on the item, or on its parent page if it is a tab.
   `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
   title). Modules that add nothing keep working as before, and so do
-  `import_choose`, `export_choose` and the `export` filter. With the side
-  column, `admin_subnav` finds Import and Export in Settings
+  `import_choose`, `export_choose` and the `export` filter
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
 - A module's admin pages should work in both layouts of Settings → General →
   Admin Menu: centered in the full width with the labelled row, and in the
