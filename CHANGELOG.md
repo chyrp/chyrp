@@ -35,7 +35,6 @@
 - The search and filter fields on every Manage page have labels, so screen
   readers name them, and "Search…" on Manage → Categories is no longer bold
   ([#824](https://github.com/chyrp/chyrp/issues/824)).
-
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
   description beginning with `&lt;`, is read as written instead of losing its
   first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
