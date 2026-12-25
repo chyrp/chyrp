@@ -61,10 +61,21 @@ final class ManageListsTest extends TestCase {
         }
     }
 
-    public function testPostsMarkNoHeaderUntilSorted(): void {
-        $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts'));
-        $this->assertCount(0, $xpath->query('//th[@aria-sort]'), 'Pinned posts come first, so no column is the order.');
-        $this->assertCount(1, $xpath->query("//th/a[contains(@href, 'sort=posted&dir=desc')]"), 'Posted is sorted newest first.');
+    public function testPostsAreNewestFirstByDefault(): void {
+        $token = bin2hex(random_bytes(4));
+        $old = '2001-02-03 04:05:06';
+        $pinned = $this->createPost("Chyrp default pinned-$token", 'Body.', 'public', ['pinned' => 'on', 'created_at' => $old, 'original_time' => $old]);
+        $new = $this->createPost("Chyrp default new-$token", 'Body.');
+
+        $response = $this->page($this->admin(), "/admin/?action=manage_posts&query=$token");
+        $this->assertSame([$new, $pinned], self::rows($response, 'post'), 'A pinned post came before newer ones in Manage.');
+        $this->assertSame(self::rows($response, 'post'),
+                          self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&sort=posted&dir=desc"), 'post'));
+
+        $th = self::document($response)->query('//th[@aria-sort]');
+        $this->assertCount(1, $th);
+        $this->assertSame('descending', $th->item(0)->getAttribute('aria-sort'));
+        $this->assertStringContainsString('sort=posted&dir=asc', $th->item(0)->firstChild->getAttribute('href'));
     }
 
     public function testPostsSortByTitle(): void {

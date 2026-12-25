@@ -402,7 +402,7 @@
                              'status' => array('sql' => '__posts.status'),
                              'author' => array('sql' => "LOWER(COALESCE((SELECT CASE WHEN full_name IS NULL OR full_name = '' THEN login ELSE full_name END FROM __users WHERE __users.id = __posts.user_id), ''))"));
             Trigger::current()->filter($sorting, 'manage_posts_sorting');
-            $sort = new Sorting($sorting);
+            $sort = new Sorting($sorting, 'posted', 'desc');
 
             $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
 

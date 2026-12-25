@@ -80,24 +80,26 @@
 
         /**
          * Function: placeholders
-         * Puts the rows of a model's placeholders in the chosen order.
+         * Puts the rows of a model's placeholders in the chosen order, or in the default column's order.
          *
          * Parameters:
          *     $placeholders - array($rows, $model) from a @find@ with "placeholders".
          *     $table - The model's table.
          */
         public function placeholders($placeholders, $table) {
-            if (!isset($this->key) or empty($placeholders[0]) or !isset($this->columns[$this->key]['sql']))
+            list($key, $dir) = $this->shown();
+
+            if (!isset($key) or empty($placeholders[0]) or !isset($this->columns[$key]['sql']))
                 return $placeholders;
 
             $ids = array();
             foreach ($placeholders[0] as $row)
                 $ids[] = (int) (is_array($row['id']) ? reset($row['id']) : $row['id']);
 
-            $dir = strtoupper($this->dir);
+            $dir = strtoupper($dir);
             $result = SQL::current()->query('SELECT __'.$table.'.id AS id FROM __'.$table.
                                             ' WHERE __'.$table.'.id IN ('.implode(',', array_unique($ids)).')'.
-                                            ' ORDER BY '.$this->columns[$this->key]['sql'].' '.$dir.', __'.$table.'.id '.$dir);
+                                            ' ORDER BY '.$this->columns[$key]['sql'].' '.$dir.', __'.$table.'.id '.$dir);
 
             $position = array();
             foreach ($result->fetchAll() as $index => $row)
