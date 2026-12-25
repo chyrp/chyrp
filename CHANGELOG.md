@@ -26,6 +26,20 @@
   not manage content now finds them under Manage. Write and Extend keep their
   menus ([#818](https://github.com/chyrp/chyrp/issues/818),
   [#820](https://github.com/chyrp/chyrp/issues/820)).
+- The Manage lists sort by their column headers: click once to sort, again to
+  reverse. Sorting keeps the search, tabs and filters, and works without
+  JavaScript. Each list now starts with tabs that count what it holds (Posts:
+  Published, Drafts, Scheduled, Private, Registered only; Users: the groups;
+  Comments: Approved and Denied), the main button beside them, then the search,
+  a "?" with the search syntax, "More filters" and "1–25 of 37". The search
+  suggests filters as you type, such as `status:draft`, `author:june` or
+  `year:2026`, and what is active shows as chips you can remove one by one or
+  all at once. An empty list says whether there is nothing yet or nothing
+  matches, and offers to clear the search. Groups are a table with their
+  members and role. This covers Posts, Pages, Users, Groups, Comments, Spam,
+  Tags, Categories, Attachments and Aggregates. Manage → Spam's search stays on
+  Spam instead of going to Comments
+  ([#827](https://github.com/chyrp/chyrp/issues/827)).
 
 ### Fixes
 
