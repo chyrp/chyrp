@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Listing
-     * What the top of a list in Manage shows: its search, tabs, filters, count and actions.
+     * What the top of a list in Manage shows: its search, statuses, filters, count and actions.
      */
     class Listing {
         /**
@@ -58,7 +58,8 @@
          *         search - The name of the search field, or false.
          *         search_label - The search field's label.
          *         help - Does the search take name:value pairs (help page filtering_results)?
-         *         tabs - array("param" => name, "all" => array(title, count), "items" => value => array(title, count)).
+         *         status - array("param" => name, "label" => ..., "all" => array(title, count),
+         *                        "items" => value => array(title, count)); offered when the search is empty.
          *         filters - name => array("label" => ..., "all" => ..., "options" => value => label).
          *         actions - Buttons: array("url" => ..., "title" => ..., "icon" => ..., "class" => ...).
          *         keywords - Suggestions for the search: array(array("token" => "status:draft", "label" => ...)).
@@ -77,7 +78,8 @@
                              'search_label' => $options['search_label'] ?? __('Search'),
                              'help'         => !empty($options['help']),
                              'query'        => $query,
-                             'tabs'         => array(),
+                             'status'       => array(),
+                             'statuses'     => array(),
                              'filters'      => array(),
                              'actions'      => $options['actions'] ?? array(),
                              'keywords'     => $options['keywords'] ?? array(),
@@ -96,32 +98,39 @@
                              'empty_link'   => '',
                              'sorted'       => (isset($options['sort']) and isset($options['sort']->key)));
 
-            if (!empty($options['tabs'])) {
-                $param = $options['tabs']['param'];
+            if (!empty($options['status'])) {
+                $param = $options['status']['param'];
                 $current = self::param($param);
-                if (!isset($options['tabs']['items'][$current]))
+                if (!isset($options['status']['items'][$current]))
                     $current = '';
 
-                $listing['tabs'][] = array('title'   => $options['tabs']['all'][0],
-                                           'count'   => $options['tabs']['all'][1],
-                                           'url'     => self::url(array($param => '')),
-                                           'current' => ($current === ''),
-                                           'value'   => '');
-
-                foreach ($options['tabs']['items'] as $value => $tab) {
-                    $listing['tabs'][] = array('title'   => $tab[0],
-                                               'count'   => $tab[1],
-                                               'url'     => self::url(array($param => (string) $value)),
-                                               'current' => ($current === (string) $value),
-                                               'value'   => (string) $value);
-
-                    if ($current === (string) $value)
-                        $listing['chips'][] = array('label' => $tab[0],
-                                                    'url'   => self::url(array($param => '')));
-                }
+                $listing['status'] = array('name'    => $param,
+                                           'label'   => $options['status']['label'],
+                                           'all'     => _f('%s (%d)', array($options['status']['all'][0], $options['status']['all'][1])),
+                                           'options' => array(),
+                                           'current' => $current);
 
                 if ($current !== '')
-                    $listing['hidden'][$param] = $current;
+                    $listing['statuses'][] = array('title'   => $options['status']['all'][0],
+                                                   'count'   => $options['status']['all'][1],
+                                                   'url'     => self::url(array($param => '')),
+                                                   'current' => false);
+
+                foreach ($options['status']['items'] as $value => $item) {
+                    $value = (string) $value;
+                    if ($item[1] < 1 and $current !== $value)
+                        continue;
+
+                    $listing['status']['options'][$value] = _f('%s (%d)', array($item[0], $item[1]));
+                    $listing['statuses'][] = array('title'   => $item[0],
+                                                   'count'   => $item[1],
+                                                   'url'     => self::url(array($param => $value)),
+                                                   'current' => ($current === $value));
+
+                    if ($current === $value)
+                        $listing['chips'][] = array('label' => $options['status']['label'].': '.$item[0],
+                                                    'url'   => self::url(array($param => '')));
+                }
             }
 
             foreach ($options['filters'] ?? array() as $name => $filter) {

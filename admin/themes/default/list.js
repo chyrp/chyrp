@@ -51,15 +51,20 @@
         return options.filter(function (option) { return !option.hidden; });
     }
 
+    function clear() {
+        options.forEach(function (option) { option.removeAttribute("aria-selected"); });
+        input.removeAttribute("aria-activedescendant");
+        active = -1;
+    }
+
     function mark(index) {
         var visible = shown();
-        options.forEach(function (option) { option.removeAttribute("aria-selected"); });
-        active = (visible.length === 0) ? -1 : (index + visible.length) % visible.length;
+        clear();
 
-        if (active < 0) {
-            input.removeAttribute("aria-activedescendant");
+        if (visible.length === 0)
             return;
-        }
+
+        active = (index + visible.length) % visible.length;
 
         visible[active].setAttribute("aria-selected", "true");
         input.setAttribute("aria-activedescendant", visible[active].id);
@@ -70,27 +75,42 @@
         list.hidden = !show;
         input.setAttribute("aria-expanded", show ? "true" : "false");
         if (!show)
-            mark(-1);
+            clear();
     }
 
     function refresh() {
         var typed = word();
+        var empty = input.value.trim() === "";
+        var statuses = empty && options.some(function (option) { return option.hasAttribute("data-url"); });
         var count = 0;
 
         options.forEach(function (option) {
-            var token = option.getAttribute("data-token").toLowerCase();
-            var label = option.textContent.toLowerCase();
-            var fits = count < 8 && (typed === "" || token.indexOf(typed) === 0 || (typed.length > 1 && label.indexOf(typed) !== -1));
+            var fits;
+
+            if (option.hasAttribute("data-url")) {
+                fits = statuses;
+            } else {
+                var token = option.getAttribute("data-token").toLowerCase();
+                var label = option.textContent.toLowerCase();
+                fits = !statuses && count < 8 && (typed === "" || token.indexOf(typed) === 0 || (typed.length > 1 && label.indexOf(typed) !== -1));
+            }
+
             option.hidden = !fits;
             if (fits)
                 count++;
         });
 
         open(count > 0);
-        mark(-1);
+        clear();
     }
 
     function pick(option) {
+        if (option.hasAttribute("data-url")) {
+            open(false);
+            window.location.assign(option.getAttribute("data-url"));
+            return;
+        }
+
         var end = input.selectionStart === null ? input.value.length : input.selectionStart;
         var before = input.value.slice(0, end).replace(/\S*$/, "");
         var after = input.value.slice(end).replace(/^\S*/, "");
@@ -104,6 +124,10 @@
     }
 
     input.addEventListener("focus", refresh);
+    input.addEventListener("click", function () {
+        if (list.hidden)
+            refresh();
+    });
     input.addEventListener("input", refresh);
     input.addEventListener("blur", function () { setTimeout(function () { open(false); }, 150); });
 

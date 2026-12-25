@@ -1,3 +1,14 @@
+                    {% if listing.status %}
+                    <div class="list-filter">
+                        <label for="filter_${ listing.status.name | escape(true, false) }">${ listing.status.label | escape }</label>
+                        <select name="${ listing.status.name | escape(true, false) }" id="filter_${ listing.status.name | escape(true, false) }">
+                            <option value="">${ listing.status.all | escape }</option>
+                            {% for value, title in listing.status.options | items %}
+                            <option value="${ value | escape(true, false) }"${ value | option_selected(listing.status.current) }>${ title | escape }</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
                     {% for filter in listing.filters %}
                     {% if filter.options %}
                     <div class="list-filter">

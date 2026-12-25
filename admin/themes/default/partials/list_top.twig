@@ -1,14 +1,10 @@
 {% if listing %}
             <div class="list-top">
-                <div class="list-row list-heading">
-{% include "partials/list/tabs.twig" %}
-{% include "partials/list/actions.twig" %}
-                </div>
                 <form class="list-row list-search-row" action="index.php" method="get" accept-charset="utf-8" aria-label="${ listing.title | escape(true, false) }">
 {% include "partials/list/hidden.twig" %}
 {% include "partials/list/search.twig" %}
 {% include "partials/list/help.twig" %}
-                    {% if listing.filters %}
+                    {% if listing.filters or listing.status %}
                     <details class="list-more"{% if listing.more_open %} open="open"{% endif %}>
                         <summary>${ "More filters" | translate }</summary>
                         <div class="list-more-panel">
@@ -18,6 +14,7 @@
                     </details>
                     {% endif %}
 {% include "partials/list/pager.twig" %}
+{% include "partials/list/actions.twig" %}
                 </form>
 {% include "partials/list/chips.twig" %}
             </div>

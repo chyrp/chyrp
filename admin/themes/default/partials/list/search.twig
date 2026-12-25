@@ -1,10 +1,13 @@
 {% if listing.search %}
                     <div class="list-search">
                         <label class="menu-hidden" for="${ listing.search | escape(true, false) }">${ listing.search_label }</label>
-                        <input type="search" name="${ listing.search | escape(true, false) }" id="${ listing.search | escape(true, false) }" value="${ listing.query | escape(true, false) }"{% if listing.keywords %} placeholder="${ "Search, or type status: author: …" | translate | escape(true, false) }" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-suggest" autocomplete="off" data-list-suggest{% else %} placeholder="${ listing.search_label | escape(true, false) }"{% endif %} />
+                        <input type="search" name="${ listing.search | escape(true, false) }" id="${ listing.search | escape(true, false) }" value="${ listing.query | escape(true, false) }"{% if listing.keywords or listing.statuses %} placeholder="${ "Search, or type status: author: …" | translate | escape(true, false) }" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-suggest" autocomplete="off" data-list-suggest{% else %} placeholder="${ listing.search_label | escape(true, false) }"{% endif %} />
                         <button type="submit" class="list-search-go"><span class="icon icon-magnifier" aria-hidden="true"></span><span class="menu-hidden">${ "Search" | translate }</span></button>
-                        {% if listing.keywords %}
+                        {% if listing.keywords or listing.statuses %}
                         <ul id="list-suggest" class="list-suggest" role="listbox" aria-label="${ "Filters" | translate }" hidden="hidden">
+                            {% for status in listing.statuses %}
+                            <li id="list-status-$loop.index" role="option" class="list-suggest-status{% if status.current %} is-current{% endif %}" data-url="${ status.url | escape(true, false) }">${ status.title | escape }<span class="menu-hidden">,</span> <span class="list-suggest-count">$status.count</span>{% if status.current %}<span class="menu-hidden"> ${ "(shown now)" | translate }</span>{% endif %}</li>
+                            {% endfor %}
                             {% for keyword in listing.keywords %}
                             <li id="list-suggest-$loop.index" role="option" data-token="${ keyword.token | escape(true, false) }"><code>${ keyword.token | escape }</code> <span>${ keyword.label | escape }</span></li>
                             {% endfor %}

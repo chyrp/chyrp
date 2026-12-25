@@ -1,9 +1,0 @@
-{% if listing.tabs %}
-                <nav class="list-tabs" aria-label="${ "Show" | translate }">
-                    <ul>
-                        {% for tab in listing.tabs %}
-                        <li><a href="${ tab.url | escape(true, false) }"{% if tab.current %} aria-current="true"{% endif %}>${ tab.title | escape } <span class="list-tab-count">$tab.count</span></a></li>
-                        {% endfor %}
-                    </ul>
-                </nav>
-{% endif %}

@@ -231,8 +231,8 @@
                                             'count'        => sprintf(_p('%d attachment', '%d attachments', $attachments->total, 'attachments'), $attachments->total),
                                             'search_label' => __('Search attachments', 'attachments'),
                                             'help'         => true,
-                                            'tabs'         => (count($tabs) > 1 or $kind !== '') ?
-                                                                  array('param' => 'entity_type', 'all' => array(__('All'), $total), 'items' => $tabs) :
+                                            'status'       => (count($tabs) > 1 or $kind !== '') ?
+                                                                  array('param' => 'entity_type', 'label' => __('Attached to', 'attachments'), 'all' => array(__('All'), $total), 'items' => $tabs) :
                                                                   array(),
                                             'keywords'     => array(array('token' => 'entity_type:post', 'label' => __('Attached to posts', 'attachments')),
                                                                     array('token' => 'entity_type:page', 'label' => __('Attached to pages', 'attachments'))),
