@@ -29,6 +29,9 @@
 
 ### Fixes
 
+- A decimal or exponent ID, such as `/?action=id&id=1.5`, answers 404 instead
+  of ending in a database error on PostgreSQL
+  ([#791](https://github.com/chyrp/chyrp/issues/791)).
 - With the Categorize module on, Manage → Categories starts like the other
   Manage pages, with a search and the Add Category button. It shows each
   category's address and translates its column headers. Saving a category
