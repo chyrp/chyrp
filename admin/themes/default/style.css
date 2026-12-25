@@ -8,7 +8,7 @@
 /* @group Variables */
 :root {
     --pico-font-size: 100%;
-    --pico-form-element-spacing-vertical: .625rem;
+    --pico-form-element-spacing-vertical: calc((var(--chyrp-button-height) - 1rem * var(--pico-line-height)) / 2 - var(--pico-border-width));
     --pico-form-element-spacing-horizontal: .875rem;
     --chyrp-page: #eef0f3;
     --chyrp-card: #fff;
@@ -463,6 +463,11 @@ button[type="submit"] { width: auto; }
     line-height: 1;
     vertical-align: middle;
 }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select:not([multiple], [size])):not(:is(.chyrp-editor-toolbar, .chyrp-editor-panel) *) {
+    height: var(--chyrp-button-height);
+    font-size: var(--chyrp-button-font);
+}
+textarea { font-size: var(--chyrp-button-font); }
 :is(button, .button).lite {
     display: inline-flex;
     align-items: center;
