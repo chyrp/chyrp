@@ -45,7 +45,7 @@
             $page_url = web_address($_GET['url']);
             $page_link = $page_url ? '<a href="'.fix($page_url, true, true).'">'.$page_title.'</a>' : $page_title;
 
-            $this->admin->display("bookmarklet",
+            $this->admin->display('bookmarklet',
                            array("done" => isset($_GET['done']),
                                  "feathers" => Feathers::$instances,
                                  "selected_feather" => Feathers::$instances[$feather],
@@ -78,7 +78,7 @@
             $post = new stdClass();
             $post->status = isset($config->default_post_status) ? $config->default_post_status : 'public';
 
-            $this->admin->display("write_post",
+            $this->admin->display('write_post',
                            array("groups" => Group::find(array("order" => "id ASC")),
                                  "options" => $options,
                                  "feathers" => Feathers::$instances,
@@ -143,7 +143,7 @@
 
             Trigger::current()->filter($options, array("edit_post_options", "post_options"), $post);
 
-            $this->admin->display("edit_post",
+            $this->admin->display('edit_post',
                            array("post" => $post,
                                  "groups" => Group::find(array("order" => "id ASC")),
                                  "options" => $options,
@@ -203,7 +203,7 @@
             if (!$post->deletable())
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this post."));
 
-            $this->admin->display("delete_post", array("post" => $post));
+            $this->admin->display('delete_post', array('post' => $post));
         }
 
         /**

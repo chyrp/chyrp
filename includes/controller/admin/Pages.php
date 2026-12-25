@@ -27,7 +27,7 @@
             if (!Visitor::current()->group->can("add_page"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create pages."));
 
-            $this->admin->display("write_page", array("pages" => Page::find()));
+            $this->admin->display('write_page', array('pages' => Page::find()));
         }
 
         /**
@@ -67,7 +67,7 @@
             if (empty($_GET['id']))
                 error(__('No ID Specified'), __('An ID is required to edit a page.'), array(), 400);
 
-            $this->admin->display("edit_page",
+            $this->admin->display('edit_page',
                            array("page" => new Page($_GET['id'], array("filter" => false)),
                                  "pages" => Page::find(array("where" => array("id not" => $_GET['id'])))));
         }
@@ -132,7 +132,7 @@
             if (empty($_GET['id']))
                 error(__('No ID Specified'), __('An ID is required to delete a page.'), array(), 400);
 
-            $this->admin->display("delete_page", array("page" => new Page($_GET['id'])));
+            $this->admin->display('delete_page', array('page' => new Page($_GET['id'])));
         }
 
         /**
