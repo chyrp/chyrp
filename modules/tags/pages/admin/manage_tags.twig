@@ -22,19 +22,7 @@
             <hr />
             <br />
             <h2>${ "Post Tags" | translate("tags") }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_tags" />
-                    <div class="pad">
-                        <h3>
-                            <label for="query">${ "Search&hellip;" | translate }</label>
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                        </h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                </fieldset>
-            </form>
-            <br />
+{% include "partials/list_top.twig" %}
             <form class="detail" action="{% admin "bulk_tag" %}" method="post" accept-charset="utf-8">
                 <fieldset>
                     <ul class="post_tags">

@@ -3,24 +3,13 @@
 {% block title %}${ "Manage Attachments" | translate("attachments") }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_attachments" />
-                    <div class="pad">
-                        <h3><label for="query">${ "Search&hellip;" | translate }</label></h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                </fieldset>
-            </form>
-            <br />
-            <h2>{% if GET.query %}${ "Search Results" | translate }{% else %}${ "Last 25 Attachments" | translate("attachments") }{% endif %}</h2>
-            <table class="wide">
+{% include "partials/list_top.twig" %}
+            <table class="wide list-table">
                 <thead>
                     <tr class="head">
-                        <th>${ "File" | translate("attachments") }</th>
+                        ${ sort.th("file", "File" | translate("attachments")) }
                         <th>${ "Size" | translate("attachments") }</th>
-                        <th>${ "Attached To" | translate("attachments") }</th>
+                        ${ sort.th("to", "Attached To" | translate("attachments")) }
                         <th>${ "Controls" | translate }</th>
                     </tr>
                 </thead>
@@ -39,7 +28,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="4" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="4" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
