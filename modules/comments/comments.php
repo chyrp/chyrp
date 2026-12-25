@@ -210,6 +210,7 @@
             $comments = new Paginator($sort->placeholders(array($rows, 'Comment'), 'comments'), 25);
 
             $visitor = Visitor::current();
+            $keywords = array_merge(array(array('token' => 'day:today', 'label' => __('Added today'))), self::type_keywords($rows));
             $listing = Listing::build(array('action'       => 'manage_spam',
                                             'paginator'    => $comments,
                                             'sort'         => $sort,
@@ -217,6 +218,7 @@
                                             'count'        => sprintf(_p('%d comment', '%d comments', $comments->total, 'comments'), $comments->total),
                                             'search_label' => __('Search spam', 'comments'),
                                             'help'         => true,
+                                            'keywords'     => $keywords,
                                             'actions'      => ($visitor->group->can('delete_comment') and $comments->total) ?
                                                                   array(array('url' => '?action=purge_spam&hash='.Config::current()->secure_hashkey, 'title' => _f('Delete All (%d)', array($comments->total), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
                                                                   array(),
@@ -224,6 +226,26 @@
                                                                     'filtered' => __('No spam matches.', 'comments'))));
 
             $admin->display('manage_spam', array('comments' => $comments, 'listing' => $listing, 'sort' => $sort));
+        }
+
+        /**
+         * Function: type_keywords
+         * Returns the type: suggestions for a list of comments, when it has trackbacks or pingbacks.
+         */
+        private static function type_keywords($rows) {
+            $types = array('comment' => 0, 'trackback' => 0, 'pingback' => 0);
+            foreach ($rows as $row)
+                $types[isset($types[$row['type']]) ? $row['type'] : 'comment']++;
+
+            $keywords = array();
+            if ($types['trackback'] or $types['pingback'])
+                foreach (array('comment'   => __('Comments', 'comments'),
+                               'trackback' => __('Trackbacks', 'comments'),
+                               'pingback'  => __('Pingbacks', 'comments')) as $name => $title)
+                    if ($types[$name] > 0)
+                        $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
+
+            return $keywords;
         }
 
         /**
@@ -467,10 +489,6 @@
 
             $rows = Comment::find(array('placeholders' => true, 'select' => self::list_columns(), 'where' => $where, 'params' => $params))[0];
 
-            $types = array('comment' => 0, 'trackback' => 0, 'pingback' => 0);
-            foreach ($rows as $row)
-                $types[isset($types[$row['type']]) ? $row['type'] : 'comment']++;
-
             $sort = new Sorting(self::sorting(), 'added', 'desc');
             $comments = new Paginator($sort->placeholders(array(array_values($rows), 'Comment'), 'comments'), 25);
 
@@ -478,13 +496,7 @@
                               array('token' => 'status:approved', 'label' => __('Approved', 'comments')),
                               array('token' => 'author:me', 'label' => __('Written by you')),
                               array('token' => 'day:today', 'label' => __('Added today')));
-
-            if ($types['trackback'] or $types['pingback'])
-                foreach (array('comment'   => __('Comments', 'comments'),
-                               'trackback' => __('Trackbacks', 'comments'),
-                               'pingback'  => __('Pingbacks', 'comments')) as $name => $title)
-                    if ($types[$name] > 0)
-                        $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
+            $keywords = array_merge($keywords, self::type_keywords($rows));
 
             $listing = Listing::build(array('action'       => 'manage_comments',
                                             'paginator'    => $comments,

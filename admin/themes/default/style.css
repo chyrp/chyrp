@@ -1182,8 +1182,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 .list-top form { margin: 0; }
 #content .list-top :is(input, select, button, .button) { margin: 0; }
 .list-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.list-search { position: relative; display: flex; flex: 0 1 18rem; min-width: 12rem; }
-.list-search:has([data-list-suggest]) { flex-basis: 24rem; }
+.list-search { position: relative; display: flex; flex: 0 1 20rem; min-width: 12rem; }
 #content .list-top .list-search input[type="search"] {
     --pico-border-radius: inherit;
     height: var(--chyrp-button-height, 2.25rem);

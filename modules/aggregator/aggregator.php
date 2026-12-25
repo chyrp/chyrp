@@ -131,12 +131,9 @@
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to manage aggregates.', 'aggregator'));
 
             $aggregates = array();
-            $query = (isset($_GET['query']) and is_string($_GET['query'])) ? trim($_GET['query']) : '' ;
+            $visitor = Visitor::current();
 
             foreach ((array) Config::current()->aggregates as $name => $aggregate) {
-                if ($query !== '' and mb_stripos((string) $name, $query) === false and mb_stripos((string) ($aggregate['url'] ?? ''), $query) === false)
-                    continue;
-
                 $aggregates[] = array_merge(array('name' => $name), array('user' => new User($aggregate['author'])), $aggregate, array('link' => web_address($aggregate['url'] ?? '')));
 
                 if (!empty($aggregate['failed']))
@@ -149,6 +146,30 @@
                                       array(fix($name), fix(implode(', ', $refused))), 'aggregator'));
             }
 
+            $keywords = array();
+            foreach (array('feather' => fn($value) => _f('%s posts', array(camelize($value, true))),
+                           'status'  => fn($value) => _f('Default status: %s', array(ucfirst($value)), 'aggregator')) as $name => $label)
+                foreach (array_unique(array_filter(array_map(fn($aggregate) => (string) ($aggregate[$name] ?? ''), $aggregates))) as $value)
+                    $keywords[] = array('token' => $name.':'.$value, 'label' => $label($value));
+
+            $authors = array();
+            foreach ($aggregates as $aggregate)
+                if (!$aggregate['user']->no_results)
+                    $authors[$aggregate['user']->login] = oneof($aggregate['user']->full_name, $aggregate['user']->login);
+
+            foreach ($authors as $login => $name)
+                $keywords[] = array('token' => 'author:'.(str_contains($login, ' ') ? '"'.$login.'"' : $login), 'label' => _f('Posted by %s', array($name), 'aggregator'));
+
+            $aggregates = Listing::filter($aggregates,
+                                          Listing::param('query'),
+                                          array('name'    => fn($aggregate) => $aggregate['name'],
+                                                'url'     => fn($aggregate) => $aggregate['url'] ?? '',
+                                                'feather' => fn($aggregate) => $aggregate['feather'] ?? '',
+                                                'status'  => fn($aggregate) => $aggregate['status'] ?? '',
+                                                'author'  => fn($aggregate) => $aggregate['user']->no_results ? array() :
+                                                                                   array($aggregate['user']->login, ($aggregate['user']->id == $visitor->id) ? 'me' : '')),
+                                          fn($aggregate) => array($aggregate['name'], $aggregate['url'] ?? ''));
+
             $headers = trim((string) Trigger::current()->call('manage_aggregates_column_header'));
 
             $sort = new Sorting(array('name'    => array('value' => fn($aggregate) => $aggregate['name']),
@@ -158,7 +179,6 @@
                                       'updated' => array('value' => fn($aggregate) => (int) ($aggregate['last_updated'] ?? 0), 'first' => 'desc')));
 
             $list = new Paginator($sort->items($aggregates), 25);
-            $visitor = Visitor::current();
 
             $listing = Listing::build(array('action'       => 'manage_aggregates',
                                             'paginator'    => $list,
@@ -166,6 +186,9 @@
                                             'title'        => __('Aggregates', 'aggregator'),
                                             'count'        => sprintf(_p('%d aggregate', '%d aggregates', $list->total, 'aggregator'), $list->total),
                                             'search_label' => __('Search aggregates', 'aggregator'),
+                                            'help'         => true,
+                                            'dates'        => false,
+                                            'keywords'     => $keywords,
                                             'actions'      => $visitor->group->can('add_aggregate') ?
                                                                   array(array('url' => '?action=new_aggregate', 'title' => __('Add Aggregate', 'aggregator'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),

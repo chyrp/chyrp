@@ -370,10 +370,7 @@
                 $feathers[(string) $row['feather']] = true;
             }
 
-            $sorting = array('title'  => array('sql' => "LOWER(COALESCE((SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'title'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'name'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'quote'), ''))"),
-                             'posted' => array('sql' => '__posts.created_at', 'first' => 'desc'),
-                             'status' => array('sql' => '__posts.status'),
-                             'author' => array('sql' => "LOWER(COALESCE((SELECT CASE WHEN full_name IS NULL OR full_name = '' THEN login ELSE full_name END FROM __users WHERE __users.id = __posts.user_id), ''))"));
+            $sorting = Post::sorting();
             Trigger::current()->filter($sorting, 'manage_posts_sorting');
             $sort = new Sorting($sorting, 'posted', 'desc');
 

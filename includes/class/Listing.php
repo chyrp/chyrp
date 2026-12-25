@@ -45,6 +45,63 @@
         }
 
         /**
+         * Function: filter
+         * Filters a list that isn't read from the database by a search, the way <keywords> filters one that is.
+         *
+         * Parameters:
+         *     $items - The items.
+         *     $query - The search.
+         *     $fields - name => a function that returns an item's value, or values, for name:value pairs.
+         *     $text - A function that returns the text, or texts, of an item that words are found in.
+         *
+         * Returns:
+         *     The items that match every pair and contain the words, in their order.
+         *
+         * Notes:
+         *     Values are compared without regard to letter case. A name the list doesn't have matches nothing.
+         */
+        public static function filter($items, $query, $fields, $text) {
+            $query = trim(mb_substr((string) $query, 0, 255));
+
+            if ($query === '')
+                return array_values($items);
+
+            $pairs = array();
+            $words = array();
+
+            foreach (self::tokens($query) as $token)
+                if (preg_match('/^([a-z0-9_]+):(.+)$/', $token, $match))
+                    $pairs[] = array($match[1], mb_strtolower(trim($match[2], '"')));
+                else
+                    $words[] = trim($token, '"');
+
+            $phrase = mb_strtolower(implode(' ', array_filter($words, fn($word) => $word !== '')));
+
+            return array_values(array_filter($items, function($item) use ($pairs, $phrase, $fields, $text) {
+                foreach ($pairs as $pair) {
+                    list($name, $value) = $pair;
+
+                    if (!isset($fields[$name]))
+                        return false;
+
+                    $values = array_map(fn($found) => mb_strtolower((string) $found), (array) $fields[$name]($item));
+
+                    if (!in_array($value, $values, true))
+                        return false;
+                }
+
+                if ($phrase === '')
+                    return true;
+
+                foreach ((array) $text($item) as $found)
+                    if (str_contains(mb_strtolower((string) $found), $phrase))
+                        return true;
+
+                return false;
+            }));
+        }
+
+        /**
          * Function: build
          * Returns what the template needs to show the top of a list.
          *
@@ -57,7 +114,8 @@
          *         count - The number of items shown, as text: "12 posts".
          *         search - The name of the search field, or false.
          *         search_label - The search field's label.
-         *         help - Does the search take name:value pairs (help page filtering_results)?
+         *         help - Does the search take name:value pairs? Shows the "?" with the syntax.
+         *         dates - Does the search take year:, month: and day:? (default true)
          *         actions - Buttons: array("url" => ..., "title" => ..., "icon" => ..., "class" => ...).
          *         keywords - Suggestions for the search: array(array("token" => "status:draft", "label" => ...)).
          *         empty - array("none" => text when there's nothing, "filtered" => text when nothing matches,
@@ -67,17 +125,23 @@
             $paginator = $options['paginator'];
             $search = $options['search'] ?? 'query';
             $query = $search ? self::param($search) : '' ;
+            $keywords = $options['keywords'] ?? array();
+
+            Trigger::current()->filter($keywords, 'list_keywords', $options['action']);
+            $first = preg_match('/^([a-z0-9_]+:)/', $keywords[0]['token'] ?? '', $match) ? $match[1] : '' ;
 
             $listing = array('action'       => $options['action'],
                              'title'        => $options['title'],
                              'count'        => $options['count'] ?? '',
                              'search'       => $search,
                              'search_label' => $options['search_label'] ?? __('Search'),
+                             'placeholder'  => ($first === '') ? ($options['search_label'] ?? __('Search')) : _f('Search, or type %s …', array($first)),
                              'help'         => !empty($options['help']),
+                             'dates'        => $options['dates'] ?? true,
                              'query'        => $query,
                              'actions'      => $options['actions'] ?? array(),
-                             'keywords'     => $options['keywords'] ?? array(),
-                             'help_keywords' => array_slice($options['keywords'] ?? array(), 0, 4),
+                             'keywords'     => $keywords,
+                             'help_keywords' => array_slice($keywords, 0, 4),
                              'chips'        => array(),
                              'hidden'       => array(),
                              'filtered'     => false,

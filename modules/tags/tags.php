@@ -201,11 +201,14 @@
 
                 foreach ($popularity as $tag => $count)
                     $cloud[] = array("size" => (100 + (($count - $min_qty) * $step)),
+                                     'step' => 1 + (int) round(($count - $min_qty) / $spread * 4),
                                      "popularity" => $count,
                                      "name" => $tag,
                                      'title' => sprintf(_p('%s post tagged with &quot;%s&quot;', '%s posts tagged with &quot;%s&quot;', $count, 'tags'), $count, fix($tag, true)),
                                      "clean" => $tags[$tag],
                                      'url' => url('tag/'.urlencode($tags[$tag]), MainController::current()));
+
+                usort($cloud, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
             }
 
             fallback($_GET['query'], "");
@@ -222,28 +225,31 @@
             foreach ($results[0] as $result)
                 $ids[] = $result["id"];
 
-            if (!empty($ids))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "drafts" => true,
-                                                        "where" => array("id" => $ids))),
-                                       25);
-            else
-                $posts = new Paginator(array());
+            $sort = new Sorting(array_intersect_key(Post::sorting(), array('title' => true, 'posted' => true)), 'posted', 'desc');
+            $rows = empty($ids) ? array() : Post::find(array('placeholders' => true,
+                                                             'drafts' => true,
+                                                             'where' => array('id' => $ids)))[0];
+            $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
+
+            $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
+                              array('token' => 'author:me', 'label' => __('Written by you')),
+                              array('token' => 'year:'.date('Y'), 'label' => __('This year')));
 
             $listing = Listing::build(array('action'       => 'manage_tags',
                                             'paginator'    => $posts,
+                                            'sort'         => $sort,
                                             'title'        => __('Post Tags', 'tags'),
                                             'count'        => sprintf(_p('%d post', '%d posts', $posts->total), $posts->total),
                                             'search_label' => __('Search posts or tags', 'tags'),
                                             'help'         => true,
-                                            'keywords'     => array(array('token' => 'author:me', 'label' => __('Written by you')),
-                                                                    array('token' => 'status:draft', 'label' => __('Drafts'))),
+                                            'keywords'     => $keywords,
                                             'empty'        => array('none' => __('There are no posts yet.'),
                                                                     'filtered' => __('No posts match.'))));
 
             $admin->display("manage_tags", array("tag_cloud" => $cloud,
                                                  'posts' => $posts,
-                                                 'listing' => $listing));
+                                                 'listing' => $listing,
+                                                 'sort' => $sort));
         }
 
         public function admin_rename_tag($admin) {
@@ -748,24 +754,18 @@
 
                 $("#tags").on("keyup", scanTags)
 
-                $(".tag_cloud > span").on("mouseover", function(){
-                    $(this).find(".controls").css("opacity", 1)
-                }).on("mouseout", function(){
-                    $(this).find(".controls").css("opacity", 0)
-                })
-
-                $(".tag_cloud span a").draggable({
+                $(".tag-cloud-name").draggable({
                     zIndex: 100,
                     revert: true
                 });
 
-                $(".post_tags li:not(.toggler)").droppable({
-                    accept: ".tag_cloud span a",
+                $(".post_tags tbody tr[id^=post_]").droppable({
+                    accept: ".tag-cloud-name",
                     tolerance: "pointer",
                     activeClass: "active",
                     hoverClass: "hover",
                     drop: function(ev, ui) {
-                        var post_id = $(this).attr("id").replace(/post-/, "");
+                        var post_id = $(this).attr("id").replace(/post_/, "");
                         var self = this;
 
                         $.ajax({
@@ -776,14 +776,14 @@
                                 action: "tag_post",
                                 hash: $("meta[name=chyrp-hash]").attr("content"),
                                 post: post_id,
-                                name: $(ui.draggable).text()
+                                name: $(ui.draggable).attr("data-name")
                             },
                             beforeSend: function(){
                                 $(self).loader()
                             },
                             success: function(json){
                                 $(self).loader(true)
-                                $(document.createElement("a")).attr("href", json.url).addClass("tag dropped").text(json.tag).insertBefore($(self).find(".edit_tag"))
+                                $(self).find("td.tags").append($(document.createElement("a")).attr("href", json.url).addClass("tag dropped").text(json.tag), " ")
                             }
                         });
                     }
