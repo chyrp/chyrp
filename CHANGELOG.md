@@ -66,6 +66,79 @@
   the placeholder names the list's own first filter, and the search field is
   320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
 
+### Other changes
+
+- Buttons, text fields and menus in the admin are all the same height, 40 px,
+  with the same text size. Only the approve, deny, spam and delete buttons in
+  the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
+
+### For authors of themes and modules
+
+- Core has a class autoloader, `Autoloader` in `includes/class/Autoloader.php`,
+  registered right after the package autoloader. `Captcha`, `Feather`,
+  `Listing`, `Markup`, `Paginator`, `Sorting`, `Update`, `WordPressImport` and
+  `Zip` now load when first used, so a module no longer needs to require their
+  files; `require_once` still works, and `class_exists()` loads them
+  ([#851](https://github.com/chyrp/chyrp/issues/851)).
+- On the Import page, what `import_choose` returns goes into a "More sources"
+  row, so a module's import form posts to its own action instead of landing
+  inside Chyrp's, and `import_wordpress_enhancement` stays inside the
+  WordPress form. On
+  the Export page, what `export_choose` returns goes under "From your modules".
+  The field names and form addresses are unchanged. An admin theme of its own
+  can show an import's messages inside its source: the page gets `import_from`
+  (`chyrp`, `wordpress`, `tumblr`, `textpattern` or `movabletype`) and
+  `flash_inline`, and the layout leaves those messages out when `flash_inline`
+  is set ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- Items from `manage_nav` and `settings_nav` may say which group they belong
+  to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
+  `site` or `modules` in Settings. Without one they go under Modules.
+  `"tab_of"` names the page an item is a tab of with the tab row; the
+  side column lists it as an item of its own. `"waiting"` is a number the
+  menu shows on the item, or on its parent page if it is a tab.
+  `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
+  title). Modules that add nothing keep working as before, and so do
+  `import_choose`, `export_choose` and the `export` filter
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- A module's admin pages should work in both layouts of Settings → General →
+  Admin Menu: centered in the full width with the tab row, and in the
+  narrower space beside the side column. The admin's `<body>` has the class
+  `layout-row` or `layout-side` for styles that differ, and the setting is
+  `Config::current()->admin_menu` (`row` or `side`)
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- **Admin list pages.** A module's list in Manage gets the same row as the
+  core lists from `Sorting` and `Listing`
+  ([#827](https://github.com/chyrp/chyrp/issues/827),
+  [#838](https://github.com/chyrp/chyrp/issues/838)):
+  - `new Sorting($columns, $default, $dir)` takes the columns that sort:
+    key => `array("sql" => ...)` for rows read from the database, then
+    `$sort->placeholders(array($rows, "Model"), "table")`, or
+    `array("value" => fn($item) => ...)` for a list in memory, then
+    `$sort->items($items)`. `"first" => "desc"` sorts a column in that
+    direction first. Only these keys are read from `sort=` and `dir=`.
+  - `keywords()` turns a search into SQL as before. For a list in memory,
+    `Listing::filter($items, $query, $fields, $text)` does the same:
+    `$fields` is name => a function returning the value, or values, a pair is
+    compared with, and `$text` returns the text words are found in. A name
+    the list doesn't have matches nothing.
+  - `Listing::build()` takes the action, the `Paginator`, the `Sorting`, a
+    title, the count, the search label, `help`, `dates`, `actions` (the main
+    button), `keywords` (the suggestions, each a token and a label) and
+    `empty`. The page gets its result as `listing` and the `Sorting` as `sort`.
+  - The template includes `partials/list_top.twig` before the table, uses
+    `${ sort.th("key", "Title") }` for each header that sorts, includes
+    `partials/list/empty.twig` in the empty row and `partials/list_bottom.twig`
+    after the table. The admin loads the suggestions' script by itself on a
+    page with `listing`.
+  - `list_keywords` (with the action) filters the suggestions of any list,
+    and `manage_posts_sorting` the columns of Manage → Posts. With
+    `keyword_search` they add a filter to a core list. `Post::sorting()`
+    returns Manage → Posts' columns for other lists of posts.
+  - On Chyrp 2.20 and earlier `class_exists("Listing")` is false: keep the
+    old page there.
+
+## 2.21.0 — 2026-12-25
+
 ### Fixes
 
 - Importing from Movable Type no longer takes an author for the person running
@@ -99,7 +172,6 @@
 - The search and filter fields on every Manage page have labels, so screen
   readers name them, and "Search…" on Manage → Categories is no longer bold
   ([#824](https://github.com/chyrp/chyrp/issues/824)).
-
 - A quoted value in a YAML file that starts with `&` or `*`, such as a site
   description beginning with `&lt;`, is read as written instead of losing its
   first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
@@ -131,9 +203,6 @@
   The module is gone: the upgrader turns it off and deletes its folder, and a
   site that used it imports the same posts without it
   ([#842](https://github.com/chyrp/chyrp/issues/842)).
-- Buttons, text fields and menus in the admin are all the same height, 40 px,
-  with the same text size. Only the approve, deny, spam and delete buttons in
-  the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
 - SQLite databases run in WAL mode: a page can be read while another request
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`
@@ -146,80 +215,18 @@
 
 ### For authors of themes and modules
 
-- Core has a class autoloader, `Autoloader` in `includes/class/Autoloader.php`,
-  registered right after the package autoloader. `Captcha`, `Feather`,
-  `Listing`, `Markup`, `Paginator`, `Sorting`, `Update`, `WordPressImport` and
-  `Zip` now load when first used, so a module no longer needs to require their
-  files; `require_once` still works, and `class_exists()` loads them
-  ([#851](https://github.com/chyrp/chyrp/issues/851)).
 - The Wordpress Post Types Importer module (`wordpresstypeimport`) is
   removed; `WordPressImport::post()` maps WordPress's link, quote, video and
   image formats in core. `import_wordpress_post_<format>` and
   `import_wordpress_post` still run, and a module's filter goes first: the
   importer only maps a post whose feather the filters left as Text
   ([#842](https://github.com/chyrp/chyrp/issues/842)).
-- On the Import page, what `import_choose` returns goes into a "More sources"
-  row, so a module's import form posts to its own action instead of landing
-  inside Chyrp's, and `import_wordpress_enhancement` stays inside the
-  WordPress form. On
-  the Export page, what `export_choose` returns goes under "From your modules".
-  The field names and form addresses are unchanged. An admin theme of its own
-  can show an import's messages inside its source: the page gets `import_from`
-  (`chyrp`, `wordpress`, `tumblr`, `textpattern` or `movabletype`) and
-  `flash_inline`, and the layout leaves those messages out when `flash_inline`
-  is set ([#809](https://github.com/chyrp/chyrp/issues/809)).
 - Columns in Manage → Categories come from `manage_categories_column_header`
   and `manage_categories_column` (with the category) instead of Comments'
   `manage_comments_column_header`
   ([#812](https://github.com/chyrp/chyrp/issues/812)).
-- Items from `manage_nav` and `settings_nav` may say which group they belong
-  to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
-  `site` or `modules` in Settings. Without one they go under Modules.
-  `"tab_of"` names the page an item is a tab of with the tab row; the
-  side column lists it as an item of its own. `"waiting"` is a number the
-  menu shows on the item, or on its parent page if it is a tab.
-  `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
-  title). Modules that add nothing keep working as before, and so do
-  `import_choose`, `export_choose` and the `export` filter
-  ([#818](https://github.com/chyrp/chyrp/issues/818)).
-- A module's admin pages should work in both layouts of Settings → General →
-  Admin Menu: centered in the full width with the tab row, and in the
-  narrower space beside the side column. The admin's `<body>` has the class
-  `layout-row` or `layout-side` for styles that differ, and the setting is
-  `Config::current()->admin_menu` (`row` or `side`)
-  ([#818](https://github.com/chyrp/chyrp/issues/818)).
 - `SQL::select()` with an offset works on PostgreSQL too, instead of ending in
   a database error ([#829](https://github.com/chyrp/chyrp/issues/829)).
-- **Admin list pages.** A module's list in Manage gets the same row as the
-  core lists from `Sorting` and `Listing`
-  ([#827](https://github.com/chyrp/chyrp/issues/827),
-  [#838](https://github.com/chyrp/chyrp/issues/838)):
-  - `new Sorting($columns, $default, $dir)` takes the columns that sort:
-    key => `array("sql" => ...)` for rows read from the database, then
-    `$sort->placeholders(array($rows, "Model"), "table")`, or
-    `array("value" => fn($item) => ...)` for a list in memory, then
-    `$sort->items($items)`. `"first" => "desc"` sorts a column in that
-    direction first. Only these keys are read from `sort=` and `dir=`.
-  - `keywords()` turns a search into SQL as before. For a list in memory,
-    `Listing::filter($items, $query, $fields, $text)` does the same:
-    `$fields` is name => a function returning the value, or values, a pair is
-    compared with, and `$text` returns the text words are found in. A name
-    the list doesn't have matches nothing.
-  - `Listing::build()` takes the action, the `Paginator`, the `Sorting`, a
-    title, the count, the search label, `help`, `dates`, `actions` (the main
-    button), `keywords` (the suggestions, each a token and a label) and
-    `empty`. The page gets its result as `listing` and the `Sorting` as `sort`.
-  - The template includes `partials/list_top.twig` before the table, uses
-    `${ sort.th("key", "Title") }` for each header that sorts, includes
-    `partials/list/empty.twig` in the empty row and `partials/list_bottom.twig`
-    after the table. The admin loads the suggestions' script by itself on a
-    page with `listing`.
-  - `list_keywords` (with the action) filters the suggestions of any list,
-    and `manage_posts_sorting` the columns of Manage → Posts. With
-    `keyword_search` they add a filter to a core list. `Post::sorting()`
-    returns Manage → Posts' columns for other lists of posts.
-  - On Chyrp 2.20 and earlier `class_exists("Listing")` is false: keep the
-    old page there.
 
 ### Contributors
 

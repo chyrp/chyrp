@@ -6,7 +6,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.20.0');
+    define('CHYRP_VERSION', '2.21.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes? Off unless defined before this file
