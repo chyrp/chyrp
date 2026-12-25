@@ -131,8 +131,12 @@
                 show_403(__('Access Denied'), __('You do not have sufficient privileges to manage aggregates.', 'aggregator'));
 
             $aggregates = array();
+            $query = (isset($_GET['query']) and is_string($_GET['query'])) ? trim($_GET['query']) : '' ;
 
             foreach ((array) Config::current()->aggregates as $name => $aggregate) {
+                if ($query !== '' and mb_stripos((string) $name, $query) === false and mb_stripos((string) ($aggregate['url'] ?? ''), $query) === false)
+                    continue;
+
                 $aggregates[] = array_merge(array('name' => $name), array('user' => new User($aggregate['author'])), $aggregate, array('link' => web_address($aggregate['url'] ?? '')));
 
                 if (!empty($aggregate['failed']))
@@ -145,8 +149,13 @@
                                       array(fix($name), fix(implode(', ', $refused))), 'aggregator'));
             }
 
-            $admin->display("manage_aggregates", array("aggregates" => new Paginator($aggregates, 25),
-                                                       "groups" => Group::find(array("order" => "id ASC"))));
+            $headers = trim((string) Trigger::current()->call('manage_aggregates_column_header'));
+
+            $admin->display('manage_aggregates',
+                            array('aggregates' => new Paginator($aggregates, 25),
+                                  'groups' => Group::find(array('order' => 'id ASC')),
+                                  'column_headers' => $headers,
+                                  'columns' => 7 + substr_count($headers, '<th')));
         }
 
         public function manage_nav($navs) {
@@ -310,41 +319,83 @@
         }
 
         public function admin_new_aggregate($admin) {
-            $admin->context["users"] = User::find();
-
             if (!Visitor::current()->group->can("add_aggregate"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to add aggregates.", "aggregator"));
 
+            $fields = array('users' => User::find(),
+                            'groups' => Group::find(array('order' => 'id ASC')),
+                            'aggregate' => array('name' => '',
+                                                 'url' => '',
+                                                 'feather' => 'text',
+                                                 'author' => Visitor::current()->id,
+                                                 'status' => 'public',
+                                                 'data' => ''));
+
             if (empty($_POST))
-                return $admin->display("new_aggregate");
+                return $admin->display('new_aggregate', $fields);
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            if (empty($_POST['data']))
-                return Flash::warning(__("Please enter the attributes for the Feather."));
+            $fields['aggregate'] = self::posted($fields['aggregate']);
+            $refusal = $this->refusal($fields['aggregate']);
 
-            if (empty($_POST['name']))
-                return Flash::warning(__("Please enter a name for the aggregate."));
-
-            if (empty($_POST['url']))
-                return Flash::warning(__("What are you, crazy?! I can't create an aggregate without a source!"));
+            if (isset($refusal)) {
+                Flash::warning($refusal);
+                return $admin->display('new_aggregate', $fields);
+            }
 
             $config = Config::current();
 
-            $aggregate = array("url" => $_POST['url'],
+            $aggregate = array('url' => $fields['aggregate']['url'],
                                "last_updated" => 0,
-                               "feather" => $_POST['feather'],
-                               "author" => $_POST['author'],
-                               "status" => $_POST['status'],
-                               'data' => YAML::loadString($_POST['data']));
+                               'feather' => $fields['aggregate']['feather'],
+                               'author' => $fields['aggregate']['author'],
+                               'status' => $fields['aggregate']['status'],
+                               'data' => YAML::loadString($fields['aggregate']['data']));
 
-            $config->aggregates[$_POST['name']] = $aggregate;
+            $config->aggregates[$fields['aggregate']['name']] = $aggregate;
             $config->set("aggregates", $config->aggregates);
             $config->set("last_aggregation", 0);    # to force a refresh
 
-            $this->check_address($_POST['url']);
+            $this->check_address($fields['aggregate']['url']);
             Flash::notice(__("Aggregate created.", "aggregator"), "/admin/?action=manage_aggregates");
+        }
+
+        /**
+         * Function: posted
+         * Returns the aggregate's fields as they were sent, for showing the form again.
+         */
+        private static function posted($fields) {
+            foreach (array_keys($fields) as $name)
+                if (isset($_POST[$name]) and is_string($_POST[$name]))
+                    $fields[$name] = $_POST[$name];
+
+            return $fields;
+        }
+
+        /**
+         * Function: refusal
+         * Returns why an aggregate can't be saved, or null.
+         *
+         * Parameters:
+         *     $aggregate - The fields sent.
+         *     $original - The name of the aggregate being edited.
+         */
+        private function refusal($aggregate, $original = null) {
+            if (trim($aggregate['name']) === '')
+                return __('Please enter a name for the aggregate.', 'aggregator');
+
+            if (trim($aggregate['url']) === '')
+                return __('Please enter the source URL of the aggregate.', 'aggregator');
+
+            if (trim($aggregate['data']) === '')
+                return __('Please enter the attributes for the Feather.', 'aggregator');
+
+            if ($aggregate['name'] !== $original and isset(Config::current()->aggregates[$aggregate['name']]))
+                return __('An aggregate with that name already exists.', 'aggregator');
+
+            return null;
         }
 
         private function check_address($url) {
@@ -359,8 +410,6 @@
             if (!Visitor::current()->group->can("edit_aggregate"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this aggregate.", "aggregator"));
 
-            $admin->context["users"] = User::find();
-
             $config = Config::current();
 
             if (!is_string($_GET['id']) or !isset($config->aggregates[$_GET['id']]))
@@ -368,36 +417,44 @@
 
             $aggregate = $config->aggregates[$_GET['id']];
 
+            $fields = array('users' => User::find(),
+                            'groups' => Group::find(array('order' => 'id ASC')),
+                            'id' => $_GET['id'],
+                            'aggregate' => array('name' => $_GET['id'],
+                                                 'url' => $aggregate['url'],
+                                                 'feather' => $aggregate['feather'],
+                                                 'author' => $aggregate['author'],
+                                                 'status' => $aggregate['status'],
+                                                 'data' => preg_replace("/---\n/", '', YAML::dump($aggregate['data']))));
+
             if (empty($_POST))
-                return $admin->display("edit_aggregate",
-                                       array("users" => User::find(),
-                                             "groups" => Group::find(array("order" => "id ASC")),
-                                             "aggregate" => array("name" => $_GET['id'],
-                                                                  "url" => $aggregate["url"],
-                                                                  "feather" => $aggregate["feather"],
-                                                                  "author" => $aggregate["author"],
-                                                                  "status" => $aggregate["status"],
-                                                                  "data" => preg_replace("/---\n/",
-                                                                                         "",
-                                                                                         YAML::dump($aggregate["data"])))));
+                return $admin->display('edit_aggregate', $fields);
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $aggregate = array("url" => $_POST['url'],
+            $fields['aggregate'] = self::posted($fields['aggregate']);
+            $refusal = $this->refusal($fields['aggregate'], $_GET['id']);
+
+            if (isset($refusal)) {
+                Flash::warning($refusal);
+                return $admin->display('edit_aggregate', $fields);
+            }
+
+            $aggregate = array('url' => $fields['aggregate']['url'],
                                "last_updated" => $aggregate["last_updated"],
-                               "feather" => $_POST['feather'],
-                               "author" => $_POST['author'],
-                               "status" => $_POST['status'],
-                               'data' => YAML::loadString($_POST['data']));
+                               'feather' => $fields['aggregate']['feather'],
+                               'author' => $fields['aggregate']['author'],
+                               'status' => $fields['aggregate']['status'],
+                               'data' => YAML::loadString($fields['aggregate']['data']));
 
             unset($config->aggregates[$_GET['id']]);
-            $config->aggregates[$_POST['name']] = $aggregate;
+            $config->aggregates[$fields['aggregate']['name']] = $aggregate;
 
             $config->set("aggregates", $config->aggregates);
             $config->set("last_aggregation", 0); # to force a refresh
 
-            $this->check_address($_POST['url']);
+            $this->check_address($fields['aggregate']['url']);
             Flash::notice(__("Aggregate updated.", "aggregator"), "/admin/?action=manage_aggregates");
         }
 
@@ -427,7 +484,7 @@
             if (empty($_POST['id']))
                 error(__('No ID Specified'), __('An ID is required to delete an aggregate.', 'aggregator'), array(), 400);
 
-            if ($_POST['destroy'] == "bollocks")
+            if (($_POST['destroy'] ?? '') == 'bollocks')
                 redirect("/admin/?action=manage_aggregates");
 
             if (!valid_key($_POST))
@@ -437,7 +494,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this aggregate.", "aggregator"));
 
             $name = $_POST['id'];
-            if ($_POST["delete_posts"]) {
+            if (!empty($_POST['delete_posts'])) {
                 $this->delete_posts($name);
                 $notice = __("Aggregate and its posts deleted.", "aggregator");
             } else

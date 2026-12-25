@@ -1,5 +1,103 @@
 # Changelog
 
+## 2.21.0 — 2026-12-25
+
+### Fixes
+
+- Importing from Movable Type no longer takes an author for the person running
+  the import because a field, such as the website or the full name, is empty on
+  both sides. Such an author is now imported and keeps their posts
+  ([#589](https://github.com/chyrp/chyrp/issues/589)).
+- With emoji on, emoticons no longer turn into emoji inside addresses,
+  pictures, links, `alt` and `title` texts or code. A picture at
+  `http://localhost:3000/` and a link to `chyrp:develop` stay as written, and
+  emoticons follow their case, so `:D` is an emoji and `:d` isn't. Emoji look the
+  same in every browser, and a request without a User-Agent no longer logs a
+  warning ([#832](https://github.com/chyrp/chyrp/issues/832),
+  [#807](https://github.com/chyrp/chyrp/issues/807)).
+- A decimal or exponent ID, such as `/?action=id&id=1.5`, answers 404 instead
+  of ending in a database error on PostgreSQL
+  ([#791](https://github.com/chyrp/chyrp/issues/791)).
+- With the Categorize module on, Manage → Categories starts like the other
+  Manage pages, with a search and the Add Category button. It shows each
+  category's address and translates its column headers. Saving a category
+  without a name says so and keeps what was typed. Before, Add redisplayed
+  the form without a word, and Edit lost the category and logged a warning
+  ([#812](https://github.com/chyrp/chyrp/issues/812)).
+- With the Aggregator module on, Manage → Aggregates starts like the other
+  Manage pages too, with a search over names and addresses and the Add
+  Aggregate button. Add and Edit refuse an aggregate without a name, source
+  URL or attributes, or with another one's name, and keep what was typed.
+  Before, Add showed a blank page, and Edit saved an empty name or replaced
+  the other aggregate. The New form keeps the chosen feather and offers group
+  statuses, and deleting an aggregate without its posts no longer logs a
+  warning ([#824](https://github.com/chyrp/chyrp/issues/824)).
+- The search and filter fields on every Manage page have labels, so screen
+  readers name them, and "Search…" on Manage → Categories is no longer bold
+  ([#824](https://github.com/chyrp/chyrp/issues/824)).
+- A quoted value in a YAML file that starts with `&` or `*`, such as a site
+  description beginning with `&lt;`, is read as written instead of losing its
+  first word ([#574](https://github.com/chyrp/chyrp/issues/574)).
+- A comment from a browser with a User-Agent longer than 255 characters is
+  saved on PostgreSQL and strict MariaDB instead of ending in a database error
+  ([#793](https://github.com/chyrp/chyrp/issues/793)).
+- With the Comments module on, a request to `includes/ajax.php` without an
+  action no longer logs an "Undefined array key" warning
+  ([#798](https://github.com/chyrp/chyrp/issues/798)).
+- A request to `includes/ajax.php` with an array as its action no longer logs
+  an "Array to string conversion" warning
+  ([#799](https://github.com/chyrp/chyrp/issues/799)).
+- With the Likes module on, `/?action=like` without a `post_id`, or with an
+  array as its `post_id`, no longer logs a warning
+  ([#800](https://github.com/chyrp/chyrp/issues/800)).
+- Searching for `year:today`, `day:yesterday` and the like finds that day's
+  posts on PostgreSQL instead of ending in a database error
+  ([#792](https://github.com/chyrp/chyrp/issues/792)).
+
+### Other changes
+
+- Importing from WordPress keeps link, quote, video and image posts as Link,
+  Quote, Video and Photo posts while those feathers are on; before, this
+  needed the Wordpress Post Types Importer module. A link post needs a link
+  to a web address, a video post an address the Video feather has a player
+  for, and an image post a picture that the import copied with "Old address
+  of uploaded files". Anything else, and posts whose feather is off, become
+  Text posts as before. The Import page says which formats keep their type.
+  The module is gone: the upgrader turns it off and deletes its folder, and a
+  site that used it imports the same posts without it
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
+- SQLite databases run in WAL mode: a page can be read while another request
+  saves something, and requests that save wait for each other instead of
+  failing. SQLite keeps two more files next to the database, ending in `-wal`
+  and `-shm`, in the same folder, which the web server must be able to write
+  to. An existing database switches on the first request after the update
+  that finds no other request reading it. Until then it keeps working as
+  before. The upgrader says whether the switch has happened
+  ([#804](https://github.com/chyrp/chyrp/issues/804),
+  [#816](https://github.com/chyrp/chyrp/issues/816)).
+
+### For authors of themes and modules
+
+- The Wordpress Post Types Importer module (`wordpresstypeimport`) is
+  removed; `WordPressImport::post()` maps WordPress's link, quote, video and
+  image formats in core. `import_wordpress_post_<format>` and
+  `import_wordpress_post` still run, and a module's filter goes first: the
+  importer only maps a post whose feather the filters left as Text
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
+- Columns in Manage → Categories come from `manage_categories_column_header`
+  and `manage_categories_column` (with the category) instead of Comments'
+  `manage_comments_column_header`
+  ([#812](https://github.com/chyrp/chyrp/issues/812)).
+- `SQL::select()` with an offset works on PostgreSQL too, instead of ending in
+  a database error ([#829](https://github.com/chyrp/chyrp/issues/829)).
+
+### Contributors
+
+Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp,
+and for #826 and #844.
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #808, their first
+contribution to Chyrp, and for #837.
+
 ## 2.20.0 — 2026-12-23
 
 ### For authors of themes and modules

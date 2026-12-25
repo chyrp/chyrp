@@ -53,7 +53,7 @@
 
         static function route_like() {
             $request["action"] = $_GET['action'];
-            $request["post_id"] = $_GET['post_id'];
+            $request['post_id'] = is_string($_GET['post_id'] ?? null) ? $_GET['post_id'] : null;
 
             $like = new Like($request, Visitor::current()->id);
         }

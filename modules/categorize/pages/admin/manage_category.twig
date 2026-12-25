@@ -3,44 +3,48 @@
 {% block title %}${ "Manage Categories" | translate("categorize") }{% endblock %}
 
 {% block content %}
-        <div class="table_head">
+            <h2>${ "Need more detail?" | translate }</h2>
+            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
+                <fieldset>
+                    <input type="hidden" name="action" value="manage_category" />
+                    <a href="{% admin "add_category" %}" class="button yay right">
+                        <span class="icon icon-add" aria-hidden="true"></span>${ "Add Category" | translate("categorize") }
+                    </a>
+                    <div class="pad">
+                        <h3><label for="query">${ "Search&hellip;" | translate }</label></h3>
+                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
+                    </div>
+                </fieldset>
+            </form>
+            <br />
             <h2>${ "Categories" | translate("categorize") }</h2>
-            {% if visitor.group.can("manage_categorize") %}
-            <a href="{% admin "add_category" %}" class="button yay">
-                <span class="icon icon-add" aria-hidden="true"></span>${ "Add Category" | translate("categorize") }
-            </a>
-            {% endif %}
-        </div>
-        <table border="0" cellspacing="0" cellpadding="0" class="wide">
-            <thead> 
-                <tr class="head">
-                    {# <th class="toggler center"></th> #}
-                    <th class="center" width="5">Shown</th>
-                    <th>${ "Name" | translate("categorize") }</th>
-                    ${ trigger.call("manage_comments_column_header") }
-                    <th colspan="2">${ "Controls" | translate }</th>
-                </tr>   
-            </thead>
-            <tbody> 
+            <table class="wide">
+                <thead>
+                    <tr class="head">
+                        <th>${ "Name" | translate("categorize") }</th>
+                        <th>${ "URL" | translate("categorize") }</th>
+                        <th class="center">${ "Show on home?" | translate("categorize") }</th>
+                        $column_headers
+                        <th colspan="2">${ "Controls" | translate }</th>
+                    </tr>
+                </thead>
+                <tbody>
                 {% for category in categorize %}
-                <tr id="category_$cat.id">
-                    <td class="center show_on_home">
-                        {% if category.show_on_home %}<span class="icon icon-success" role="img" aria-label="yes"></span>
-                        {% else %}&nbsp;
-                        {% endif %}
-                    </td>
-                    <td class="name">
-                        <div>${ category.name | truncate | escape }</div>
-                    </td>
-                    <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
-                    <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
-                </tr>
+                    <tr id="category_$category.id" class="category{% if loop.last %} last{% endif %}">
+                        <td class="main">
+                            <div>${ category.name | truncate | escape }</div>
+                        </td>
+                        <td><a href="${ category.url | escape(true, false) }">${ category.clean | escape }</a></td>
+                        <td class="center">{% if category.show_on_home %}<span class="icon icon-success" role="img" aria-label="${ "Yes" | translate("categorize") }"></span>{% else %}<span class="sub">${ "No" | translate("categorize") }</span>{% endif %}</td>
+                        ${ trigger.call("manage_categories_column", category) }
+                        <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
+                        <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
+                    </tr>
                 {% else %}
-                <tr class="last">
-                    <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
-                </tr>
+                    <tr class="last">
+                        <td colspan="$columns" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                    </tr>
                 {% endfor %}
-            </tbody>
-        </table>
-
+                </tbody>
+            </table>
 {% endblock %}

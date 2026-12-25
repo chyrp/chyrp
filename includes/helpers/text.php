@@ -13,59 +13,89 @@
      *     $post - The <Post>, if it's one.
      */
     function emote($text, $post = null) {
-        if (strpos($_SERVER['HTTP_USER_AGENT'], 'Chrome') !== false)
-            return $text; # User agent is Google Chrome
+        static $emoji, $pattern;
 
-        $emoji = array(
-            ':angry:' => '&#x1f620;',
-            ':blush:' => '&#x1f633;',
-            ':bored:' => '&#x1f629;',
-            'B)'      => '&#x1f60e;',
-            '8)'      => '&#x1f60e;',
-            ':\'('    => '&#x1f622;',
-            ':cry:'   => '&#x1f622;',
-            ':3'      => '&#x1f638;',
-            '^_^'     => '&#x1f601;',
-            'x_x'     => '&#x1f635;',
-            '>:-)'    => '&#x1f608;',
-            'o:-)'    => '&#x1f607;',
-            ':-*'     => '&#x1f618;',
-            ':-|'     => '&#x1f611;',
-            ':-\\'    => '&#x1f615;',
-            ':-/'     => '&#x1f615;',
-            ':-s'     => '&#x1f616;',
-            ':-D'     => '&#x1f603;',
-            ':D'      => '&#x1f603;',
-            '=D'      => '&#x1f603;',
-            '<3'      => '&#x1f60d;',
-            ':love:'  => '&#x1f60d;',
-            ':P'      => '&#x1f61b;',
-            ':-P'     => '&#x1f61b;',
-            ':p'      => '&#x1f61b;',
-            ':-p'     => '&#x1f61b;',
-            ':ooo:'   => '&#x1f62e;',
-            ':-('     => '&#x1f61f;',
-            ':('      => '&#x1f61f;',
-            '=('      => '&#x1f61f;',
-            ':('      => '&#x1f61f;',
-            ':O'      => '&#x1f632;',
-            ':-O'     => '&#x1f632;',
-            ':)'      => '&#x1f600;',
-            ':-)'     => '&#x1f600;',
-            '=)'      => '&#x1f60a;',
-            ':->'     => '&#x1f60f;',
-            ':>'      => '&#x1f60f;',
-            'O_O'     => '&#x1f632;',
-            ':-x'     => '&#x1f636;',
-            ';-)'     => '&#x1f609;',
-            ';)'      => '&#x1f609;'
-        );
+        if (!isset($pattern)) {
+            $emoji = array(':angry:' => '&#x1f620;',
+                           ':blush:' => '&#x1f633;',
+                           ':bored:' => '&#x1f629;',
+                           'B)'      => '&#x1f60e;',
+                           '8)'      => '&#x1f60e;',
+                           ':\'('    => '&#x1f622;',
+                           ':cry:'   => '&#x1f622;',
+                           ':3'      => '&#x1f638;',
+                           '^_^'     => '&#x1f601;',
+                           'x_x'     => '&#x1f635;',
+                           '>:-)'    => '&#x1f608;',
+                           'o:-)'    => '&#x1f607;',
+                           ':-*'     => '&#x1f618;',
+                           ':-|'     => '&#x1f611;',
+                           ':-\\'    => '&#x1f615;',
+                           ':-/'     => '&#x1f615;',
+                           ':-s'     => '&#x1f616;',
+                           ':-D'     => '&#x1f603;',
+                           ':D'      => '&#x1f603;',
+                           '=D'      => '&#x1f603;',
+                           '<3'      => '&#x1f60d;',
+                           ':love:'  => '&#x1f60d;',
+                           ':P'      => '&#x1f61b;',
+                           ':-P'     => '&#x1f61b;',
+                           ':p'      => '&#x1f61b;',
+                           ':-p'     => '&#x1f61b;',
+                           ':ooo:'   => '&#x1f62e;',
+                           ':-('     => '&#x1f61f;',
+                           ':('      => '&#x1f61f;',
+                           '=('      => '&#x1f61f;',
+                           ':O'      => '&#x1f632;',
+                           ':-O'     => '&#x1f632;',
+                           ':)'      => '&#x1f600;',
+                           ':-)'     => '&#x1f600;',
+                           '=)'      => '&#x1f60a;',
+                           ':->'     => '&#x1f60f;',
+                           ':>'      => '&#x1f60f;',
+                           'O_O'     => '&#x1f632;',
+                           ':-x'     => '&#x1f636;',
+                           ';-)'     => '&#x1f609;',
+                           ';)'      => '&#x1f609;');
 
-        return Markup::once('emoji', $text, function($text) use ($emoji) {
             foreach ($emoji as $key => $value)
-                $text = str_ireplace($key, '<span class="emoji">'.$value.'</span>', $text);
+                if (strpbrk($key, '<>') !== false)
+                    $emoji[fix($key)] = $value;
 
-            return $text;
+            uksort($emoji, fn($a, $b) => strlen($b) <=> strlen($a));
+
+            $emoticons = array();
+            foreach (array_keys($emoji) as $key)
+                $emoticons[] = ((ctype_alnum($key[0]) or ctype_alnum(substr($key, -1))) ? '(?<![A-Za-z0-9])' : '').
+                               preg_quote($key, '/').
+                               (ctype_alnum(substr($key, -1)) ? '(?![A-Za-z0-9])' : '');
+
+            $pattern = '/(?i:\\b[a-z][a-z0-9+.-]*:\/\/|\\bwww\.|\\bmailto:)[^\\s<>"]*|'.
+                       implode('|', $emoticons).'|&#?[A-Za-z0-9]+;/';
+        }
+
+        return Markup::once('emoji', $text, function($text) use ($emoji, $pattern) {
+            $parts = preg_split('/(<!--.*?-->|<[a-z\/!?](?:"[^"]*"|\'[^\']*\'|[^"\'>])*>)/is',
+                                $text,
+                                -1,
+                                PREG_SPLIT_DELIM_CAPTURE);
+            $inside = 0;
+
+            foreach ($parts as $index => $part) {
+                if ($index % 2) {
+                    if (preg_match('/^<(\/?)(code|pre|kbd|samp|script|style|textarea)\b/i', $part, $tag))
+                        $inside = max(0, $inside + ($tag[1] ? -1 : 1));
+
+                    continue;
+                }
+
+                if (!$inside)
+                    $parts[$index] = preg_replace_callback($pattern, function($match) use ($emoji) {
+                        return isset($emoji[$match[0]]) ? '<span class="emoji">'.$emoji[$match[0]].'</span>' : $match[0] ;
+                    }, $part);
+            }
+
+            return implode('', $parts);
         }, $post) ?? $text;
     }
 

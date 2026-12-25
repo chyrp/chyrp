@@ -453,6 +453,11 @@ class Horde_Yaml_Loader
         if (preg_match('/^("(.*)"|\'(.*)\')/', $value, $matches)) {
             $value = (string)str_replace(array('\'\'', '\\\''), "'", end($matches));
             $value = str_replace('\\"', '"', $value);
+
+            // Quoted text is never an anchor or an alias.
+            if (strpbrk(substr($value, 0, 1), '&*') !== false) {
+                $this->_exact = true;
+            }
         } elseif (preg_match('/^\\[(\s*)\\]$/', $value)) {
             // empty inline mapping
             $value = array();

@@ -1261,6 +1261,21 @@
     }
 
     /**
+     * Function: remove_wordpresstypeimport
+     * Disables and deletes the Wordpress Post Types Importer module, whose work the WordPress importer does now.
+     */
+    function remove_wordpresstypeimport() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('wordpresstypeimport', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('wordpresstypeimport'))),
+                        __('Disabling the Wordpress Post Types Importer module...'));
+
+        if (is_dir(MAIN_DIR.'/modules/wordpresstypeimport'))
+            echo __('Deleting the <code>modules/wordpresstypeimport</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/wordpresstypeimport'));
+    }
+
+    /**
      * Function: move_cascade_to_core
      * Keeps the Cascade module's behaviour as the load_more setting, then
      * disables and deletes the module.
@@ -1478,6 +1493,23 @@
             echo _f('Converting the %s table to utf8mb4...', array($table)).
                  test($sql->query('ALTER TABLE __'.$table.' CONVERT TO CHARACTER SET utf8mb4'));
         }
+    }
+
+    /**
+     * Function: sqlite_wal_mode
+     * Says whether the SQLite database is in WAL mode, and tries once more to switch it if connecting couldn't.
+     */
+    function sqlite_wal_mode() {
+        $sql = SQL::current();
+
+        if ($sql->adapter != 'sqlite')
+            return;
+
+        $switched = ($sql->wal_switch === false) ? $sql->wal() : $sql->wal_switch;
+
+        echo __('Checking that the SQLite database is in WAL mode...').
+             test($switched !== false,
+                  __('Other requests were reading the database. Run the upgrader again when the site is quiet. Until then, Chyrp tries again each time it connects.'));
     }
 
     /**
@@ -1795,6 +1827,8 @@
 
             remove_dropbox();
 
+            remove_wordpresstypeimport();
+
             remove_orphaned_permissions();
 
             add_view_permissions();
@@ -1812,6 +1846,8 @@
             unique_urls();
 
             convert_tables_to_utf8mb4();
+
+            sqlite_wal_mode();
 
             clear_template_caches();
 

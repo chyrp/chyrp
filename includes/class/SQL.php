@@ -71,6 +71,10 @@
         # Is there a connection to the database?
         public $connected = false;
 
+        # Boolean: $wal_switch
+        # For SQLite, whether connecting switched the database to WAL mode, or null if it was in WAL mode already.
+        public $wal_switch = null;
+
         /**
          * Function: __construct
          * The class constructor is private so there is only one connection.
@@ -162,10 +166,13 @@
                             throw new PDOException("No database specified.");
 
                         if ($this->adapter == "sqlite") {
-                            $options = array(PDO::ATTR_PERSISTENT => true);
+                            $options = array(PDO::ATTR_PERSISTENT => true, PDO::ATTR_TIMEOUT => 60);
                             $this->db = method_exists('PDO', 'connect') ?
                                 PDO::connect('sqlite:'.$this->database, null, null, $options) :
                                 new PDO('sqlite:'.$this->database, null, null, $options);
+
+                            $this->db->exec('PRAGMA synchronous = NORMAL');
+                            $this->wal_switch = $this->wal();
 
                             $create = method_exists($this->db, 'createFunction') ? 'createFunction' : 'sqliteCreateFunction';
                             foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)
@@ -204,6 +211,31 @@
                 new Query($this, "SET NAMES 'utf8mb4'"); # Note: This doesn't increase the query debug/count.
 
             return $this->connected = true;
+        }
+
+        /**
+         * Function: wal
+         * Switches a SQLite database to WAL mode if it isn't in it. While other connections are reading, the switch
+         * waits a quarter of a second at most and then leaves the database as it is, for a later connection to switch.
+         *
+         * Returns:
+         *     True if the database was switched, false if it couldn't be, null if it was in WAL mode already.
+         */
+        public function wal() {
+            if (strtolower((string) $this->db->query('PRAGMA journal_mode')->fetchColumn()) == 'wal')
+                return null;
+
+            $timeout = (int) $this->db->query('PRAGMA busy_timeout')->fetchColumn();
+            $this->db->exec('PRAGMA busy_timeout = 250');
+
+            try {
+                $mode = $this->db->query('PRAGMA journal_mode = WAL')->fetchColumn();
+            } catch (PDOException $error) {
+                $mode = '';
+            }
+
+            $this->db->exec('PRAGMA busy_timeout = '.$timeout);
+            return (strtolower((string) $mode) == 'wal');
         }
 
         /**

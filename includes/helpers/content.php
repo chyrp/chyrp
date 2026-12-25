@@ -155,11 +155,12 @@
             }
 
             if (in_array($test, $times)) {
-                if ($equals == "today")
-                    $where["created_at like"] = date("%Y-m-d %");
-                elseif ($equals == "yesterday")
-                    $where["created_at like"] = date("%Y-m-d %", now("-1 day"));
-                elseif ($equals == "tomorrow")
+                if ($equals == 'today' or $equals == 'yesterday') {
+                    # Not LIKE, which PostgreSQL doesn't have for timestamps.
+                    $where[] = 'created_at >= :day AND created_at < :next_day';
+                    $params[':day'] = datetime($equals);
+                    $params[':next_day'] = datetime($equals.' +1 day');
+                } elseif ($equals == 'tomorrow')
                     error(__("Error"), "Unfortunately our flux capacitor is currently having issues. Try again yesterday.");
                 elseif (!ctype_digit($equals) or strlen($equals) > 9)
                     $where[] = '0 = 1';

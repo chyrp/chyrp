@@ -229,7 +229,7 @@
                             'author_url' => strip_tags($url),
                             'author_email' => strip_tags($email),
                             'author_ip' => self::address($ip),
-                            'author_agent' => $agent,
+                            'author_agent' => mb_substr((string) $agent, 0, 255, 'UTF-8'),
                             'status' => $status,
                             'post_id' => $post,
                             'user_id' => $user_id,

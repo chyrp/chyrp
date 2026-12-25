@@ -6,7 +6,9 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Categories can't share a URL: adding or editing one to another's URL shows a
- * warning instead of a database error. The Categorize module is enabled for
+ * warning instead of a database error. Manage → Categories is laid out like the
+ * other Manage pages, with a search and its own column triggers, and an empty
+ * name is refused with a warning (#812). The Categorize module is enabled for
  * the test if it isn't.
  */
 final class CategorizeTest extends TestCase {
@@ -29,7 +31,7 @@ final class CategorizeTest extends TestCase {
 
     /** @return int[] The IDs of the categories whose name contains the token. */
     private function ids(string $token): array {
-        preg_match_all('~<td class="name">\s*<div>[^<]*'.preg_quote($token, '~').'[^<]*</div>\s*</td>\s*<td class="controls"><a href="[^"]*edit_category&amp;id=(\d+)~',
+        preg_match_all('~<tr id="category_(\d+)"[^>]*>\s*<td class="main">\s*<div>[^<]*'.preg_quote($token, '~').'~',
                        $this->page($this->admin(), '/admin/?action=manage_category')->body, $matches);
         return array_map('intval', $matches[1]);
     }
@@ -42,6 +44,78 @@ final class CategorizeTest extends TestCase {
     private function edit(int $id, string $name, string $clean = ''): \Chyrp\Tests\Response {
         return $this->admin()->post('/admin/?action=edit_category',
                                     ['hash' => $this->hash(), 'update' => '1', 'id' => (string) $id, 'name' => $name, 'clean' => $clean]);
+    }
+
+    private static function document(\Chyrp\Tests\Response $response): \DOMXPath {
+        $document = new \DOMDocument();
+        @$document->loadHTML('<?xml encoding="utf-8">'.$response->body);
+        return new \DOMXPath($document);
+    }
+
+    public function testTheListIsLaidOutLikeTheOtherManagePages(): void {
+        $token = bin2hex(random_bytes(4));
+        $restore = $this->setModule('test_columns', true);
+        try {
+            $this->assertSame(302, $this->add("Chyrp test $token", "chyrp-test-$token")->status);
+
+            $page = $this->page($this->admin(), '/admin/?action=manage_category');
+            $xpath = self::document($page);
+            $this->assertCount(0, $xpath->query('//*[contains(@class, "table_head")]'));
+            $this->assertSame('Need more detail?', trim($xpath->query('//div[@id="content"]//h2')->item(0)->textContent));
+            $this->assertCount(1, $xpath->query('//form[@class="detail"]//input[@name="action"][@value="manage_category"]'));
+            $this->assertCount(1, $xpath->query('//form[@class="detail"]//a[contains(@class, "button")][contains(@href, "add_category")]'));
+            $this->assertCount(1, $xpath->query('//label[@for="query"]'));
+            $this->assertCount(0, $xpath->query('//table//*[@border or @cellspacing or @cellpadding or @width]'));
+            $this->assertStringNotContainsString('Test Comments Column', $page->body);
+            $this->assertCount(1, $xpath->query('//table//th[.="Test Categories Column"]'));
+
+            $id = $this->ids($token)[0];
+            $this->assertSame("chyrp-test-$token", trim($xpath->query("//tr[@id='category_$id']/td[@class='test_categories_column']")->item(0)?->textContent ?? ''));
+
+            $found = self::document($this->page($this->admin(), '/admin/?action=manage_category&query='.strtoupper("chyrp-test-$token")));
+            $this->assertCount(1, $found->query('//tbody/tr[starts-with(@id, "category_")]'), "Searching by the address didn't find just the category.");
+
+            $none = self::document($this->page($this->admin(), '/admin/?action=manage_category&query=no-such-category-'.$token));
+            $this->assertCount(0, $none->query('//tbody/tr[starts-with(@id, "category_")]'));
+            $empty = $none->query('//tbody/tr[@class="last"]/td')->item(0);
+            $this->assertSame('(none)', trim($empty->textContent));
+            $this->assertSame('6', $empty->getAttribute('colspan'), "The empty row doesn't span every column.");
+        } finally {
+            $restore();
+            foreach ($this->ids($token) as $id)
+                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+        }
+    }
+
+    public function testAnEmptyNameIsRefused(): void {
+        $token = bin2hex(random_bytes(4));
+        try {
+            $added = $this->admin()->post('/admin/?action=add_category',
+                                          ['hash' => $this->hash(), 'add' => '1', 'name' => '', 'clean' => "kept-$token"]);
+            $this->assertSame(200, $added->status);
+            $this->assertStringContainsString('Please enter a name for the category.', $added->body);
+            $this->assertSame("kept-$token", $added->inputValue('clean'));
+            $this->assertSame([], $added->phpErrors());
+
+            $this->assertSame(302, $this->add("Chyrp test $token")->status);
+            $id = $this->ids($token)[0];
+
+            $edited = $this->admin()->post('/admin/?action=edit_category',
+                                           ['hash' => $this->hash(), 'update' => '1', 'id' => (string) $id, 'name' => '', 'clean' => "kept-$token"]);
+            $this->assertSame(200, $edited->status);
+            $this->assertStringContainsString('Please enter a name for the category.', $edited->body);
+            $this->assertSame((string) $id, $edited->inputValue('id'), 'The id was lost.');
+            $this->assertSame("kept-$token", $edited->inputValue('clean'));
+            $this->assertSame([], $edited->phpErrors());
+
+            $form = self::document($edited);
+            foreach ($form->query('//form[@id="edit_category"]//label[@for]') as $label)
+                $this->assertCount(1, $form->query('//*[@id="'.$label->getAttribute('for').'"]'), 'A label points at no field.');
+            $this->assertCount(1, $form->query('//form[@id="edit_category"]//p[@class="buttons"]/button'));
+        } finally {
+            foreach ($this->ids($token) as $id)
+                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+        }
     }
 
     public function testACategoryCantTakeAnotherOnesUrl(): void {

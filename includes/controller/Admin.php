@@ -1253,7 +1253,14 @@
             if (!Visitor::current()->group->can('change_settings'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
-            $this->display("import");
+            $formats = array();
+            foreach (array('link' => __('Link'), 'quote' => __('Quote'), 'video' => __('Video'), 'photo' => __('Photo')) as $feather => $name)
+                if (feather_enabled($feather))
+                    $formats[] = $name;
+
+            $this->display('import',
+                           array('wordpress_formats' => empty($formats) ? '' :
+                                                        _f('%s posts keep their type; other posts become Text posts.', array(list_notate($formats)))));
         }
 
         /**
@@ -1409,6 +1416,28 @@
         }
 
         /**
+         * Function: is_importer
+         * Whether a MovableType author is the person doing the import. An empty field matches nothing.
+         *
+         * Parameters:
+         *     $author - The author's row from mt_author.
+         *     $visitor - The person doing the import.
+         */
+        private static function is_importer($author, $visitor) {
+            $pairs = array(array($author['author_name'],     $visitor->login),
+                           array($author['author_nickname'], $visitor->login),
+                           array($author['author_nickname'], $visitor->full_name),
+                           array($author['author_url'],      $visitor->website),
+                           array($author['author_email'],    $visitor->email));
+
+            foreach ($pairs as list($theirs, $mine))
+                if ((string) $theirs !== '' and $theirs == $mine)
+                    return true;
+
+            return false;
+        }
+
+        /**
          * Function: import_wordpress
          * WordPress importing.
          */
@@ -1428,6 +1457,8 @@
                 error(__("Missing Feather"), __("Importing from WordPress requires the Text feather to be installed and enabled."));
 
             raise_memory_limit('20M');
+
+            require_once INCLUDES_DIR.'/class/WordPressImport.php';
 
             $trigger = Trigger::current();
 
@@ -1533,11 +1564,9 @@
                     }
 
                     if ($wp_post_format) {
-                        $trigger->filter(
-                            $data,
-                            "import_wordpress_post_".str_replace('post-format-', '', $wp_post_format),
-                            $item
-                         );
+                        $format = str_replace('post-format-', '', $wp_post_format);
+                        $trigger->filter($data, 'import_wordpress_post_'.$format, $item);
+                        $data = WordPressImport::post($data, $format);
                     }
 
                     $post = Post::add($data["content"],
@@ -1832,11 +1861,7 @@
 
             while ($author = $result->fetch_assoc()) {
                 # Try to figure out if this author is the same as the person doing the import.
-                if ($author["author_name"] == $visitor->login
-                    || $author["author_nickname"] == $visitor->login
-                    || $author["author_nickname"] == $visitor->full_name
-                    || $author["author_url"]      == $visitor->website
-                    || $author["author_email"]    == $visitor->email) {
+                if (self::is_importer($author, $visitor)) {
                     $users[$author["author_id"]] = $visitor;
                 } elseif (User::email_used($author['author_email'])) {
                     $users[$author['author_id']] = new User(null, array('where' => array('LOWER(email)' => strtolower(trim($author['author_email'])))));

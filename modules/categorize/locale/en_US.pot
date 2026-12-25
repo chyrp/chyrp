@@ -1,14 +1,14 @@
-# Chyrp v2.20 Translation File.
+# Chyrp v2.21 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.20 package.
+# This file is distributed under the same license as the Chyrp v2.21 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.20\n"
+"Project-Id-Version: Chyrp v2.21\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-23 21:53+0000\n"
+"POT-Creation-Date: 2026-12-25 19:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -38,35 +38,40 @@ msgid "Posts in category %s"
 msgstr ""
 
 #: modules/categorize/categorize.php:231
-#: modules/categorize/pages/admin/manage_category.twig:7
+#: modules/categorize/pages/admin/manage_category.twig:20
 msgid "Categories"
 msgstr ""
 
 #: modules/categorize/categorize.php:244
-#: modules/categorize/categorize.php:253
-#: modules/categorize/categorize.php:277
-#: modules/categorize/categorize.php:305
+#: modules/categorize/categorize.php:266
+#: modules/categorize/categorize.php:295
+#: modules/categorize/categorize.php:327
 msgid "You do not have sufficient privileges to manage categories."
 msgstr ""
 
-#: modules/categorize/categorize.php:265
+#: modules/categorize/categorize.php:276
+#: modules/categorize/categorize.php:305
+msgid "Please enter a name for the category."
+msgstr ""
+
+#: modules/categorize/categorize.php:281
 msgid "Category added."
 msgstr ""
 
-#: modules/categorize/categorize.php:267
-#: modules/categorize/categorize.php:291
+#: modules/categorize/categorize.php:283
+#: modules/categorize/categorize.php:313
 msgid "A category with that URL already exists."
 msgstr ""
 
-#: modules/categorize/categorize.php:280
+#: modules/categorize/categorize.php:298
 msgid "An ID is required to edit a category."
 msgstr ""
 
-#: modules/categorize/categorize.php:289
+#: modules/categorize/categorize.php:311
 msgid "Category updated."
 msgstr ""
 
-#: modules/categorize/categorize.php:311
+#: modules/categorize/categorize.php:333
 msgid "Category deleted."
 msgstr ""
 
@@ -93,12 +98,13 @@ msgstr ""
 
 #: modules/categorize/pages/admin/add_category.twig:10
 #: modules/categorize/pages/admin/edit_category.twig:10
-#: modules/categorize/pages/admin/manage_category.twig:19
+#: modules/categorize/pages/admin/manage_category.twig:24
 msgid "Name"
 msgstr ""
 
 #: modules/categorize/pages/admin/add_category.twig:15
 #: modules/categorize/pages/admin/edit_category.twig:15
+#: modules/categorize/pages/admin/manage_category.twig:25
 msgid "URL"
 msgstr ""
 
@@ -109,7 +115,13 @@ msgstr ""
 
 #: modules/categorize/pages/admin/add_category.twig:24
 #: modules/categorize/pages/admin/edit_category.twig:24
+#: modules/categorize/pages/admin/manage_category.twig:26
 msgid "Show on home?"
+msgstr ""
+
+#: modules/categorize/pages/admin/add_category.twig:28
+#: modules/categorize/pages/admin/manage_category.twig:11
+msgid "Add Category"
 msgstr ""
 
 #: modules/categorize/pages/admin/edit_category.twig:3
@@ -122,11 +134,15 @@ msgstr ""
 msgid "Editing Category &#8220;%s&#8221;"
 msgstr ""
 
-#: modules/categorize/pages/admin/edit_category.twig:29
+#: modules/categorize/pages/admin/edit_category.twig:28
 msgid "Update"
 msgstr ""
 
-#: modules/categorize/pages/admin/manage_category.twig:10
-msgid "Add Category"
+#: modules/categorize/pages/admin/manage_category.twig:38
+msgid "Yes"
+msgstr ""
+
+#: modules/categorize/pages/admin/manage_category.twig:38
+msgid "No"
 msgstr ""
 
