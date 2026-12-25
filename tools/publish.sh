@@ -106,7 +106,7 @@ fi
 merge_into_main() {
     step "Merging into $MAIN"
     git fetch --quiet "$REMOTE"
-    local release_commit pr pr_url body checks
+    local release_commit pr pr_url body checks remote_branch
     release_commit="$(git rev-parse "$TAG^{commit}")"
 
     if git merge-base --is-ancestor "$release_commit" "$REMOTE/$MAIN"; then
@@ -143,8 +143,12 @@ merge_into_main() {
         git fetch --quiet "$REMOTE"
     fi
 
-    if ! git ls-remote --exit-code --heads "$REMOTE" "$BRANCH" >/dev/null 2>&1; then
+    remote_branch=0
+    git ls-remote --exit-code --heads "$REMOTE" "$BRANCH" >/dev/null || remote_branch=$?
+    if [ "$remote_branch" -eq 2 ]; then
         ok "$REMOTE/$BRANCH was deleted with its pull request; nothing to fast-forward"
+    elif [ "$remote_branch" -ne 0 ]; then
+        die "Couldn't ask $REMOTE whether $BRANCH still exists. Then run: tools/publish.sh --merge-only"
     else
         if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
             ok "$REMOTE/$BRANCH already contains $MAIN"
