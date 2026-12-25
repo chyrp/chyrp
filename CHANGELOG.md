@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- Importing from Movable Type no longer takes an author for the person running
+  the import because a field, such as the website or the full name, is empty on
+  both sides. Such an author is now imported and keeps their posts
+  ([#589](https://github.com/chyrp/chyrp/issues/589)).
 - With emoji on, emoticons no longer turn into emoji inside addresses,
   pictures, links, `alt` and `title` texts or code. A picture at
   `http://localhost:3000/` and a link to `chyrp:develop` stay as written, and
