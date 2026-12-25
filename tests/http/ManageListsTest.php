@@ -163,6 +163,24 @@ final class ManageListsTest extends TestCase {
         $this->assertSame([], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token%20status:nonsense"), 'post'));
     }
 
+    public function testTheBottomPagerMatchesTheTopOne(): void {
+        $token = bin2hex(random_bytes(4));
+        for ($i = 0; $i <= 25; $i++)
+            $this->createPost("Chyrp pager $i-$token", 'Body.');
+
+        $xpath = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token"));
+        $this->assertSame(0, $xpath->query('//div[@class="pagination"]')->length);
+        $bottom = $xpath->query('//div[@class="list-bottom"]/div[@class="list-pager"]');
+        $this->assertCount(1, $bottom);
+        $this->assertSame(trim($xpath->query('//div[@class="list-top"]//span[@class="list-range"]')->item(0)->textContent),
+                          trim($xpath->query('.//span[@class="list-range"]', $bottom->item(0))->item(0)->textContent));
+        $this->assertStringContainsString('page=2', $xpath->query('.//a[@rel="next"]', $bottom->item(0))->item(0)->getAttribute('href'));
+
+        $second = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&page=2"));
+        $this->assertSame(0, $second->query('//div[@class="list-bottom"]//a[@rel="next"]')->length);
+        $this->assertCount(1, $second->query('//div[@class="list-bottom"]//a[@rel="prev"]'));
+    }
+
     public function testAnEmptyListSaysWhyAndOffersToClear(): void {
         $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&query=no-such-post-'.bin2hex(random_bytes(4))));
 
