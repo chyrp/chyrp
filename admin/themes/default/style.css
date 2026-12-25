@@ -1263,7 +1263,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 }
 span.list-page { opacity: .4; }
 a.list-page:hover { background: var(--chyrp-tab-hover); }
-.list-tabs ul { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; }
+.list-tabs ul { display: flex; flex-wrap: wrap; gap: var(--chyrp-tab-gap, .25rem); margin: 0; padding: 0; }
 .list-tabs li { margin: 0; list-style: none; }
 .list-tabs a {
     display: inline-flex;
