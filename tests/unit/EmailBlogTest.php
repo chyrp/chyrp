@@ -65,6 +65,11 @@ final class EmailBlogTest extends UnitTestCase {
         }
     }
 
+    public function testAnEmptyIntervalFetchesMailOnEveryVisit(): void {
+        \Config::current()->emailblog_minutes = '';
+        $this->assertCount(1, self::fetch());
+    }
+
     public function testMailIsNotFetchedWhileAFormIsSent(): void {
         $_POST = ['trackbacks' => 'http://example.test/'];
         $this->assertSame([], self::fetch());

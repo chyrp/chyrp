@@ -860,7 +860,7 @@
                                              array("posts.status" => "public"),
                                              array("posts.id DESC"),
                                              array(),
-                                             Config::current()->feed_items);
+                                             oneof(Config::current()->feed_items, null)); # Empty: no limit.
             $ids = array();
             foreach ($result->fetchAll() as $index => $row)
                 $ids[] = $row["id"];

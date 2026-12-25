@@ -36,7 +36,7 @@
                 return;
 
             $config = Config::current();
-            if ($config->disable_aggregation or time() - $config->last_aggregation < ($config->aggregate_every * 60))
+            if ($config->disable_aggregation or time() - $config->last_aggregation < ((int) $config->aggregate_every * 60))
                 return;
 
             $aggregates = (array) $config->aggregates;

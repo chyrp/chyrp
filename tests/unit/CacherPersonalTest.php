@@ -84,4 +84,17 @@ final class CacherPersonalTest extends UnitTestCase {
         ini_set('error_log', (string) $log);
         $this->expectOutputString('');
     }
+
+    public function testPagesAreKeptWithoutAnExpiryWhenItIsEmpty(): void {
+        \Config::current()->cache_expire = '';
+        $cacher = (new \ReflectionClass(\MemCacher::class))->newInstanceWithoutConstructor();
+        $cacher->user_url_key = 'marker';
+        $cacher->memcache = new class {
+            public ?int $expire = null;
+            public function set(string $key, $value, int $flag, int $expire): bool { $this->expire = $expire; return true; }
+        };
+
+        $cacher->set('A page');
+        $this->assertSame(0, $cacher->memcache->expire);
+    }
 }

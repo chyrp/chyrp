@@ -69,6 +69,30 @@ final class ConfigFileTest extends UnitTestCase {
         $this->assertSame('C:\\notes', self::read()->name);
     }
 
+    public function testSettingsKeepTheirTypeWhenTheyAreSavedAndReadAgain(): void {
+        $settings = ['empty' => '', 'zero' => '0', 'number' => 0, 'off' => false, 'none' => null, 'version' => '2.20', 'digits' => '25',
+                     'list' => ['', '0', 0, 'a'], 'nested' => ['a' => ['b' => '', 'c' => '0', 'd' => null]]];
+        $this->write([]);
+        foreach ($settings as $name => $value)
+            $this->assertTrue(self::read()->set($name, $value));
+
+        foreach ([1, 2] as $round) {
+            $config = self::read();
+            foreach ($settings as $name => $value)
+                $this->assertSame($value, $config->$name, $name);
+            $config->set('name', 'My Site');
+        }
+    }
+
+    public function testSettingsSavedBeforeReadAsTheyDid(): void {
+        file_put_contents($this->path(), self::PROTECTION."---\nurl: https://example.test\nfeed_url:\nposts_per_page: 5\ndefault_group: 0\n");
+        foreach ([1, 2] as $round) {
+            $config = self::read();
+            $this->assertSame([null, 5, 0], [$config->feed_url, $config->posts_per_page, $config->default_group]);
+            $config->set('name', 'My Site');
+        }
+    }
+
     private function path(): string {
         return $this->folder.'/config.yaml.php';
     }

@@ -721,8 +721,12 @@
             return '%: '.substr(YAML::dump(array((string) $name)), strlen("---\n- ")).'%';
         }
 
-        # Slugs such as "true" or "007" were written without quotes before 2.13.
+        # Slugs such as "true" or "007" were written without quotes before 2.13, and those such as "2013" until 2.20.
+        # An empty name, as after the space in "/tag/news%20", matches all tags.
         static function yaml_matches($name) {
+            if ((string) $name === '')
+                return array('%: %');
+
             $match = self::yaml_match($name);
             if (strpos($match, '%: !!str ') !== 0)
                 return array($match);
