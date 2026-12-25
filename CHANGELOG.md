@@ -71,9 +71,9 @@
 
 ### Other changes
 
-- Buttons in the admin are all the same size, 40 px high with the same padding
-  and text size. Only the approve, deny, spam and delete buttons in the comment
-  list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
+- Buttons, text fields and menus in the admin are all the same height, 40 px,
+  with the same text size. Only the approve, deny, spam and delete buttons in
+  the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
 - SQLite databases run in WAL mode: a page can be read while another request
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`
