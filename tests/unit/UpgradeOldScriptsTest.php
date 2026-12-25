@@ -52,7 +52,7 @@ final class UpgradeOldScriptsTest extends UnitTestCase {
         $this->assertNotEmpty($files);
         foreach ($files as [, $file]) {
             $this->assertFileDoesNotExist(self::ROOT.'/'.$file);
-            $this->assertFileExists(self::ROOT.'/'.preg_replace('/\.php$/', '.js', $file), "$file has no static file beside it.");
+            $this->assertFileExists(self::ROOT.'/'.preg_replace('/(\.js)?\.php$/', '.js', $file), "$file has no static file beside it.");
         }
     }
 }
