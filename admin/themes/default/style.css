@@ -916,7 +916,9 @@ br#after_options { display: none; }
 .io-module-sources form .buttons { margin-top: 1.25rem; }
 .io-module-sources :is(form, fieldset) { margin-bottom: 0; }
 
-.io-export { display: grid; gap: 1.5rem; }
+.io-export { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; }
+.io-main { flex: 999 1 30rem; min-width: 0; }
+.io-summary { flex: 1 1 16rem; position: sticky; top: 1rem; }
 .io-form fieldset.io-list { margin-bottom: 1.5rem; }
 .io-line {
     display: grid;
@@ -1123,10 +1125,13 @@ nav.page-tabs { margin-bottom: 1.5rem; }
 /* @end */
 
 /* @group Layouts */
-body { --chyrp-io-width: 40rem; }
+body { --chyrp-io-width: 40rem; --chyrp-io-options: 34rem; }
 @media (min-width: 800px) {
-    .layout-row :is(.io-intro, .io-accordion, .io-export) { max-width: var(--chyrp-io-width); margin-inline: auto; }
-    .layout-side .menu-side-main :is(.io-intro, .io-accordion, .io-export) { max-width: var(--chyrp-io-width); }
+    .layout-row :is(.io-intro, .io-accordion) { max-width: var(--chyrp-io-width); margin-inline: auto; }
+    .layout-side .menu-side-main :is(.io-intro, .io-accordion) { max-width: var(--chyrp-io-width); }
+    .io-export { box-sizing: content-box; max-width: calc(var(--chyrp-io-options) + 18rem); }
+    .layout-row .io-export { justify-content: center; padding-inline-start: max(0px, min(50% - var(--chyrp-io-width) / 2, 100% - var(--chyrp-io-options) - 18rem)); }
+    .io-export > :is(.io-main, .io-summary) { max-width: var(--chyrp-io-options); }
     .layout-side .menu-side-main > :is(p, h2, h3):not(.message, .io-intro) { max-width: 46rem; }
     .layout-side .menu-side-main form.split fieldset > :is(p:not(.message), .field) {
         max-width: 40rem;
