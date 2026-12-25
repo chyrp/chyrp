@@ -25,7 +25,8 @@
   Manage's Data group in both layouts, so someone who may change settings but
   not manage content now finds them under Manage. Write and Extend keep their
   menus ([#818](https://github.com/chyrp/chyrp/issues/818),
-  [#820](https://github.com/chyrp/chyrp/issues/820)).
+  [#820](https://github.com/chyrp/chyrp/issues/820),
+  [#830](https://github.com/chyrp/chyrp/issues/830)).
 
 ### Fixes
 
