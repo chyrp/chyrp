@@ -277,7 +277,7 @@
          */
         private static function inflate($data, $length) {
             if (!function_exists('inflate_init'))
-                throw new RuntimeException(__('This server can\'t read compressed .zip files. Unzip it and choose the files instead.'));
+                throw new RuntimeException(__('This server can\'t read compressed .zip files. Choose the separate files instead.'));
 
             $inflate = inflate_init(ZLIB_ENCODING_RAW);
             $content = '';
