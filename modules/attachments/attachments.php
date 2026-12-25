@@ -212,6 +212,7 @@
         static function manage_nav($navs) {
             if (Visitor::current()->group->can('manage_attachments'))
                 $navs['manage_attachments'] = array('title'    => __('Attachments', 'attachments'),
+                                                    'group'    => 'content',
                                                     'selected' => array('delete_attachment'));
 
             return $navs;

@@ -229,6 +229,7 @@
                 return $navs;
 
             $navs["manage_category"] = array("title" => __("Categories", "categorize"),
+                                             'group' => 'content',
                                              "selected" => array("add_category", "delete_category", "edit_category"));
 
             return $navs;

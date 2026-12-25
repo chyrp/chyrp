@@ -154,6 +154,7 @@
                 return $navs;
 
             $navs["manage_aggregates"] = array("title" => __("Aggregates", "aggregator"),
+                                               'group' => 'content',
                                                "selected" => array("edit_aggregate", "delete_aggregate", "new_aggregate"));
 
             return $navs;

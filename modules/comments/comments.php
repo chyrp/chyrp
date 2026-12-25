@@ -382,10 +382,14 @@
             $comment_count = $sql->count("comments", array("status not" => "spam"));
             $spam_count = $sql->count("comments", array("status" => "spam"));
             $navs["manage_comments"] = array("title" => _f("Comments (%d)", $comment_count, "comments"),
+                                             'group' => 'content',
                                              "selected" => array("edit_comment", "delete_comment"));
 
             if (Visitor::current()->group->can("edit_comment", "delete_comment"))
-                $navs["manage_spam"]     = array("title" => _f("Spam (%d)", $spam_count, "comments"));
+                $navs['manage_spam']     = array('title' => _f('Spam (%d)', $spam_count, 'comments'),
+                                                 'group' => 'content',
+                                                 'tab_of' => 'manage_comments',
+                                                 'waiting' => $spam_count);
 
             return $navs;
         }

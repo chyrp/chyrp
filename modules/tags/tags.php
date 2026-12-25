@@ -147,6 +147,7 @@
                 return $navs;
 
             $navs["manage_tags"] = array("title" => __("Tags", "tags"),
+                                         'group' => 'content',
                                          "selected" => array("rename_tag", "delete_tag", "edit_tags"));
 
             return $navs;
