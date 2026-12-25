@@ -1,14 +1,14 @@
-# Chyrp v2.20 Translation File.
+# Chyrp v2.21 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.20 package.
+# This file is distributed under the same license as the Chyrp v2.21 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.20\n"
+"Project-Id-Version: Chyrp v2.21\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-23 21:53+0000\n"
+"POT-Creation-Date: 2026-12-25 19:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -78,40 +78,40 @@ msgstr ""
 #: includes/controller/Admin.php:1019
 #: includes/controller/Admin.php:1037
 #: includes/controller/Admin.php:1254
-#: includes/controller/Admin.php:1269
-#: includes/controller/Admin.php:1275
-#: includes/controller/Admin.php:1417
-#: includes/controller/Admin.php:1423
-#: includes/controller/Admin.php:1581
-#: includes/controller/Admin.php:1587
-#: includes/controller/Admin.php:1726
-#: includes/controller/Admin.php:1732
-#: includes/controller/Admin.php:1807
-#: includes/controller/Admin.php:1813
-#: includes/controller/Admin.php:1928
-#: includes/controller/Admin.php:2035
-#: includes/controller/Admin.php:2096
-#: includes/controller/Admin.php:2200
-#: includes/controller/Admin.php:2202
-#: includes/controller/Admin.php:2205
-#: includes/controller/Admin.php:2278
-#: includes/controller/Admin.php:2280
-#: includes/controller/Admin.php:2304
+#: includes/controller/Admin.php:1276
+#: includes/controller/Admin.php:1282
+#: includes/controller/Admin.php:1446
+#: includes/controller/Admin.php:1452
+#: includes/controller/Admin.php:1610
+#: includes/controller/Admin.php:1616
+#: includes/controller/Admin.php:1755
+#: includes/controller/Admin.php:1761
+#: includes/controller/Admin.php:1836
+#: includes/controller/Admin.php:1842
+#: includes/controller/Admin.php:1953
+#: includes/controller/Admin.php:2060
+#: includes/controller/Admin.php:2121
+#: includes/controller/Admin.php:2225
+#: includes/controller/Admin.php:2227
+#: includes/controller/Admin.php:2230
+#: includes/controller/Admin.php:2303
+#: includes/controller/Admin.php:2305
 #: includes/controller/Admin.php:2329
-#: includes/controller/Admin.php:2332
-#: includes/controller/Admin.php:2368
-#: includes/controller/Admin.php:2371
-#: includes/controller/Admin.php:2407
-#: includes/controller/Admin.php:2410
-#: includes/controller/Admin.php:2439
-#: includes/controller/Admin.php:2457
-#: includes/controller/Admin.php:2483
-#: includes/controller/Admin.php:2489
-#: includes/controller/Admin.php:2516
-#: includes/controller/Admin.php:2522
-#: includes/controller/Admin.php:2548
-#: includes/controller/Admin.php:2554
-#: includes/controller/Admin.php:2570
+#: includes/controller/Admin.php:2354
+#: includes/controller/Admin.php:2357
+#: includes/controller/Admin.php:2393
+#: includes/controller/Admin.php:2396
+#: includes/controller/Admin.php:2432
+#: includes/controller/Admin.php:2435
+#: includes/controller/Admin.php:2464
+#: includes/controller/Admin.php:2482
+#: includes/controller/Admin.php:2508
+#: includes/controller/Admin.php:2514
+#: includes/controller/Admin.php:2541
+#: includes/controller/Admin.php:2547
+#: includes/controller/Admin.php:2573
+#: includes/controller/Admin.php:2579
+#: includes/controller/Admin.php:2595
 #: includes/controller/Main.php:386
 #: includes/controller/Main.php:468
 #: includes/uploaded.php:5
@@ -199,8 +199,8 @@ msgstr ""
 #: admin/themes/default/pages/general_settings.twig:24
 #: admin/themes/default/pages/import.twig:28
 #: admin/themes/default/pages/import.twig:58
-#: admin/themes/default/pages/import.twig:124
-#: admin/themes/default/pages/import.twig:163
+#: admin/themes/default/pages/import.twig:127
+#: admin/themes/default/pages/import.twig:166
 #: admin/themes/default/partials/post_fields.twig:7
 #: install.php:609
 msgid "(optional)"
@@ -215,7 +215,7 @@ msgstr ""
 
 #: admin/themes/default/pages/bookmarklet.twig:94
 #: install.php:660
-#: upgrade.php:1860
+#: upgrade.php:1896
 msgid "Done!"
 msgstr ""
 
@@ -514,7 +514,7 @@ msgstr ""
 
 #: admin/themes/default/pages/delete_user.twig:31
 #: admin/themes/default/pages/export.twig:10
-#: includes/controller/Admin.php:2644
+#: includes/controller/Admin.php:2669
 #: includes/model/Group.php:226
 msgid "Posts"
 msgstr ""
@@ -560,7 +560,7 @@ msgstr ""
 
 #: admin/themes/default/pages/delete_user.twig:76
 #: admin/themes/default/pages/export.twig:20
-#: includes/controller/Admin.php:2647
+#: includes/controller/Admin.php:2672
 #: includes/model/Group.php:228
 msgid "Pages"
 msgstr ""
@@ -655,7 +655,7 @@ msgstr ""
 
 #: admin/themes/default/pages/edit_user.twig:33
 #: admin/themes/default/pages/new_user.twig:9
-#: includes/controller/Admin.php:2808
+#: includes/controller/Admin.php:2833
 msgid "Settings"
 msgstr ""
 
@@ -675,7 +675,7 @@ msgstr ""
 
 #: admin/themes/default/pages/export.twig:3
 #: admin/themes/default/pages/export.twig:56
-#: includes/controller/Admin.php:2664
+#: includes/controller/Admin.php:2689
 msgid "Export"
 msgstr ""
 
@@ -692,15 +692,15 @@ msgstr ""
 
 #: admin/themes/default/pages/export.twig:30
 #: admin/themes/default/pages/manage_groups.twig:22
-#: includes/controller/Admin.php:2655
+#: includes/controller/Admin.php:2680
 #: includes/model/Group.php:231
 msgid "Groups"
 msgstr ""
 
 #: admin/themes/default/pages/export.twig:40
 #: admin/themes/default/pages/manage_users.twig:25
-#: includes/controller/Admin.php:2650
-#: includes/controller/Admin.php:2685
+#: includes/controller/Admin.php:2675
+#: includes/controller/Admin.php:2710
 #: includes/model/Group.php:230
 msgid "Users"
 msgstr ""
@@ -710,7 +710,7 @@ msgid "(warning: this also exports the hashed passwords, keep it safe)"
 msgstr ""
 
 #: admin/themes/default/pages/feathers.twig:3
-#: includes/controller/Admin.php:2696
+#: includes/controller/Admin.php:2721
 msgid "Feathers"
 msgstr ""
 
@@ -721,7 +721,7 @@ msgstr ""
 
 #: admin/themes/default/pages/feathers.twig:15
 #: admin/themes/default/pages/modules.twig:16
-#: includes/controller/Admin.php:2301
+#: includes/controller/Admin.php:2326
 msgid "Disable"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgid "Chyrp URL"
 msgstr ""
 
 #: admin/themes/default/pages/general_settings.twig:23
-#: includes/controller/Admin.php:2599
+#: includes/controller/Admin.php:2624
 msgid "Alternate URL"
 msgstr ""
 
@@ -809,11 +809,11 @@ msgstr ""
 
 #: admin/themes/default/pages/import.twig:3
 #: admin/themes/default/pages/import.twig:39
-#: admin/themes/default/pages/import.twig:69
-#: admin/themes/default/pages/import.twig:88
-#: admin/themes/default/pages/import.twig:132
-#: admin/themes/default/pages/import.twig:171
-#: includes/controller/Admin.php:2662
+#: admin/themes/default/pages/import.twig:72
+#: admin/themes/default/pages/import.twig:91
+#: admin/themes/default/pages/import.twig:135
+#: admin/themes/default/pages/import.twig:174
+#: includes/controller/Admin.php:2687
 msgid "Import"
 msgstr ""
 
@@ -835,8 +835,8 @@ msgstr ""
 
 #: admin/themes/default/pages/import.twig:27
 #: admin/themes/default/pages/import.twig:57
-#: admin/themes/default/pages/import.twig:123
-#: admin/themes/default/pages/import.twig:162
+#: admin/themes/default/pages/import.twig:126
+#: admin/themes/default/pages/import.twig:165
 msgid "What URL is used for embedded media?"
 msgstr ""
 
@@ -856,29 +856,29 @@ msgstr ""
 msgid "Usually something like <code>http://example.com/wp-content/uploads/</code>."
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:82
+#: admin/themes/default/pages/import.twig:85
 msgid "Your Tumblr URL"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:84
+#: admin/themes/default/pages/import.twig:87
 msgid "Note: Audio tumbles cannot be imported."
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:101
-#: admin/themes/default/pages/import.twig:145
+#: admin/themes/default/pages/import.twig:104
+#: admin/themes/default/pages/import.twig:148
 #: install.php:587
 msgid "Host"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:105
-#: admin/themes/default/pages/import.twig:149
+#: admin/themes/default/pages/import.twig:108
+#: admin/themes/default/pages/import.twig:152
 #: install.php:593
 #: install.php:641
 msgid "Username"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:109
-#: admin/themes/default/pages/import.twig:153
+#: admin/themes/default/pages/import.twig:112
+#: admin/themes/default/pages/import.twig:156
 #: admin/themes/default/pages/new_user.twig:24
 #: install.php:599
 #: install.php:645
@@ -886,23 +886,23 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:113
-#: admin/themes/default/pages/import.twig:157
+#: admin/themes/default/pages/import.twig:116
+#: admin/themes/default/pages/import.twig:160
 #: install.php:604
 msgid "Database"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:117
+#: admin/themes/default/pages/import.twig:120
 #: install.php:609
 msgid "Table Prefix"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:119
+#: admin/themes/default/pages/import.twig:122
 msgid "(if any)"
 msgstr ""
 
-#: admin/themes/default/pages/import.twig:128
-#: admin/themes/default/pages/import.twig:167
+#: admin/themes/default/pages/import.twig:131
+#: admin/themes/default/pages/import.twig:170
 msgid "Usually something like <code>http://example.com/images/</code>."
 msgstr ""
 
@@ -1085,7 +1085,7 @@ msgid "Joined"
 msgstr ""
 
 #: admin/themes/default/pages/modules.twig:3
-#: includes/controller/Admin.php:2693
+#: includes/controller/Admin.php:2718
 msgid "Modules"
 msgstr ""
 
@@ -1232,7 +1232,7 @@ msgid "(ex. links)"
 msgstr ""
 
 #: admin/themes/default/pages/themes.twig:3
-#: includes/controller/Admin.php:2699
+#: includes/controller/Admin.php:2724
 msgid "Themes"
 msgstr ""
 
@@ -1358,7 +1358,7 @@ msgid "Add Page"
 msgstr ""
 
 #: admin/themes/default/pages/write_post.twig:3
-#: includes/controller/Admin.php:2795
+#: includes/controller/Admin.php:2820
 msgid "Write"
 msgstr ""
 
@@ -1410,7 +1410,7 @@ msgid "Timestamp"
 msgstr ""
 
 #: admin/themes/default/partials/post_fields.twig:105
-#: includes/controller/Admin.php:2595
+#: includes/controller/Admin.php:2620
 msgid "Trackbacks"
 msgstr ""
 
@@ -1484,20 +1484,20 @@ msgstr ""
 #: includes/controller/Admin.php:872
 #: includes/controller/Admin.php:905
 #: includes/controller/Admin.php:962
-#: includes/controller/Admin.php:1275
-#: includes/controller/Admin.php:1423
-#: includes/controller/Admin.php:1587
-#: includes/controller/Admin.php:1732
-#: includes/controller/Admin.php:1813
-#: includes/controller/Admin.php:2205
-#: includes/controller/Admin.php:2304
-#: includes/controller/Admin.php:2332
-#: includes/controller/Admin.php:2371
-#: includes/controller/Admin.php:2410
-#: includes/controller/Admin.php:2457
-#: includes/controller/Admin.php:2489
-#: includes/controller/Admin.php:2522
-#: includes/controller/Admin.php:2554
+#: includes/controller/Admin.php:1282
+#: includes/controller/Admin.php:1452
+#: includes/controller/Admin.php:1616
+#: includes/controller/Admin.php:1761
+#: includes/controller/Admin.php:1842
+#: includes/controller/Admin.php:2230
+#: includes/controller/Admin.php:2329
+#: includes/controller/Admin.php:2357
+#: includes/controller/Admin.php:2396
+#: includes/controller/Admin.php:2435
+#: includes/controller/Admin.php:2482
+#: includes/controller/Admin.php:2514
+#: includes/controller/Admin.php:2547
+#: includes/controller/Admin.php:2579
 msgid "Invalid security key."
 msgstr ""
 
@@ -1523,45 +1523,45 @@ msgstr ""
 
 #: includes/ajax.php:149
 #: includes/ajax.php:211
-#: includes/controller/Admin.php:1928
-#: includes/controller/Admin.php:2200
-#: includes/controller/Admin.php:2278
+#: includes/controller/Admin.php:1953
+#: includes/controller/Admin.php:2225
+#: includes/controller/Admin.php:2303
 msgid "You do not have sufficient privileges to enable/disable modules."
 msgstr ""
 
 #: includes/ajax.php:151
 #: includes/ajax.php:213
-#: includes/controller/Admin.php:2035
-#: includes/controller/Admin.php:2202
-#: includes/controller/Admin.php:2280
+#: includes/controller/Admin.php:2060
+#: includes/controller/Admin.php:2227
+#: includes/controller/Admin.php:2305
 msgid "You do not have sufficient privileges to enable/disable feathers."
 msgstr ""
 
 #: includes/ajax.php:158
-#: includes/controller/Admin.php:2208
-#: includes/controller/Admin.php:2283
+#: includes/controller/Admin.php:2233
+#: includes/controller/Admin.php:2308
 msgid "No such extension."
 msgstr ""
 
 #: includes/ajax.php:181
-#: includes/controller/Admin.php:2248
+#: includes/controller/Admin.php:2273
 #, php-format
 msgid "Please create the <code>%s</code> directory at your Chyrp install's root and CHMOD it to 777."
 msgstr ""
 
 #: includes/ajax.php:183
-#: includes/controller/Admin.php:2250
+#: includes/controller/Admin.php:2275
 #, php-format
 msgid "Please CHMOD <code>%s</code> to 777."
 msgstr ""
 
 #: includes/ajax.php:188
-#: includes/controller/Admin.php:2224
+#: includes/controller/Admin.php:2249
 msgid "Item is not a module."
 msgstr ""
 
 #: includes/ajax.php:191
-#: includes/controller/Admin.php:2227
+#: includes/controller/Admin.php:2252
 msgid "Item is not a feather."
 msgstr ""
 
@@ -1582,7 +1582,7 @@ msgid "&larr; Previous"
 msgstr ""
 
 #: includes/class/Route.php:279
-#: includes/class/SQL.php:83
+#: includes/class/SQL.php:87
 #: includes/controller/Admin.php:415
 #: includes/controller/Admin.php:457
 #: includes/controller/Admin.php:594
@@ -1595,12 +1595,12 @@ msgstr ""
 #: includes/controller/Admin.php:966
 #: includes/controller/Admin.php:970
 #: includes/controller/Admin.php:974
-#: includes/controller/Admin.php:2208
-#: includes/controller/Admin.php:2283
-#: includes/controller/Admin.php:2338
-#: includes/controller/Admin.php:2377
-#: includes/controller/Admin.php:2416
-#: includes/controller/Admin.php:2853
+#: includes/controller/Admin.php:2233
+#: includes/controller/Admin.php:2308
+#: includes/controller/Admin.php:2363
+#: includes/controller/Admin.php:2402
+#: includes/controller/Admin.php:2441
+#: includes/controller/Admin.php:2878
 #: includes/controller/Main.php:321
 #: includes/controller/Main.php:425
 #: includes/controller/Main.php:547
@@ -1613,7 +1613,7 @@ msgstr ""
 #: includes/controller/Main.php:806
 #: includes/controller/Main.php:811
 #: includes/controller/Main.php:977
-#: includes/helpers/content.php:163
+#: includes/helpers/content.php:164
 #: includes/helpers/uploads.php:113
 #: includes/helpers/uploads.php:115
 msgid "Error"
@@ -1624,7 +1624,7 @@ msgstr ""
 msgid "Route was initiated without a Controller."
 msgstr ""
 
-#: includes/class/SQL.php:83
+#: includes/class/SQL.php:87
 msgid "Database configuration is not set. Please run the upgrader."
 msgstr ""
 
@@ -1965,13 +1965,13 @@ msgid "Invalid group specified."
 msgstr ""
 
 #: includes/controller/Admin.php:986
-#: includes/controller/Admin.php:2096
-#: includes/controller/Admin.php:2329
-#: includes/controller/Admin.php:2368
-#: includes/controller/Admin.php:2439
-#: includes/controller/Admin.php:2483
-#: includes/controller/Admin.php:2516
-#: includes/controller/Admin.php:2548
+#: includes/controller/Admin.php:2121
+#: includes/controller/Admin.php:2354
+#: includes/controller/Admin.php:2393
+#: includes/controller/Admin.php:2464
+#: includes/controller/Admin.php:2508
+#: includes/controller/Admin.php:2541
+#: includes/controller/Admin.php:2573
 msgid "You do not have sufficient privileges to change settings."
 msgstr ""
 
@@ -1992,228 +1992,249 @@ msgid "You do not have sufficient privileges to export content."
 msgstr ""
 
 #: includes/controller/Admin.php:1254
-#: includes/controller/Admin.php:1269
-#: includes/controller/Admin.php:1417
-#: includes/controller/Admin.php:1581
-#: includes/controller/Admin.php:1726
-#: includes/controller/Admin.php:1807
+#: includes/controller/Admin.php:1276
+#: includes/controller/Admin.php:1446
+#: includes/controller/Admin.php:1610
+#: includes/controller/Admin.php:1755
+#: includes/controller/Admin.php:1836
 msgid "You do not have sufficient privileges to import content."
 msgstr ""
 
-#: includes/controller/Admin.php:1279
+#: includes/controller/Admin.php:1257
+msgid "Link"
+msgstr ""
+
+#: includes/controller/Admin.php:1257
+msgid "Quote"
+msgstr ""
+
+#: includes/controller/Admin.php:1257
+msgid "Video"
+msgstr ""
+
+#: includes/controller/Admin.php:1257
+msgid "Photo"
+msgstr ""
+
+#: includes/controller/Admin.php:1263
+#, php-format
+msgid "%s posts keep their type; other posts become Text posts."
+msgstr ""
+
+#: includes/controller/Admin.php:1286
 msgid "Chyrp Posts export file is invalid."
 msgstr ""
 
-#: includes/controller/Admin.php:1283
+#: includes/controller/Admin.php:1290
 msgid "Chyrp Pages export file is invalid."
 msgstr ""
 
-#: includes/controller/Admin.php:1393
+#: includes/controller/Admin.php:1400
 msgid "Chyrp content successfully imported!"
 msgstr ""
 
-#: includes/controller/Admin.php:1428
-#: includes/controller/Admin.php:1597
+#: includes/controller/Admin.php:1457
+#: includes/controller/Admin.php:1626
 msgid "Missing Feather"
 msgstr ""
 
-#: includes/controller/Admin.php:1428
+#: includes/controller/Admin.php:1457
 msgid "Importing from WordPress requires the Text feather to be installed and enabled."
 msgstr ""
 
-#: includes/controller/Admin.php:1469
+#: includes/controller/Admin.php:1500
 msgid "File does not seem to be a valid WordPress export file, or could not be parsed. Please check your PHP error log."
 msgstr ""
 
-#: includes/controller/Admin.php:1572
+#: includes/controller/Admin.php:1601
 msgid "WordPress content successfully imported!"
 msgstr ""
 
-#: includes/controller/Admin.php:1597
+#: includes/controller/Admin.php:1626
 msgid "Importing from Tumblr requires the Text, Video, Audio, Chat, Photo, Quote, and Link feathers to be installed and enabled."
 msgstr ""
 
-#: includes/controller/Admin.php:1611
+#: includes/controller/Admin.php:1640
 msgid "Content could not be retrieved from the given URL."
 msgstr ""
 
-#: includes/controller/Admin.php:1713
+#: includes/controller/Admin.php:1742
 msgid "Tumblr content successfully imported!"
 msgstr ""
 
-#: includes/controller/Admin.php:1745
+#: includes/controller/Admin.php:1774
 msgid "Could not connect to the specified TextPattern database."
 msgstr ""
 
-#: includes/controller/Admin.php:1750
-#: includes/controller/Admin.php:1831
-#: includes/controller/Admin.php:1866
+#: includes/controller/Admin.php:1779
+#: includes/controller/Admin.php:1860
+#: includes/controller/Admin.php:1891
 #: includes/helpers/errors.php:112
 msgid "Database Error"
 msgstr ""
 
-#: includes/controller/Admin.php:1794
+#: includes/controller/Admin.php:1823
 msgid "TextPattern content successfully imported!"
 msgstr ""
 
-#: includes/controller/Admin.php:1826
+#: includes/controller/Admin.php:1855
 msgid "Could not connect to the specified MovableType database."
 msgstr ""
 
-#: includes/controller/Admin.php:1919
+#: includes/controller/Admin.php:1944
 msgid "MovableType content successfully imported!"
 msgstr ""
 
-#: includes/controller/Admin.php:1935
+#: includes/controller/Admin.php:1960
 msgid "Could not read modules directory."
 msgstr ""
 
-#: includes/controller/Admin.php:2042
+#: includes/controller/Admin.php:2067
 msgid "Could not read feathers directory."
 msgstr ""
 
-#: includes/controller/Admin.php:2105
-#: includes/controller/Admin.php:2145
+#: includes/controller/Admin.php:2130
+#: includes/controller/Admin.php:2170
 msgid "Could not read themes directory."
 msgstr ""
 
-#: includes/controller/Admin.php:2211
+#: includes/controller/Admin.php:2236
 msgid "Module already enabled."
 msgstr ""
 
-#: includes/controller/Admin.php:2214
+#: includes/controller/Admin.php:2239
 msgid "Feather already enabled."
 msgstr ""
 
-#: includes/controller/Admin.php:2286
+#: includes/controller/Admin.php:2311
 msgid "Module already disabled."
 msgstr ""
 
-#: includes/controller/Admin.php:2289
+#: includes/controller/Admin.php:2314
 msgid "Feather already disabled."
 msgstr ""
 
-#: includes/controller/Admin.php:2335
-#: includes/controller/Admin.php:2374
-#: includes/controller/Admin.php:2413
+#: includes/controller/Admin.php:2360
+#: includes/controller/Admin.php:2399
+#: includes/controller/Admin.php:2438
 msgid "No Theme Specified"
 msgstr ""
 
-#: includes/controller/Admin.php:2335
-#: includes/controller/Admin.php:2374
+#: includes/controller/Admin.php:2360
+#: includes/controller/Admin.php:2399
 msgid "You did not specify a theme to switch to."
 msgstr ""
 
-#: includes/controller/Admin.php:2338
-#: includes/controller/Admin.php:2377
-#: includes/controller/Admin.php:2416
+#: includes/controller/Admin.php:2363
+#: includes/controller/Admin.php:2402
+#: includes/controller/Admin.php:2441
 msgid "No such theme."
 msgstr ""
 
-#: includes/controller/Admin.php:2359
+#: includes/controller/Admin.php:2384
 #, php-format
 msgid "Theme changed to &#8220;%s&#8221;."
 msgstr ""
 
-#: includes/controller/Admin.php:2398
+#: includes/controller/Admin.php:2423
 #, php-format
 msgid "Admin theme changed to &#8220;%s&#8221;."
 msgstr ""
 
-#: includes/controller/Admin.php:2407
+#: includes/controller/Admin.php:2432
 msgid "You do not have sufficient privileges to preview themes."
 msgstr ""
 
-#: includes/controller/Admin.php:2413
+#: includes/controller/Admin.php:2438
 msgid "You did not specify a theme to preview."
 msgstr ""
 
-#: includes/controller/Admin.php:2426
+#: includes/controller/Admin.php:2451
 #, php-format
 msgid "Stopped previewing &#8220;%s&#8221;."
 msgstr ""
 
-#: includes/controller/Admin.php:2429
+#: includes/controller/Admin.php:2454
 #, php-format
 msgid "Previewing theme &#8220;%s&#8221;. Press the theme's &#8220;Preview&#8221; button again to stop previewing."
 msgstr ""
 
-#: includes/controller/Admin.php:2474
-#: includes/controller/Admin.php:2507
-#: includes/controller/Admin.php:2539
-#: includes/controller/Admin.php:2561
+#: includes/controller/Admin.php:2499
+#: includes/controller/Admin.php:2532
+#: includes/controller/Admin.php:2564
+#: includes/controller/Admin.php:2586
 msgid "Settings updated."
 msgstr ""
 
-#: includes/controller/Admin.php:2570
+#: includes/controller/Admin.php:2595
 msgid "You do not have sufficient privileges to perform the update."
 msgstr ""
 
-#: includes/controller/Admin.php:2585
+#: includes/controller/Admin.php:2610
 msgid "Filtering Results"
 msgstr ""
 
-#: includes/controller/Admin.php:2586
+#: includes/controller/Admin.php:2611
 msgid "Use this to search for specific items. You can either enter plain text to match the item with, or use keywords:"
 msgstr ""
 
-#: includes/controller/Admin.php:2587
+#: includes/controller/Admin.php:2612
 msgid "Keywords"
 msgstr ""
 
-#: includes/controller/Admin.php:2588
+#: includes/controller/Admin.php:2613
 msgid "Usage"
 msgstr ""
 
-#: includes/controller/Admin.php:2588
+#: includes/controller/Admin.php:2613
 msgid "Use this syntax to quickly match specific results. Keywords will modify the query to match items where <code>attr</code> is equal to <code>val</code> (case insensitive)."
 msgstr ""
 
-#: includes/controller/Admin.php:2591
+#: includes/controller/Admin.php:2616
 msgid "Post Slugs"
 msgstr ""
 
-#: includes/controller/Admin.php:2592
+#: includes/controller/Admin.php:2617
 msgid "Post slugs are strings to use for the URL of a post. They are directly responsible for the <code>(url)</code> attribute in a post's clean URL, or the <code>/?action=view&amp;url=<strong>foo</strong></code> in a post's dirty URL. A post slug should not contain any special characters other than hyphens."
 msgstr ""
 
-#: includes/controller/Admin.php:2596
+#: includes/controller/Admin.php:2621
 msgid "Trackbacks are special urls to posts from other blogs that your post is related to or references. The other blog will be notified of your post, and in some cases a comment will automatically be added to the post in question linking back to your post. It's basically a way to network between blogs via posts."
 msgstr ""
 
-#: includes/controller/Admin.php:2600
+#: includes/controller/Admin.php:2625
 msgid "An alternate URL will allow you to keep Chyrp in its own directory, while having your site URLs point to someplace else. For example, you could have Chyrp in a <code>/chyrp</code> directory, and have your site at <code>/</code>. There are two requirements for this to work."
 msgstr ""
 
-#: includes/controller/Admin.php:2601
+#: includes/controller/Admin.php:2626
 msgid "Create an <code>index.php</code> file in your destination directory with the following in it:"
 msgstr ""
 
-#: includes/controller/Admin.php:2605
+#: includes/controller/Admin.php:2630
 msgid "Move the .htaccess file from the original Chyrp directory, and change the <code>RewriteBase</code> line to reflect the new website location."
 msgstr ""
 
-#: includes/controller/Admin.php:2638
+#: includes/controller/Admin.php:2663
 msgid "Page"
 msgstr ""
 
-#: includes/controller/Admin.php:2681
+#: includes/controller/Admin.php:2706
 msgid "General"
 msgstr ""
 
-#: includes/controller/Admin.php:2683
+#: includes/controller/Admin.php:2708
 msgid "Content"
 msgstr ""
 
-#: includes/controller/Admin.php:2687
+#: includes/controller/Admin.php:2712
 msgid "Routes"
 msgstr ""
 
-#: includes/controller/Admin.php:2800
+#: includes/controller/Admin.php:2825
 msgid "Manage"
 msgstr ""
 
-#: includes/controller/Admin.php:2813
+#: includes/controller/Admin.php:2838
 msgid "Extend"
 msgstr ""
 
@@ -2428,7 +2449,7 @@ msgstr ""
 msgid "%s is <strong>deprecated</strong> since version %s."
 msgstr ""
 
-#: includes/helpers/text.php:618
+#: includes/helpers/text.php:648
 msgid "and "
 msgstr ""
 
@@ -2928,7 +2949,7 @@ msgid "Creating new permissions table..."
 msgstr ""
 
 #: upgrade.php:621
-#: upgrade.php:1314
+#: upgrade.php:1329
 #, php-format
 msgid "Inserting permission \"%s\"..."
 msgstr ""
@@ -3121,216 +3142,232 @@ msgstr ""
 msgid "Deleting the <code>modules/dropbox</code> folder..."
 msgstr ""
 
-#: upgrade.php:1272
-msgid "Moving the Cascade module&#8217;s setting to Content Settings..."
+#: upgrade.php:1271
+msgid "Disabling the Wordpress Post Types Importer module..."
 msgstr ""
 
 #: upgrade.php:1274
+msgid "Deleting the <code>modules/wordpresstypeimport</code> folder..."
+msgstr ""
+
+#: upgrade.php:1287
+msgid "Moving the Cascade module&#8217;s setting to Content Settings..."
+msgstr ""
+
+#: upgrade.php:1289
 msgid "Disabling the Cascade module..."
 msgstr ""
 
-#: upgrade.php:1280
+#: upgrade.php:1295
 msgid "Deleting the <code>modules/cascade</code> folder..."
 msgstr ""
 
-#: upgrade.php:1295
+#: upgrade.php:1310
 msgid "Removing the permissions of deleted groups..."
-msgstr ""
-
-#: upgrade.php:1325
-#, php-format
-msgid "Giving the permission \"%s\" to group %d..."
 msgstr ""
 
 #: upgrade.php:1340
 #, php-format
+msgid "Giving the permission \"%s\" to group %d..."
+msgstr ""
+
+#: upgrade.php:1355
+#, php-format
 msgid "Cleaning the website of user %d..."
 msgstr ""
 
-#: upgrade.php:1354
+#: upgrade.php:1369
 msgid "Adding an index on the status and date of posts..."
 msgstr ""
 
-#: upgrade.php:1369
+#: upgrade.php:1384
 msgid "Removing empty e-mail addresses..."
 msgstr ""
 
-#: upgrade.php:1376
-#: upgrade.php:1389
+#: upgrade.php:1391
+#: upgrade.php:1404
 msgid "Adding an index that keeps e-mail addresses unique..."
 msgstr ""
 
-#: upgrade.php:1380
+#: upgrade.php:1395
 msgid "Adding an index that keeps e-mail addresses unique in any letter case..."
 msgstr ""
 
-#: upgrade.php:1390
+#: upgrade.php:1405
 msgid "These e-mail addresses belong to more than one user. Change or delete those users under Manage &rarr; Users, then run upgrade.php again."
 msgstr ""
 
-#: upgrade.php:1409
-#: upgrade.php:1418
+#: upgrade.php:1424
+#: upgrade.php:1433
 msgid "Adding an index that keeps logins unique in any letter case..."
 msgstr ""
 
-#: upgrade.php:1419
+#: upgrade.php:1434
 msgid "These logins differ only in letter case. Change all but one of them under Manage &rarr; Users, then run upgrade.php again."
 msgstr ""
 
-#: upgrade.php:1428
+#: upgrade.php:1443
 msgid "Adding an index that keeps the URLs of posts unique..."
 msgstr ""
 
-#: upgrade.php:1429
+#: upgrade.php:1444
 msgid "These URLs belong to more than one post (by ID). Change the slugs of all but one under Manage &rarr; Posts, then run upgrade.php again."
 msgstr ""
 
-#: upgrade.php:1430
+#: upgrade.php:1445
 msgid "Adding an index that keeps the URLs of pages unique..."
 msgstr ""
 
-#: upgrade.php:1431
+#: upgrade.php:1446
 msgid "These URLs belong to more than one page (by ID). Change the slugs of all but one under Manage &rarr; Pages, then run upgrade.php again."
 msgstr ""
 
-#: upgrade.php:1438
+#: upgrade.php:1453
 msgid "Removing empty URLs..."
 msgstr ""
 
-#: upgrade.php:1478
+#: upgrade.php:1493
 #, php-format
 msgid "Converting the %s table to utf8mb4..."
 msgstr ""
 
-#: upgrade.php:1493
+#: upgrade.php:1510
+msgid "Checking that the SQLite database is in WAL mode..."
+msgstr ""
+
+#: upgrade.php:1512
+msgid "Other requests were reading the database. Run the upgrader again when the site is quiet. Until then, Chyrp tries again each time it connects."
+msgstr ""
+
+#: upgrade.php:1525
 msgid "Storing the owner of a session..."
 msgstr ""
 
-#: upgrade.php:1515
+#: upgrade.php:1547
 msgid "Removing old thumbnails..."
 msgstr ""
 
-#: upgrade.php:1532
+#: upgrade.php:1564
 msgid "Clearing the template cache..."
 msgstr ""
 
-#: upgrade.php:1542
+#: upgrade.php:1574
 msgid "Chyrp Upgrader"
 msgstr ""
 
-#: upgrade.php:1836
+#: upgrade.php:1872
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Module's upgrader..."
 msgstr ""
 
-#: upgrade.php:1848
+#: upgrade.php:1884
 #, php-format
 msgid "Calling <span class=\"yay\">%s</span> Feather's upgrader..."
 msgstr ""
 
-#: upgrade.php:1857
+#: upgrade.php:1893
 msgid "Connecting to the database..."
 msgstr ""
 
-#: upgrade.php:1863
+#: upgrade.php:1899
 msgid "What now?"
 msgstr ""
 
-#: upgrade.php:1865
+#: upgrade.php:1901
 msgid "Look through the results up there for any failed tasks. If you see any and you can't figure out why, you can ask for help at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1866
+#: upgrade.php:1902
 msgid "If any of your Modules or Feathers have new versions available for this release, check if an <code>upgrades.php</code> file exists in their main directory. If that file exists, run this upgrader again after enabling the Module or Feather and it will run the upgrade tasks."
 msgstr ""
 
-#: upgrade.php:1867
+#: upgrade.php:1903
 msgid "When you are done, you can delete this file. Each new version of Chyrp comes with its own."
 msgstr ""
 
-#: upgrade.php:1869
+#: upgrade.php:1905
 msgid "Tips"
 msgstr ""
 
-#: upgrade.php:1871
+#: upgrade.php:1907
 msgid "If the admin area looks weird, try clearing your cache."
 msgstr ""
 
-#: upgrade.php:1872
+#: upgrade.php:1908
 msgid "As of v2.0, Chyrp uses time zones to determine timestamps. Please set your installation to the correct timezone at <a href=\"admin/index.php?action=general_settings\">General Settings</a>."
 msgstr ""
 
-#: upgrade.php:1873
+#: upgrade.php:1909
 msgid "Check the group permissions &ndash; they might have changed, and certain Admin functionality would be disabled until you enabled the permissions for the particular groups. <a href=\"admin/index.php?action=manage_groups\">Manage Groups &rarr;</a>"
 msgstr ""
 
-#: upgrade.php:1875
+#: upgrade.php:1911
 msgid "All done!"
 msgstr ""
 
-#: upgrade.php:1877
+#: upgrade.php:1913
 msgid "Add a key first"
 msgstr ""
 
-#: upgrade.php:1878
+#: upgrade.php:1914
 msgid "The upgrader asks for a key that only you know, so that nobody else can run it. This site doesn&rsquo;t have one yet."
 msgstr ""
 
-#: upgrade.php:1880
+#: upgrade.php:1916
 #, php-format
 msgid "Open <code>%s</code> on the server."
 msgstr ""
 
-#: upgrade.php:1882
+#: upgrade.php:1918
 msgid "Add this line inside <code>class Config</code>, next to the other <code>var</code> lines, with a long random text of letters and digits instead of <code>your-key</code>:"
 msgstr ""
 
-#: upgrade.php:1885
+#: upgrade.php:1921
 msgid "Add this line, with a long random text of letters and digits instead of <code>your-key</code>. If there is a <code>secure_hashkey:</code> line already, put the text after it:"
 msgstr ""
 
-#: upgrade.php:1888
+#: upgrade.php:1924
 msgid "Save the file, reload this page and enter the same text."
 msgstr ""
 
-#: upgrade.php:1890
+#: upgrade.php:1926
 msgid "Reload"
 msgstr ""
 
-#: upgrade.php:1892
+#: upgrade.php:1928
 msgid "Halt!"
 msgstr ""
 
-#: upgrade.php:1893
+#: upgrade.php:1929
 msgid "That button may look ready for a-clickin&rsquo;, but please take these preemptive measures before indulging:"
 msgstr ""
 
-#: upgrade.php:1895
+#: upgrade.php:1931
 msgid "<strong>Make a backup of your installation.</strong> You never know."
 msgstr ""
 
-#: upgrade.php:1896
+#: upgrade.php:1932
 msgid "Disable any third-party Modules and Feathers."
 msgstr ""
 
-#: upgrade.php:1897
+#: upgrade.php:1933
 msgid "Ensure that the Chyrp installation directory is writable by the server."
 msgstr ""
 
-#: upgrade.php:1899
+#: upgrade.php:1935
 msgid "If any of the upgrade processes fail, you can safely keep refreshing &ndash; it will only attempt to do tasks that are not already successfully completed. If you cannot figure something out, please make a topic (with details!) at the <a href=\"https://chyrp.net/discuss/\">Chyrp Community</a>."
 msgstr ""
 
-#: upgrade.php:1901
+#: upgrade.php:1937
 #, php-format
 msgid "To show that you look after this site, enter the <code>secure_hashkey</code> value from <code>%s</code>:"
 msgstr ""
 
-#: upgrade.php:1903
+#: upgrade.php:1939
 msgid "That is not this site&rsquo;s security key."
 msgstr ""
 
-#: upgrade.php:1906
+#: upgrade.php:1942
 msgid "Upgrade me!"
 msgstr ""
 
