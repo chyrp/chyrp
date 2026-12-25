@@ -1150,7 +1150,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
     padding: .3rem 2.4rem .3rem .75rem;
     border-radius: var(--pico-border-radius);
     background-image: none;
-    font-size: .95rem;
+    font-size: var(--chyrp-button-font, .95rem);
 }
 .list-search > .list-search-go {
     position: absolute;
