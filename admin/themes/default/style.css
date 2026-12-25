@@ -877,7 +877,15 @@ br#after_options { display: none; }
 .io-field > label { margin-bottom: .3rem; font-weight: 600; }
 .io-field > label .sub { margin-inline-start: .25rem; font-weight: normal; }
 .io-field > :is(input, select) { margin-bottom: 0; }
-.io-field > input[type="file"] { padding: .35rem; border: var(--pico-border-width) dashed var(--pico-form-element-border-color); border-radius: var(--pico-border-radius); }
+.io-field > input[type="file"] {
+    height: var(--chyrp-button-height);
+    padding: .25rem;
+    border: var(--pico-border-width) dashed var(--pico-form-element-border-color);
+    border-radius: var(--pico-border-radius);
+    font-size: var(--chyrp-button-font);
+    line-height: calc(var(--chyrp-button-height) - .5rem - 2 * var(--pico-border-width));
+}
+.io-field > input[type="file"]::file-selector-button { height: 100%; margin-block: 0; padding-block: 0; font-size: var(--chyrp-button-font-small); line-height: 1; vertical-align: top; }
 .io-form .io-field > small { display: block; margin: .3rem 0 0; }
 .io-module:empty { display: none; }
 .io-module > p { margin: 1rem 0 0; color: var(--pico-muted-color); font-size: .875rem; }
