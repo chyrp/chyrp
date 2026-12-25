@@ -209,7 +209,7 @@
 Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp,
 and for #826 and #844.
 Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #808, their first
-contribution to Chyrp.
+contribution to Chyrp, and for #837.
 
 ## 2.20.0 — 2026-12-23
 
