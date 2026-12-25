@@ -1230,6 +1230,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
     text-decoration: none;
 }
 span.list-page { opacity: .4; }
+.list-bottom { display: flex; justify-content: flex-end; margin-top: 1rem; }
 a.list-page:hover { background: var(--chyrp-tab-hover); }
 .list-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .75rem; font-size: .85rem; }
 .list-chips ul { display: contents; }

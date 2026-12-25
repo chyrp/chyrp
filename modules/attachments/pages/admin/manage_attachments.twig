@@ -33,12 +33,5 @@
                 {% endfor %}
                 </tbody>
             </table>
-            {% if attachments.paginated and attachments.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $attachments.next_link
-                $attachments.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(attachments.page, attachments.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

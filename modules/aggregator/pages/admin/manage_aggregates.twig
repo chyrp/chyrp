@@ -44,12 +44,5 @@
                 {% endfor %}
                 </tbody>
             </table>
-            {% if aggregates.paginated and aggregates.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $aggregates.next_link
-                $aggregates.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(aggregates.page, aggregates.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

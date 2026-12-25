@@ -40,14 +40,7 @@
                 {% endfor %}
                 </tbody>
             </table>
-            {% if pages.paginated and pages.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $pages.next_link
-                $pages.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(pages.page, pages.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
             {% if pages.total %}
             <br />
             <h2>${ "Reorder Pages" | translate }</h2>

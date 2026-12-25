@@ -72,12 +72,5 @@
                 </div>
                 {% endif %}
             </form>
-            {% if comments.paginated and comments.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $comments.next_link
-                $comments.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(comments.page, comments.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

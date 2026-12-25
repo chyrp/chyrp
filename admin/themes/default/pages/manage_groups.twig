@@ -29,11 +29,5 @@
                 {% endfor %}
                 </tbody>
             </table>
-            {% if groups.paginated and groups.pages > 1 %}
-            <div class="pagination">
-                $groups.next_link
-                $groups.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(groups.page, groups.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}
