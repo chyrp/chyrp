@@ -63,7 +63,7 @@ final class ModelCacheTest extends UnitTestCase {
     }
 
     public function testIdsThatArentNumbersFindNothing(): void {
-        foreach (['abc', '1abc', '', ':id', false, true] as $id)
+        foreach (['abc', '1abc', '', ':id', false, true, '1.0', '1e0', '0x1', 1.5] as $id)
             $this->assertTrue((new \Gadget($id))->no_results, 'The ID '.json_encode($id).' found a gadget.');
 
         foreach ([1, '1'] as $id)
