@@ -7,8 +7,8 @@ use Chyrp\Tests\TestCase;
 
 /**
  * The Manage lists sort by their headers, only by the columns each page
- * allows, and keep the search, status and filters while doing so. Their
- * searches suggest the statuses with counts, and they say why a list is empty.
+ * allows, and keep the search while doing so. Their searches suggest
+ * name:value pairs, and they say why a list is empty.
  */
 final class ManageListsTest extends TestCase {
     private const COLUMNS = [
@@ -121,45 +121,46 @@ final class ManageListsTest extends TestCase {
                           'An unknown direction is the column\'s first one.');
     }
 
-    public function testSortingKeepsTheSearchAndStatus(): void {
-        $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&query=chyrp&status=draft&page=1'));
+    public function testSortingKeepsTheSearch(): void {
+        $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&query=chyrp%20status:draft&page=1'));
         $href = $xpath->query("//th/a[@class='sort-link'][contains(@href, 'sort=title')]")->item(0)?->getAttribute('href');
 
         $this->assertNotNull($href, 'The Title header is not a link.');
         parse_str(parse_url($href, PHP_URL_QUERY), $params);
-        $this->assertSame(['action' => 'manage_posts', 'query' => 'chyrp', 'status' => 'draft', 'sort' => 'title', 'dir' => 'asc'], $params);
+        $this->assertSame(['action' => 'manage_posts', 'query' => 'chyrp status:draft', 'sort' => 'title', 'dir' => 'asc'], $params);
 
-        $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&status=draft&sort=title&dir=desc'));
+        $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&query=status:draft&sort=title&dir=desc'));
         $form = '//div[@class="list-top"]//form';
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='sort'][@value='title']"), 'The search loses the sorting.');
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='dir'][@value='desc']"));
-        $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='status'][@value='draft']"), 'The search loses the status.');
+        $this->assertCount(1, $xpath->query("$form//input[@name='query'][@value='status:draft']"));
     }
 
-    public function testStatusesAreSuggestedWithCounts(): void {
+    public function testTheSearchSuggestsOnlyNameValuePairs(): void {
         $token = bin2hex(random_bytes(4));
         $public = $this->createPost("Chyrp status public-$token", 'Body.');
         $draft = $this->createPost("Chyrp status draft-$token", 'Body.', 'draft');
 
-        $xpath = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&sort=title&dir=asc"));
-        $this->assertSame(0, $xpath->query('//nav[@class="list-tabs"]')->length, 'The status tabs are still there.');
-        $this->assertSame(['Published' => '1', 'Drafts' => '1'], self::statuses($xpath), 'Statuses without posts are offered.');
+        $xpath = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token"));
+        $this->assertSame(0, $xpath->query('//nav[@class="list-tabs"]|//div[@class="list-top"]//details|//div[@class="list-top"]//select')->length,
+                          'The tabs or More filters are still there.');
+        $options = $xpath->query('//ul[@id="list-suggest"]/li');
+        $this->assertGreaterThan(0, $options->length);
 
-        $url = $xpath->query('//li[contains(@class, "list-suggest-status")]')->item(1)->getAttribute('data-url');
-        parse_str(parse_url($url, PHP_URL_QUERY), $params);
-        $this->assertSame(['action' => 'manage_posts', 'query' => $token, 'sort' => 'title', 'dir' => 'asc', 'status' => 'draft'], $params);
-        $this->assertSame(0, $xpath->query('//div[@class="list-top"]//details|//div[@class="list-top"]//select')->length, 'More filters is still there.');
-        $this->assertGreaterThan(0, $xpath->query('//li[@role="option"][contains(@data-token, " month:")]')->length, 'The months are not suggested.');
+        foreach ($options as $option)
+            $this->assertMatchesRegularExpression('/^[a-z_]+:\S+( [a-z_]+:\S+)*$/', $option->getAttribute('data-token'));
 
-        $response = $this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=draft");
-        $xpath = self::document($response);
+        $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($options));
+        foreach (['status:draft', 'status:private', 'status:registered_only', 'author:me'] as $expected)
+            $this->assertContains($expected, $tokens);
+
+        $this->assertNotEmpty(array_filter($tokens, fn($token) => str_contains($token, ' month:')), 'The months are not suggested.');
+
+        $response = $this->page($this->admin(), "/admin/?action=manage_posts&query=$token%20status:draft");
         $this->assertSame([$draft], self::rows($response, 'post'));
-        $this->assertSame(['All' => '2', 'Published' => '1', 'Drafts' => '1'], self::statuses($xpath));
-        $this->assertCount(1, $xpath->query('//li[contains(@class, "is-current")][starts-with(normalize-space(.), "Drafts")]'));
-        $this->assertCount(1, $xpath->query('//div[@class="list-chips"]//a[@class="list-chip"][starts-with(normalize-space(.), "Status: Drafts")]'));
-
-        $this->assertSame([$public], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=public"), 'post'));
-        $this->assertCount(2, self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=nonsense"), 'post'));
+        $this->assertCount(1, self::document($response)->query('//div[@class="list-chips"]//a[@class="list-chip"][starts-with(normalize-space(.), "status:draft")]'));
+        $this->assertSame([$public], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token%20status:public"), 'post'));
+        $this->assertSame([], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token%20status:nonsense"), 'post'));
     }
 
     public function testAnEmptyListSaysWhyAndOffersToClear(): void {
@@ -180,13 +181,5 @@ final class ManageListsTest extends TestCase {
         } finally {
             $restore();
         }
-    }
-
-    private static function statuses(\DOMXPath $xpath): array {
-        $statuses = [];
-        foreach ($xpath->query('//li[contains(@class, "list-suggest-status")]') as $option)
-            $statuses[trim($option->firstChild->textContent)] = trim($xpath->query('.//span[@class="list-suggest-count"]', $option)->item(0)->textContent);
-
-        return $statuses;
     }
 }
