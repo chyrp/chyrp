@@ -8,7 +8,11 @@
 {% endif %}
             <form id="import_chyrp_form" class="io-form" action="{% admin "import_chyrp" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
                 <fieldset class="io-fields io-two">
-                    <legend class="io-legend">${ "Files from the export, unzipped. Choose any of them." | translate }</legend>
+                    <legend class="io-legend">${ "The .zip from the export, or any of the files in it." | translate }</legend>
+                    <div class="io-field io-wide">
+                        <label for="zip_file">${ "Export" | translate } <span class="sub">.zip</span></label>
+                        <input type="file" name="zip_file" id="zip_file" accept=".zip,application/zip" />
+                    </div>
                     <div class="io-field">
                         <label for="posts_file">${ "Posts" | translate } <span class="sub">posts.atom</span></label>
                         <input type="file" name="posts_file" id="posts_file" accept=".atom,.xml" />
