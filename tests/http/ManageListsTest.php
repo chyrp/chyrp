@@ -7,8 +7,8 @@ use Chyrp\Tests\TestCase;
 
 /**
  * The Manage lists sort by their headers, only by the columns each page
- * allows, and keep the search, tabs and filters while doing so. Their tops
- * show tabs with counts and say why a list is empty.
+ * allows, and keep the search, status and filters while doing so. Their
+ * searches suggest the statuses with counts, and they say why a list is empty.
  */
 final class ManageListsTest extends TestCase {
     private const COLUMNS = [
@@ -121,7 +121,7 @@ final class ManageListsTest extends TestCase {
                           'An unknown direction is the column\'s first one.');
     }
 
-    public function testSortingKeepsTheSearchAndTabs(): void {
+    public function testSortingKeepsTheSearchAndStatus(): void {
         $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_posts&query=chyrp&status=draft&page=1'));
         $href = $xpath->query("//th/a[@class='sort-link'][contains(@href, 'sort=title')]")->item(0)?->getAttribute('href');
 
@@ -133,21 +133,31 @@ final class ManageListsTest extends TestCase {
         $form = '//div[@class="list-top"]//form';
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='sort'][@value='title']"), 'The search loses the sorting.');
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='dir'][@value='desc']"));
-        $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='status'][@value='draft']"), 'The search loses the tab.');
+        $this->assertCount(1, $xpath->query("$form//select[@name='status']/option[@value='draft'][@selected]"), 'The search loses the status.');
     }
 
-    public function testTabsCountAndFilter(): void {
+    public function testStatusesAreSuggestedWithCounts(): void {
         $token = bin2hex(random_bytes(4));
-        $public = $this->createPost("Chyrp tab public-$token", 'Body.');
-        $draft = $this->createPost("Chyrp tab draft-$token", 'Body.', 'draft');
+        $public = $this->createPost("Chyrp status public-$token", 'Body.');
+        $draft = $this->createPost("Chyrp status draft-$token", 'Body.', 'draft');
 
-        $xpath = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token"));
-        $tabs = [];
-        foreach ($xpath->query('//nav[@class="list-tabs"]//a') as $tab)
-            $tabs[trim($tab->firstChild->textContent)] = trim($xpath->query('.//span[@class="list-tab-count"]', $tab)->item(0)->textContent);
+        $xpath = self::document($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&sort=title&dir=asc"));
+        $this->assertSame(0, $xpath->query('//nav[@class="list-tabs"]')->length, 'The status tabs are still there.');
+        $this->assertSame(['Published' => '1', 'Drafts' => '1'], self::statuses($xpath), 'Statuses without posts are offered.');
 
-        $this->assertSame(['All' => '2', 'Published' => '1', 'Drafts' => '1'], $tabs);
-        $this->assertSame([$draft], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=draft"), 'post'));
+        $url = $xpath->query('//li[contains(@class, "list-suggest-status")]')->item(1)->getAttribute('data-url');
+        parse_str(parse_url($url, PHP_URL_QUERY), $params);
+        $this->assertSame(['action' => 'manage_posts', 'query' => $token, 'sort' => 'title', 'dir' => 'asc', 'status' => 'draft'], $params);
+        $this->assertSame(['', 'public', 'draft'], array_map(fn($option) => $option->getAttribute('value'),
+                                                            iterator_to_array($xpath->query('//select[@name="status"]/option'))));
+
+        $response = $this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=draft");
+        $xpath = self::document($response);
+        $this->assertSame([$draft], self::rows($response, 'post'));
+        $this->assertSame(['All' => '2', 'Published' => '1', 'Drafts' => '1'], self::statuses($xpath));
+        $this->assertCount(1, $xpath->query('//li[contains(@class, "is-current")][starts-with(normalize-space(.), "Drafts")]'));
+        $this->assertCount(1, $xpath->query('//div[@class="list-chips"]//a[@class="list-chip"][starts-with(normalize-space(.), "Status: Drafts")]'));
+
         $this->assertSame([$public], self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=public"), 'post'));
         $this->assertCount(2, self::rows($this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=nonsense"), 'post'));
     }
@@ -170,5 +180,13 @@ final class ManageListsTest extends TestCase {
         } finally {
             $restore();
         }
+    }
+
+    private static function statuses(\DOMXPath $xpath): array {
+        $statuses = [];
+        foreach ($xpath->query('//li[contains(@class, "list-suggest-status")]') as $option)
+            $statuses[trim($option->firstChild->textContent)] = trim($xpath->query('.//span[@class="list-suggest-count"]', $option)->item(0)->textContent);
+
+        return $statuses;
     }
 }
