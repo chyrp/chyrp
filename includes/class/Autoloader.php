@@ -9,9 +9,11 @@
         # Array: $classes
         # Class name => its file, relative to includes/.
         static $classes = array('AdminExport'     => 'controller/admin/Export.php',
+                                'AdminGroups'     => 'controller/admin/Groups.php',
                                 'AdminImport'     => 'controller/admin/Import.php',
                                 'AdminPages'      => 'controller/admin/Pages.php',
                                 'AdminPosts'      => 'controller/admin/Posts.php',
+                                'AdminUsers'      => 'controller/admin/Users.php',
                                 'Captcha'         => 'class/Captcha.php',
                                 'Feather'         => 'class/Feather.php',
                                 'Listing'         => 'class/Listing.php',
