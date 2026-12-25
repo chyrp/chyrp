@@ -97,6 +97,9 @@
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
+- Export is as wide as Import in both admin menu layouts. The list of chosen
+  files sits beside the options when both fit and goes below them when they
+  don't ([#839](https://github.com/chyrp/chyrp/issues/839)).
 - SQLite databases run in WAL mode: a page can be read while another request
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`
