@@ -138,6 +138,12 @@
 
 ### For authors of themes and modules
 
+- Core has a class autoloader, `Autoloader` in `includes/class/Autoloader.php`,
+  registered right after the package autoloader. `Captcha`, `Feather`,
+  `Listing`, `Markup`, `Paginator`, `Sorting`, `Update`, `WordPressImport` and
+  `Zip` now load when first used, so a module no longer needs to require their
+  files; `require_once` still works, and `class_exists()` loads them
+  ([#851](https://github.com/chyrp/chyrp/issues/851)).
 - The Wordpress Post Types Importer module (`wordpresstypeimport`) is
   removed; `WordPressImport::post()` maps WordPress's link, quote, video and
   image formats in core. `import_wordpress_post_<format>` and
