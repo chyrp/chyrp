@@ -39,7 +39,7 @@
             }
 
             if (empty($_POST))
-                return $this->admin->display("general_settings", array("locales" => $locales,
+                return $this->admin->display('general_settings', array('locales' => $locales,
                                                                 'timezones' => timezones(Config::current()->timezone)));
 
             if (!valid_key($_POST))
@@ -106,7 +106,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
             if (empty($_POST))
-                return $this->admin->display("user_settings", array("groups" => Group::find(array("order" => "id DESC"))));
+                return $this->admin->display('user_settings', array('groups' => Group::find(array('order' => 'id DESC'))));
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
@@ -138,7 +138,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to change settings."));
 
             if (empty($_POST))
-                return $this->admin->display("route_settings");
+                return $this->admin->display('route_settings');
 
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
