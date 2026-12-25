@@ -30,6 +30,9 @@
     color: var(--chyrp-tag-plain-hover-text, #444);
 }
 
+.tag_cloud {
+    text-align: center;
+}
 .tag-cloud-heading {
     display: flex;
     align-items: baseline;
