@@ -89,6 +89,8 @@
   and `manage_categories_column` (with the category) instead of Comments'
   `manage_comments_column_header`
   ([#812](https://github.com/chyrp/chyrp/issues/812)).
+- `SQL::select()` with an offset works on PostgreSQL too, instead of ending in
+  a database error ([#829](https://github.com/chyrp/chyrp/issues/829)).
 
 ### Contributors
 
