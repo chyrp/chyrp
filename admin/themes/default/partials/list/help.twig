@@ -6,8 +6,9 @@
                             {% for keyword in listing.help_keywords %}
                             <li><code>${ keyword.token | escape }</code> ${ keyword.label | escape }</li>
                             {% endfor %}
-                            <li><code>day:today</code> ${ "Added today" | translate }</li>
+                            <li><code>year:2026 month:12</code> ${ "Added in that month" | translate }</li>
+                            <li><code>day:today</code> ${ "Added today, or <code>day:yesterday</code>" | translate }</li>
                         </ul>
-                        <p><a href="{% admin "help&id=filtering_results" %}">${ "Everything you can search for" | translate }</a></p>
+                        <p>${ "Pairs combine with each other and with words, and any column of the list works as a name. Quote a value that has spaces:" | translate } <code>name:&quot;two words&quot;</code></p>
                     </div>
 {% endif %}

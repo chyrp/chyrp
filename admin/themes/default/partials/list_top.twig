@@ -4,15 +4,6 @@
 {% include "partials/list/hidden.twig" %}
 {% include "partials/list/search.twig" %}
 {% include "partials/list/help.twig" %}
-                    {% if listing.filters or listing.status %}
-                    <details class="list-more"{% if listing.more_open %} open="open"{% endif %}>
-                        <summary>${ "More filters" | translate }</summary>
-                        <div class="list-more-panel">
-{% include "partials/list/filters.twig" %}
-                            <button type="submit" class="list-apply">${ "Apply" | translate }</button>
-                        </div>
-                    </details>
-                    {% endif %}
 {% include "partials/list/pager.twig" %}
 {% include "partials/list/actions.twig" %}
                 </form>

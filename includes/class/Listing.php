@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Listing
-     * What the top of a list in Manage shows: its search, statuses, filters, count and actions.
+     * What the top of a list in Manage shows: its search, statuses, count and actions.
      */
     class Listing {
         /**
@@ -60,7 +60,6 @@
          *         help - Does the search take name:value pairs (help page filtering_results)?
          *         status - array("param" => name, "label" => ..., "all" => array(title, count),
          *                        "items" => value => array(title, count)); offered when the search is empty.
-         *         filters - name => array("label" => ..., "all" => ..., "options" => value => label).
          *         actions - Buttons: array("url" => ..., "title" => ..., "icon" => ..., "class" => ...).
          *         keywords - Suggestions for the search: array(array("token" => "status:draft", "label" => ...)).
          *         empty - array("none" => text when there's nothing, "filtered" => text when nothing matches,
@@ -78,15 +77,12 @@
                              'search_label' => $options['search_label'] ?? __('Search'),
                              'help'         => !empty($options['help']),
                              'query'        => $query,
-                             'status'       => array(),
                              'statuses'     => array(),
-                             'filters'      => array(),
                              'actions'      => $options['actions'] ?? array(),
                              'keywords'     => $options['keywords'] ?? array(),
-                             'help_keywords' => array_slice($options['keywords'] ?? array(), 0, 6),
+                             'help_keywords' => array_slice($options['keywords'] ?? array(), 0, 4),
                              'chips'        => array(),
                              'hidden'       => array(),
-                             'more_open'    => false,
                              'filtered'     => false,
                              'clear_url'    => '?action='.$options['action'],
                              'range'        => '',
@@ -104,12 +100,6 @@
                 if (!isset($options['status']['items'][$current]))
                     $current = '';
 
-                $listing['status'] = array('name'    => $param,
-                                           'label'   => $options['status']['label'],
-                                           'all'     => _f('%s (%d)', array($options['status']['all'][0], $options['status']['all'][1])),
-                                           'options' => array(),
-                                           'current' => $current);
-
                 if ($current !== '')
                     $listing['statuses'][] = array('title'   => $options['status']['all'][0],
                                                    'count'   => $options['status']['all'][1],
@@ -121,7 +111,6 @@
                     if ($item[1] < 1 and $current !== $value)
                         continue;
 
-                    $listing['status']['options'][$value] = _f('%s (%d)', array($item[0], $item[1]));
                     $listing['statuses'][] = array('title'   => $item[0],
                                                    'count'   => $item[1],
                                                    'url'     => self::url(array($param => $value)),
@@ -131,24 +120,9 @@
                         $listing['chips'][] = array('label' => $options['status']['label'].': '.$item[0],
                                                     'url'   => self::url(array($param => '')));
                 }
-            }
 
-            foreach ($options['filters'] ?? array() as $name => $filter) {
-                $current = self::param($name);
-                if (!isset($filter['options'][$current]))
-                    $current = '';
-
-                $listing['filters'][] = array('name'    => $name,
-                                              'label'   => $filter['label'],
-                                              'all'     => $filter['all'],
-                                              'options' => $filter['options'],
-                                              'current' => $current);
-
-                if ($current !== '') {
-                    $listing['more_open'] = true;
-                    $listing['chips'][] = array('label' => $filter['label'].': '.$filter['options'][$current],
-                                                'url'   => self::url(array($name => '')));
-                }
+                if ($current !== '')
+                    $listing['hidden'][$param] = $current;
             }
 
             if ($query !== '') {

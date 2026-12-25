@@ -1178,7 +1178,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
     background: var(--pico-form-element-background-color);
     color: var(--pico-muted-color);
 }
-.list-help-button:is(:hover, :focus-visible), .list-more summary:hover { background: var(--chyrp-tab-hover); color: var(--pico-color); }
+.list-help-button:is(:hover, :focus-visible) { background: var(--chyrp-tab-hover); color: var(--pico-color); }
 .list-help {
     max-width: 24rem;
     margin: auto;
@@ -1214,38 +1214,8 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 .list-suggest li { display: flex; gap: .75rem; align-items: baseline; margin: 0; padding: .35rem .6rem; border-radius: calc(var(--pico-border-radius) * .75); list-style: none; cursor: pointer; font-size: .9rem; }
 .list-suggest li:is([aria-selected="true"], :hover) { background: color-mix(in srgb, var(--pico-primary) 14%, var(--chyrp-card)); }
 .list-suggest span { color: var(--pico-muted-color); }
-.list-filter label { color: var(--pico-muted-color); font-size: .8rem; }
-.list-filter select { width: 100%; height: 2.25rem; padding-block: .2rem; padding-inline: .6rem 2rem; font-size: .9rem; }
-.list-apply, .list-top .list-actions .button { display: inline-flex; align-items: center; justify-content: center; height: 2.25rem; padding: 0 .9rem; font-size: .9rem; line-height: 1; }
+.list-top .list-actions .button { display: inline-flex; align-items: center; justify-content: center; height: 2.25rem; padding: 0 .9rem; font-size: .9rem; line-height: 1; }
 .list-actions { display: flex; gap: .5rem; }
-.list-more { position: relative; margin: 0; }
-.list-more summary {
-    display: flex;
-    align-items: center;
-    height: 2.25rem;
-    padding: 0 .8rem;
-    border: var(--pico-border-width) solid var(--pico-form-element-border-color);
-    border-radius: var(--pico-border-radius);
-    font-size: .9rem;
-}
-.list-more summary::after { float: none; margin-inline-start: .5rem; }
-.list-more[open] > summary { margin-bottom: 0; background: var(--chyrp-tab-hover); }
-.list-more-panel {
-    position: absolute;
-    z-index: 5;
-    inset-inline-start: 0;
-    top: calc(100% + .35rem);
-    display: grid;
-    gap: .6rem;
-    min-width: 16rem;
-    padding: .9rem 1rem;
-    border: var(--pico-border-width) solid var(--pico-muted-border-color);
-    border-radius: var(--pico-border-radius);
-    background: var(--chyrp-card);
-    box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .15);
-}
-.list-more-panel .list-filter { display: grid; gap: .2rem; }
-.list-more-panel .list-apply { justify-self: start; }
 .list-pager { display: flex; align-items: center; gap: .25rem; margin-inline-start: auto; color: var(--pico-muted-color); font-size: .85rem; white-space: nowrap; }
 .list-range { margin-inline-end: .35rem; }
 .list-page {

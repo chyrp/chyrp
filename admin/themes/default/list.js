@@ -18,21 +18,6 @@
         });
     });
 
-    document.addEventListener("click", function (event) {
-        Array.prototype.forEach.call(document.querySelectorAll(".list-more[open]"), function (more) {
-            if (!more.contains(event.target))
-                more.open = false;
-        });
-    });
-
-    document.addEventListener("keydown", function (event) {
-        var more = event.target.closest && event.target.closest(".list-more[open]");
-        if (event.key === "Escape" && more) {
-            more.open = false;
-            more.querySelector("summary").focus();
-        }
-    });
-
     var input = document.querySelector("[data-list-suggest]");
     if (!input)
         return;

@@ -480,19 +480,19 @@
             if (isset($counts[$status]))
                 $rows = array_filter($rows, fn($row) => (($row['status'] == 'denied') ? 'denied' : 'approved') === $status);
 
-            $type = Listing::param('type');
-            if (isset($types[$type]))
-                $rows = array_filter($rows, fn($row) => $row['type'] === $type);
-
             $sort = new Sorting(self::sorting(), 'added', 'desc');
             $comments = new Paginator($sort->placeholders(array(array_values($rows), 'Comment'), 'comments'), 25);
 
-            $type_options = array();
-            if ($types['trackback'] or $types['pingback'] or $type !== '')
+            $keywords = array(array('token' => 'status:denied', 'label' => __('Denied', 'comments')),
+                              array('token' => 'status:approved', 'label' => __('Approved', 'comments')),
+                              array('token' => 'author:me', 'label' => __('Written by you')),
+                              array('token' => 'day:today', 'label' => __('Added today')));
+
+            if ($types['trackback'] or $types['pingback'])
                 foreach (array('comment'   => __('Comments', 'comments'),
                                'trackback' => __('Trackbacks', 'comments'),
                                'pingback'  => __('Pingbacks', 'comments')) as $name => $title)
-                    $type_options[$name] = _f('%s (%d)', array($title, $types[$name]));
+                    $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
 
             $listing = Listing::build(array('action'       => 'manage_comments',
                                             'paginator'    => $comments,
@@ -506,13 +506,7 @@
                                                                     'all'   => array(__('All'), $total),
                                                                     'items' => array('approved' => array(__('Approved', 'comments'), $counts['approved']),
                                                                                      'denied'   => array(__('Denied', 'comments'), $counts['denied']))),
-                                            'filters'      => $type_options ?
-                                                                  array('type' => array('label' => __('Type', 'comments'), 'all' => __('Any type'), 'options' => $type_options)) :
-                                                                  array(),
-                                            'keywords'     => array(array('token' => 'status:denied', 'label' => __('Denied', 'comments')),
-                                                                    array('token' => 'status:approved', 'label' => __('Approved', 'comments')),
-                                                                    array('token' => 'author:me', 'label' => __('Written by you')),
-                                                                    array('token' => 'day:today', 'label' => __('Added today'))),
+                                            'keywords'     => $keywords,
                                             'empty'        => array('none' => __('There are no comments yet.', 'comments'),
                                                                     'filtered' => __('No comments match.', 'comments'))));
 

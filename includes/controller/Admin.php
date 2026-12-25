@@ -346,9 +346,6 @@
 
             list($where, $params) = keywords($_GET['query'], 'post_attributes.value LIKE :query OR url LIKE :query', 'posts');
 
-            if (!empty($_GET['month']))
-                $where["created_at like"] = $_GET['month']."-%";
-
             $visitor = Visitor::current();
             if (!$visitor->group->can("view_draft", "edit_draft", "edit_post", "delete_draft", "delete_post"))
                 $where["user_id"] = $visitor->id;
@@ -372,14 +369,6 @@
                 $authors[(int) $row['user_id']] = true;
                 $feathers[(string) $row['feather']] = true;
             }
-
-            $author = Listing::param('author');
-            if ($author !== '' and isset($authors[(int) $author]))
-                $rows = array_values(array_filter($rows, fn($row) => (int) $row['user_id'] === (int) $author));
-
-            $feather = Listing::param('feather');
-            if ($feather !== '' and isset($feathers[$feather]))
-                $rows = array_values(array_filter($rows, fn($row) => (string) $row['feather'] === $feather));
 
             $statuses = array('public'          => __('Published'),
                               'draft'           => __('Drafts'),
@@ -422,7 +411,8 @@
 
             $months = array();
             foreach (Theme::current()->archives_list() as $archive)
-                $months[when('Y-m', $archive['when'])] = _f('%s (%d)', array(when('%B %Y', $archive['when'], true), $archive['count']));
+                $months[] = array('token' => 'year:'.when('Y', $archive['when']).' month:'.when('n', $archive['when']),
+                                  'label' => _f('%s (%d)', array(when('%B %Y', $archive['when'], true), $archive['count'])));
 
             $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
                               array('token' => 'status:public', 'label' => __('Published')),
@@ -435,6 +425,7 @@
             }
             foreach (array_keys($feather_options) as $name)
                 $keywords[] = array('token' => 'feather:'.$name, 'label' => _f('%s posts', array(camelize($name, true))));
+            $keywords = array_merge($keywords, $months);
 
             $listing = Listing::build(array('action'       => 'manage_posts',
                                             'paginator'    => $posts,
@@ -448,9 +439,6 @@
                                                                     'label' => __('Status'),
                                                                     'all'   => array(__('All'), $total),
                                                                     'items' => $tabs),
-                                            'filters'      => array('month'   => array('label' => __('Month'), 'all' => __('Any month'), 'options' => $months),
-                                                                    'author'  => array('label' => __('Author'), 'all' => __('Anyone'), 'options' => $author_options),
-                                                                    'feather' => array('label' => __('Type'), 'all' => __('Any type'), 'options' => $feather_options)),
                                             'actions'      => Visitor::current()->group->can('add_post', 'add_draft') ?
                                                                   array(array('url' => '?action=write_post', 'title' => __('Write'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),
@@ -975,7 +963,6 @@
 
             $rows = User::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
 
-            $waiting = Listing::param('approved') === 'no';
             $groups = array();
             foreach (Group::find(array('order' => 'id ASC')) as $group)
                 $groups[(string) $group->id] = array($group->name, 0);
@@ -985,9 +972,6 @@
                 if (!$row['approved'])
                     $unapproved++;
             }
-
-            if ($waiting)
-                $rows = array_values(array_filter($rows, fn($row) => !$row['approved']));
 
             foreach ($rows as $row)
                 if (isset($groups[(string) $row['group_id']]))
@@ -1014,7 +998,8 @@
             $keywords = array();
             foreach ($groups as $tab)
                 $keywords[] = array('token' => 'group:'.(str_contains($tab[0], ' ') ? '"'.$tab[0].'"' : $tab[0]), 'label' => _f('In the group %s', array($tab[0])));
-            $keywords[] = array('token' => 'approved:0', 'label' => __('Waiting for approval'));
+            if ($unapproved > 0)
+                $keywords[] = array('token' => 'approved:0', 'label' => _f('Waiting for approval (%d)', array($unapproved)));
 
             $listing = Listing::build(array('action'       => 'manage_users',
                                             'paginator'    => $users,
@@ -1027,9 +1012,6 @@
                                                                     'label' => __('Group'),
                                                                     'all'   => array(__('Everyone'), $total),
                                                                     'items' => $tabs),
-                                            'filters'      => ($unapproved > 0 or $waiting) ?
-                                                                  array('approved' => array('label' => __('Approval'), 'all' => __('Approved or not'), 'options' => array('no' => _f('Waiting for approval (%d)', array($unapproved))))) :
-                                                                  array(),
                                             'actions'      => $visitor->group->can('add_user') ?
                                                                   array(array('url' => '?action=new_user', 'title' => __('New User'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),
@@ -2820,9 +2802,11 @@
             switch($_GET['id']) {
                 case "filtering_results":
                     $title = __("Filtering Results");
-                    $body = "<p>".__("Use this to search for specific items. You can either enter plain text to match the item with, or use keywords:")."</pre>";
-                    $body.= "<h2>".__("Keywords")."</h2>";
-                    $body.= "<cite><strong>".__("Usage")."</strong>: <code>attr:val</code></cite>\n".__("Use this syntax to quickly match specific results. Keywords will modify the query to match items where <code>attr</code> is equal to <code>val</code> (case insensitive).");
+                    $body = '<p>'.__('Search with words to find items that contain them, or narrow the list with <code>name:value</code> pairs. Pairs combine with each other and with words.')."</p>\n";
+                    $body.= "<ul>\n\t<li>".__('<code>status:draft</code>, <code>feather:photo</code>: any column of the list works as a name.')."</li>\n";
+                    $body.= "\t<li>".__('<code>author:me</code> or <code>author:</code> and a username.')."</li>\n";
+                    $body.= "\t<li>".__('<code>year:2026 month:12</code>, <code>day:today</code> or <code>day:yesterday</code>: when it was added.')."</li>\n";
+                    $body.= "\t<li>".__('<code>name:&quot;two words&quot;</code>: quote a value that has spaces.')."</li>\n</ul>";
                     break;
                 case "slugs":
                     $title = __("Post Slugs");
