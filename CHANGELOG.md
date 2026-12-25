@@ -153,6 +153,13 @@
   second argument. Only put values there that are the same for every visitor,
   because a cached page is sent to every guest
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Likes module's script is a plain file, `modules/likes/javascript.js`,
+  instead of `javascript.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The `likes_javascript` trigger still works but is deprecated: what
+  a module prints for it now comes from `includes/hooks.js.php`, which pages link
+  after the modules' scripts only while Likes is on and a module responds to it.
+  Add a script of your own with the `scripts` filter instead
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
