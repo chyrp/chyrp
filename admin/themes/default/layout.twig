@@ -24,6 +24,9 @@
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=flexnav/jquery.flexnav.min.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
         <script src="${ (site.chyrp_url ~ '/includes/admin.js.php?action=' ~ route.action) | asset_url }" type="text/javascript" charset="utf-8"></script>
         <script src="${ (theme_url ~ '/javascript.php?action=' ~ route.action) | asset_url }" type="text/javascript" charset="utf-8"></script>
+{% if menu_groups %}
+        <script src="${ (theme_url ~ '/menu.js') | asset_url }" defer></script>
+{% endif %}
 ${ trigger.call("admin_head") }
     </head>
     <body>
@@ -52,6 +55,11 @@ ${ trigger.call("admin_head") }
                 <a href="$site.url">${ "View Site &rsaquo;" | translate }</a>
             </div>
         </div>
+{% if menu_groups and admin_menu == "side" %}
+        <div class="menu-side-gap"></div>
+{% elseif menu_groups %}
+{% include "partials/menu_row.twig" %}
+{% else %}
         <div class="column menu-button">Menu</div>
         <ul class="column ${ route.action }_nav flexnav" data-breakpoint="800" id="sub-nav">
 {% block subnav %}
@@ -64,8 +72,16 @@ ${ trigger.call("admin_head") }
             {% endif %}
 {% endblock %}
         </ul>
+{% endif %}
         <div class="clear"></div>
-        <div class="column" id="content">
+        <div class="column{% if menu_groups and admin_menu == "side" %} with-menu-side{% endif %}" id="content">
+{% if menu_groups and admin_menu == "side" %}
+{% include "partials/menu_side.twig" %}
+            <div class="menu-side-main">
+{% endif %}
+{% if menu_tabs %}
+{% include "partials/menu_tabs.twig" %}
+{% endif %}
             {% if new_update %} $new_update {% endif %}
             {% for notice in theme.admin_notices %}
             <p class="message">$notice</p>
@@ -83,6 +99,9 @@ ${ trigger.call("admin_head") }
             {% endfor %}
 {% block content %}{% endblock %}
             <div class="clear"></div>
+{% if menu_groups and admin_menu == "side" %}
+            </div>
+{% endif %}
         </div>
         <div class="column" id="footer">
             ${ "Chyrp loves you." | translate }<br />

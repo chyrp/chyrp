@@ -1,0 +1,7 @@
+            <nav class="page-tabs" aria-label="${ "Sections of this page" | translate }">
+                <ul>
+                {% for action, tab in menu_tabs | items %}
+                    <li{% if tab.current %} class="selected"{% endif %}><a href="{% admin action %}"{% if tab.current %} aria-current="page"{% endif %}>$tab.title</a></li>
+                {% endfor %}
+                </ul>
+            </nav>

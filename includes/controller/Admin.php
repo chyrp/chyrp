@@ -54,7 +54,7 @@
             $visitor = Visitor::current();
 
             # Protect non-responder functions.
-            if (in_array(strtolower((string) $route->action), array('__construct', 'parse', 'subnav_context', 'display', 'current', 'notices')))
+            if (in_array(strtolower((string) $route->action), array('__construct', 'parse', 'subnav_context', 'admin_menu', 'display', 'current', 'notices')))
                 show_404();
 
             $tabs = array('write', 'manage', 'settings', 'extend');
@@ -114,6 +114,9 @@
             foreach ($navs as $action => $nav)
                 if ((!isset($nav['show']) or $nav['show']) and preg_match('/^\w+$/', (string) $action))
                     return $action;
+
+            if ($tab == 'manage' and self::admin_menu() == 'row' and $group->can('change_settings'))
+                return 'import';
 
             return null;
         }
@@ -2492,7 +2495,8 @@
                          $config->set("timezone", $_POST['timezone']),
                          $config->set('locale', in_array($locale, $codes, true) ? $locale : $config->locale),
                          $config->set("cookies_notification", !empty($_POST['cookies_notification'])),
-                         $config->set("check_updates", !empty($_POST['check_updates'])));
+                         $config->set('check_updates', !empty($_POST['check_updates'])),
+                         $config->set('admin_menu', (($_POST['admin_menu'] ?? '') == 'side') ? 'side' : 'row'));
 
             if (!in_array(false, $set))
                 Flash::notice(__("Settings updated."), "/admin/?action=general_settings");
@@ -2648,6 +2652,7 @@
 
             $subnav["write"] = array();
             $pages = array("manage" => array());
+            $sections = array();
 
             foreach (Config::current()->enabled_feathers as $index => $feather) {
                 $info = YAML::load(FEATHERS_DIR."/".$feather."/info.yaml");
@@ -2666,27 +2671,38 @@
 
             # Manage navs
             $subnav["manage"] = array("manage_posts"  => array("title" => __("Posts"),
+                                                               'group' => 'content',
                                                                "show" => (Post::any_editable() or Post::any_deletable()),
                                                                "selected" => array("edit_post", "delete_post")),
                                       "manage_pages"  => array("title" => __("Pages"),
+                                                               'group' => 'content',
                                                                "show" => ($visitor->group->can("edit_page", "delete_page")),
                                                                "selected" => array("edit_page", "delete_page")),
                                       "manage_users"  => array("title" => __("Users"),
+                                                               'group' => 'people',
                                                                "show" => ($visitor->group->can("add_user",
                                                                                                "edit_user",
                                                                                                "delete_user")),
                                                                "selected" => array("edit_user", "delete_user", "new_user")),
                                       "manage_groups" => array("title" => __("Groups"),
+                                                               'group' => 'people',
+                                                               'tab_of' => 'manage_users',
                                                                "show" => ($visitor->group->can("add_group",
                                                                                                "edit_group",
                                                                                                "delete_group")),
                                                                "selected" => array("edit_group", "delete_group", "new_group")));
             $trigger->filter($subnav["manage"], "manage_nav");
 
-            $subnav["manage"]["import"] = array("title" => __("Import"),
-                                                'show' => ($visitor->group->can('change_settings')));
-            $subnav["manage"]["export"] = array("title" => __("Export"),
-                                                'show' => ($visitor->group->can('change_settings')));
+            $data = (self::admin_menu() == 'side') ? 'settings' : 'manage' ;
+            $data_navs = array('import' => array('title' => __('Import'),
+                                                 'group' => 'data',
+                                                 'show' => $visitor->group->can('change_settings')),
+                               'export' => array('title' => __('Export'),
+                                                 'group' => 'data',
+                                                 'show' => $visitor->group->can('change_settings')));
+
+            if ($data == 'manage')
+                $subnav['manage'] = array_merge($subnav['manage'], $data_navs);
 
             $pages["manage"][] = "new_user";
             $pages["manage"][] = "new_group";
@@ -2703,14 +2719,22 @@
 
             # Settings navs
             $subnav["settings"] = array("general_settings" => array("title" => __("General"),
+                                                                    'group' => 'site',
                                                                     "show" => $visitor->group->can("change_settings")),
                                         "content_settings" => array("title" => __("Content"),
+                                                                    'group' => 'site',
                                                                     "show" => $visitor->group->can("change_settings")),
                                         "user_settings"    => array("title" => __("Users"),
+                                                                    'group' => 'site',
                                                                     "show" => $visitor->group->can("change_settings")),
                                         "route_settings"   => array("title" => __("Routes"),
+                                                                    'group' => 'site',
                                                                     "show" => $visitor->group->can("change_settings")));
             $trigger->filter($subnav["settings"], "settings_nav");
+
+            if ($data == 'settings')
+                $subnav['settings'] = array_merge($subnav['settings'], $data_navs);
+
             $pages["settings"] = array_keys($subnav["settings"]);
 
             # Extend navs
@@ -2726,14 +2750,138 @@
             $pages['extend'] = array_merge(array('disable'), array_keys($subnav['extend']));
 
             foreach (array_keys($subnav) as $main_nav)
-                foreach ($trigger->filter($pages[$main_nav], $main_nav."_nav_pages") as $extend)
+                foreach ($trigger->filter($pages[$main_nav], $main_nav.'_nav_pages') as $extend) {
                     $subnav[$extend] =& $subnav[$main_nav];
+                    $sections[$extend] = $main_nav;
+                }
 
             foreach ($subnav as $main_nav => &$sub_nav)
                 foreach ($sub_nav as &$nav)
                     $nav["show"] = (!isset($nav["show"]) or $nav["show"]);
 
             $trigger->filter($subnav, "admin_subnav");
+
+            $this->menu_context($action, $sections[$action] ?? null);
+        }
+
+        /**
+         * Function: admin_menu
+         * Returns how the admin menu is shown: "row" (Manage grouped in a labelled row)
+         * or "side" (Manage and Settings grouped in a side column).
+         */
+        public static function admin_menu() {
+            return (Config::current()->admin_menu == 'side') ? 'side' : 'row' ;
+        }
+
+        /**
+         * Function: menu_context
+         * Sorts the current section's menu into groups, and items with a "tab_of" into tabs of their page.
+         *
+         * Parameters:
+         *     $action - The current admin action.
+         *     $section - The main nav the action belongs to.
+         */
+        private function menu_context($action, $section) {
+            $this->context['admin_menu'] = self::admin_menu();
+            $this->context['menu_groups'] = array();
+            $this->context['menu_tabs'] = array();
+            $this->context['menu_current'] = '';
+            $this->context['menu_section'] = '';
+
+            if ($section != 'manage' and !($section == 'settings' and self::admin_menu() == 'side'))
+                return;
+
+            $navs = $this->context['subnav'][$section];
+
+            foreach ($navs as $name => &$nav) {
+                $nav['current'] = ($name == $action or in_array($action, (array) ($nav['selected'] ?? array())));
+                $nav['waiting'] = max(0, (int) ($nav['waiting'] ?? 0));
+                $nav['tabs'] = array();
+            }
+
+            unset($nav);
+
+            foreach ($navs as $name => $nav) {
+                $parent = $nav['tab_of'] ?? null;
+
+                if (!$nav['show'] or !is_string($parent) or $parent == $name or
+                    !isset($navs[$parent]) or !$navs[$parent]['show'] or isset($navs[$parent]['tab_of']))
+                    continue;
+
+                $navs[$parent]['tabs'][$name] = $nav;
+                $navs[$name]['in_tabs'] = true;
+            }
+
+            foreach ($navs as $name => &$nav) {
+                if (empty($nav['tabs']))
+                    continue;
+
+                $tabs = array($name => array('title' => $nav['title'], 'current' => $nav['current']));
+
+                foreach ($nav['tabs'] as $tab_name => $tab) {
+                    $tabs[$tab_name] = array('title' => $tab['title'], 'current' => $tab['current']);
+                    $nav['waiting'] += $tab['waiting'];
+
+                    if ($tab['current'])
+                        $nav['current'] = true;
+                }
+
+                if ($nav['current'])
+                    $this->context['menu_tabs'] = $tabs;
+            }
+
+            unset($nav);
+
+            if ($section == 'settings')
+                $groups = array('site'    => __('Site'),
+                                'data'    => __('Data'),
+                                'modules' => __('Modules'));
+            else
+                $groups = array('content' => __('Content'),
+                                'people'  => __('People'),
+                                'modules' => __('Modules'),
+                                'data'    => __('Data'));
+
+            Trigger::current()->filter($groups, $section.'_nav_groups');
+
+            if (!isset($groups['modules']))
+                $groups['modules'] = __('Modules');
+
+            $sorted = array();
+
+            foreach ($groups as $group => $title)
+                $sorted[$group] = array('name' => $group, 'title' => $title, 'items' => array());
+
+            foreach ($navs as $name => $nav) {
+                if (!$nav['show'] or !empty($nav['in_tabs']))
+                    continue;
+
+                $group = (isset($nav['group']) and is_string($nav['group']) and isset($sorted[$nav['group']])) ?
+                    $nav['group'] :
+                    'modules' ;
+
+                $sorted[$group]['items'][$name] = $nav;
+
+                if ($nav['current'])
+                    $this->context['menu_current'] = $sorted[$group]['title'].' › '.$nav['title'];
+            }
+
+            $groups = array_values(array_filter($sorted, function($group) {
+                return !empty($group['items']);
+            }));
+
+            $count = 0;
+
+            foreach ($groups as $group)
+                $count += count($group['items']);
+
+            if ($section == 'settings' and $count < 2) {
+                $this->context['menu_current'] = '';
+                return;
+            }
+
+            $this->context['menu_groups'] = $groups;
+            $this->context['menu_section'] = $section;
         }
 
         /**
@@ -2757,9 +2905,12 @@
             $trigger->filter($this->context, array("admin_context", "admin_context_".str_replace("/", "_", $action)));
 
             # Are there any extension-added pages?
+            $data = array('import', 'export');
+            $side = (self::admin_menu() == 'side');
+
             foreach (array("write" => array(),
-                           "manage" => array("import", "export"),
-                           "settings" => array(),
+                           'manage' => $side ? array() : $data,
+                           'settings' => $side ? $data : array(),
                            'extend' => array('modules', 'feathers', 'themes', 'disable')) as $main_nav => $val) {
                 $$main_nav = $val;
                 $trigger->filter($$main_nav, $main_nav."_pages");

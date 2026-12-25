@@ -1,0 +1,13 @@
+            <nav class="menu-side" aria-label="{% if menu_section == "settings" %}${ "Settings" | translate }{% else %}${ "Manage" | translate }{% endif %}">
+                <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu-groups">${ "Menu" | translate }{% if menu_current %}<span class="menu-now">$menu_current</span>{% endif %}</button>
+                <div class="menu-groups" id="menu-groups">
+                {% for group in menu_groups %}
+                    <span class="menu-side-heading" id="menu-group-$group.name">$group.title</span>
+                    <ul aria-labelledby="menu-group-$group.name">
+                    {% for action, nav in group.items | items %}
+                        <li{% if nav.current %} class="selected"{% endif %}$nav.attributes><a href="{% admin action %}"{% if nav.current %} aria-current="page"{% endif %}>$nav.title{% if nav.waiting %} <span class="menu-waiting" title="${ "%d waiting" | translate | format(nav.waiting) }"><span aria-hidden="true">$nav.waiting</span><span class="menu-hidden">${ "%d waiting" | translate | format(nav.waiting) }</span></span>{% endif %}</a></li>
+                    {% endfor %}
+                    </ul>
+                {% endfor %}
+                </div>
+            </nav>

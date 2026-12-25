@@ -60,6 +60,16 @@ ${ site.description | escape(false, false, true) }</textarea>
                         <label for="check_updates">${ "Check for Updates?" | translate }</label>
                         <span class="check"><input class="checkbox" type="checkbox" name="check_updates" id="check_updates"${ site.check_updates | checked } /> <label for="check_updates">${ "Check for the availability of new Chyrp versions." | translate }</label></span>
                     </p>
+                    <p>
+                        <label for="admin_menu">${ "Admin Menu" | translate }</label>
+                        <select name="admin_menu" id="admin_menu">
+                            <option value="row"${ "row" | option_selected(site.admin_menu) }>${ "Labelled row" | translate }</option>
+                            <option value="side"${ "side" | option_selected(site.admin_menu) }>${ "Side column" | translate }</option>
+                        </select>
+                        <small>
+                            ${ "How Manage and Settings list their pages. In a side column, Import and Export are in Settings." | translate }
+                        </small>
+                    </p>
 
                     <p class="buttons">
                         <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Update" | translate }</button>

@@ -1737,6 +1737,9 @@
         Config::fallback('enable_gravatar', true);
         Config::fallback('gravatar_default', 'mp');
 
+        # Added in 2.21
+        Config::fallback('admin_menu', 'row');
+
         Config::remove("rss_posts");
         Config::remove("time_offset");
 
