@@ -31,6 +31,7 @@
         </testsuite>
     </testsuites>
     <php>
+        <ini name="date.timezone" value="UTC"/>
         <env name="CHYRP_TEST_URL" value="https://chyrp-legacy.ddev.site" force="false"/>
     </php>
 </phpunit>
