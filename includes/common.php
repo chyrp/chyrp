@@ -204,6 +204,16 @@
     #     <Paginator>
     require_once INCLUDES_DIR."/class/Paginator.php";
 
+    # File: Sorting
+    # See Also:
+    #     <Sorting>
+    require_once INCLUDES_DIR.'/class/Sorting.php';
+
+    # File: Listing
+    # See Also:
+    #     <Listing>
+    require_once INCLUDES_DIR.'/class/Listing.php';
+
     # File: Twig
     # Chyrp's templating engine.
     require_once INCLUDES_DIR.'/lib/twig/Twig.php';

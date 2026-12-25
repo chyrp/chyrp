@@ -27,9 +27,31 @@
   menus ([#818](https://github.com/chyrp/chyrp/issues/818),
   [#820](https://github.com/chyrp/chyrp/issues/820),
   [#830](https://github.com/chyrp/chyrp/issues/830)).
+- The Manage lists sort by their column headers: click once to sort, again to
+  reverse. Sorting keeps the search, and works without JavaScript. Each list
+  starts with one row: the search, a "?" with the search syntax, "1–25 of 37"
+  and the main button. The same "1–25 of 37" with its arrows replaces the Next
+  and Previous buttons under a list. Clicking into the search lists the filters it takes, such
+  as `status:draft`, `group:Admin`, `author:june`, `feather:photo` or a month
+  as `year:2026 month:12`, and typing narrows them. What is active shows as
+  chips you can remove one by one or all at once. The month, author and type
+  fields are gone; the search does what they did. An empty list says whether there is nothing yet or
+  nothing matches, and offers to clear the search. Groups are a table with
+  their members and role. Each list starts in date order, the date's header
+  marked, so Manage → Posts no longer puts a pinned post first. This covers
+  Posts, Pages, Users, Groups, Comments, Spam, Tags, Categories, Attachments
+  and Aggregates. Manage → Spam's search stays on Spam instead of going to
+  Comments ([#827](https://github.com/chyrp/chyrp/issues/827)).
 
 ### Fixes
 
+- With emoji on, emoticons no longer turn into emoji inside addresses,
+  pictures, links, `alt` and `title` texts or code. A picture at
+  `http://localhost:3000/` and a link to `chyrp:develop` stay as written, and
+  emoticons follow their case, so `:D` is an emoji and `:d` isn't. Emoji look the
+  same in every browser, and a request without a User-Agent no longer logs a
+  warning ([#832](https://github.com/chyrp/chyrp/issues/832),
+  [#807](https://github.com/chyrp/chyrp/issues/807)).
 - A decimal or exponent ID, such as `/?action=id&id=1.5`, answers 404 instead
   of ending in a database error on PostgreSQL
   ([#791](https://github.com/chyrp/chyrp/issues/791)).
@@ -72,6 +94,9 @@
 
 ### Other changes
 
+- Buttons, text fields and menus in the admin are all the same height, 40 px,
+  with the same text size. Only the approve, deny, spam and delete buttons in
+  the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
 - SQLite databases run in WAL mode: a page can be read while another request
   saves something, and requests that save wait for each other instead of
   failing. SQLite keeps two more files next to the database, ending in `-wal`

@@ -51,9 +51,9 @@ final class AggregatesTest extends TestCase {
         try {
             $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates'));
             $this->assertCount(0, $xpath->query('//*[contains(@class, "table_head")]'));
-            $this->assertSame('Need more detail?', trim($xpath->query('//div[@id="content"]//h2')->item(0)->textContent));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//input[@name="action"][@value="manage_aggregates"]'));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
+            $this->assertCount(0, $xpath->query('//div[@id="content"]//h2[.="Need more detail?"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//form//input[@name="action"][@value="manage_aggregates"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
             $this->assertCount(1, $xpath->query('//label[@for="query"]'));
             $this->assertCount(0, $xpath->query('//table//*[@border or @cellspacing or @cellpadding]'));
 
@@ -65,7 +65,7 @@ final class AggregatesTest extends TestCase {
             $none = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query=no-such-aggregate-'.self::token($name)));
             $this->assertCount(0, $none->query('//tbody/tr[contains(@class, "aggregate")]'));
             $empty = $none->query('//tbody/tr[@class="last"]/td')->item(0);
-            $this->assertSame('(none)', trim($empty->textContent));
+            $this->assertStringStartsWith('No aggregates match.', trim($empty->textContent));
             $this->assertSame('7', $empty->getAttribute('colspan'), "The empty row doesn't span every column.");
         } finally {
             $this->destroy($name);

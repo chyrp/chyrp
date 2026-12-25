@@ -256,8 +256,28 @@
 
             $headers = trim((string) Trigger::current()->call('manage_categories_column_header'));
 
+            $sort = new Sorting(array('name' => array('value' => fn($category) => $category['name']),
+                                      'url'  => array('value' => fn($category) => $category['clean']),
+                                      'home' => array('value' => fn($category) => (int) $category['show_on_home'], 'first' => 'desc')));
+
+            $list = new Paginator($sort->items($categories), max(1, count($categories)));
+
+            $listing = Listing::build(array('action'       => 'manage_category',
+                                            'paginator'    => $list,
+                                            'sort'         => $sort,
+                                            'title'        => __('Categories', 'categorize'),
+                                            'count'        => sprintf(_p('%d category', '%d categories', $list->total, 'categorize'), $list->total),
+                                            'search_label' => __('Search categories', 'categorize'),
+                                            'actions'      => array(array('url' => '?action=add_category', 'title' => __('Add Category', 'categorize'), 'icon' => 'add', 'class' => 'yay')),
+                                            'empty'        => array('none' => __('There are no categories yet.', 'categorize'),
+                                                                    'filtered' => __('No categories match.', 'categorize'),
+                                                                    'url' => '?action=add_category',
+                                                                    'link' => __('Add the first one'))));
+
             $admin->display('manage_category',
-                            array('categorize' => $categories,
+                            array('categorize' => $list->paginated,
+                                  'listing' => $listing,
+                                  'sort' => $sort,
                                   'column_headers' => $headers,
                                   'columns' => 5 + substr_count($headers, '<th')));
         }

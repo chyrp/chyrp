@@ -151,8 +151,31 @@
 
             $headers = trim((string) Trigger::current()->call('manage_aggregates_column_header'));
 
+            $sort = new Sorting(array('name'    => array('value' => fn($aggregate) => $aggregate['name']),
+                                      'feather' => array('value' => fn($aggregate) => $aggregate['feather'] ?? ''),
+                                      'status'  => array('value' => fn($aggregate) => $aggregate['status'] ?? ''),
+                                      'author'  => array('value' => fn($aggregate) => $aggregate['user']->no_results ? '' : ($aggregate['user']->full_name ?: $aggregate['user']->login)),
+                                      'updated' => array('value' => fn($aggregate) => (int) ($aggregate['last_updated'] ?? 0), 'first' => 'desc')));
+
+            $list = new Paginator($sort->items($aggregates), 25);
+            $visitor = Visitor::current();
+
+            $listing = Listing::build(array('action'       => 'manage_aggregates',
+                                            'paginator'    => $list,
+                                            'sort'         => $sort,
+                                            'title'        => __('Aggregates', 'aggregator'),
+                                            'count'        => sprintf(_p('%d aggregate', '%d aggregates', $list->total, 'aggregator'), $list->total),
+                                            'search_label' => __('Search aggregates', 'aggregator'),
+                                            'actions'      => $visitor->group->can('add_aggregate') ?
+                                                                  array(array('url' => '?action=new_aggregate', 'title' => __('Add Aggregate', 'aggregator'), 'icon' => 'add', 'class' => 'yay')) :
+                                                                  array(),
+                                            'empty'        => array('none' => __('There are no aggregates yet.', 'aggregator'),
+                                                                    'filtered' => __('No aggregates match.', 'aggregator'))));
+
             $admin->display('manage_aggregates',
-                            array('aggregates' => new Paginator($aggregates, 25),
+                            array('aggregates' => $list,
+                                  'listing' => $listing,
+                                  'sort' => $sort,
                                   'groups' => Group::find(array('order' => 'id ASC')),
                                   'column_headers' => $headers,
                                   'columns' => 7 + substr_count($headers, '<th')));

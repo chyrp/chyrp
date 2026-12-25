@@ -100,10 +100,10 @@ final class AttachmentsTest extends TestCase {
 
         $page = $this->page($admin, '/admin/?action=manage_attachments');
         foreach (['File', 'Size', 'Attached To'] as $column)
-            $this->assertStringContainsString("<th>$column</th>", $page->body, "The list has no $column column.");
+            $this->assertMatchesRegularExpression("~<th[^>]*>(<a [^>]*>)?$column<~", $page->body, "The list has no $column column.");
 
         $page = $this->page($admin, '/admin/?action=manage_attachments&query=chyrp-test-no-such-file');
-        $this->assertStringContainsString('(none)', $page->body, 'A search with no matches listed attachments.');
+        $this->assertStringContainsString('No attachments match.', $page->body, 'A search with no matches listed attachments.');
 
         $token = bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));

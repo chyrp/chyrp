@@ -3,39 +3,14 @@
 {% block title %}${ "Manage Posts" | translate }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_posts" />
-                    <div class="left pad margin-right">
-                        <h3>
-                            <label for="query">${ "Search&hellip;" | translate }</label>
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                        </h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                    <div class="left pad">
-                        <h3><label for="month">${ "Browse by month:" | translate }</label></h3>
-                        <select name="month" id="month">
-                            <option value="">----------</option>
-                            {% for archive in theme.archives_list %}
-                            <option value="${ archive.when | strftime("%Y-%m") }"${ GET.month | option_selected(archive.when | strftime("%Y-%m")) }>${ archive.when | strftime("%B %Y") } ($archive.count)</option>
-                            {% endfor %}
-                        </select>
-                        <button type="submit" class="inline">${ "Show &rarr;" | translate }</button>
-                    </div>
-                    <div class="clear"></div>
-                </fieldset>
-            </form>
-            <br />
-            <h2>{% if GET.query %}${ "Search Results" | translate }{% else %}${ "Last 25 Posts" | translate }{% endif %}</h2>
-            <table border="0" cellspacing="0" cellpadding="0" class="wide">
+{% include "partials/list_top.twig" %}
+            <table class="wide list-table">
                 <thead>
                     <tr class="head">
-                        <th>${ "Title" | translate }</th>
-                        <th>${ "Posted" | translate }</th>
-                        <th>${ "Status" | translate }</th>
-                        <th>${ "Author" | translate }</th>
+                        ${ sort.th("title", "Title" | translate) }
+                        ${ sort.th("posted", "Posted" | translate) }
+                        ${ sort.th("status", "Status" | translate) }
+                        ${ sort.th("author", "Author" | translate) }
                         ${ trigger.call("manage_posts_column_header") }
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -58,17 +33,10 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="6" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
-            {% if posts.paginated and posts.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $posts.next_link
-                $posts.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(posts.page, posts.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

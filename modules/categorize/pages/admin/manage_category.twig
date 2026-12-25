@@ -3,27 +3,13 @@
 {% block title %}${ "Manage Categories" | translate("categorize") }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_category" />
-                    <a href="{% admin "add_category" %}" class="button yay right">
-                        <span class="icon icon-add" aria-hidden="true"></span>${ "Add Category" | translate("categorize") }
-                    </a>
-                    <div class="pad">
-                        <h3><label for="query">${ "Search&hellip;" | translate }</label></h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                </fieldset>
-            </form>
-            <br />
-            <h2>${ "Categories" | translate("categorize") }</h2>
-            <table class="wide">
+{% include "partials/list_top.twig" %}
+            <table class="wide list-table">
                 <thead>
                     <tr class="head">
-                        <th>${ "Name" | translate("categorize") }</th>
-                        <th>${ "URL" | translate("categorize") }</th>
-                        <th class="center">${ "Show on home?" | translate("categorize") }</th>
+                        ${ sort.th("name", "Name" | translate("categorize")) }
+                        ${ sort.th("url", "URL" | translate("categorize")) }
+                        ${ sort.th("home", "Show on home?" | translate("categorize")) }
                         $column_headers
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -42,7 +28,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="$columns" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="$columns" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
