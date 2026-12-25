@@ -1,10 +1,3 @@
-<?php
-    define('JAVASCRIPT', true);
-    require_once "../../../includes/common.php";
-    error_reporting(0);
-    header("Content-Type: application/x-javascript");
-?>
-<!-- --><script>
 $(function(){
     var root = document.documentElement,
         system = window.matchMedia("(prefers-color-scheme: dark)"),
@@ -37,21 +30,11 @@ $(function(){
     });
 
     $(".notice, .warning, .message").
-        append("<button type=\"button\" class=\"sub\"><?php echo __('(click to hide)', 'theme'); ?></button>").
+        append("<button type=\"button\" class=\"sub\">" + $("body").attr("data-hide") + "</button>").
         click(function(){
             $(this).fadeOut("fast");
         })
         .css("cursor", "pointer");
-
-    $.support.placeholder = (function(){
-        var i = document.createElement('input');
-        return 'placeholder' in i;
-    })();
-
-    if ($.support.placeholder)
-        $("input#search").attr({
-            placeholder: "<?php echo __("Search...", "theme"); ?>"
-        });
 
     $(document).on("click", ".comment_reply_link", function(){
         var body = $("#add_comment textarea[name=body]"),
@@ -61,10 +44,10 @@ $(function(){
             note = $("<p class=\"replying\"></p>").insertBefore(body.closest("p"));
 
         note.empty().append(
-            document.createTextNode("<?php echo __('Replying to', 'theme'); ?> "),
+            document.createTextNode($("#add_comment").attr("data-replying") + " "),
             $("<strong></strong>").text($(this).closest("li").find("cite strong").first().text()),
             " ",
-            $("<a href=\"#\" class=\"cancel\"></a>").text("<?php echo __('Cancel', 'theme'); ?>").click(function(){
+            $("<a href=\"#\" class=\"cancel\"></a>").text($("#add_comment").attr("data-cancel")).click(function(){
                 $("#parent_id").val(0);
                 note.remove();
                 return false;
@@ -110,4 +93,3 @@ $(function(){
     else
         debug_room();
 })
-<!-- --></script>

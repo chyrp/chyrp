@@ -22,7 +22,7 @@
         $theme.javascripts
 ${ trigger.call("head") }
     </head>
-    <body>
+    <body data-hide="${ "(click to hide)" | translate("theme") | escape(true, false) }">
         {% if visitor.group.can("add_post", "add_draft", "add_page", "view_own_draft", "view_draft", "change_settings", "toggle_extensions") %}
         <nav id="controls"{% if hide_admin %} style="display: none"{% endif %}>
             <ul>
