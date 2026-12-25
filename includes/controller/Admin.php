@@ -1569,6 +1569,28 @@
         }
 
         /**
+         * Function: is_importer
+         * Whether a MovableType author is the person doing the import. An empty field matches nothing.
+         *
+         * Parameters:
+         *     $author - The author's row from mt_author.
+         *     $visitor - The person doing the import.
+         */
+        private static function is_importer($author, $visitor) {
+            $pairs = array(array($author['author_name'],     $visitor->login),
+                           array($author['author_nickname'], $visitor->login),
+                           array($author['author_nickname'], $visitor->full_name),
+                           array($author['author_url'],      $visitor->website),
+                           array($author['author_email'],    $visitor->email));
+
+            foreach ($pairs as list($theirs, $mine))
+                if ((string) $theirs !== '' and $theirs == $mine)
+                    return true;
+
+            return false;
+        }
+
+        /**
          * Function: import_wordpress
          * WordPress importing.
          */
@@ -1995,11 +2017,7 @@
 
             while ($author = $result->fetch_assoc()) {
                 # Try to figure out if this author is the same as the person doing the import.
-                if ($author["author_name"] == $visitor->login
-                    || $author["author_nickname"] == $visitor->login
-                    || $author["author_nickname"] == $visitor->full_name
-                    || $author["author_url"]      == $visitor->website
-                    || $author["author_email"]    == $visitor->email) {
+                if (self::is_importer($author, $visitor)) {
                     $users[$author["author_id"]] = $visitor;
                 } elseif (User::email_used($author['author_email'])) {
                     $users[$author['author_id']] = new User(null, array('where' => array('LOWER(email)' => strtolower(trim($author['author_email'])))));
