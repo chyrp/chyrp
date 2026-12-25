@@ -14,12 +14,12 @@ final class QueryLimitsTest extends UnitTestCase {
         $this->assertSame('', \QueryBuilder::build_limits(null, null));
         $this->assertSame('LIMIT 5', \QueryBuilder::build_limits(null, 5));
         $this->assertSame('LIMIT 5', \QueryBuilder::build_limits(null, '5'));
-        $this->assertSame('LIMIT 0, 5', \QueryBuilder::build_limits(0, '5'));
+        $this->assertSame('LIMIT 5 OFFSET 0', \QueryBuilder::build_limits(0, '5'));
     }
 
     public function testTextIsDropped(): void {
         $this->assertSame('LIMIT 5', \QueryBuilder::build_limits(null, '5 marker'));
         $this->assertSame('LIMIT 0', \QueryBuilder::build_limits(null, '(marker)'));
-        $this->assertSame('LIMIT 10, 5', \QueryBuilder::build_limits('10 marker', '5 marker'));
+        $this->assertSame('LIMIT 5 OFFSET 10', \QueryBuilder::build_limits('10 marker', '5 marker'));
     }
 }

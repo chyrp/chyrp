@@ -139,6 +139,8 @@
   `layout-row` or `layout-side` for styles that differ, and the setting is
   `Config::current()->admin_menu` (`row` or `side`)
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- `SQL::select()` with an offset works on PostgreSQL too, instead of ending in
+  a database error ([#829](https://github.com/chyrp/chyrp/issues/829)).
 
 ### Contributors
 

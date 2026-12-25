@@ -1,7 +1,7 @@
 name: Test Database
 url: https://chyrp.net/
 version: "1.0"
-description: Runs a query on a table that doesn't exist at ?action=test_database_error, for Chyrp's HTTP tests of the database error page. tests/site.sh copies it to modules/ on the test site.
+description: Runs a query on a table that doesn't exist at ?action=test_database_error, and selects some of the groups at ?action=test_database_offset, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site.
 author:
   name: Chyrp
   url: https://chyrp.net/
