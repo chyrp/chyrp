@@ -127,518 +127,130 @@
 
         /**
          * Function: bookmarklet
-         * Post writing, from the bookmarklet.
+         * See <AdminPosts.bookmarklet>.
          */
         public function bookmarklet() {
-            if (!Visitor::current()->group->can("add_post", "add_draft"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to create posts."));
-
-            $config = Config::current();
-
-            if (empty($config->enabled_feathers))
-                error(__("No Feathers"), __("Please install a feather or two in order to add a post."));
-
-            if (!isset($this->selected_bookmarklet))
-                fallback($feather, reset($config->enabled_feathers));
-            else
-                $feather = $this->selected_bookmarklet;
-
-            fallback($_GET['url']);
-            fallback($_GET['title']);
-            fallback($_GET['selection']);
-
-            $page_title = fix($_GET['title'], true, true);
-            $page_url = web_address($_GET['url']);
-            $page_link = $page_url ? '<a href="'.fix($page_url, true, true).'">'.$page_title.'</a>' : $page_title;
-
-            $this->display("bookmarklet",
-                           array("done" => isset($_GET['done']),
-                                 "feathers" => Feathers::$instances,
-                                 "selected_feather" => Feathers::$instances[$feather],
-                                 'args' => array('url' => $_GET['url'],
-                                                 'page_url' => $_GET['url'],
-                                                 'page_link' => '(via '.$page_link.')',
-                                                 'title' => $_GET['title'],
-                                                 'page_title' => $_GET['title'],
-                                                 'selection' => $_GET['selection'])));
+            return $this->part('Posts')->bookmarklet();
         }
 
         /**
          * Function: write_post
-         * Post writing.
+         * See <AdminPosts.write_post>.
          */
         public function write_post() {
-            if (!Visitor::current()->group->can("add_post", "add_draft"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to create posts."));
-
-            $config = Config::current();
-
-            if (empty($config->enabled_feathers))
-                error(__("No Feathers"), __("Please install a feather or two in order to add a post."));
-
-            fallback($_GET['feather'], reset($config->enabled_feathers));
-            $this->check_feather($_GET['feather']);
-
-            Trigger::current()->filter($options, array("write_post_options", "post_options"));
-
-            $post = new stdClass();
-            $post->status = isset($config->default_post_status) ? $config->default_post_status : 'public';
-
-            $this->display("write_post",
-                           array("groups" => Group::find(array("order" => "id ASC")),
-                                 "options" => $options,
-                                 "feathers" => Feathers::$instances,
-                                 'feather' => Feathers::$instances[$_GET['feather']],
-                                 'post' => $post));
-        }
-
-        /**
-         * Function: check_feather
-         * Shows an error page when a feather isn't enabled.
-         *
-         * Parameters:
-         *     $feather - The folder name of the feather.
-         */
-        private function check_feather($feather) {
-            if (!is_string($feather) or !isset(Feathers::$instances[$feather]))
-                error(__('Feather Not Enabled'), __('This kind of post can\'t be written because its feather isn\'t enabled.'), array(), 400);
+            return $this->part('Posts')->write_post();
         }
 
         /**
          * Function: add_post
-         * Adds a post when the form is submitted.
+         * See <AdminPosts.add_post>.
          */
         public function add_post() {
-            $visitor = Visitor::current();
-
-            if (!$visitor->group->can("add_post", "add_draft"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to create posts."));
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            if (!isset($_POST['draft']) and !$visitor->group->can("add_post"))
-                $_POST['draft'] = 'true';
-
-            fallback($_POST['feather'], '');
-            $this->check_feather($_POST['feather']);
-
-            $post = Feathers::$instances[$_POST['feather']]->submit();
-
-            if (!$post->redirect)
-                $post->redirect = "/admin/?action=write_post";
-
-            if (!isset($_POST['bookmarklet']))
-                Flash::notice(__("Post created!"), $post->redirect);
-            else
-                redirect($post->redirect);
+            return $this->part('Posts')->add_post();
         }
 
         /**
          * Function: edit_post
-         * Post editing.
+         * See <AdminPosts.edit_post>.
          */
         public function edit_post() {
-            if (empty($_GET['id']))
-                error(__('No ID Specified'), __('An ID is required to edit a post.'), array(), 400);
-
-            $post = new Post($_GET['id'], array("drafts" => true, "filter" => false));
-
-            if (!$post->editable())
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this post."));
-
-            Trigger::current()->filter($options, array("edit_post_options", "post_options"), $post);
-
-            $this->display("edit_post",
-                           array("post" => $post,
-                                 "groups" => Group::find(array("order" => "id ASC")),
-                                 "options" => $options,
-                                 "feather" => Feathers::$instances[$post->feather]));
+            return $this->part('Posts')->edit_post();
         }
 
         /**
          * Function: update_post
-         * Updates a post when the form is submitted.
+         * See <AdminPosts.update_post>.
          */
         public function update_post() {
-            $post = new Post($_POST['id'], array("drafts" => true));
-
-            if (isset($_POST['publish']))
-                $_POST['status'] = "public";
-
-            if ($post->no_results)
-                Flash::warning(__("Post not found."), "/admin/?action=manage_posts");
-
-            if (!$post->editable())
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this post."));
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            $visitor = Visitor::current();
-            if (!$visitor->group->can('edit_post') and
-                !($visitor->group->can('edit_own_post') and $visitor->owns($post)))
-                $_POST['status'] = 'draft';
-
-            Feathers::$instances[$post->feather]->update($post);
-
-            if (isset($_POST['ajax']))
-                exit((string) $_POST['id']);
-
-            if (!$post->manageable_by($visitor))
-                Flash::notice(__("Post updated. With its new status, you can't view it any more."), '/admin/?action=manage_posts');
-
-            if (!$post->visible_to($visitor))
-                Flash::notice(__('Post updated.'), '/admin/?action=manage_posts');
-
-            Flash::notice(_f('Post updated. <a href="%s">View Post &rarr;</a>',
-                             array($post->url())),
-                          '/admin/?action=manage_posts');
+            return $this->part('Posts')->update_post();
         }
 
         /**
          * Function: delete_post
-         * Post deletion (confirm page).
+         * See <AdminPosts.delete_post>.
          */
         public function delete_post() {
-            if (empty($_GET['id']))
-                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
-
-            $post = new Post($_GET['id'], array("drafts" => true));
-
-            if (!$post->deletable())
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this post."));
-
-            $this->display("delete_post", array("post" => $post));
+            return $this->part('Posts')->delete_post();
         }
 
         /**
          * Function: destroy_post
-         * Destroys a post (the real deal).
+         * See <AdminPosts.destroy_post>.
          */
         public function destroy_post() {
-            if (empty($_POST['id']))
-                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
-
-            if ($_POST['destroy'] == "bollocks")
-                redirect("/admin/?action=manage_posts");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            $post = new Post($_POST['id'], array("drafts" => true));
-            if ($post->no_results)
-                Flash::warning(__('Post not found.'), '/admin/?action=manage_posts');
-
-            if (!$post->deletable())
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete this post."));
-
-            Post::delete($post->id);
-
-            Flash::notice(__("Post deleted."), "/admin/?action=manage_posts");
+            return $this->part('Posts')->destroy_post();
         }
 
         /**
          * Function: manage_posts
-         * Post managing.
+         * See <AdminPosts.manage_posts>.
          */
         public function manage_posts() {
-            if (!Post::any_editable() and !Post::any_deletable())
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to manage any posts."));
-
-            fallback($_GET['query'], "");
-
-            list($where, $params) = keywords($_GET['query'], 'post_attributes.value LIKE :query OR url LIKE :query', 'posts');
-
-            $visitor = Visitor::current();
-            if (!$visitor->group->can("view_draft", "edit_draft", "edit_post", "delete_draft", "delete_post"))
-                $where["user_id"] = $visitor->id;
-
-            $results = Post::find(array("placeholders" => true,
-                                        "drafts" => true,
-                                        "where" => $where,
-                                        "params" => $params));
-
-            $ids = array();
-            foreach ($results[0] as $result)
-                $ids[] = $result["id"];
-
-            $rows = empty($ids) ? array() : Post::find(array('placeholders' => true,
-                                                             'drafts' => true,
-                                                             'where' => array('id' => $ids)))[0];
-
-            $authors = array();
-            $feathers = array();
-            foreach ($rows as $row) {
-                $authors[(int) $row['user_id']] = true;
-                $feathers[(string) $row['feather']] = true;
-            }
-
-            $sorting = Post::sorting();
-            Trigger::current()->filter($sorting, 'manage_posts_sorting');
-            $sort = new Sorting($sorting, 'posted', 'desc');
-
-            $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
-
-            $author_options = array();
-            if (!empty($authors))
-                foreach (User::find(array('where' => array('id' => array_keys($authors)), 'order' => 'login ASC')) as $user)
-                    $author_options[(string) $user->id] = oneof($user->full_name, $user->login);
-
-            $feather_options = array();
-            foreach (array_keys($feathers) as $name)
-                $feather_options[$name] = isset(Feathers::$instances[$name]) ? camelize($name, true) : $name ;
-
-            $months = array();
-            foreach (Theme::current()->archives_list() as $archive)
-                $months[] = array('token' => 'year:'.when('Y', $archive['when']).' month:'.when('n', $archive['when']),
-                                  'label' => _f('%s (%d)', array(when('%B %Y', $archive['when'], true), $archive['count'])));
-
-            $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
-                              array('token' => 'status:public', 'label' => __('Published')),
-                              array('token' => 'status:scheduled', 'label' => __('Scheduled')),
-                              array('token' => 'status:private', 'label' => __('Private')),
-                              array('token' => 'status:registered_only', 'label' => __('Registered only')),
-                              array('token' => 'author:me', 'label' => __('Written by you')),
-                              array('token' => 'year:'.date('Y'), 'label' => __('This year')));
-            foreach ($author_options as $id => $name) {
-                $user = new User($id);
-                $keywords[] = array('token' => 'author:'.$user->login, 'label' => _f('Written by %s', array($name)));
-            }
-            foreach (array_keys($feather_options) as $name)
-                $keywords[] = array('token' => 'feather:'.$name, 'label' => _f('%s posts', array(camelize($name, true))));
-            $keywords = array_merge($keywords, $months);
-
-            $listing = Listing::build(array('action'       => 'manage_posts',
-                                            'paginator'    => $posts,
-                                            'sort'         => $sort,
-                                            'title'        => __('Posts'),
-                                            'count'        => sprintf(_p('%d post', '%d posts', $posts->total), $posts->total),
-                                            'search'       => 'query',
-                                            'search_label' => __('Search posts'),
-                                            'help'         => true,
-                                            'actions'      => Visitor::current()->group->can('add_post', 'add_draft') ?
-                                                                  array(array('url' => '?action=write_post', 'title' => __('Write'), 'icon' => 'add', 'class' => 'yay')) :
-                                                                  array(),
-                                            'keywords'     => $keywords,
-                                            'empty'        => array('none' => __('There are no posts yet.'),
-                                                                    'filtered' => __('No posts match.'),
-                                                                    'url' => '?action=write_post',
-                                                                    'link' => __('Write the first one'))));
-
-            foreach ($posts->paginated as &$post) {
-                if (preg_match_all("/\{([0-9]+)\}/", $post->status, $matches)) {
-                    $groups = array();
-                    $groupClasses = array();
-
-                    foreach ($matches[1] as $id) {
-                        $group = new Group($id);
-                        $groups[] = '<span class="group_prefix">Group:</span> '.fix($group->name, true);
-                        $groupClasses[] = "group-".$id;
-                    }
-
-                    $post->status_name = join(", ", $groups);
-                    $post->status_class = join(" ", $groupClasses);
-                } else {
-                    $post->status_name = camelize($post->status, true);
-                    $post->status_class = $post->status;
-                }
-            }
-
-            $this->display('manage_posts', array('posts' => $posts, 'listing' => $listing, 'sort' => $sort));
+            return $this->part('Posts')->manage_posts();
         }
 
         /**
          * Function: write_page
-         * Page creation.
+         * See <AdminPages.write_page>.
          */
         public function write_page() {
-            if (!Visitor::current()->group->can("add_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to create pages."));
-
-            $this->display("write_page", array("pages" => Page::find()));
+            return $this->part('Pages')->write_page();
         }
 
         /**
          * Function: add_page
-         * Adds a page when the form is submitted.
+         * See <AdminPages.add_page>.
          */
         public function add_page() {
-            if (!Visitor::current()->group->can("add_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to create pages."));
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            if (empty($_POST['title']) and empty($_POST['slug']))
-                error(__('Error'), __('Title and slug cannot be blank.'), array(), 400);
-
-            $page = Page::add($_POST['title'],
-                              $_POST['body'],
-                              null,
-                              $_POST['parent_id'],
-                              !empty($_POST['public']),
-                              !empty($_POST['show_in_list']),
-                              0,
-                              (!empty($_POST['slug']) ? $_POST['slug'] : sanitize($_POST['title'])));
-
-            Flash::notice(__("Page created!"), $page->url());
+            return $this->part('Pages')->add_page();
         }
 
         /**
          * Function: edit_page
-         * Page editing.
+         * See <AdminPages.edit_page>.
          */
         public function edit_page() {
-            if (!Visitor::current()->group->can("edit_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to edit this page."));
-
-            if (empty($_GET['id']))
-                error(__('No ID Specified'), __('An ID is required to edit a page.'), array(), 400);
-
-            $this->display("edit_page",
-                           array("page" => new Page($_GET['id'], array("filter" => false)),
-                                 "pages" => Page::find(array("where" => array("id not" => $_GET['id'])))));
+            return $this->part('Pages')->edit_page();
         }
 
         /**
          * Function: update_page
-         * Updates a page when the form is submitted.
+         * See <AdminPages.update_page>.
          */
         public function update_page() {
-            if (!Visitor::current()->group->can("edit_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to edit pages."));
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            if (empty($_POST['title']) and empty($_POST['slug']))
-                error(__('Error'), __('Title and slug cannot be blank.'), array(), 400);
-
-            $page = new Page($_POST['id']);
-
-            if ($page->no_results)
-                Flash::warning(__("Page not found."), "/admin/?action=manage_pages");
-
-            $page->update($_POST['title'], $_POST['body'], null, $_POST['parent_id'], !empty($_POST['public']), !empty($_POST['show_in_list']), $page->list_order, null, oneof($_POST['slug'], sanitize($_POST['title'])));
-
-            if (!isset($_POST['ajax']))
-                Flash::notice(_f("Page updated. <a href=\"%s\">View Page &rarr;</a>",
-                                 array($page->url())),
-                              "/admin/?action=manage_pages");
+            return $this->part('Pages')->update_page();
         }
 
         /**
          * Function: reorder_pages
-         * Reorders pages.
+         * See <AdminPages.reorder_pages>.
          */
         public function reorder_pages() {
-            if (!Visitor::current()->group->can('edit_page'))
-                show_403(__('Access Denied'), __('You do not have sufficient privileges to edit pages.'));
-
-            if (!valid_key($_POST))
-                show_403(__('Access Denied'), __('Invalid security key.'));
-
-            foreach ((array) @$_POST['list_order'] as $id => $order) {
-                $page = new Page((int) $id, array('filter' => false));
-                if ($page->no_results)
-                    continue;
-
-                $page->update($page->title, $page->body, null, $page->parent_id, $page->public, $page->show_in_list, (int) $order, null, $page->url);
-            }
-
-            Flash::notice(__("Pages reordered."), "/admin/?action=manage_pages");
+            return $this->part('Pages')->reorder_pages();
         }
 
         /**
          * Function: delete_page
-         * Page deletion (confirm page).
+         * See <AdminPages.delete_page>.
          */
         public function delete_page() {
-            if (!Visitor::current()->group->can("delete_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete pages."));
-
-            if (empty($_GET['id']))
-                error(__('No ID Specified'), __('An ID is required to delete a page.'), array(), 400);
-
-            $this->display("delete_page", array("page" => new Page($_GET['id'])));
+            return $this->part('Pages')->delete_page();
         }
 
         /**
          * Function: destroy_page
-         * Destroys a page.
+         * See <AdminPages.destroy_page>.
          */
         public function destroy_page() {
-            if (!Visitor::current()->group->can("delete_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete pages."));
-
-            if (empty($_POST['id']))
-                error(__('No ID Specified'), __('An ID is required to delete a post.'), array(), 400);
-
-            if ($_POST['destroy'] == "bollocks")
-                redirect("/admin/?action=manage_pages");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
-
-            $page = new Page($_POST['id']);
-            if ($page->no_results)
-                Flash::warning(__('Page not found.'), '/admin/?action=manage_pages');
-
-            foreach ($page->children as $child)
-                if (isset($_POST['destroy_children']))
-                    Page::delete($child->id, true);
-                else
-                    $child->update($child->title, $child->body, null, 0, $child->public, $child->show_in_list, $child->list_order, null, $child->url);
-
-            Page::delete($page->id);
-
-            Flash::notice(__("Page deleted."), "/admin/?action=manage_pages");
+            return $this->part('Pages')->destroy_page();
         }
 
         /**
          * Function: manage_pages
-         * Page managing.
+         * See <AdminPages.manage_pages>.
          */
         public function manage_pages() {
-            $visitor = Visitor::current();
-            if (!$visitor->group->can("edit_page") and !$visitor->group->can("delete_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to manage pages."));
-
-            fallback($_GET['query'], "");
-            list($where, $params) = keywords($_GET['query'], "title LIKE :query OR body LIKE :query", "pages");
-
-            $rows = Page::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
-
-            $sort = new Sorting(array('title'   => array('sql' => 'LOWER(__pages.title)'),
-                                      'created' => array('sql' => '__pages.created_at', 'first' => 'desc'),
-                                      'updated' => array('sql' => "COALESCE(__pages.updated_at, '0001-01-01 00:00:00')", 'first' => 'desc'),
-                                      'status'  => array('sql' => '__pages.public', 'first' => 'desc'),
-                                      'author'  => array('sql' => "LOWER(COALESCE((SELECT login FROM __users WHERE __users.id = __pages.user_id), ''))")),
-                                'created', 'desc');
-
-            $pages = new Paginator($sort->placeholders(array($rows, 'Page'), 'pages'), 25);
-
-            $listing = Listing::build(array('action'       => 'manage_pages',
-                                            'paginator'    => $pages,
-                                            'sort'         => $sort,
-                                            'title'        => __('Pages'),
-                                            'count'        => sprintf(_p('%d page', '%d pages', $pages->total), $pages->total),
-                                            'search_label' => __('Search pages'),
-                                            'help'         => true,
-                                            'actions'      => $visitor->group->can('add_page') ?
-                                                                  array(array('url' => '?action=write_page', 'title' => __('Add Page'), 'icon' => 'add', 'class' => 'yay')) :
-                                                                  array(),
-                                            'keywords'     => array(array('token' => 'public:1', 'label' => __('Public')),
-                                                                    array('token' => 'public:0', 'label' => __('Private')),
-                                                                    array('token' => 'show_in_list:0', 'label' => __('Not in the page list')),
-                                                                    array('token' => 'author:me', 'label' => __('Written by you'))),
-                                            'empty'        => array('none' => __('There are no pages yet.'),
-                                                                    'filtered' => __('No pages match.'),
-                                                                    'url' => '?action=write_page',
-                                                                    'link' => __('Add the first one'))));
-
-            $this->display('manage_pages', array('pages' => $pages, 'listing' => $listing, 'sort' => $sort));
+            return $this->part('Pages')->manage_pages();
         }
 
         /**
