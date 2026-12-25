@@ -148,7 +148,7 @@
                 return "";
 
             if ($offset !== null)
-                return 'LIMIT '.(int) $offset.', '.(int) $limit;
+                return 'LIMIT '.(int) $limit.' OFFSET '.(int) $offset;
 
             return 'LIMIT '.(int) $limit;
         }
