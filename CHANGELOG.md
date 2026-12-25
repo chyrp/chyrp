@@ -13,13 +13,14 @@
   exporting with nothing chosen, now says so instead of doing nothing. A
   module's importer from `import_choose` shows once instead of twice
   ([#809](https://github.com/chyrp/chyrp/issues/809)).
-- Manage sorts its pages into groups: Content, People, Modules and Data. Spam
-  is a tab of Comments, and Groups a tab of Users. Comments shows how much
-  spam is waiting. A new setting, Settings → General → Admin Menu, picks the
-  layout. **Labelled row**, the default for new and updated sites, shows the
-  groups as a row of tabs above the page, which stays centered as before.
-  **Side column** lists the groups in a column beside the page, and Settings'
-  pages too; pages then start right at the column, with form labels above the
+- Manage sorts its pages into groups: Content, People, Modules and Data. With
+  the labelled row, Spam is a tab of Comments and Groups a tab of Users, and
+  Comments shows how much spam is waiting; the side column lists them on their
+  own. A new setting, Settings → General → Admin Menu, picks the layout.
+  **Labelled row**, the default for new and updated sites, shows the groups as
+  a row of tabs above the page, which stays centered as before. **Side
+  column** lists the groups in a column beside the page, and Settings' pages
+  too; pages then start right at the column, with form labels above the
   fields, and forms and text keep a readable width. Import and Export are in
   Manage's Data group in both layouts, so someone who may change settings but
   not manage content now finds them under Manage. Write and Extend keep their
@@ -85,7 +86,8 @@
 - Items from `manage_nav` and `settings_nav` may say which group they belong
   to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
   `site` or `modules` in Settings. Without one they go under Modules.
-  `"tab_of"` names the page an item is a tab of. `"waiting"` is a number the
+  `"tab_of"` names the page an item is a tab of with the labelled row; the
+  side column lists it as an item of its own. `"waiting"` is a number the
   menu shows on the item, or on its parent page if it is a tab.
   `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
   title). Modules that add nothing keep working as before, and so do
