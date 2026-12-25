@@ -1066,6 +1066,8 @@
             if (in_array(hash_file('sha256', MAIN_DIR.'/'.$file), $sums, true))
                 echo _f('Deleting <code>%s</code>, which Chyrp no longer uses...', array($file)).
                      test(@unlink(MAIN_DIR.'/'.$file));
+            elseif (str_ends_with($file, '.js.php'))
+                echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays, but its changes no longer run: move them into <code>%s</code>, then delete it.', array($file, substr($file, 0, -4)))."</span>\n";
             else
                 echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays. Chyrp no longer uses it: keep what you need from it, then delete it.', array($file))."</span>\n";
         }
