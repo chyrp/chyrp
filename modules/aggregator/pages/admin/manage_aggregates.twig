@@ -3,15 +3,24 @@
 {% block title %}${ "Manage Aggregates" | translate("aggregator") }{% endblock %}
 
 {% block content %}
-            <div class="table_head">
-                <h2>${ "Aggregates" | translate("aggregator") }</h2>
-                {% if visitor.group.can("add_aggregate") %}
-                <a href="{% admin "new_aggregate" %}" class="button yay">
-                    <span class="icon icon-add" aria-hidden="true"></span>${ "Add Aggregate" | translate("aggregator") }
-                </a>
-                {% endif %}
-            </div>
-            <table border="0" cellspacing="0" cellpadding="0" class="wide">
+            <h2>${ "Need more detail?" | translate }</h2>
+            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
+                <fieldset>
+                    <input type="hidden" name="action" value="manage_aggregates" />
+                    {% if visitor.group.can("add_aggregate") %}
+                    <a href="{% admin "new_aggregate" %}" class="button yay right">
+                        <span class="icon icon-add" aria-hidden="true"></span>${ "Add Aggregate" | translate("aggregator") }
+                    </a>
+                    {% endif %}
+                    <div class="pad">
+                        <h3><label for="query">${ "Search&hellip;" | translate }</label></h3>
+                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
+                    </div>
+                </fieldset>
+            </form>
+            <br />
+            <h2>${ "Aggregates" | translate("aggregator") }</h2>
+            <table class="wide">
                 <thead>
                     <tr class="head">
                         <th>${ "Name" | translate("aggregator") }</th>
@@ -19,14 +28,14 @@
                         <th>${ "Default Status" | translate("aggregator") }</th>
                         <th>${ "Author" | translate("aggregator") }</th>
                         <th>${ "Last Update" | translate("aggregator") }</th>
-                        ${ trigger.call("manage_aggregates_column_header") }
+                        $column_headers
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for aggregate in aggregates.paginated %}
-                    <tr class="aggregate {% if loop.last %} last{% endif %}">
-                        <td class="main"><div>${ aggregate.name | escape }{% if aggregate.link %} <span class="sub">(<a href="${ aggregate.link | escape }">${ "source" | translate("aggregator") }</a>)</span>{% endif %}</div></td>
+                    <tr class="aggregate{% if loop.last %} last{% endif %}">
+                        <td class="main"><div>${ aggregate.name | escape }{% if aggregate.link %} <span class="sub">(<a href="${ aggregate.link | escape(true, false) }">${ "source" | translate("aggregator") }</a>)</span>{% endif %}</div></td>
                         <td>${ aggregate.feather | capitalize | escape }</td>
                         <td>${ aggregate.status | capitalize | escape }</td>
                         <td>${ aggregate.user.full_name | fallback(aggregate.user.login) | escape }</td>
@@ -46,7 +55,7 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="6" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="$columns" class="center"><span class="sub">${ "(none)" | translate }</span></td>
                     </tr>
                 {% endfor %}
                 </tbody>

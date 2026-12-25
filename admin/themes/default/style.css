@@ -745,6 +745,7 @@ form.detail:not(:last-child) { margin-bottom: 2.625rem; }
 }
 .detail :is(input.text, select) { vertical-align: middle; }
 .detail h3 { margin-bottom: .5rem !important; }
+.detail h3 label { display: inline; margin: 0; color: inherit; font: inherit; }
 div.controls h4 { display: inline; }
 .pad { padding-block: .5rem; }
 .margin-right { margin-right: 1rem; }

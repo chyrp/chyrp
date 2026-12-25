@@ -14,10 +14,10 @@
                     {% endif %}
                     <div class="pad">
                         <h3>
-                            ${ "Search&hellip;" | translate }
+                            <label for="query">${ "Search&hellip;" | translate }</label>
                             <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         </h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
+                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
                     </div>
                 </fieldset>
             </form>

@@ -5,7 +5,9 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /**
- * Manage Aggregates is only for users who may manage aggregates. The
+ * Manage Aggregates is only for users who may manage aggregates, and is laid
+ * out like the other Manage pages, with a search. Add and Edit refuse missing
+ * fields and taken names with a warning and keep what was typed. The
  * Aggregator module is enabled for the test if it isn't.
  */
 final class AggregatesTest extends TestCase {
@@ -24,6 +26,103 @@ final class AggregatesTest extends TestCase {
         if ($this->enabled_here)
             $this->assertSame(302, $this->admin()->get('/admin/?action=disable&module=aggregator&hash='.$this->hash())->status,
                               "The Aggregator module couldn't be disabled again.");
+    }
+
+    private function save(string $action, array $fields): \Chyrp\Tests\Response {
+        return $this->admin()->post("/admin/?action=$action", $fields + [
+            'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
+            'data' => 'title: title', 'hash' => $this->hash(),
+        ]);
+    }
+
+    private function destroy(string $name): void {
+        $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $name, 'destroy' => 'indubitably', 'hash' => $this->hash()]);
+    }
+
+    private static function document(\Chyrp\Tests\Response $response): \DOMXPath {
+        $document = new \DOMDocument();
+        @$document->loadHTML('<?xml encoding="utf-8">'.$response->body);
+        return new \DOMXPath($document);
+    }
+
+    public function testTheListIsLaidOutLikeTheOtherManagePages(): void {
+        $name = self::marker('aggregate');
+        $this->assertSame(302, $this->save('new_aggregate', ['name' => $name, 'url' => 'http://localhost/'.self::token($name).'.xml'])->status);
+        try {
+            $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates'));
+            $this->assertCount(0, $xpath->query('//*[contains(@class, "table_head")]'));
+            $this->assertSame('Need more detail?', trim($xpath->query('//div[@id="content"]//h2')->item(0)->textContent));
+            $this->assertCount(1, $xpath->query('//form[@class="detail"]//input[@name="action"][@value="manage_aggregates"]'));
+            $this->assertCount(1, $xpath->query('//form[@class="detail"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
+            $this->assertCount(1, $xpath->query('//label[@for="query"]'));
+            $this->assertCount(0, $xpath->query('//table//*[@border or @cellspacing or @cellpadding]'));
+
+            $by_address = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query='.strtoupper(self::token($name)).'.XML'));
+            $this->assertCount(1, $by_address->query('//tbody/tr[contains(@class, "aggregate")]'), "Searching by the address didn't find just the aggregate.");
+            $by_name = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query='.rawurlencode($name)));
+            $this->assertCount(1, $by_name->query('//tbody/tr[contains(@class, "aggregate")]'));
+
+            $none = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query=no-such-aggregate-'.self::token($name)));
+            $this->assertCount(0, $none->query('//tbody/tr[contains(@class, "aggregate")]'));
+            $empty = $none->query('//tbody/tr[@class="last"]/td')->item(0);
+            $this->assertSame('(none)', trim($empty->textContent));
+            $this->assertSame('7', $empty->getAttribute('colspan'), "The empty row doesn't span every column.");
+        } finally {
+            $this->destroy($name);
+        }
+    }
+
+    public function testMissingFieldsAndTakenNamesAreRefusedAndKept(): void {
+        $name = self::marker('aggregate');
+        $other = self::marker('aggregate');
+        try {
+            $added = $this->save('new_aggregate', ['name' => '', 'url' => 'http://localhost/kept.xml', 'status' => 'private', 'data' => 'title: kept']);
+            $this->assertSame(200, $added->status);
+            $this->assertStringContainsString('Please enter a name for the aggregate.', $added->body);
+            $this->assertSame('http://localhost/kept.xml', $added->inputValue('url'));
+            $this->assertStringContainsString('<option value="private" selected="selected">', $added->body);
+            $this->assertStringContainsString('title: kept</textarea>', $added->body);
+            $this->assertSame([], $added->phpErrors());
+
+            $no_url = $this->save('new_aggregate', ['name' => $name, 'url' => '']);
+            $this->assertSame(200, $no_url->status);
+            $this->assertStringContainsString('Please enter the source URL of the aggregate.', $no_url->body);
+            $this->assertSame($name, $no_url->inputValue('name'));
+
+            $this->assertSame(302, $this->save('new_aggregate', ['name' => $name])->status);
+            $this->assertSame(302, $this->save('new_aggregate', ['name' => $other])->status);
+
+            $taken = $this->save('new_aggregate', ['name' => $name, 'url' => 'http://localhost/taken.xml']);
+            $this->assertSame(200, $taken->status);
+            $this->assertStringContainsString('An aggregate with that name already exists.', $taken->body);
+
+            $edit = '/admin/?action=edit_aggregate&id='.rawurlencode($other);
+            $emptied = $this->admin()->post($edit, ['name' => '', 'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft', 'data' => 'title: title', 'hash' => $this->hash()]);
+            $this->assertSame(200, $emptied->status);
+            $this->assertStringContainsString('Please enter a name for the aggregate.', $emptied->body);
+            $this->assertSame([], $emptied->phpErrors());
+
+            $renamed = $this->admin()->post($edit, ['name' => $name, 'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft', 'data' => 'title: title', 'hash' => $this->hash()]);
+            $this->assertStringContainsString('An aggregate with that name already exists.', $renamed->body);
+            $this->assertSame('http://localhost/', $this->page($this->admin(), '/admin/?action=edit_aggregate&id='.rawurlencode($name))->inputValue('url'),
+                              'Renaming an aggregate to a taken name replaced the other one.');
+
+            foreach (['new_aggregate' => $this->page($this->admin(), '/admin/?action=new_aggregate'),
+                      'edit_aggregate' => $this->page($this->admin(), $edit)] as $id => $page) {
+                $form = self::document($page);
+                $this->assertCount(1, $form->query("//form[@id='$id'][not(@enctype)]"), "$id: the form isn't there or still says it uploads files.");
+                foreach ($form->query("//form[@id='$id']//label[@for]") as $label)
+                    $this->assertCount(1, $form->query('//*[@id="'.$label->getAttribute('for').'"]'), "$id: a label points at no field.");
+                $this->assertCount(1, $form->query("//form[@id='$id']//p[@class='buttons']/button"), $id);
+            }
+
+            $kept = $this->admin()->post('/admin/?action=destroy_aggregate', ['id' => $other, 'destroy' => 'indubitably', 'hash' => $this->hash()]);
+            $this->assertSame(302, $kept->status);
+            $this->assertSame([], $kept->phpErrors());
+        } finally {
+            $this->destroy($name);
+            $this->destroy($other);
+        }
     }
 
     public function testManageAggregatesNeedsAnAggregatePermission(): void {
