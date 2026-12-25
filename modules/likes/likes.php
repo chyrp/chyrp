@@ -64,7 +64,7 @@
         }
 
         static function scripts($scripts) {
-            $scripts[] = Config::current()->chyrp_url."/modules/likes/javascript.php";
+            $scripts[] = Config::current()->chyrp_url.'/modules/likes/javascript.js';
             return $scripts;
         }
 

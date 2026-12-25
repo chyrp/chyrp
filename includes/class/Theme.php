@@ -5,6 +5,12 @@
      */
     #[\AllowDynamicProperties]
     class Theme {
+        # Array: SCRIPT_TRIGGERS
+        # Deprecated triggers that print JavaScript, by area, each with the module whose script it extends.
+        # <includes/hooks.js.php> prints what they print.
+        const SCRIPT_TRIGGERS = array('site'  => array('likes_javascript' => 'likes'),
+                                      'admin' => array());
+
         # String: $title
         # The title for the current page.
         public $title = "";
@@ -270,7 +276,12 @@
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
                                  $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
             Trigger::current()->filter($javascripts, "scripts");
-            $javascripts = array_map('asset_url', (array) $javascripts);
+            $javascripts = (array) $javascripts;
+
+            if (self::hooked_scripts('site'))
+                $javascripts[] = $config->chyrp_url.'/includes/hooks.js.php?area=site';
+
+            $javascripts = array_map('asset_url', $javascripts);
 
             $javascripts = '<script src="'.
                            implode('" type="text/javascript" charset="utf-8"></script>'."\n\t".'<script src="', $javascripts).
@@ -297,6 +308,24 @@
             }
 
             return $javascripts;
+        }
+
+        /**
+         * Function: hooked_scripts
+         * Returns the triggers of <Theme::SCRIPT_TRIGGERS> for an area that a module responds to,
+         * leaving out those whose own module is off.
+         *
+         * Parameters:
+         *     $area - "site" or "admin".
+         */
+        public static function hooked_scripts($area) {
+            $hooked = array();
+
+            foreach (self::SCRIPT_TRIGGERS[$area] ?? array() as $name => $module)
+                if ((!isset($module) or module_enabled($module)) and Trigger::current()->exists($name))
+                    $hooked[] = $name;
+
+            return $hooked;
         }
 
         /**

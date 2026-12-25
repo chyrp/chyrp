@@ -1,10 +1,3 @@
-<?php
-    define('JAVASCRIPT', true);
-    require_once "../../includes/common.php";
-    error_reporting(0);
-    header("Content-Type: application/x-javascript");
-?>
-<!-- --><script>
         var likes = {};
         likes.action = "like";
         likes.didPrevFinish = true;
@@ -36,7 +29,7 @@
             params["post_id"] = post_id;
             jQuery.ajax({
                 type: "POST",
-                url: "<?php echo Config::current()->chyrp_url; ?>/includes/ajax.php",
+                url: Chyrp.data.chyrp_url + "/includes/ajax.php",
                 data: params,
                 beforeSend: function() {
                     this.didPrevFinish = false;	
@@ -87,5 +80,3 @@
             if(typeof console != "undefined")console.log(obj);
         }
         $(document).ready(likes.init);
-<?php Trigger::current()->call("likes_javascript"); ?>
-<!-- --></script>
