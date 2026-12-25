@@ -3,33 +3,16 @@
 {% block title %}${ "Manage Spam" | translate("comments") }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <a class="button boo right" href="{% admin "purge_spam&hash="~site.secure_hashkey %}"><span class="icon icon-deny" aria-hidden="true"></span>${ "Delete All (%d)" | translate("comments") | format(comments.total) }</a>
-                    <input type="hidden" name="action" value="manage_comments" />
-                    <div class="left pad">
-                        <h3>
-                            <label for="query">${ "Search&hellip;" | translate }</label>
-                            <a href="{% admin "help&id=filtering_results" %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
-                        </h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" />
-                        <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                    <div class="clear"></div>
-                </fieldset>
-            </form>
-            <br />
+{% include "partials/list_top.twig" %}
             <form action="{% admin "bulk_comments&from=spam" %}" method="post">
                 <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                <h2>{% if GET.query %}${ "Search Results" | translate }{% else %}${ "Last 25 Spam" | translate("comments") }{% endif %}</h2>
-                <table border="0" cellspacing="0" cellpadding="0" class="wide">
+                <table class="wide list-table">
                     <thead>
                         <tr class="head">
                             <th class="toggler center"></th>
-                            <th>${ "Post" | translate("comments") }</th>
-                            <th>${ "Author" | translate("comments") }</th>
-                            <th>${ "Added" | translate("comments") }</th>
+                            ${ sort.th("post", "Post" | translate("comments")) }
+                            ${ sort.th("author", "Author" | translate("comments")) }
+                            ${ sort.th("added", "Added" | translate("comments")) }
                             ${ trigger.call("manage_comments_column_header") }
                             <th colspan="2">${ "Controls" | translate }</th>
                         </tr>
@@ -57,7 +40,7 @@
                         </tr>
                     {% else %}
                         <tr class="last">
-                            <td colspan="5" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                            <td colspan="5" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
                         </tr>
                     {% endfor %}
                     </tbody>
@@ -78,12 +61,5 @@
                     </button>
                 </div>
             </form>
-            {% if comments.paginated and comments.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $comments.next_link
-                $comments.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(comments.page, comments.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

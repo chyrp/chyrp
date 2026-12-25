@@ -61,9 +61,9 @@ final class CategorizeTest extends TestCase {
             $page = $this->page($this->admin(), '/admin/?action=manage_category');
             $xpath = self::document($page);
             $this->assertCount(0, $xpath->query('//*[contains(@class, "table_head")]'));
-            $this->assertSame('Need more detail?', trim($xpath->query('//div[@id="content"]//h2')->item(0)->textContent));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//input[@name="action"][@value="manage_category"]'));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//a[contains(@class, "button")][contains(@href, "add_category")]'));
+            $this->assertCount(0, $xpath->query('//div[@id="content"]//h2[.="Need more detail?"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//form//input[@name="action"][@value="manage_category"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//a[contains(@class, "button")][contains(@href, "add_category")]'));
             $this->assertCount(1, $xpath->query('//label[@for="query"]'));
             $this->assertCount(0, $xpath->query('//table//*[@border or @cellspacing or @cellpadding or @width]'));
             $this->assertStringNotContainsString('Test Comments Column', $page->body);
@@ -78,7 +78,7 @@ final class CategorizeTest extends TestCase {
             $none = self::document($this->page($this->admin(), '/admin/?action=manage_category&query=no-such-category-'.$token));
             $this->assertCount(0, $none->query('//tbody/tr[starts-with(@id, "category_")]'));
             $empty = $none->query('//tbody/tr[@class="last"]/td')->item(0);
-            $this->assertSame('(none)', trim($empty->textContent));
+            $this->assertStringStartsWith('No categories match.', trim($empty->textContent));
             $this->assertSame('6', $empty->getAttribute('colspan'), "The empty row doesn't span every column.");
         } finally {
             $restore();

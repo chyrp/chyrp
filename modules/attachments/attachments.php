@@ -201,11 +201,29 @@
             $query = (isset($_GET['query']) and is_string($_GET['query'])) ? $_GET['query'] : '' ;
             list($where, $params) = keywords($query, '(filename LIKE :query OR path LIKE :query OR entity_type LIKE :query)', 'attachments');
 
+            $rows = Attachment::find(array('placeholders' => true, 'where' => $where, 'params' => $params, 'order' => 'id DESC'))[0];
+
+            $sort = new Sorting(array('file'  => array('sql' => 'LOWER(__attachments.filename)'),
+                                      'added' => array('sql' => '__attachments.id', 'first' => 'desc'),
+                                      'to'    => array('sql' => '__attachments.entity_type')),
+                                'added', 'desc');
+
+            $attachments = new Paginator($sort->placeholders(array($rows, 'Attachment'), 'attachments'), 25);
+
+            $listing = Listing::build(array('action'       => 'manage_attachments',
+                                            'paginator'    => $attachments,
+                                            'sort'         => $sort,
+                                            'title'        => __('Attachments', 'attachments'),
+                                            'count'        => sprintf(_p('%d attachment', '%d attachments', $attachments->total, 'attachments'), $attachments->total),
+                                            'search_label' => __('Search attachments', 'attachments'),
+                                            'help'         => true,
+                                            'keywords'     => array(array('token' => 'entity_type:post', 'label' => __('Attached to posts', 'attachments')),
+                                                                    array('token' => 'entity_type:page', 'label' => __('Attached to pages', 'attachments'))),
+                                            'empty'        => array('none' => __('There are no attachments yet.', 'attachments'),
+                                                                    'filtered' => __('No attachments match.', 'attachments'))));
+
             $admin->display('manage_attachments',
-                            array('attachments' => new Paginator(Attachment::find(array('placeholders' => true,
-                                                                                        'where'        => $where,
-                                                                                        'params'       => $params,
-                                                                                        'order'        => 'id DESC')), 25)),
+                            array('attachments' => $attachments, 'listing' => $listing, 'sort' => $sort),
                             __('Manage Attachments', 'attachments'));
         }
 

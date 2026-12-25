@@ -27,6 +27,9 @@
 {% if menu_groups %}
         <script src="${ (theme_url ~ '/menu.js') | asset_url }" defer></script>
 {% endif %}
+{% if listing %}
+        <script src="${ (theme_url ~ '/list.js') | asset_url }" defer></script>
+{% endif %}
 ${ trigger.call("admin_head") }
     </head>
     <body class="layout-${ admin_menu | fallback("row") }">

@@ -230,8 +230,20 @@
             else
                 $posts = new Paginator(array());
 
+            $listing = Listing::build(array('action'       => 'manage_tags',
+                                            'paginator'    => $posts,
+                                            'title'        => __('Post Tags', 'tags'),
+                                            'count'        => sprintf(_p('%d post', '%d posts', $posts->total), $posts->total),
+                                            'search_label' => __('Search posts or tags', 'tags'),
+                                            'help'         => true,
+                                            'keywords'     => array(array('token' => 'author:me', 'label' => __('Written by you')),
+                                                                    array('token' => 'status:draft', 'label' => __('Drafts'))),
+                                            'empty'        => array('none' => __('There are no posts yet.'),
+                                                                    'filtered' => __('No posts match.'))));
+
             $admin->display("manage_tags", array("tag_cloud" => $cloud,
-                                                 "posts" => $posts));
+                                                 'posts' => $posts,
+                                                 'listing' => $listing));
         }
 
         public function admin_rename_tag($admin) {
