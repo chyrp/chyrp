@@ -106,7 +106,7 @@
                 return;
 
             $config = Config::current();
-            if (time() - (60 * $config->emailblog_minutes) >= $config->emailblog_mail_checked) {
+            if (time() - (60 * (int) $config->emailblog_minutes) >= $config->emailblog_mail_checked) {
                     $hostname = '{'.$config->emailblog_server.'}INBOX';
                     # this isn't working well on localhost
                     $username = $config->emailblog_address;

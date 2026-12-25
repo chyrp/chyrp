@@ -91,6 +91,10 @@
 - Searching for `year:today`, `day:yesterday` and the like finds that day's
   posts on PostgreSQL instead of ending in a database error
   ([#792](https://github.com/chyrp/chyrp/issues/792)).
+- Settings saved as an empty text or as digits come back as they were saved.
+  Before, `''` came back as `null` and `'0'` as the number 0, and an empty text
+  in a list was lost. Settings saved before the update read as they did until
+  they are saved again ([#736](https://github.com/chyrp/chyrp/issues/736)).
 
 ### Other changes
 
@@ -139,6 +143,10 @@
   `layout-row` or `layout-side` for styles that differ, and the setting is
   `Config::current()->admin_menu` (`row` or `side`)
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- Settings keep the type they are saved with. What a text field sends is text,
+  so an empty one is now `''`, not `null`, and 5 is `'5'`. Cast it before
+  calculating with it, as in `(int) $config->my_minutes * 60`, because PHP
+  stops at `'' * 60` ([#736](https://github.com/chyrp/chyrp/issues/736)).
 
 ### Contributors
 

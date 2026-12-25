@@ -199,8 +199,8 @@ class Horde_Yaml_Dumper
     }
 
     /**
-     * Is a text read back as it is, or as the same whole number, when it's
-     * written without a type? Empty texts are read as null.
+     * Is a text read back as it is when it's written without a type? Empty
+     * texts would be read as null, and "5" as a number.
      *
      * @param string $key        The name of the key.
      * @param string $value      The text.
@@ -210,10 +210,6 @@ class Horde_Yaml_Dumper
      */
     protected function _survives($key, $value, $sequence)
     {
-        if ($value === '') {
-            return true;
-        }
-
         if (strpos($value, '<?') !== false || strpos($value, '?>') !== false || strpos($value, "\r") !== false) {
             return false;
         }
@@ -229,8 +225,7 @@ class Horde_Yaml_Dumper
             return false;
         }
 
-        $read = reset($read);
-        return $read === $value || (is_int($read) && (string)$read === $value);
+        return reset($read) === $value;
     }
 
     /**

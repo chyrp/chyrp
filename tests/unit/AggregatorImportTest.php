@@ -182,6 +182,13 @@ final class AggregatorImportTest extends UnitTestCase {
         $this->assertGreaterThan(0, $config->last_aggregation);
     }
 
+    public function testAnEmptyIntervalUpdatesOnEveryVisit(): void {
+        $config = $this->aggregate();
+        $config->aggregate_every = '';
+        $this->main();
+        $this->assertGreaterThan(0, $config->last_aggregation);
+    }
+
     private function aggregate(): \Config {
         $config = \Config::current();
         $config->disable_aggregation = false;

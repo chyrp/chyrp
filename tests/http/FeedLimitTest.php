@@ -10,7 +10,7 @@ final class FeedLimitTest extends TestCase {
     private const SETTINGS = '/admin/?action=content_settings';
 
     /** Sets both limits in the content settings, and returns a function that changes them back. */
-    private function setLimits(int $page, int $feed): \Closure {
+    private function setLimits(int $page, int|string $feed): \Closure {
         $form = new \DOMDocument();
         @$form->loadHTML('<?xml encoding="utf-8">'.$this->page($this->admin(), self::SETTINGS)->body);
         $xpath = new \DOMXPath($form);
@@ -27,6 +27,21 @@ final class FeedLimitTest extends TestCase {
         $set = fn(array $limits) => $this->assertSame(302, $this->admin()->post(self::SETTINGS, $limits + $fields)->status);
         $set(['posts_per_page' => (string) $page, 'feed_items' => (string) $feed]);
         return fn() => $set([]);
+    }
+
+    public function testAnEmptyFeedLimitShowsAllPosts(): void {
+        $limits = $this->setLimits(5, '');
+        $marker = self::marker('empty feed limit');
+        $id = null;
+
+        try {
+            $id = $this->createPost($marker, 'A post for the feed.');
+            $this->assertStringContainsString(self::token($marker), $this->page($this->guest(), '/?action=feed')->body);
+        } finally {
+            if ($id !== null)
+                $this->deletePost($id);
+            $limits();
+        }
     }
 
     public static function categorize(): array {
