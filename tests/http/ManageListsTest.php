@@ -190,6 +190,19 @@ final class ManageListsTest extends TestCase {
         $this->assertCount(1, $xpath->query('//div[@class="list-chips"]//a[@class="list-chip"]'));
     }
 
+    public function testTheSpamSearchSuggestsPairs(): void {
+        $restore = $this->setModule('comments', true);
+
+        try {
+            $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_spam'));
+            $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($xpath->query('//ul[@id="list-suggest"]/li')));
+            $this->assertContains('day:today', $tokens);
+            $this->assertStringContainsString('day:', $xpath->query('//input[@id="query"]')->item(0)->getAttribute('placeholder'));
+        } finally {
+            $restore();
+        }
+    }
+
     public function testTheSpamSearchStaysOnSpam(): void {
         $restore = $this->setModule('comments', true);
 
