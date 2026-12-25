@@ -8,7 +8,9 @@
     class Autoloader {
         # Array: $classes
         # Class name => its file, relative to includes/.
-        static $classes = array('Captcha'         => 'class/Captcha.php',
+        static $classes = array('AdminExport'     => 'controller/admin/Export.php',
+                                'AdminImport'     => 'controller/admin/Import.php',
+                                'Captcha'         => 'class/Captcha.php',
                                 'Feather'         => 'class/Feather.php',
                                 'Listing'         => 'class/Listing.php',
                                 'Markup'          => 'class/Markup.php',

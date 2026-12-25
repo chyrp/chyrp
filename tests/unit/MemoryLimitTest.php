@@ -20,7 +20,7 @@ final class MemoryLimitTest extends UnitTestCase {
     }
 
     public function testImportsAndThumbnailsOnlyRaiseTheLimit(): void {
-        foreach (['includes/controller/Admin.php' => 3, 'includes/thumb.php' => 1] as $file => $count) {
+        foreach (['includes/controller/admin/Import.php' => 3, 'includes/thumb.php' => 1] as $file => $count) {
             $code = file_get_contents(self::ROOT.'/'.$file);
             $this->assertSame($count, substr_count($code, 'raise_memory_limit('), $file);
             $this->assertStringNotContainsString('memory_limit"', $code, $file);
