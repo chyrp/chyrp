@@ -276,6 +276,8 @@
                            implode('" type="text/javascript" charset="utf-8"></script>'."\n\t".'<script src="', $javascripts).
                            '" type="text/javascript" charset="utf-8"></script>';
 
+            $javascripts = $this->script_data_block()."\n\t".$javascripts;
+
             if (logged_in())
                 $javascripts = '<meta name="chyrp-hash" content="'.fix($config->secure_hashkey, true).'" />'."\n\t".$javascripts;
 
@@ -295,6 +297,46 @@
             }
 
             return $javascripts;
+        }
+
+        /**
+         * Function: script_data
+         * Returns the values that scripts read as Chyrp.data. Modules add theirs with the script_data filter,
+         * which gets "site" or "admin" as its second argument. Only values that are the same for every visitor
+         * belong here, because a cached page is sent to every guest.
+         */
+        public function script_data() {
+            $config = Config::current();
+            $route = Route::current();
+
+            $data = array('chyrp_url' => (string) $config->chyrp_url,
+                          'url'       => (string) $config->url,
+                          'action'    => isset($route) ? (string) $route->action : '');
+
+            Trigger::current()->filter($data, 'script_data', ADMIN ? 'admin' : 'site');
+            return $data;
+        }
+
+        /**
+         * Function: script_json
+         * Returns $data as a JSON object that can't end the <script> element it's printed in.
+         *
+         * Parameters:
+         *     $data - An array of values.
+         */
+        public static function script_json($data) {
+            $json = json_encode((object) $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
+                                                JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+
+            return ($json === false) ? '{}' : $json ;
+        }
+
+        /**
+         * Function: script_data_block
+         * Returns the <script type="application/json" id="chyrp-data"> element with <Theme.script_data>.
+         */
+        public function script_data_block() {
+            return '<script type="application/json" id="chyrp-data">'.self::script_json($this->script_data()).'</script>';
         }
 
         /**

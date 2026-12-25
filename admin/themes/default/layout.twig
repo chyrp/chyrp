@@ -16,6 +16,7 @@
 {% endif %}
         <link rel="stylesheet" href="${ (site.chyrp_url ~ '/includes/lib/flexnav/flexnav.css') | asset_url }" type="text/css" charset="utf-8" />
         <!-- javascripts -->
+        ${ theme.script_data_block }
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=jquery.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=plugins.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
 {% if site.enable_wysiwyg %}
