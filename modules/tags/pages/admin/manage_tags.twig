@@ -3,24 +3,22 @@
 {% block title %}${ "Manage Tags" | translate("tags") }{% endblock %}
 
 {% block content %}
-            <h2>${ "All Tags" | translate("tags") } <small class="sub right desktop">${ "(hover for controls)" | translate("tags") }</small></h2>
-            <br />
-            <div class="tag_cloud">
+            <h2 class="tag-cloud-heading">${ "All Tags" | translate("tags") } <span class="sub">${ tag_cloud | count }</span></h2>
+            {% if tag_cloud %}
+            <ul class="tag-cloud">
                 {% for tag in tag_cloud %}
-                <span class="tag_wrap">
-                    <a class="tag" href="$tag.url" style="font-size: $tag.size%" title="$tag.title">${ tag.name | escape }</a>
-                    <div class="controls">
-                        <a class="edit_tag" href="{% admin "rename_tag&name="~ (tag.clean | urlencode) %}"><span class="icon icon-edit" role="img" aria-label="edit"></span></a>
-                        <a class="delete_tag" href="{% admin "delete_tag&name="~ (tag.name | urlencode) ~"&clean="~ (tag.clean | urlencode) ~"&hash="~ site.secure_hashkey %}"><span class="icon icon-delete" role="img" aria-label="delete"></span></a>
-                    </div>
-                </span>
-                {% else %}
-                <h2>${ "You don't have any tags." | translate("tags") }</h2>
-                <br />
+                <li class="step-$tag.step">
+                    <a class="tag-cloud-name" href="?action=manage_tags&amp;query=${ ("tags:" ~ tag.clean) | urlencode }" title="$tag.title" data-name="${ tag.name | escape(true, false) }">${ tag.name | escape }<sup>$tag.popularity</sup></a>
+                    <span class="tag-cloud-controls">
+                        <a href="{% admin "rename_tag&name="~ (tag.clean | urlencode) %}" title="${ "Rename" | translate("tags") }"><span class="icon icon-edit" aria-hidden="true"></span><span class="menu-hidden">${ "Rename" | translate("tags") } ${ tag.name | escape }</span></a>
+                        <a href="{% admin "delete_tag&name="~ (tag.name | urlencode) ~"&clean="~ (tag.clean | urlencode) ~"&hash="~ site.secure_hashkey %}" title="${ "Delete" | translate("tags") }"><span class="icon icon-delete" aria-hidden="true"></span><span class="menu-hidden">${ "Delete" | translate("tags") } ${ tag.name | escape }</span></a>
+                    </span>
+                </li>
                 {% endfor %}
-            </div>
-            <hr />
-            <br />
+            </ul>
+            {% else %}
+            <p class="sub">${ "You don't have any tags." | translate("tags") }</p>
+            {% endif %}
             <h2>${ "Post Tags" | translate("tags") }</h2>
 {% include "partials/list_top.twig" %}
             <form action="{% admin "bulk_tag" %}" method="post" accept-charset="utf-8">

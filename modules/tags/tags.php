@@ -201,11 +201,14 @@
 
                 foreach ($popularity as $tag => $count)
                     $cloud[] = array("size" => (100 + (($count - $min_qty) * $step)),
+                                     'step' => 1 + (int) round(($count - $min_qty) / $spread * 4),
                                      "popularity" => $count,
                                      "name" => $tag,
                                      'title' => sprintf(_p('%s post tagged with &quot;%s&quot;', '%s posts tagged with &quot;%s&quot;', $count, 'tags'), $count, fix($tag, true)),
                                      "clean" => $tags[$tag],
                                      'url' => url('tag/'.urlencode($tags[$tag]), MainController::current()));
+
+                usort($cloud, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
             }
 
             fallback($_GET['query'], "");
@@ -751,19 +754,13 @@
 
                 $("#tags").on("keyup", scanTags)
 
-                $(".tag_cloud > span").on("mouseover", function(){
-                    $(this).find(".controls").css("opacity", 1)
-                }).on("mouseout", function(){
-                    $(this).find(".controls").css("opacity", 0)
-                })
-
-                $(".tag_cloud span a").draggable({
+                $(".tag-cloud-name").draggable({
                     zIndex: 100,
                     revert: true
                 });
 
                 $(".post_tags tbody tr[id^=post_]").droppable({
-                    accept: ".tag_cloud span a",
+                    accept: ".tag-cloud-name",
                     tolerance: "pointer",
                     activeClass: "active",
                     hoverClass: "hover",
@@ -779,7 +776,7 @@
                                 action: "tag_post",
                                 hash: $("meta[name=chyrp-hash]").attr("content"),
                                 post: post_id,
-                                name: $(ui.draggable).text()
+                                name: $(ui.draggable).attr("data-name")
                             },
                             beforeSend: function(){
                                 $(self).loader()
