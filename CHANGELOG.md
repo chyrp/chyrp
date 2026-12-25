@@ -18,15 +18,18 @@
   Comments shows how much spam is waiting; the side column lists them on their
   own. A new setting, Settings → General → Admin Menu, picks the layout.
   **Tab row**, the default for new and updated sites, shows the groups as one
-  row of tabs above the page, which stays centered as before. **Side
-  column** lists the groups in a column beside the page, and Settings' pages
-  too; pages then start right at the column, with form labels above the
-  fields, and forms and text keep a readable width. Import and Export are in
-  Manage's Data group in both layouts, so someone who may change settings but
-  not manage content now finds them under Manage. Write and Extend keep their
-  menus ([#818](https://github.com/chyrp/chyrp/issues/818),
+  row of tabs above the page, which stays centered as before, while Write and
+  Extend keep their menus. **Side column** lists the groups in a column beside
+  the page on every section: Write's column lists the feathers, which can be
+  dragged into a new order there, and Page. Pages then start right at the
+  column, with form labels above the fields, and forms and text keep a
+  readable width, so writing a post puts the editor in the same place as
+  editing one. Import and Export are in Manage's Data group in both layouts,
+  so someone who may change settings but not manage content now finds them
+  under Manage ([#818](https://github.com/chyrp/chyrp/issues/818),
   [#820](https://github.com/chyrp/chyrp/issues/820),
-  [#830](https://github.com/chyrp/chyrp/issues/830)).
+  [#830](https://github.com/chyrp/chyrp/issues/830),
+  [#847](https://github.com/chyrp/chyrp/issues/847)).
 - The Manage lists sort by their column headers: click once to sort, again to
   reverse. Sorting keeps the search, and works without JavaScript. Each list
   starts with one row: the search, a "?" with the search syntax, "1–25 of 37"
