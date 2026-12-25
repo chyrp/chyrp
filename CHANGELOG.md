@@ -29,7 +29,8 @@
 - The Manage lists sort by their column headers: click once to sort, again to
   reverse. Sorting keeps the search, and works without JavaScript. Each list
   starts with one row: the search, a "?" with the search syntax, "1–25 of 37"
-  and the main button. Clicking into the search lists the filters it takes, such
+  and the main button. The same "1–25 of 37" with its arrows replaces the Next
+  and Previous buttons under a list. Clicking into the search lists the filters it takes, such
   as `status:draft`, `group:Admin`, `author:june`, `feather:photo` or a month
   as `year:2026 month:12`, and typing narrows them. What is active shows as
   chips you can remove one by one or all at once. The month, author and type
