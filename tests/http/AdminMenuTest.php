@@ -160,6 +160,11 @@ final class AdminMenuTest extends TestCase {
             $this->assertStringNotContainsString('id="sub-nav"', $body);
             $this->assertSame(['Content', 'People', 'Modules', 'Data'], array_keys($groups));
             $this->assertSame(['import', 'export'], array_keys($groups['Data']));
+            $this->assertSame(['manage_comments', 'manage_spam'], array_values(array_intersect(array_keys($groups['Content']), ['manage_comments', 'manage_spam'])));
+            $this->assertSame(['manage_users', 'manage_groups'], array_keys($groups['People']));
+            $this->assertSame(['manage_test_menu', 'manage_test_menu_queue', 'manage_test_menu_self'], array_keys($groups['Modules']));
+            $this->assertSame('Test Menu', $groups['Modules']['manage_test_menu']);
+            $this->assertSame('Test Menu Queue 4 waiting', $groups['Modules']['manage_test_menu_queue']);
 
             foreach (['import', 'export'] as $page) {
                 $body = $this->page($this->admin(), "/admin/?action=$page")->body;
@@ -192,37 +197,59 @@ final class AdminMenuTest extends TestCase {
         }
     }
 
-    public function testATabIsShownOnItsPageAndCountsOnItsParent(): void {
+    public function testTheRowShowsATabOnItsPageAndCountsItOnItsParent(): void {
         $restore = $this->setModule('comments', true);
 
         try {
-            foreach (['row', 'side'] as $menu) {
-                $this->setMenu($menu);
-                $class = "menu-$menu";
+            $this->setMenu('row');
 
-                $comments = $this->page($this->admin(), '/admin/?action=manage_comments')->body;
-                $this->assertSame(['manage_comments' => true, 'manage_spam' => false], self::tabs($comments), $menu);
-                $this->assertContains('manage_comments', self::current($comments), $menu);
+            $comments = $this->page($this->admin(), '/admin/?action=manage_comments')->body;
+            $this->assertSame(['manage_comments' => true, 'manage_spam' => false], self::tabs($comments));
+            $this->assertContains('manage_comments', self::current($comments));
 
-                $spam = $this->page($this->admin(), '/admin/?action=manage_spam')->body;
-                $this->assertSame(['manage_comments' => false, 'manage_spam' => true], self::tabs($spam), $menu);
-                $this->assertSame(['manage_comments', 'manage_spam'], self::current($spam), $menu);
-                $this->assertMatchesRegularExpression('~^Spam \((\d+)\)$~', trim(strip_tags(preg_replace('~.*<nav class="page-tabs".*?action=manage_spam"[^>]*>(.*?)</a>.*~s', '$1', $spam))), $menu);
+            $spam = $this->page($this->admin(), '/admin/?action=manage_spam')->body;
+            $this->assertSame(['manage_comments' => false, 'manage_spam' => true], self::tabs($spam));
+            $this->assertSame(['manage_comments', 'manage_spam'], self::current($spam));
+            $this->assertMatchesRegularExpression('~^Spam \((\d+)\)$~', trim(strip_tags(preg_replace('~.*<nav class="page-tabs".*?action=manage_spam"[^>]*>(.*?)</a>.*~s', '$1', $spam))));
 
-                preg_match('~Spam \((\d+)\)~', $spam, $count);
-                $item = self::menu($spam, $class)['Content']['manage_comments'];
-                if ((int) $count[1] > 0)
-                    $this->assertStringEndsWith(" {$count[1]} waiting", $item, $menu);
-                else
-                    $this->assertStringNotContainsString('waiting', $item, $menu);
+            preg_match('~Spam \((\d+)\)~', $spam, $count);
+            $item = self::menu($spam, 'menu-row')['Content']['manage_comments'];
+            if ((int) $count[1] > 0)
+                $this->assertStringEndsWith(" {$count[1]} waiting", $item);
+            else
+                $this->assertStringNotContainsString('waiting', $item);
 
-                $groups = $this->page($this->admin(), '/admin/?action=manage_groups')->body;
-                $this->assertSame(['manage_users' => false, 'manage_groups' => true], self::tabs($groups), $menu);
-                $this->assertArrayHasKey('manage_users', self::menu($groups, $class)['People'], $menu);
+            $groups = $this->page($this->admin(), '/admin/?action=manage_groups')->body;
+            $this->assertSame(['manage_users' => false, 'manage_groups' => true], self::tabs($groups));
+            $this->assertArrayHasKey('manage_users', self::menu($groups, 'menu-row')['People']);
 
-                $posts = $this->page($this->admin(), '/admin/?action=manage_posts')->body;
-                $this->assertSame([], self::tabs($posts), $menu);
-            }
+            $posts = $this->page($this->admin(), '/admin/?action=manage_posts')->body;
+            $this->assertSame([], self::tabs($posts));
+        } finally {
+            $restore();
+        }
+    }
+
+    public function testTheSideColumnListsTabsAsItemsOfTheirOwn(): void {
+        $restore = $this->setModule('comments', true);
+
+        try {
+            $this->setMenu('side');
+
+            $spam = $this->page($this->admin(), '/admin/?action=manage_spam')->body;
+            $this->assertSame([], self::tabs($spam));
+            $this->assertSame(['manage_spam'], self::current($spam));
+
+            preg_match('~Spam \((\d+)\)~', $spam, $count);
+            $content = self::menu($spam, 'menu-side')['Content'];
+            $this->assertStringNotContainsString('waiting', $content['manage_comments']);
+            if ((int) $count[1] > 0)
+                $this->assertStringEndsWith(" {$count[1]} waiting", $content['manage_spam']);
+
+            $groups = $this->page($this->admin(), '/admin/?action=manage_groups')->body;
+            $this->assertSame([], self::tabs($groups));
+            $this->assertSame(['manage_groups'], self::current($groups));
+            $this->assertSame(['manage_users', 'manage_groups'], array_keys(self::menu($groups, 'menu-side')['People']));
         } finally {
             $restore();
         }

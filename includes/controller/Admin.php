@@ -2770,7 +2770,8 @@
 
         /**
          * Function: menu_context
-         * Sorts the current section's menu into groups, and items with a "tab_of" into tabs of their page.
+         * Sorts the current section's menu into groups. With the labelled row, items with a "tab_of" become tabs of
+         * their page; the side column lists them as items of their own.
          *
          * Parameters:
          *     $action - The current admin action.
@@ -2799,7 +2800,7 @@
             foreach ($navs as $name => $nav) {
                 $parent = $nav['tab_of'] ?? null;
 
-                if (!$nav['show'] or !is_string($parent) or $parent == $name or
+                if (self::admin_menu() == 'side' or !$nav['show'] or !is_string($parent) or $parent == $name or
                     !isset($navs[$parent]) or !$navs[$parent]['show'] or isset($navs[$parent]['tab_of']))
                     continue;
 
