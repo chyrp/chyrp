@@ -15,10 +15,11 @@
 - Import → Chyrp takes the .zip that Export makes, as it is, as well as the
   separate files. It reads groups, users, posts and pages from the .zip in
   that order and skips a part the .zip doesn't hold; other files in it are
-  ignored. A .zip that is damaged,
-  encrypted, holds more than 1,000 files or a file larger than the upload
-  limit is refused with a message. The message after an import says how many
-  groups, users, posts and pages came in
+  ignored. A .zip that is damaged or encrypted, that holds more than 1,000
+  files, or whose posts, pages, users or groups file is larger than the
+  upload limit is refused with a message, and so is a separate file larger
+  than the upload limit. The message after an import says how many groups,
+  users, posts and pages came in
   ([#845](https://github.com/chyrp/chyrp/issues/845)).
 - Manage sorts its pages into groups: Content, People, Modules and Data. With
   the tab row, Spam is a tab of Comments and Groups a tab of Users, and
