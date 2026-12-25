@@ -80,6 +80,15 @@
   `Zip` now load when first used, so a module no longer needs to require their
   files; `require_once` still works, and `class_exists()` loads them
   ([#851](https://github.com/chyrp/chyrp/issues/851)).
+- The admin's pages are no longer all in `AdminController`: their code is in
+  eight classes in `includes/controller/admin/` (`AdminPosts`, `AdminPages`,
+  `AdminUsers`, `AdminGroups`, `AdminImport`, `AdminExport`, `AdminSettings`
+  and `AdminExtend`), which the autoloader loads. Every action is still a
+  public method of `AdminController` with the same name, the `admin_…` and
+  `route_…` triggers still get `AdminController`, and
+  `AdminController::current()`, its `display()` and its `$context` work as
+  before, so modules that use them need no change
+  ([#851](https://github.com/chyrp/chyrp/issues/851)).
 - On the Import page, what `import_choose` returns goes into a "More sources"
   row, so a module's import form posts to its own action instead of landing
   inside Chyrp's, and `import_wordpress_enhancement` stays inside the
