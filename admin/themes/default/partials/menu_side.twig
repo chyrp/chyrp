@@ -1,4 +1,4 @@
-            <nav class="menu-side" aria-label="{% if menu_section == "settings" %}${ "Settings" | translate }{% else %}${ "Manage" | translate }{% endif %}">
+            <nav class="menu-side" aria-label="$menu_label">
                 <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu-groups">${ "Menu" | translate }{% if menu_current %}<span class="menu-now">$menu_current</span>{% endif %}</button>
                 <div class="menu-groups" id="menu-groups">
                 {% for group in menu_groups %}
