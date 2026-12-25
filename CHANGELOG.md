@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- With emoji on, emoticons no longer turn into emoji inside addresses,
+  pictures, links, `alt` and `title` texts or code. A picture at
+  `http://localhost:3000/` and a link to `chyrp:develop` stay as written, and
+  emoticons follow their case, so `:D` is an emoji and `:d` isn't. Emoji look the
+  same in every browser, and a request without a User-Agent no longer logs a
+  warning ([#832](https://github.com/chyrp/chyrp/issues/832),
+  [#807](https://github.com/chyrp/chyrp/issues/807)).
 - A decimal or exponent ID, such as `/?action=id&id=1.5`, answers 404 instead
   of ending in a database error on PostgreSQL
   ([#791](https://github.com/chyrp/chyrp/issues/791)).
