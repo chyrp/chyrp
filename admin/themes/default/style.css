@@ -1146,7 +1146,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 .list-search:has([data-list-suggest]) { flex-basis: 24rem; }
 #content .list-top .list-search input[type="search"] {
     --pico-border-radius: inherit;
-    height: 2.25rem;
+    height: var(--chyrp-button-height, 2.25rem);
     padding: .3rem 2.4rem .3rem .75rem;
     border-radius: var(--pico-border-radius);
     background-image: none;
@@ -1158,7 +1158,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
     inset-inline-end: .2rem;
     display: grid;
     place-items: center;
-    width: 1.85rem;
+    width: calc(var(--chyrp-button-height, 2.25rem) - .4rem);
     padding: 0;
     border: 0;
     border-radius: calc(var(--pico-border-radius) * .75);
@@ -1171,8 +1171,8 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 .list-help-button {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--chyrp-button-height, 2.25rem);
+    height: var(--chyrp-button-height, 2.25rem);
     padding: 0;
     border: var(--pico-border-width) solid var(--pico-form-element-border-color);
     background: var(--pico-form-element-background-color);
@@ -1214,7 +1214,7 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 .list-suggest li { display: flex; gap: .75rem; align-items: baseline; margin: 0; padding: .35rem .6rem; border-radius: calc(var(--pico-border-radius) * .75); list-style: none; cursor: pointer; font-size: .9rem; }
 .list-suggest li:is([aria-selected="true"], :hover) { background: color-mix(in srgb, var(--pico-primary) 14%, var(--chyrp-card)); }
 .list-suggest span { color: var(--pico-muted-color); }
-.list-top .list-actions .button { display: inline-flex; align-items: center; justify-content: center; height: 2.25rem; padding: 0 .9rem; font-size: .9rem; line-height: 1; }
+.list-top .list-actions .button { display: inline-flex; align-items: center; justify-content: center; height: var(--chyrp-button-height, 2.25rem); padding: 0 var(--chyrp-button-padding, .9rem); font-size: var(--chyrp-button-font, .9rem); line-height: 1; }
 .list-actions { display: flex; gap: .5rem; }
 .list-pager { display: flex; align-items: center; gap: .25rem; margin-inline-start: auto; color: var(--pico-muted-color); font-size: .85rem; white-space: nowrap; }
 .list-range { margin-inline-end: .35rem; }
