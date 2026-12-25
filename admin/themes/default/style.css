@@ -985,9 +985,9 @@ nav.page-tabs { margin-bottom: 1.5rem; }
 
 @media (min-width: 800px) {
     .menu-toggle { display: none; }
-    .menu-row .menu-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1.5rem; }
+    .menu-row .menu-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1px; }
     .menu-group { display: flex; flex-direction: column; gap: .2rem; }
-    .menu-group > ul { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .menu-group > ul { display: flex; flex-wrap: wrap; gap: 1px; }
     .menu-group-label, .menu-side-heading {
         padding-inline: .2rem;
         color: var(--pico-muted-color);
