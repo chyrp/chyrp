@@ -457,9 +457,8 @@ button[type="submit"] { width: auto; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: .4em;
-    height: var(--chyrp-button-height);
-    padding: 0 var(--chyrp-button-padding);
+    min-height: var(--chyrp-button-height);
+    padding: .5rem var(--chyrp-button-padding);
     font-size: var(--chyrp-button-font);
     line-height: 1;
     vertical-align: middle;
@@ -468,8 +467,8 @@ button[type="submit"] { width: auto; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: var(--chyrp-button-height-small);
-    padding: 0 var(--chyrp-button-padding-small);
+    min-height: var(--chyrp-button-height-small);
+    padding: .35rem var(--chyrp-button-padding-small);
     font-size: var(--chyrp-button-font-small);
     line-height: 1;
 }
