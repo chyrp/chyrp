@@ -143,19 +143,23 @@ merge_into_main() {
         git fetch --quiet "$REMOTE"
     fi
 
-    if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
-        ok "$REMOTE/$BRANCH already contains $MAIN"
+    if ! git ls-remote --exit-code --heads "$REMOTE" "$BRANCH" >/dev/null 2>&1; then
+        ok "$REMOTE/$BRANCH was deleted with its pull request; nothing to fast-forward"
     else
-        git merge-base --is-ancestor "$REMOTE/$BRANCH" "$REMOTE/$MAIN" \
-            || die "$BRANCH and $MAIN have diverged; merge $MAIN into $BRANCH by hand."
-        git push --quiet "$REMOTE" "$(git rev-parse "$REMOTE/$MAIN"):refs/heads/$BRANCH"
-        git fetch --quiet "$REMOTE"
-        ok "fast-forwarded $REMOTE/$BRANCH to $MAIN ($(git rev-parse --short "$REMOTE/$MAIN"))"
-    fi
-    # Only when the local branch is behind; if it's ahead (unpushed work), leave it.
-    if [ "$(git rev-parse HEAD)" != "$(git rev-parse "$REMOTE/$BRANCH")" ] && git merge-base --is-ancestor HEAD "$REMOTE/$BRANCH"; then
-        git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
-        ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
+        if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
+            ok "$REMOTE/$BRANCH already contains $MAIN"
+        else
+            git merge-base --is-ancestor "$REMOTE/$BRANCH" "$REMOTE/$MAIN" \
+                || die "$BRANCH and $MAIN have diverged; merge $MAIN into $BRANCH by hand."
+            git push --quiet "$REMOTE" "$(git rev-parse "$REMOTE/$MAIN"):refs/heads/$BRANCH"
+            git fetch --quiet "$REMOTE"
+            ok "fast-forwarded $REMOTE/$BRANCH to $MAIN ($(git rev-parse --short "$REMOTE/$MAIN"))"
+        fi
+        # Only when the local branch is behind; if it's ahead (unpushed work), leave it.
+        if [ "$(git rev-parse HEAD)" != "$(git rev-parse "$REMOTE/$BRANCH")" ] && git merge-base --is-ancestor HEAD "$REMOTE/$BRANCH"; then
+            git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
+            ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
+        fi
     fi
 
     notify_downstream
