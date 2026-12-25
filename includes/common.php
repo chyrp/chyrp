@@ -107,6 +107,12 @@
     # Third-party PHP packages, copied from Composer by `composer run build` (see tools/composer.json).
     require_once INCLUDES_DIR.'/lib/packages/autoload.php';
 
+    # File: Autoloader
+    # See Also:
+    #     <Autoloader>
+    require_once INCLUDES_DIR.'/class/Autoloader.php';
+    spl_autoload_register(array('Autoloader', 'load'));
+
     # File: Helpers
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
@@ -194,26 +200,6 @@
     #     <Feathers>
     require_once INCLUDES_DIR."/class/Feathers.php";
 
-    # File: Markup
-    # See Also:
-    #     <Markup>
-    require_once INCLUDES_DIR.'/class/Markup.php';
-
-    # File: Paginator
-    # See Also:
-    #     <Paginator>
-    require_once INCLUDES_DIR."/class/Paginator.php";
-
-    # File: Sorting
-    # See Also:
-    #     <Sorting>
-    require_once INCLUDES_DIR.'/class/Sorting.php';
-
-    # File: Listing
-    # See Also:
-    #     <Listing>
-    require_once INCLUDES_DIR.'/class/Listing.php';
-
     # File: Twig
     # Chyrp's templating engine.
     require_once INCLUDES_DIR.'/lib/twig/Twig.php';
@@ -222,11 +208,6 @@
     # See Also:
     #     <Route>
     require_once INCLUDES_DIR."/class/Route.php";
-
-    # File: Update
-    # See Also:
-    #     <Update>
-    require_once INCLUDES_DIR."/class/Update.php";
 
     # File: Main
     # See Also:
@@ -237,11 +218,6 @@
     # See Also:
     #     <Admin Controller>
     require_once INCLUDES_DIR."/controller/Admin.php";
-
-    # File: Feather
-    # See Also:
-    #     <Feather>
-    require_once INCLUDES_DIR.'/class/Feather.php';
 
     # Set the error handler to exit on error if this is being run from the tester.
     if (TESTER)

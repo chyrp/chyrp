@@ -1365,8 +1365,6 @@
             if (empty($exports))
                 Flash::warning(__('Choose at least one thing to export.'), '/admin/?action=export');
 
-            require INCLUDES_DIR.'/class/Zip.php';
-
             $zip = new Zip();
             foreach ($exports as $filename => $content)
                 $zip->add($filename, $content);
@@ -1610,8 +1608,6 @@
                 error(__("Missing Feather"), __("Importing from WordPress requires the Text feather to be installed and enabled."));
 
             raise_memory_limit('20M');
-
-            require_once INCLUDES_DIR.'/class/WordPressImport.php';
 
             $trigger = Trigger::current();
 
