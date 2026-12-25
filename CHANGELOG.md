@@ -106,6 +106,16 @@
 
 ### Other changes
 
+- Importing from WordPress keeps link, quote, video and image posts as Link,
+  Quote, Video and Photo posts while those feathers are on; before, this
+  needed the Wordpress Post Types Importer module. A link post needs a link
+  to a web address, a video post an address the Video feather has a player
+  for, and an image post a picture that the import copied with "Old address
+  of uploaded files". Anything else, and posts whose feather is off, become
+  Text posts as before. The Import page says which formats keep their type.
+  The module is gone: the upgrader turns it off and deletes its folder, and a
+  site that used it imports the same posts without it
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
@@ -121,6 +131,12 @@
 
 ### For authors of themes and modules
 
+- The Wordpress Post Types Importer module (`wordpresstypeimport`) is
+  removed; `WordPressImport::post()` maps WordPress's link, quote, video and
+  image formats in core. `import_wordpress_post_<format>` and
+  `import_wordpress_post` still run, and a module's filter goes first: the
+  importer only maps a post whose feather the filters left as Text
+  ([#842](https://github.com/chyrp/chyrp/issues/842)).
 - On the Import page, what `import_choose` returns goes into a "More sources"
   row, so a module's import form posts to its own action instead of landing
   inside Chyrp's, and `import_wordpress_enhancement` stays inside the
