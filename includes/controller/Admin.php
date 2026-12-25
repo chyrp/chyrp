@@ -362,13 +362,102 @@
             foreach ($results[0] as $result)
                 $ids[] = $result["id"];
 
-            if (!empty($ids))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "drafts" => true,
-                                                        "where" => array("id" => $ids))),
-                                       25);
-            else
-                $posts = new Paginator(array());
+            $rows = empty($ids) ? array() : Post::find(array('placeholders' => true,
+                                                             'drafts' => true,
+                                                             'where' => array('id' => $ids)))[0];
+
+            $authors = array();
+            $feathers = array();
+            foreach ($rows as $row) {
+                $authors[(int) $row['user_id']] = true;
+                $feathers[(string) $row['feather']] = true;
+            }
+
+            $author = Listing::param('author');
+            if ($author !== '' and isset($authors[(int) $author]))
+                $rows = array_values(array_filter($rows, fn($row) => (int) $row['user_id'] === (int) $author));
+
+            $feather = Listing::param('feather');
+            if ($feather !== '' and isset($feathers[$feather]))
+                $rows = array_values(array_filter($rows, fn($row) => (string) $row['feather'] === $feather));
+
+            $statuses = array('public'          => __('Published'),
+                              'draft'           => __('Drafts'),
+                              'scheduled'       => __('Scheduled'),
+                              'private'         => __('Private'),
+                              'registered_only' => __('Registered only'));
+
+            $counts = array_fill_keys(array_keys($statuses), 0);
+            foreach ($rows as $row)
+                if (isset($counts[(string) $row['status']]))
+                    $counts[(string) $row['status']]++;
+
+            $total = count($rows);
+            $status = Listing::param('status');
+            if (isset($statuses[$status]))
+                $rows = array_values(array_filter($rows, fn($row) => (string) $row['status'] === $status));
+
+            $sorting = array('title'  => array('sql' => "LOWER(COALESCE((SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'title'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'name'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'quote'), ''))"),
+                             'posted' => array('sql' => '__posts.created_at', 'first' => 'desc'),
+                             'status' => array('sql' => '__posts.status'),
+                             'author' => array('sql' => "LOWER(COALESCE((SELECT CASE WHEN full_name IS NULL OR full_name = '' THEN login ELSE full_name END FROM __users WHERE __users.id = __posts.user_id), ''))"));
+            Trigger::current()->filter($sorting, 'manage_posts_sorting');
+            $sort = new Sorting($sorting);
+
+            $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
+
+            $tabs = array();
+            foreach ($statuses as $value => $title)
+                if ($counts[$value] > 0 or $status === $value)
+                    $tabs[$value] = array($title, $counts[$value]);
+
+            $author_options = array();
+            if (!empty($authors))
+                foreach (User::find(array('where' => array('id' => array_keys($authors)), 'order' => 'login ASC')) as $user)
+                    $author_options[(string) $user->id] = oneof($user->full_name, $user->login);
+
+            $feather_options = array();
+            foreach (array_keys($feathers) as $name)
+                $feather_options[$name] = isset(Feathers::$instances[$name]) ? camelize($name, true) : $name ;
+
+            $months = array();
+            foreach (Theme::current()->archives_list() as $archive)
+                $months[when('Y-m', $archive['when'])] = _f('%s (%d)', array(when('%B %Y', $archive['when'], true), $archive['count']));
+
+            $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
+                              array('token' => 'status:public', 'label' => __('Published')),
+                              array('token' => 'status:scheduled', 'label' => __('Scheduled')),
+                              array('token' => 'author:me', 'label' => __('Written by you')),
+                              array('token' => 'year:'.date('Y'), 'label' => __('This year')));
+            foreach ($author_options as $id => $name) {
+                $user = new User($id);
+                $keywords[] = array('token' => 'author:'.$user->login, 'label' => _f('Written by %s', array($name)));
+            }
+            foreach (array_keys($feather_options) as $name)
+                $keywords[] = array('token' => 'feather:'.$name, 'label' => _f('%s posts', array(camelize($name, true))));
+
+            $listing = Listing::build(array('action'       => 'manage_posts',
+                                            'paginator'    => $posts,
+                                            'sort'         => $sort,
+                                            'title'        => __('Posts'),
+                                            'count'        => sprintf(_p('%d post', '%d posts', $posts->total), $posts->total),
+                                            'search'       => 'query',
+                                            'search_label' => __('Search posts'),
+                                            'help'         => true,
+                                            'tabs'         => array('param' => 'status',
+                                                                    'all'   => array(__('All'), $total),
+                                                                    'items' => $tabs),
+                                            'filters'      => array('month'   => array('label' => __('Month'), 'all' => __('Any month'), 'options' => $months),
+                                                                    'author'  => array('label' => __('Author'), 'all' => __('Anyone'), 'options' => $author_options),
+                                                                    'feather' => array('label' => __('Type'), 'all' => __('Any type'), 'options' => $feather_options)),
+                                            'actions'      => Visitor::current()->group->can('add_post', 'add_draft') ?
+                                                                  array(array('url' => '?action=write_post', 'title' => __('Write'), 'icon' => 'add', 'class' => 'yay')) :
+                                                                  array(),
+                                            'keywords'     => $keywords,
+                                            'empty'        => array('none' => __('There are no posts yet.'),
+                                                                    'filtered' => __('No posts match.'),
+                                                                    'url' => '?action=write_post',
+                                                                    'link' => __('Write the first one'))));
 
             foreach ($posts->paginated as &$post) {
                 if (preg_match_all("/\{([0-9]+)\}/", $post->status, $matches)) {
@@ -389,7 +478,7 @@
                 }
             }
 
-            $this->display("manage_posts", array("posts" => $posts));
+            $this->display('manage_posts', array('posts' => $posts, 'listing' => $listing, 'sort' => $sort));
         }
 
         /**
@@ -552,10 +641,49 @@
             fallback($_GET['query'], "");
             list($where, $params) = keywords($_GET['query'], "title LIKE :query OR body LIKE :query", "pages");
 
-            $this->display("manage_pages",
-                           array("pages" => new Paginator(Page::find(array("placeholders" => true,
-                                                                           "where" => $where,
-                                                                           "params" => $params)), 25)));
+            $rows = Page::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
+            $counts = array('public' => 0, 'private' => 0);
+            foreach ($rows as $row)
+                $counts[$row['public'] ? 'public' : 'private']++;
+
+            $total = count($rows);
+            $status = Listing::param('status');
+            if (isset($counts[$status]))
+                $rows = array_values(array_filter($rows, fn($row) => ($row['public'] ? 'public' : 'private') === $status));
+
+            $sort = new Sorting(array('title'   => array('sql' => 'LOWER(__pages.title)'),
+                                      'created' => array('sql' => '__pages.created_at', 'first' => 'desc'),
+                                      'updated' => array('sql' => "COALESCE(__pages.updated_at, '0001-01-01 00:00:00')", 'first' => 'desc'),
+                                      'status'  => array('sql' => '__pages.public', 'first' => 'desc'),
+                                      'author'  => array('sql' => "LOWER(COALESCE((SELECT login FROM __users WHERE __users.id = __pages.user_id), ''))")),
+                                'created', 'desc');
+
+            $pages = new Paginator($sort->placeholders(array($rows, 'Page'), 'pages'), 25);
+
+            $listing = Listing::build(array('action'       => 'manage_pages',
+                                            'paginator'    => $pages,
+                                            'sort'         => $sort,
+                                            'title'        => __('Pages'),
+                                            'count'        => sprintf(_p('%d page', '%d pages', $pages->total), $pages->total),
+                                            'search_label' => __('Search pages'),
+                                            'help'         => true,
+                                            'tabs'         => array('param' => 'status',
+                                                                    'all'   => array(__('All'), $total),
+                                                                    'items' => array('public'  => array(__('Public'), $counts['public']),
+                                                                                     'private' => array(__('Private'), $counts['private']))),
+                                            'actions'      => $visitor->group->can('add_page') ?
+                                                                  array(array('url' => '?action=write_page', 'title' => __('Add Page'), 'icon' => 'add', 'class' => 'yay')) :
+                                                                  array(),
+                                            'keywords'     => array(array('token' => 'public:1', 'label' => __('Public')),
+                                                                    array('token' => 'public:0', 'label' => __('Private')),
+                                                                    array('token' => 'show_in_list:0', 'label' => __('Not in the page list')),
+                                                                    array('token' => 'author:me', 'label' => __('Written by you'))),
+                                            'empty'        => array('none' => __('There are no pages yet.'),
+                                                                    'filtered' => __('No pages match.'),
+                                                                    'url' => '?action=write_page',
+                                                                    'link' => __('Add the first one'))));
+
+            $this->display('manage_pages', array('pages' => $pages, 'listing' => $listing, 'sort' => $sort));
         }
 
         /**
@@ -843,11 +971,70 @@
             fallback($_GET['query'], "");
             list($where, $params) = keywords($_GET['query'], "login LIKE :query OR full_name LIKE :query OR email LIKE :query OR website LIKE :query", "users");
 
-            $this->display("manage_users",
-                           array("users" => new Paginator(User::find(array("placeholders" => true,
-                                                                           "where" => $where,
-                                                                           "params" => $params)),
-                                                          25)));
+            $rows = User::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
+
+            $waiting = Listing::param('approved') === 'no';
+            $groups = array();
+            foreach (Group::find(array('order' => 'id ASC')) as $group)
+                $groups[(string) $group->id] = array($group->name, 0);
+
+            $unapproved = 0;
+            foreach ($rows as $row) {
+                if (!$row['approved'])
+                    $unapproved++;
+            }
+
+            if ($waiting)
+                $rows = array_values(array_filter($rows, fn($row) => !$row['approved']));
+
+            foreach ($rows as $row)
+                if (isset($groups[(string) $row['group_id']]))
+                    $groups[(string) $row['group_id']][1]++;
+
+            $total = count($rows);
+            $group = Listing::param('group_id');
+            if (isset($groups[$group]))
+                $rows = array_values(array_filter($rows, fn($row) => (string) $row['group_id'] === $group));
+
+            $sort = new Sorting(array('name'   => array('sql' => "LOWER(CASE WHEN __users.full_name IS NULL OR __users.full_name = '' THEN __users.login ELSE __users.full_name END)"),
+                                      'email'  => array('sql' => 'LOWER(__users.email)'),
+                                      'group'  => array('sql' => "LOWER(COALESCE((SELECT name FROM __groups WHERE __groups.id = __users.group_id), ''))"),
+                                      'joined' => array('sql' => '__users.joined_at', 'first' => 'desc')),
+                                'joined', 'asc');
+
+            $users = new Paginator($sort->placeholders(array($rows, 'User'), 'users'), 25);
+
+            $tabs = array();
+            foreach ($groups as $id => $tab)
+                if ($tab[1] > 0 or $group === $id)
+                    $tabs[$id] = array($tab[0], $tab[1]);
+
+            $keywords = array();
+            foreach ($groups as $tab)
+                $keywords[] = array('token' => 'group:'.(str_contains($tab[0], ' ') ? '"'.$tab[0].'"' : $tab[0]), 'label' => _f('In the group %s', array($tab[0])));
+            $keywords[] = array('token' => 'approved:0', 'label' => __('Waiting for approval'));
+
+            $listing = Listing::build(array('action'       => 'manage_users',
+                                            'paginator'    => $users,
+                                            'sort'         => $sort,
+                                            'title'        => __('Users'),
+                                            'count'        => sprintf(_p('%d user', '%d users', $users->total), $users->total),
+                                            'search_label' => __('Search users'),
+                                            'help'         => true,
+                                            'tabs'         => array('param' => 'group_id',
+                                                                    'all'   => array(__('Everyone'), $total),
+                                                                    'items' => $tabs),
+                                            'filters'      => ($unapproved > 0 or $waiting) ?
+                                                                  array('approved' => array('label' => __('Approval'), 'all' => __('Approved or not'), 'options' => array('no' => _f('Waiting for approval (%d)', array($unapproved))))) :
+                                                                  array(),
+                                            'actions'      => $visitor->group->can('add_user') ?
+                                                                  array(array('url' => '?action=new_user', 'title' => __('New User'), 'icon' => 'add', 'class' => 'yay')) :
+                                                                  array(),
+                                            'keywords'     => $keywords,
+                                            'empty'        => array('none' => __('There are no users.'),
+                                                                    'filtered' => __('No users match.'))));
+
+            $this->display('manage_users', array('users' => $users, 'listing' => $listing, 'sort' => $sort));
         }
 
         /**
@@ -1021,14 +1208,33 @@
             if (!$visitor->group->can("edit_group") and !$visitor->group->can("delete_group") and !$visitor->group->can("add_group"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage groups."));
 
-            if (!empty($_GET['search'])) {
-                $user = User::named($_GET['search']);
-                $groups = new Paginator($user ? array($user->group) : array(), 10);
+            $search = Listing::param('search');
+            if ($search !== '') {
+                $user = User::named($search);
+                $all = $user ? array($user->group) : array();
             } else
-                $groups = new Paginator(Group::find(array("placeholders" => true, "order" => "id ASC")), 10);
+                $all = Group::find(array('order' => 'id ASC'));
+
+            $sort = new Sorting(array('name'    => array('value' => fn($group) => $group->name),
+                                      'members' => array('value' => fn($group) => $group->size(), 'first' => 'desc')));
+
+            $groups = new Paginator($sort->items($all), 10);
+
+            $listing = Listing::build(array('action'       => 'manage_groups',
+                                            'paginator'    => $groups,
+                                            'sort'         => $sort,
+                                            'title'        => __('Groups'),
+                                            'count'        => sprintf(_p('%d group', '%d groups', $groups->total), $groups->total),
+                                            'search'       => 'search',
+                                            'search_label' => __("Find a user's group"),
+                                            'actions'      => $visitor->group->can('add_group') ?
+                                                                  array(array('url' => '?action=new_group', 'title' => __('New Group'), 'icon' => 'add', 'class' => 'yay')) :
+                                                                  array(),
+                                            'empty'        => array('none' => __('There are no groups.'),
+                                                                    'filtered' => __('No user has that name.'))));
 
             $this->display("manage_groups",
-                           array("groups" => $groups));
+                           array('groups' => $groups, 'listing' => $listing, 'sort' => $sort));
         }
 
         /**
