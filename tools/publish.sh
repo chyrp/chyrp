@@ -106,7 +106,7 @@ fi
 merge_into_main() {
     step "Merging into $MAIN"
     git fetch --quiet "$REMOTE"
-    local release_commit pr pr_url body checks
+    local release_commit pr pr_url body checks remote_branch
     release_commit="$(git rev-parse "$TAG^{commit}")"
 
     if git merge-base --is-ancestor "$release_commit" "$REMOTE/$MAIN"; then
@@ -143,19 +143,27 @@ merge_into_main() {
         git fetch --quiet "$REMOTE"
     fi
 
-    if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
-        ok "$REMOTE/$BRANCH already contains $MAIN"
+    remote_branch=0
+    git ls-remote --exit-code --heads "$REMOTE" "$BRANCH" >/dev/null || remote_branch=$?
+    if [ "$remote_branch" -eq 2 ]; then
+        ok "$REMOTE/$BRANCH was deleted with its pull request; nothing to fast-forward"
+    elif [ "$remote_branch" -ne 0 ]; then
+        die "Couldn't ask $REMOTE whether $BRANCH still exists. Then run: tools/publish.sh --merge-only"
     else
-        git merge-base --is-ancestor "$REMOTE/$BRANCH" "$REMOTE/$MAIN" \
-            || die "$BRANCH and $MAIN have diverged; merge $MAIN into $BRANCH by hand."
-        git push --quiet "$REMOTE" "$(git rev-parse "$REMOTE/$MAIN"):refs/heads/$BRANCH"
-        git fetch --quiet "$REMOTE"
-        ok "fast-forwarded $REMOTE/$BRANCH to $MAIN ($(git rev-parse --short "$REMOTE/$MAIN"))"
-    fi
-    # Only when the local branch is behind; if it's ahead (unpushed work), leave it.
-    if [ "$(git rev-parse HEAD)" != "$(git rev-parse "$REMOTE/$BRANCH")" ] && git merge-base --is-ancestor HEAD "$REMOTE/$BRANCH"; then
-        git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
-        ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
+        if git merge-base --is-ancestor "$REMOTE/$MAIN" "$REMOTE/$BRANCH"; then
+            ok "$REMOTE/$BRANCH already contains $MAIN"
+        else
+            git merge-base --is-ancestor "$REMOTE/$BRANCH" "$REMOTE/$MAIN" \
+                || die "$BRANCH and $MAIN have diverged; merge $MAIN into $BRANCH by hand."
+            git push --quiet "$REMOTE" "$(git rev-parse "$REMOTE/$MAIN"):refs/heads/$BRANCH"
+            git fetch --quiet "$REMOTE"
+            ok "fast-forwarded $REMOTE/$BRANCH to $MAIN ($(git rev-parse --short "$REMOTE/$MAIN"))"
+        fi
+        # Only when the local branch is behind; if it's ahead (unpushed work), leave it.
+        if [ "$(git rev-parse HEAD)" != "$(git rev-parse "$REMOTE/$BRANCH")" ] && git merge-base --is-ancestor HEAD "$REMOTE/$BRANCH"; then
+            git merge --quiet --ff-only "$REMOTE/$BRANCH" || die "Couldn't fast-forward $LOCAL_BRANCH to $REMOTE/$BRANCH."
+            ok "$LOCAL_BRANCH fast-forwarded to $(git rev-parse --short HEAD)"
+        fi
     fi
 
     notify_downstream
