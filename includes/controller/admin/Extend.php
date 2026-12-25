@@ -29,7 +29,7 @@
 
             $config = Config::current();
 
-            $this->admin->context["enabled_modules"] = $this->admin->context["disabled_modules"] = array();
+            $this->admin->context['enabled_modules'] = $this->admin->context['disabled_modules'] = array();
 
             if (!$open = @opendir(MODULES_DIR))
                 return Flash::warning(__("Could not read modules directory."));
@@ -106,7 +106,7 @@
                                               $info["author"]["name"] ;
 
                 $category = (module_enabled($folder)) ? "enabled_modules" : "disabled_modules" ;
-                $this->admin->context[$category][$folder] = array("name" => $info["name"],
+                $this->admin->context[$category][$folder] = array('name' => $info['name'],
                                                            "version" => $info["version"],
                                                            "url" => $info["url"],
                                                            "description" => $info["description"],
@@ -117,13 +117,13 @@
                                                            "dependencies_needed" => $dependencies_needed);
             }
 
-            foreach ($this->admin->context["enabled_modules"] as $module => &$attrs)
+            foreach ($this->admin->context['enabled_modules'] as $module => &$attrs)
                 $attrs["classes"] = $classes[$module];
 
-            foreach ($this->admin->context["disabled_modules"] as $module => &$attrs)
+            foreach ($this->admin->context['disabled_modules'] as $module => &$attrs)
                 $attrs["classes"] = $classes[$module];
 
-            $this->admin->display("modules");
+            $this->admin->display('modules');
         }
 
         /**
@@ -136,7 +136,7 @@
 
             $config = Config::current();
 
-            $this->admin->context["enabled_feathers"] = $this->admin->context["disabled_feathers"] = array();
+            $this->admin->context['enabled_feathers'] = $this->admin->context['disabled_feathers'] = array();
 
             if (!$open = @opendir(FEATHERS_DIR))
                 return Flash::warning(__("Could not read feathers directory."));
@@ -175,7 +175,7 @@
                                               $info["author"]["name"] ;
 
                 $category = (feather_enabled($folder)) ? "enabled_feathers" : "disabled_feathers" ;
-                $this->admin->context[$category][$folder] = array("name" => $info["name"],
+                $this->admin->context[$category][$folder] = array('name' => $info['name'],
                                                            "version" => $info["version"],
                                                            "url" => $info["url"],
                                                            "description" => $info["description"],
@@ -184,7 +184,7 @@
                                                            'confirm' => !empty($info['confirm']));
             }
 
-            $this->admin->display("feathers");
+            $this->admin->display('feathers');
         }
 
         /**
@@ -197,9 +197,9 @@
 
             $config = Config::current();
 
-            $this->admin->context["preview"] = !empty($_SESSION['theme']) ? $_SESSION['theme'] : "" ;
+            $this->admin->context['preview'] = !empty($_SESSION['theme']) ? $_SESSION['theme'] : '' ;
 
-            $this->admin->context["themes"] = array();
+            $this->admin->context['themes'] = array();
 
             if (!$open = @opendir(THEMES_DIR))
                 return Flash::warning(__("Could not read themes directory."));
@@ -234,7 +234,7 @@
                                                              },
                                                              $info["description"]);
 
-                $this->admin->context["themes"][] = array("name" => $folder,
+                $this->admin->context['themes'][] = array('name' => $folder,
                                                    "screenshot" => (file_exists(THEMES_DIR."/".$folder."/screenshot.png") ?
                                                                         $config->chyrp_url."/themes/".$folder."/screenshot.png" :
                                                                         ""),
@@ -273,7 +273,7 @@
                                                     },
                                                     $info["description"]);
 
-                $this->admin->context["admin_themes"][] = array("name" => $folder,
+                $this->admin->context['admin_themes'][] = array('name' => $folder,
                                                          "screenshot" => (file_exists(ADMIN_THEMES_DIR."/".$folder."/screenshot.png") ?
                                                          $config->chyrp_url."/admin/themes/".$folder."/screenshot.png" :
                                                          ""),
@@ -282,7 +282,7 @@
 
             closedir($open);
 
-            $this->admin->display("themes");
+            $this->admin->display('themes');
         }
 
         /**
