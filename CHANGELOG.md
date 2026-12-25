@@ -8,11 +8,19 @@
   rows that open one at a time, and shows an import's error or success inside
   its own row. Export groups what it can include, folds each filter away, and
   lists the chosen files beside the button. The labels say plainly what each
-  field wants, and the pages say that Chyrp's .zip export must be unzipped
-  before it is imported. Importing from Chyrp or WordPress without a file, or
+  field wants. Importing from Chyrp or WordPress without a file, or
   exporting with nothing chosen, now says so instead of doing nothing. A
   module's importer from `import_choose` shows once instead of twice
   ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- Import → Chyrp takes the .zip that Export makes, as it is, as well as the
+  separate files. It reads groups, users, posts and pages from the .zip in
+  that order and skips a part the .zip doesn't hold; other files in it are
+  ignored. A .zip that is damaged or encrypted, that holds more than 1,000
+  files, or whose posts, pages, users or groups file is larger than the
+  upload limit is refused with a message, and so is a separate file larger
+  than the upload limit. The message after an import says how many groups,
+  users, posts and pages came in
+  ([#845](https://github.com/chyrp/chyrp/issues/845)).
 - Manage sorts its pages into groups: Content, People, Modules and Data. With
   the tab row, Spam is a tab of Comments and Groups a tab of Users, and
   Comments shows how much spam is waiting; the side column lists them on their

@@ -1424,21 +1424,55 @@
             if (!valid_key($_POST))
                 show_403(__("Access Denied"), __("Invalid security key."));
 
-            $chosen = false;
-            foreach (array('posts_file', 'pages_file', 'groups_file', 'users_file') as $field)
+            $back = '/admin/?action=import&source=chyrp#import-chyrp';
+            $parts = array('groups.yaml' => 'groups_file', 'users.yaml' => 'users_file', 'posts.atom' => 'posts_file', 'pages.atom' => 'pages_file');
+            $limit = ini_parse_quantity((string) ini_get('upload_max_filesize'));
+            $files = array();
+
+            foreach (array_merge(array_values($parts), array('zip_file')) as $field)
+                if (in_array($_FILES[$field]['error'] ?? null, array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true))
+                    Flash::warning(_f('A file is larger than %s, the most this server accepts.', array(ini_get('upload_max_filesize'))), $back);
+
+            foreach ($parts as $name => $field)
                 if (isset($_FILES[$field]['error']) and $_FILES[$field]['error'] == 0)
-                    $chosen = true;
+                    $files[$name] = (string) file_get_contents($_FILES[$field]['tmp_name']);
 
-            if (!$chosen)
-                Flash::warning(__('Choose at least one file to import.'), '/admin/?action=import&source=chyrp#import-chyrp');
+            if (isset($_FILES['zip_file']['error']) and $_FILES['zip_file']['error'] == 0) {
+                if (!empty($files))
+                    Flash::warning(__('Choose the .zip file or the separate files, not both.'), $back);
 
-            if (isset($_FILES['posts_file']) and $_FILES['posts_file']['error'] == 0)
-                if (!$posts = simplexml_load_file($_FILES['posts_file']['tmp_name']) or $posts->generator != "Chyrp")
-                    Flash::warning(__('Chyrp Posts export file is invalid.'), '/admin/?action=import&source=chyrp#import-chyrp');
+                try {
+                    $files = Zip::read(file_get_contents($_FILES['zip_file']['tmp_name']),
+                                       array_keys($parts),
+                                       ($limit > 0) ? $limit : 64 * 1048576);
+                } catch (RuntimeException $e) {
+                    Flash::warning($e->getMessage(), $back);
+                }
 
-            if (isset($_FILES['pages_file']) and $_FILES['pages_file']['error'] == 0)
-                if (!$pages = simplexml_load_file($_FILES['pages_file']['tmp_name']) or $pages->generator != "Chyrp")
-                    Flash::warning(__('Chyrp Pages export file is invalid.'), '/admin/?action=import&source=chyrp#import-chyrp');
+                if (empty($files))
+                    Flash::warning(__('The .zip file holds none of the files that Export makes.'), $back);
+            }
+
+            if (empty($files))
+                Flash::warning(__('Choose at least one file to import.'), $back);
+
+            if (isset($files['posts.atom']))
+                if (!$posts = simplexml_load_string($files['posts.atom']) or $posts->generator != 'Chyrp')
+                    Flash::warning(__('Chyrp Posts export file is invalid.'), $back);
+
+            if (isset($files['pages.atom']))
+                if (!$pages = simplexml_load_string($files['pages.atom']) or $pages->generator != 'Chyrp')
+                    Flash::warning(__('Chyrp Pages export file is invalid.'), $back);
+
+            if (isset($files['groups.yaml'])) {
+                $groups = self::import_yaml($files['groups.yaml']);
+                if (!is_array($groups) or !is_array($groups['groups'] ?? null))
+                    Flash::warning(__('Chyrp Groups export file is invalid.'), $back);
+            }
+
+            if (isset($files['users.yaml']))
+                if (!is_array($users = self::import_yaml($files['users.yaml'])))
+                    Flash::warning(__('Chyrp Users export file is invalid.'), $back);
 
             raise_memory_limit('20M');
 
@@ -1455,30 +1489,30 @@
                     }
             }
 
-            if (isset($_FILES['groups_file']) and $_FILES['groups_file']['error'] == 0) {
-                $import = YAML::load($_FILES['groups_file']['tmp_name']);
+            $imported = array('groups.yaml' => 0, 'users.yaml' => 0, 'posts.atom' => 0, 'pages.atom' => 0);
 
+            if (isset($files['groups.yaml'])) {
                 $is_permission = function($id) { return (bool) preg_match('/^[a-z0-9_]+$/iD', (string) $id); };
 
-                foreach ($import["groups"] as $name => $permissions)
-                    if (!$sql->count("groups", array("name" => $name)))
+                foreach ($groups['groups'] as $name => $permissions)
+                    if (!$sql->count('groups', array('name' => $name))) {
                         $trigger->call('import_chyrp_group', Group::add($name, array_filter((array) $permissions, $is_permission)));
+                        $imported['groups.yaml']++;
+                    }
 
-                foreach ($import["permissions"] as $id => $name)
+                foreach ((array) ($groups['permissions'] ?? array()) as $id => $name)
                     if ($is_permission($id) and !$sql->count('permissions', array('id' => $id)))
                         $sql->insert('permissions', array('id' => $id, 'name' => strip_tags((string) $name)));
             }
 
-            if (isset($_FILES['users_file']) and $_FILES['users_file']['error'] == 0) {
-                $users = YAML::load($_FILES['users_file']['tmp_name']);
-
+            if (isset($files['users.yaml'])) {
                 foreach ($users as $login => $user) {
                     $group_id = $sql->select("groups", "id", array("name" => $user["group"]), "id DESC")->fetchColumn();
 
                     $group = ($group_id) ? $group_id : $config->default_group ;
                     fallback($user['bio'], '');
 
-                    if (!User::login_used($login))
+                    if (!User::login_used($login)) {
                         $user = User::add($login,
                                           $user['password'],
                                           (User::email_used($user['email']) ? '' : $user['email']),
@@ -1490,12 +1524,14 @@
                                           $group,
                                           $user['joined_at'],
                                           false);
+                        $imported['users.yaml']++;
+                    }
 
                     $trigger->call("import_chyrp_user", $user);
                 }
             }
 
-            if (isset($_FILES['posts_file']) and $_FILES['posts_file']['error'] == 0)
+            if (isset($files['posts.atom']))
                 foreach ($posts->entry as $entry) {
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
 
@@ -1523,9 +1559,10 @@
                                       false);
 
                     $trigger->call("import_chyrp_post", $entry, $post);
+                    $imported['posts.atom']++;
                 }
 
-            if (isset($_FILES['pages_file']) and $_FILES['pages_file']['error'] == 0)
+            if (isset($files['pages.atom']))
                 foreach ($pages->entry as $entry) {
                     $chyrp = $entry->children("http://chyrp.net/export/1.0/");
                     $attr  = $entry->attributes("http://chyrp.net/export/1.0/");
@@ -1546,9 +1583,33 @@
                                       ((string) $entry->updated == (string) $entry->published) ? null : datetime($entry->updated));
 
                     $trigger->call("import_chyrp_page", $entry, $page);
+                    $imported['pages.atom']++;
                 }
 
-            Flash::notice(__('Chyrp content successfully imported!'), '/admin/?action=import&source=chyrp#import-chyrp');
+            $counts = array();
+            foreach (array('groups.yaml' => _p('%d group', '%d groups', $imported['groups.yaml']),
+                           'users.yaml' => _p('%d user', '%d users', $imported['users.yaml']),
+                           'posts.atom' => _p('%d post', '%d posts', $imported['posts.atom']),
+                           'pages.atom' => _p('%d page', '%d pages', $imported['pages.atom'])) as $name => $count)
+                if (isset($files[$name]))
+                    $counts[] = sprintf($count, $imported[$name]);
+
+            Flash::notice(_f('Imported %s from Chyrp.', array(list_notate($counts))), $back);
+        }
+
+        /**
+         * Function: import_yaml
+         * Reads an exported YAML file, or returns false if it isn't YAML.
+         *
+         * Parameters:
+         *     $yaml - The file's content.
+         */
+        private static function import_yaml($yaml) {
+            try {
+                return (trim($yaml) === '') ? false : YAML::loadString($yaml);
+            } catch (Throwable $e) {
+                return false;
+            }
         }
 
         /**
