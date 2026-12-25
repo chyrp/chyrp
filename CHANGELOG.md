@@ -15,12 +15,15 @@
   ([#809](https://github.com/chyrp/chyrp/issues/809)).
 - Manage sorts its pages into groups: Content, People, Modules and Data.
   Spam is a tab of Comments, and Groups a tab of Users. Comments shows how
-  much spam is waiting. A new setting, Settings → General → Admin Menu, shows
-  the groups as a labelled row of tabs, as before, or in a column beside the
-  page. The side column lists Settings' pages too, and puts Import and Export
-  in Settings instead of Manage, at the same addresses. With the labelled
-  row, someone who may change settings but not manage content now finds
-  Import and Export under Manage. Write and Extend are unchanged
+  much spam is waiting. A new setting, Settings → General → Admin Menu, picks
+  the layout. **Labelled row**, the default for new and updated sites, shows
+  the groups as a row of tabs above the page, which stays centered as
+  before. **Side column** lists the groups in a column beside the page, and
+  Settings' pages too; pages then start next to the column, and forms and
+  text keep a readable width. With the side column, Import and Export are in
+  Settings instead of Manage, at the same addresses. With the labelled row,
+  someone who may change settings but not manage content now finds Import
+  and Export under Manage. Write and Extend keep their menus
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
 
 ### Fixes
@@ -88,6 +91,12 @@
   title). Modules that add nothing keep working as before, and so do
   `import_choose`, `export_choose` and the `export` filter. With the side
   column, `admin_subnav` finds Import and Export in Settings
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- A module's admin pages should work in both layouts of Settings → General →
+  Admin Menu: centered in the full width with the labelled row, and in the
+  narrower space beside the side column. The admin's `<body>` has the class
+  `layout-row` or `layout-side` for styles that differ, and the setting is
+  `Config::current()->admin_menu` (`row` or `side`)
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
 
 ### Contributors
