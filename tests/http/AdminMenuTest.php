@@ -93,7 +93,7 @@ final class AdminMenuTest extends TestCase {
         return isset($match[1]);
     }
 
-    public function testANewSiteHasTheLabelledRow(): void {
+    public function testANewSiteHasTheTabRow(): void {
         $this->assertSame('row', $this->generalSettings()['admin_menu']);
         $this->assertStringContainsString('<body class="layout-row">', $this->page($this->admin(), '/admin/?action=import')->body);
     }
