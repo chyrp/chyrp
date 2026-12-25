@@ -47,7 +47,10 @@
   categories, `feather:video`, `status:draft` or `author:june` for aggregates.
   Categories show 25 a page. Post Tags under Manage → Tags is a table that
   sorts by post and date, with Toggle All and bulk tagging as before, and a
-  tag in it searches for `tags:` and its name. Spam suggests `day:today` and
+  tag in it searches for `tags:` and its name. All Tags above it is a plain
+  cloud in five sizes, in name order, with each tag's count; clicking a tag
+  lists its posts, and rename and delete appear over a tag when you point at
+  it, or beside it on touch screens. Spam suggests `day:today` and
   the comment types. The "?" lists the date pairs only on lists with dates,
   the placeholder names the list's own first filter, and the search field is
   320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
