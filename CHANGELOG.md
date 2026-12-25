@@ -42,6 +42,15 @@
   Posts, Pages, Users, Groups, Comments, Spam, Tags, Categories, Attachments
   and Aggregates. Manage → Spam's search stays on Spam instead of going to
   Comments ([#827](https://github.com/chyrp/chyrp/issues/827)).
+- The searches of Manage → Categories and Manage → Aggregates take name:value
+  pairs too, with suggestions and the "?": `home:no` or `url:boats` for
+  categories, `feather:video`, `status:draft` or `author:june` for aggregates.
+  Categories show 25 a page. Post Tags under Manage → Tags is a table that
+  sorts by post and date, with Toggle All and bulk tagging as before, and a
+  tag in it searches for `tags:` and its name. Spam suggests `day:today` and
+  the comment types. The "?" lists the date pairs only on lists with dates,
+  the placeholder names the list's own first filter, and the search field is
+  320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
 
 ### Fixes
 
@@ -139,6 +148,36 @@
   `layout-row` or `layout-side` for styles that differ, and the setting is
   `Config::current()->admin_menu` (`row` or `side`)
   ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- **Admin list pages.** A module's list in Manage gets the same row as the
+  core lists from `Sorting` and `Listing`
+  ([#827](https://github.com/chyrp/chyrp/issues/827),
+  [#838](https://github.com/chyrp/chyrp/issues/838)):
+  - `new Sorting($columns, $default, $dir)` takes the columns that sort:
+    key => `array("sql" => ...)` for rows read from the database, then
+    `$sort->placeholders(array($rows, "Model"), "table")`, or
+    `array("value" => fn($item) => ...)` for a list in memory, then
+    `$sort->items($items)`. `"first" => "desc"` sorts a column in that
+    direction first. Only these keys are read from `sort=` and `dir=`.
+  - `keywords()` turns a search into SQL as before. For a list in memory,
+    `Listing::filter($items, $query, $fields, $text)` does the same:
+    `$fields` is name => a function returning the value, or values, a pair is
+    compared with, and `$text` returns the text words are found in. A name
+    the list doesn't have matches nothing.
+  - `Listing::build()` takes the action, the `Paginator`, the `Sorting`, a
+    title, the count, the search label, `help`, `dates`, `actions` (the main
+    button), `keywords` (the suggestions, each a token and a label) and
+    `empty`. The page gets its result as `listing` and the `Sorting` as `sort`.
+  - The template includes `partials/list_top.twig` before the table, uses
+    `${ sort.th("key", "Title") }` for each header that sorts, includes
+    `partials/list/empty.twig` in the empty row and `partials/list_bottom.twig`
+    after the table. The admin loads the suggestions' script by itself on a
+    page with `listing`.
+  - `list_keywords` (with the action) filters the suggestions of any list,
+    and `manage_posts_sorting` the columns of Manage → Posts. With
+    `keyword_search` they add a filter to a core list. `Post::sorting()`
+    returns Manage → Posts' columns for other lists of posts.
+  - On Chyrp 2.20 and earlier `class_exists("Listing")` is false: keep the
+    old page there.
 
 ### Contributors
 
