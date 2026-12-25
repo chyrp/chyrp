@@ -262,6 +262,7 @@
         /**
          * Function: javascripts
          * Outputs the default JavaScript script references.
+         * A theme's X.js.php is left out when X.js is beside it.
          */
         public function javascripts() {
             $config = Config::current();
@@ -303,7 +304,7 @@
                 $long  = (array) glob(THEME_DIR."/javascripts/*.php");
                 $short = (array) glob(THEME_DIR."/js/*.php");
                 foreach(array_merge($long, $short) as $file)
-                    if ($file)
+                    if ($file and !(str_ends_with($file, '.js.php') and file_exists(substr($file, 0, -4))))
                         $javascripts.= "\n\t".'<script src="'.asset_url($config->chyrp_url.preg_replace('/(.+)\/themes\/(.+)/', '/themes/\\2', $file)).'" type="text/javascript" charset="utf-8"></script>';
             }
 

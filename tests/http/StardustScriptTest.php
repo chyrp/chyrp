@@ -6,6 +6,7 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Stardust's script is a plain file served through gz.php, and the texts it shows are in the page as attributes.
+ * A theme's X.js.php is left out when X.js is beside it.
  * The Comments module is enabled for the test if it isn't.
  */
 final class StardustScriptTest extends TestCase {
@@ -32,6 +33,21 @@ final class StardustScriptTest extends TestCase {
         $this->assertSame(200, $script->status);
         $this->assertStringContainsString('data-hide', $script->body);
         $this->assertStringNotContainsString('<?php', $script->body);
+    }
+
+    public function testAnOldPhpScriptBesideItIsLeftOut(): void {
+        $folder = __DIR__.'/../../themes/stardust/javascripts';
+        file_put_contents("$folder/theme.js.php", '<?php /* old */');
+        file_put_contents("$folder/chyrp-test.js.php", '<?php /* alone */');
+        try {
+            $page = $this->page($this->guest(), '/')->body;
+            $this->assertStringNotContainsString('theme.js.php', $page);
+            $this->assertStringContainsString('/themes/stardust/javascripts/theme.js', $page);
+            $this->assertStringContainsString('/themes/stardust/javascripts/chyrp-test.js.php', $page);
+        } finally {
+            unlink("$folder/theme.js.php");
+            unlink("$folder/chyrp-test.js.php");
+        }
     }
 
     public function testTheTextsAreInThePage(): void {
