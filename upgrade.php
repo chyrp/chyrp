@@ -1261,6 +1261,21 @@
     }
 
     /**
+     * Function: remove_wordpresstypeimport
+     * Disables and deletes the Wordpress Post Types Importer module, whose work the WordPress importer does now.
+     */
+    function remove_wordpresstypeimport() {
+        $modules = (array) Config::get('enabled_modules');
+        if (in_array('wordpresstypeimport', $modules, true))
+            Config::set('enabled_modules', array_values(array_diff($modules, array('wordpresstypeimport'))),
+                        __('Disabling the Wordpress Post Types Importer module...'));
+
+        if (is_dir(MAIN_DIR.'/modules/wordpresstypeimport'))
+            echo __('Deleting the <code>modules/wordpresstypeimport</code> folder...').
+                 test(delete_dir(MAIN_DIR.'/modules/wordpresstypeimport'));
+    }
+
+    /**
      * Function: move_cascade_to_core
      * Keeps the Cascade module's behaviour as the load_more setting, then
      * disables and deletes the module.
@@ -1814,6 +1829,8 @@
             remove_extension_manager();
 
             remove_dropbox();
+
+            remove_wordpresstypeimport();
 
             remove_orphaned_permissions();
 

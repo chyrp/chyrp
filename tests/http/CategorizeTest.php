@@ -8,8 +8,9 @@ use Chyrp\Tests\TestCase;
  * Categories can't share a URL: adding or editing one to another's URL shows a
  * warning instead of a database error. Manage → Categories is laid out like the
  * other Manage pages, with a search and its own column triggers, and an empty
- * name is refused with a warning (#812). The Categorize module is enabled for
- * the test if it isn't.
+ * name is refused with a warning (#812). Its search takes name:value pairs,
+ * and it shows 25 categories a page (#838). The Categorize module is enabled
+ * for the test if it isn't.
  */
 final class CategorizeTest extends TestCase {
     private bool $enabled_here = false;
@@ -31,9 +32,15 @@ final class CategorizeTest extends TestCase {
 
     /** @return int[] The IDs of the categories whose name contains the token. */
     private function ids(string $token): array {
-        preg_match_all('~<tr id="category_(\d+)"[^>]*>\s*<td class="main">\s*<div>[^<]*'.preg_quote($token, '~').'~',
-                       $this->page($this->admin(), '/admin/?action=manage_category')->body, $matches);
-        return array_map('intval', $matches[1]);
+        $ids = [];
+        for ($page = 1; ; $page++) {
+            $body = $this->page($this->admin(), '/admin/?action=manage_category&query='.rawurlencode($token)."&page=$page")->body;
+            preg_match_all('~<tr id="category_(\d+)"[^>]*>\s*<td class="main">\s*<div>[^<]*'.preg_quote($token, '~').'~', $body, $matches);
+            $ids = array_merge($ids, array_map('intval', $matches[1]));
+
+            if (!str_contains($body, 'rel="next"'))
+                return $ids;
+        }
     }
 
     private function add(string $name, string $clean = ''): \Chyrp\Tests\Response {
@@ -213,6 +220,55 @@ final class CategorizeTest extends TestCase {
         } finally {
             array_map($this->deletePost(...), $posts);
             $this->admin()->post('/admin/?action=delete_category', ['hash' => $this->hash(), 'id' => (string) $category, 'delete' => '1']);
+        }
+    }
+
+    public function testNameValuePairsFilterTheList(): void {
+        $token = bin2hex(random_bytes(4));
+        try {
+            $this->assertSame(302, $this->add("Chyrp home $token", "chyrp-home-$token")->status);
+            $this->assertSame(302, $this->add("Chyrp away $token", "chyrp-away-$token")->status);
+            $away = $this->ids("Chyrp away $token")[0];
+            $this->assertSame(302, $this->edit($away, "Chyrp away $token", "chyrp-away-$token")->status);
+            $home = $this->ids("Chyrp home $token")[0];
+
+            $rows = fn(string $query) => array_map('intval', preg_match_all('~<tr id="category_(\d+)"~', $this->page($this->admin(), '/admin/?action=manage_category&query='.rawurlencode($query))->body, $m) ? $m[1] : []);
+            $this->assertSame([$away], $rows("$token home:no"));
+            $this->assertSame([$home], $rows("$token home:yes"));
+            $this->assertSame([$home], $rows("url:chyrp-home-$token"));
+            $this->assertSame([$away], $rows("name:\"Chyrp away $token\""));
+            $this->assertSame([], $rows('url:chyrp-home'));
+            $this->assertSame([], $rows("$token feather:text"));
+
+            $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_category'));
+            $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($xpath->query('//ul[@id="list-suggest"]/li')));
+            $this->assertSame(['home:yes', 'home:no'], $tokens);
+            $this->assertStringContainsString('home:', $xpath->query('//input[@id="query"]')->item(0)->getAttribute('placeholder'));
+            $this->assertCount(1, $xpath->query('//button[contains(@class, "list-help-button")]'));
+            $this->assertCount(0, $xpath->query('//div[@id="list-help"]//code[starts-with(., "year:") or starts-with(., "day:")]'),
+                               'The help offers dates on a list that has none.');
+        } finally {
+            foreach ($this->ids($token) as $id)
+                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+        }
+    }
+
+    public function testTheListIsShownTwentyFiveAtATime(): void {
+        $token = bin2hex(random_bytes(4));
+        try {
+            for ($i = 1; $i <= 26; $i++)
+                $this->assertSame(302, $this->add("Chyrp page $i $token", "chyrp-page-$i-$token")->status);
+
+            $first = self::document($this->page($this->admin(), '/admin/?action=manage_category&query='.$token));
+            $this->assertCount(25, $first->query('//tbody/tr[starts-with(@id, "category_")]'));
+            $this->assertSame('1–25 of 26', trim($first->query('//div[@class="list-bottom"]//span[@class="list-range"]')->item(0)?->textContent ?? ''));
+            $this->assertStringContainsString('page=2', $first->query('//div[@class="list-bottom"]//a[@rel="next"]')->item(0)?->getAttribute('href') ?? '');
+
+            $second = self::document($this->page($this->admin(), '/admin/?action=manage_category&query='.$token.'&page=2'));
+            $this->assertCount(1, $second->query('//tbody/tr[starts-with(@id, "category_")]'));
+        } finally {
+            foreach ($this->ids($token) as $id)
+                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
         }
     }
 }

@@ -1,7 +1,7 @@
 {% if listing.search %}
                     <div class="list-search">
                         <label class="menu-hidden" for="${ listing.search | escape(true, false) }">${ listing.search_label }</label>
-                        <input type="search" name="${ listing.search | escape(true, false) }" id="${ listing.search | escape(true, false) }" value="${ listing.query | escape(true, false) }"{% if listing.keywords %} placeholder="${ "Search, or type status: author: …" | translate | escape(true, false) }" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-suggest" autocomplete="off" data-list-suggest{% else %} placeholder="${ listing.search_label | escape(true, false) }"{% endif %} />
+                        <input type="search" name="${ listing.search | escape(true, false) }" id="${ listing.search | escape(true, false) }" value="${ listing.query | escape(true, false) }"{% if listing.keywords %} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-suggest" autocomplete="off" data-list-suggest{% endif %} placeholder="${ listing.placeholder | escape(true, false) }" />
                         <button type="submit" class="list-search-go"><span class="icon icon-magnifier" aria-hidden="true"></span><span class="menu-hidden">${ "Search" | translate }</span></button>
                         {% if listing.keywords %}
                         <ul id="list-suggest" class="list-suggest" role="listbox" aria-label="${ "Filters" | translate }" hidden="hidden">

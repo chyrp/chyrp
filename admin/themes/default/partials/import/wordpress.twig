@@ -22,6 +22,9 @@
                         <small id="wordpress_media_url_hint">${ "Files linked from this address are copied into your uploads. Usually something like <code>http://example.com/wp-content/uploads/</code>." | translate }</small>
                     </div>
                 </div>
+{% if wordpress_formats %}
+                <p class="io-note">$wordpress_formats</p>
+{% endif %}
                 <div class="io-module">
                     ${ trigger.call("import_wordpress_enhancement") }
                 </div>

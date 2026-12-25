@@ -21,6 +21,7 @@ final class ManageListsTest extends TestCase {
         'manage_attachments' => ['file', 'to'],
         'manage_category'    => ['name', 'url', 'home'],
         'manage_aggregates'  => ['name', 'feather', 'status', 'author', 'updated'],
+        'manage_tags'        => ['title', 'posted'],
     ];
 
     /** @return int[] */
@@ -188,6 +189,51 @@ final class ManageListsTest extends TestCase {
         $this->assertStringStartsWith('No posts match.', trim($xpath->query('//td[contains(@class, "list-empty-cell")]')->item(0)?->textContent ?? ''));
         $this->assertCount(1, $xpath->query('//td[contains(@class, "list-empty-cell")]//a[@href="?action=manage_posts"]'));
         $this->assertCount(1, $xpath->query('//div[@class="list-chips"]//a[@class="list-chip"]'));
+    }
+
+    public function testPostTagsIsATableSearchedByTag(): void {
+        $restore = $this->setModule('tags', true);
+        $token = bin2hex(random_bytes(4));
+
+        try {
+            $tagged = $this->createPost("Chyrp tags B-$token", 'Body.', 'public', ['tags' => "chyrp-tag-$token, other-$token"]);
+            $plain = $this->createPost("Chyrp tags A-$token", 'Body.');
+
+            $response = $this->page($this->admin(), "/admin/?action=manage_tags&query=$token&sort=title&dir=asc");
+            $this->assertSame([$plain, $tagged], self::rows($response, 'post'));
+
+            $xpath = self::document($response);
+            $this->assertCount(1, $xpath->query('//table[contains(@class, "post_tags")]//th[contains(@class, "toggler")]'));
+            $this->assertCount(1, $xpath->query("//tr[@id='post_$tagged']//input[@type='checkbox'][@value='$tagged']"));
+            $this->assertSame(['Post', 'Posted'], array_map(fn($link) => trim($link->textContent), iterator_to_array($xpath->query('//th/a[@class="sort-link"]'))));
+            $link = $xpath->query("//tr[@id='post_$tagged']//td[@class='tags']/a[.='chyrp-tag-$token']")->item(0);
+            $this->assertSame("?action=manage_tags&query=tags%3Achyrp-tag-$token", $link?->getAttribute('href'));
+
+            $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($xpath->query('//ul[@id="list-suggest"]/li')));
+            $this->assertContains('status:draft', $tokens);
+            $this->assertEmpty(array_filter($tokens, fn($token) => str_starts_with($token, 'tags:')), 'The tags are suggested, though the cloud above shows them.');
+
+            $this->assertSame([$tagged], self::rows($this->page($this->admin(), "/admin/?action=manage_tags&query=tags:chyrp-tag-$token"), 'post'));
+
+            $bulk = $this->admin()->post('/admin/?action=bulk_tag', ['hash' => $this->hash(), 'name' => "bulk-$token", 'post[0]' => (string) $plain]);
+            $this->assertSame(302, $bulk->status);
+            $this->assertSame([$plain], self::rows($this->page($this->admin(), "/admin/?action=manage_tags&query=tags:bulk-$token"), 'post'));
+        } finally {
+            $restore();
+        }
+    }
+
+    public function testTheSpamSearchSuggestsPairs(): void {
+        $restore = $this->setModule('comments', true);
+
+        try {
+            $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_spam'));
+            $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($xpath->query('//ul[@id="list-suggest"]/li')));
+            $this->assertContains('day:today', $tokens);
+            $this->assertStringContainsString('day:', $xpath->query('//input[@id="query"]')->item(0)->getAttribute('placeholder'));
+        } finally {
+            $restore();
+        }
     }
 
     public function testTheSpamSearchStaysOnSpam(): void {

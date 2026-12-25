@@ -244,15 +244,12 @@
             if (!Visitor::current()->group->can('manage_categorize'))
                 show_403(__("Access Denied"), __('You do not have sufficient privileges to manage categories.', 'categorize'));
 
-            $categories = Category::getCategory();
-            $query = $_GET['query'] ?? '';
-            $term = is_string($query) ? trim($query) : '';
-
-            if ($term !== '')
-                $categories = array_values(array_filter($categories, function($category) use ($term) {
-                    return mb_stripos($category['name'], $term) !== false or
-                           mb_stripos($category['clean'], $term) !== false;
-                }));
+            $categories = Listing::filter(Category::getCategory(),
+                                          Listing::param('query'),
+                                          array('name' => fn($category) => $category['name'],
+                                                'url'  => fn($category) => $category['clean'],
+                                                'home' => fn($category) => $category['show_on_home'] ? array('yes', '1') : array('no', '0')),
+                                          fn($category) => array($category['name'], $category['clean']));
 
             $headers = trim((string) Trigger::current()->call('manage_categories_column_header'));
 
@@ -260,7 +257,7 @@
                                       'url'  => array('value' => fn($category) => $category['clean']),
                                       'home' => array('value' => fn($category) => (int) $category['show_on_home'], 'first' => 'desc')));
 
-            $list = new Paginator($sort->items($categories), max(1, count($categories)));
+            $list = new Paginator($sort->items($categories), 25);
 
             $listing = Listing::build(array('action'       => 'manage_category',
                                             'paginator'    => $list,
@@ -268,6 +265,10 @@
                                             'title'        => __('Categories', 'categorize'),
                                             'count'        => sprintf(_p('%d category', '%d categories', $list->total, 'categorize'), $list->total),
                                             'search_label' => __('Search categories', 'categorize'),
+                                            'help'         => true,
+                                            'dates'        => false,
+                                            'keywords'     => array(array('token' => 'home:yes', 'label' => __('Shown on the home page', 'categorize')),
+                                                                    array('token' => 'home:no', 'label' => __('Not shown on the home page', 'categorize'))),
                                             'actions'      => array(array('url' => '?action=add_category', 'title' => __('Add Category', 'categorize'), 'icon' => 'add', 'class' => 'yay')),
                                             'empty'        => array('none' => __('There are no categories yet.', 'categorize'),
                                                                     'filtered' => __('No categories match.', 'categorize'),

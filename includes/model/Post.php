@@ -939,6 +939,17 @@
         }
 
         /**
+         * Function: sorting
+         * Returns the columns a list of posts in the admin can be sorted by, for a <Sorting>.
+         */
+        static function sorting() {
+            return array('title'  => array('sql' => "LOWER(COALESCE((SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'title'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'name'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'quote'), ''))"),
+                         'posted' => array('sql' => '__posts.created_at', 'first' => 'desc'),
+                         'status' => array('sql' => '__posts.status'),
+                         'author' => array('sql' => "LOWER(COALESCE((SELECT CASE WHEN full_name IS NULL OR full_name = '' THEN login ELSE full_name END FROM __users WHERE __users.id = __posts.user_id), ''))"));
+        }
+
+        /**
          * Function: author
          * Returns a post's author. Example: $post->author->name
          */
