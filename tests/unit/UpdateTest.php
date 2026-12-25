@@ -115,7 +115,8 @@ final class UpdateTest extends UnitTestCase {
 
     /** Chyrp must never download or unpack its own code again (removed in 2.6.1). */
     public function testNoSelfUpdate(): void {
-        foreach (['includes/class/Update.php', 'upgrade.php', 'includes/controller/Admin.php'] as $file) {
+        foreach (array_merge(['includes/class/Update.php', 'upgrade.php', 'includes/controller/Admin.php'],
+                             array_map(fn($path) => substr($path, strlen(self::ROOT) + 1), glob(self::ROOT.'/includes/controller/admin/*.php'))) as $file) {
             $source = file_get_contents(self::ROOT.'/'.$file);
             foreach (['ZipArchive', 'extractTo', 'zip_open', 'get_update', 'download_new_version', 'chyrp.net/update', 'chyrp.net/api'] as $needle)
                 $this->assertStringNotContainsString($needle, $source, "$file contains $needle");

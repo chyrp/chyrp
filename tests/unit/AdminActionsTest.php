@@ -27,4 +27,9 @@ final class AdminActionsTest extends UnitTestCase {
             $this->assertSame(0, $method->getNumberOfRequiredParameters(), $action);
         }
     }
+
+    public function testPartIsNotAnAction(): void {
+        $this->assertFalse((new \ReflectionMethod(\AdminController::class, 'part'))->isPublic());
+        $this->assertStringContainsString("'parse', 'part', 'subnav_context'", file_get_contents(self::ROOT.'/includes/controller/Admin.php'));
+    }
 }
