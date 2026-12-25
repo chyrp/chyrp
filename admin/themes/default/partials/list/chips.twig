@@ -1,0 +1,11 @@
+{% if listing.chips %}
+                <div class="list-chips">
+                    <span class="list-chips-label">${ "Showing only:" | translate }</span>
+                    <ul>
+                        {% for chip in listing.chips %}
+                        <li><a class="list-chip" href="${ chip.url | escape(true, false) }">${ chip.label | escape }<span class="list-chip-x" aria-hidden="true">&times;</span><span class="menu-hidden">${ "(remove)" | translate }</span></a></li>
+                        {% endfor %}
+                    </ul>
+                    <a class="list-clear" href="${ listing.clear_url | escape(true, false) }">${ "Clear all" | translate }</a>
+                </div>
+{% endif %}

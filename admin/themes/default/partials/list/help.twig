@@ -1,0 +1,13 @@
+{% if listing.help %}
+                    <button type="button" class="list-help-button" popovertarget="list-help" aria-label="${ "How to search" | translate }"><span class="icon icon-help" aria-hidden="true"></span></button>
+                    <div id="list-help" class="list-help" popover>
+                        <p><strong>${ "Search with words, or narrow the list with name:value pairs." | translate }</strong></p>
+                        <ul>
+                            {% for keyword in listing.help_keywords %}
+                            <li><code>${ keyword.token | escape }</code> ${ keyword.label | escape }</li>
+                            {% endfor %}
+                            <li><code>day:today</code> ${ "Added today" | translate }</li>
+                        </ul>
+                        <p><a href="{% admin "help&id=filtering_results" %}">${ "Everything you can search for" | translate }</a></p>
+                    </div>
+{% endif %}
