@@ -2813,6 +2813,7 @@
             foreach (Config::current()->enabled_feathers as $index => $feather) {
                 $info = YAML::load(FEATHERS_DIR."/".$feather."/info.yaml");
                 $subnav["write"]["write_post&feather=".$feather] = array("title" => __($info["name"], $feather),
+                                                                         'group' => 'posts',
                                                                          "show" => $visitor->group->can("add_draft", "add_post"),
                                                                          "attributes" => ' id="list_feathers['.$feather.']"',
                                                                          "selected" => (isset($_GET['feather']) and $_GET['feather'] == $feather) or
@@ -2821,6 +2822,7 @@
 
             # Write navs
             $subnav["write"]["write_page"] = array("title" => __("Page"),
+                                                   'group' => 'pages',
                                                    "show" => $visitor->group->can("add_page"));
             $trigger->filter($subnav["write"], array("admin_write_nav", "write_nav"));
             $pages["write"] = array_merge(array("write_post"), array_keys($subnav["write"]));;
@@ -2890,12 +2892,15 @@
 
             # Extend navs
             $subnav["extend"] = array("modules"  => array("title" => __("Modules"),
+                                                          'group' => 'extensions',
                                                           'show' => $visitor->group->can('toggle_extensions'),
                                                           'selected' => isset($_GET['module']) ? array('disable') : array()),
                                       "feathers" => array("title" => __("Feathers"),
+                                                          'group' => 'extensions',
                                                           'show' => $visitor->group->can('toggle_extensions'),
                                                           'selected' => isset($_GET['module']) ? array() : array('disable')),
                                       "themes"   => array("title" => __("Themes"),
+                                                          'group' => 'extensions',
                                                           "show" => $visitor->group->can("toggle_extensions")));
             $trigger->filter($subnav["extend"], "extend_nav");
             $pages['extend'] = array_merge(array('disable'), array_keys($subnav['extend']));
@@ -2918,7 +2923,7 @@
         /**
          * Function: admin_menu
          * Returns how the admin menu is shown: "row" (Manage as a row of tabs)
-         * or "side" (Manage and Settings grouped in a side column).
+         * or "side" (every section grouped in a side column).
          */
         public static function admin_menu() {
             return (Config::current()->admin_menu == 'side') ? 'side' : 'row' ;
@@ -2939,14 +2944,18 @@
             $this->context['menu_tabs'] = array();
             $this->context['menu_current'] = '';
             $this->context['menu_section'] = '';
+            $this->context['menu_label'] = '';
 
-            if ($section != 'manage' and !($section == 'settings' and self::admin_menu() == 'side'))
+            if ($section != 'manage' and
+                !(in_array($section, array('write', 'settings', 'extend')) and self::admin_menu() == 'side'))
                 return;
 
             $navs = $this->context['subnav'][$section];
 
             foreach ($navs as $name => &$nav) {
-                $nav['current'] = ($name == $action or in_array($action, (array) ($nav['selected'] ?? array())));
+                $selected = $nav['selected'] ?? array();
+                $nav['current'] = ($name == $action or
+                                   (is_bool($selected) ? $selected : in_array($action, (array) $selected)));
                 $nav['waiting'] = max(0, (int) ($nav['waiting'] ?? 0));
                 $nav['tabs'] = array();
             }
@@ -2984,9 +2993,16 @@
 
             unset($nav);
 
-            if ($section == 'settings')
+            if ($section == 'write')
+                $groups = array('posts'   => __('Posts'),
+                                'pages'   => __('Pages'),
+                                'modules' => __('Modules'));
+            elseif ($section == 'settings')
                 $groups = array('site'    => __('Site'),
                                 'modules' => __('Modules'));
+            elseif ($section == 'extend')
+                $groups = array('extensions' => __('Extensions'),
+                                'modules'    => __('Modules'));
             else
                 $groups = array('content' => __('Content'),
                                 'people'  => __('People'),
@@ -3026,13 +3042,14 @@
             foreach ($groups as $group)
                 $count += count($group['items']);
 
-            if ($section == 'settings' and $count < 2) {
+            if ($section != 'manage' and $count < 2) {
                 $this->context['menu_current'] = '';
                 return;
             }
 
             $this->context['menu_groups'] = $groups;
             $this->context['menu_section'] = $section;
+            $this->context['menu_label'] = $this->context['navigation'][$section]['title'] ?? '';
         }
 
         /**

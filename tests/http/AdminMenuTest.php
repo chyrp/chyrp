@@ -5,10 +5,10 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /**
- * Settings → General → Admin Menu groups Manage in a labelled row, or Manage and
- * Settings in a side column, with Import and Export in Manage either way (#818,
- * needs admin credentials). The Test Menu and Comments modules are enabled for the
- * tests if they aren't.
+ * Settings → General → Admin Menu groups Manage in a labelled row, or every
+ * section in a side column, with Import and Export in Manage either way (#818,
+ * #847, needs admin credentials). The Test Menu and Comments modules, and the
+ * Text and Quote feathers, are enabled for the tests if they aren't.
  */
 final class AdminMenuTest extends TestCase {
     private ?string $menu_before = null;
@@ -39,6 +39,21 @@ final class AdminMenuTest extends TestCase {
         $this->assertSame(302, $response->status, "The admin menu couldn't be set to $menu.");
     }
 
+    private function setFeather(string $feather, bool $on): \Closure {
+        $enabled = str_contains($this->page($this->admin(), '/admin/?action=feathers')->body, "action=disable&amp;feather=$feather&amp;");
+        $set = function (bool $on) use ($feather) {
+            $action = $on ? 'enable' : 'disable';
+            $this->assertSame(302, $this->admin()->get("/admin/?action=$action&feather=$feather&hash=".$this->hash())->status,
+                              "Couldn't $action the $feather feather.");
+        };
+
+        if ($enabled === $on)
+            return function () {};
+
+        $set($on);
+        return fn() => $set($enabled);
+    }
+
     #[\PHPUnit\Framework\Attributes\After]
     protected function restoreMenu(): void {
         if ($this->menu_before !== null)
@@ -59,9 +74,9 @@ final class AdminMenuTest extends TestCase {
         preg_match_all($pattern, $nav[1], $found, PREG_SET_ORDER);
         $groups = [];
         foreach ($found as [, $title, $list]) {
-            preg_match_all('~<a href="[^"]*action=(\w+)"[^>]*>(.*?)</a>~s', $list, $items, PREG_SET_ORDER);
+            preg_match_all('~<a href="[^"]*action=([\w&;=]+)"[^>]*>(.*?)</a>~s', $list, $items, PREG_SET_ORDER);
             foreach ($items as [, $action, $text])
-                $groups[$title][$action] = trim(preg_replace('~\s+~', ' ', strip_tags(preg_replace('~<span aria-hidden="true">.*?</span>~', ' ', $text))));
+                $groups[$title][html_entity_decode($action)] = trim(preg_replace('~\s+~', ' ', strip_tags(preg_replace('~<span aria-hidden="true">.*?</span>~', ' ', $text))));
         }
         return $groups;
     }
@@ -71,8 +86,8 @@ final class AdminMenuTest extends TestCase {
     }
 
     private static function current(string $body): array {
-        preg_match_all('~<a href="[^"]*action=(\w+)" aria-current="page"~', $body, $m);
-        return $m[1];
+        preg_match_all('~<a href="[^"]*action=([\w&;=]+)" aria-current="page"~', $body, $m);
+        return array_map('html_entity_decode', $m[1]);
     }
 
     /** @return array<string, bool> Action => whether it's the current tab. */
@@ -139,6 +154,14 @@ final class AdminMenuTest extends TestCase {
             $this->assertNull(self::label($settings, 'menu-side'));
             $this->assertStringNotContainsString('action=import"', $settings);
 
+            foreach (['write_post', 'write_page', 'modules', 'themes'] as $page) {
+                $body = $this->page($this->admin(), "/admin/?action=$page")->body;
+                $this->assertStringContainsString('id="sub-nav"', $body, $page);
+                $this->assertNull(self::label($body, 'menu-side'), $page);
+                $this->assertNull(self::label($body, 'menu-row'), $page);
+                $this->assertStringNotContainsString('with-menu-side', $body, $page);
+            }
+
             $import = $this->page($this->admin(), '/admin/?action=import')->body;
             $this->assertTrue(self::tab($import, 'manage'), "Import: the Manage tab isn't highlighted.");
             $this->assertFalse(self::tab($import, 'settings'), 'Import: the Settings tab is highlighted.');
@@ -189,11 +212,58 @@ final class AdminMenuTest extends TestCase {
                 $this->assertFalse(self::tab($body, 'manage'), "$page: the Manage tab is highlighted.");
             }
 
-            $write = $this->page($this->admin(), '/admin/?action=write_post')->body;
-            $this->assertStringContainsString('id="sub-nav"', $write);
-            $this->assertNull(self::label($write, 'menu-side'));
         } finally {
             array_map(fn($undo) => $undo(), $restore);
+        }
+    }
+
+    public function testTheSideColumnStaysOnWriteAndExtend(): void {
+        $restore = [$this->setFeather('text', true), $this->setFeather('quote', true)];
+
+        try {
+            $this->sideColumnOnWriteAndExtend();
+        } finally {
+            array_map(fn($undo) => $undo(), array_reverse($restore));
+        }
+    }
+
+    private function sideColumnOnWriteAndExtend(): void {
+        $this->setMenu('side');
+
+        $write = $this->page($this->admin(), '/admin/?action=write_post')->body;
+        $groups = self::menu($write, 'menu-side');
+        $feathers = array_keys($groups['Posts'] ?? []);
+
+        $this->assertSame('Write', self::label($write, 'menu-side'));
+        $this->assertStringNotContainsString('id="sub-nav"', $write);
+        $this->assertStringContainsString('with-menu-side', $write);
+        $this->assertSame(['Posts', 'Pages'], array_keys($groups));
+        $this->assertGreaterThanOrEqual(2, count($feathers));
+        $this->assertSame(array_values(preg_grep('~^write_post&feather=\w+$~', $feathers)), $feathers);
+        $this->assertSame(['write_page'], array_keys($groups['Pages']));
+        $this->assertSame([$feathers[0]], self::current($write));
+        $this->assertTrue(self::tab($write, 'write'), "Write: the Write tab isn't highlighted.");
+        $this->assertFalse(self::tab($write, 'manage'), 'Write: the Manage tab is highlighted.');
+        $this->assertStringContainsString('id="list_feathers['.substr($feathers[0], strlen('write_post&feather=')).']"', $write);
+
+        $other = $this->page($this->admin(), '/admin/?action='.$feathers[1])->body;
+        $this->assertSame('Write', self::label($other, 'menu-side'));
+        $this->assertSame([$feathers[1]], self::current($other));
+
+        $page = $this->page($this->admin(), '/admin/?action=write_page')->body;
+        $this->assertSame('Write', self::label($page, 'menu-side'));
+        $this->assertSame(['write_page'], self::current($page));
+        $this->assertTrue(self::tab($page, 'write'), "Write Page: the Write tab isn't highlighted.");
+
+        foreach (['modules', 'feathers', 'themes'] as $action) {
+            $body = $this->page($this->admin(), "/admin/?action=$action")->body;
+            $groups = self::menu($body, 'menu-side');
+
+            $this->assertSame('Extend', self::label($body, 'menu-side'), $action);
+            $this->assertStringNotContainsString('id="sub-nav"', $body, $action);
+            $this->assertSame(['modules', 'feathers', 'themes'], array_keys($groups['Extensions'] ?? []), $action);
+            $this->assertSame([$action], self::current($body), $action);
+            $this->assertTrue(self::tab($body, 'extend'), "$action: the Extend tab isn't highlighted.");
         }
     }
 

@@ -151,8 +151,10 @@ var Write = {
     },
     sortable_feathers: function(){
         // Make the Feathers sortable
-        $("#sub-nav").sortable({
-            axis: "x",
+        var list = $("#sub-nav").length ? $("#sub-nav") : $(".menu-side ul[aria-labelledby='menu-group-posts']")
+
+        list.sortable({
+            axis: $("#sub-nav").length ? "x" : "y",
             placeholder: "feathers_sort",
             opacity: 0.8,
             delay: 1,
@@ -165,7 +167,7 @@ var Write = {
             update: function(e, ui){
                 $(ui.item).find("a").unbind("click")
                 $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
-                       "action=reorder_feathers&"+ $("#sub-nav").sortable("serialize"))
+                       "action=reorder_feathers&"+ list.sortable("serialize"))
             }
         })
     }
