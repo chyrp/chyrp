@@ -1091,6 +1091,25 @@ body { --chyrp-form-width: calc(15rem + 1.5rem + 40rem); }
     .layout-row :is(.io-intro, .io-accordion) { max-width: var(--chyrp-form-width); margin-inline: auto; }
     .layout-side .menu-side-main :is(.io-intro, .io-accordion) { max-width: var(--chyrp-form-width); }
     .layout-side .menu-side-main > :is(p, h2, h3):not(.message) { max-width: 46rem; }
+    .layout-side .menu-side-main form.split fieldset > :is(p:not(.message), .field) {
+        max-width: 40rem;
+        padding-inline-start: 0;
+    }
+    .layout-side .menu-side-main form.split fieldset > :is(p, .field) > :is(label, .label),
+    .layout-side .menu-side-main form.split fieldset > p > a.help {
+        float: none;
+        width: auto;
+        margin: 0 0 .3rem;
+        padding-top: 0;
+        text-align: start;
+    }
+    .layout-side .menu-side-main form.split fieldset > p > a.help { display: inline-block; margin-inline-start: .35rem; }
+    .layout-side .menu-side-main form.split fieldset > p > label .sub { display: inline; margin-inline-start: .25rem; }
+    .layout-side .menu-side-main form.split fieldset > p:has(> :is(input[type="checkbox"], input[type="radio"], .check)) { padding-top: 0; }
+    .layout-side .menu-side-main form.split fieldset > .field:has(> .permissions) { max-width: none; }
+    .layout-side .menu-side-main form.split fieldset > .field > .label { display: block; }
+    .layout-side .menu-side-main form.delete blockquote { margin-inline: 0; }
+    .layout-side .menu-side-main td.center[colspan] { text-align: start; }
 }
 @media (min-width: 1024px) {
     .layout-row .io-export { justify-content: center; }
