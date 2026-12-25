@@ -93,6 +93,19 @@ final class AdminMenuTest extends TestCase {
         return isset($match[1]);
     }
 
+    public function testANewSiteHasTheLabelledRow(): void {
+        $this->assertSame('row', $this->generalSettings()['admin_menu']);
+        $this->assertStringContainsString('<body class="layout-row">', $this->page($this->admin(), '/admin/?action=import')->body);
+    }
+
+    public function testEachLayoutMarksEveryAdminPage(): void {
+        foreach (['row', 'side'] as $menu) {
+            $this->setMenu($menu);
+            foreach (['write_post', 'manage_posts', 'general_settings', 'import', 'export', 'modules'] as $page)
+                $this->assertStringContainsString("<body class=\"layout-$menu\">", $this->page($this->admin(), "/admin/?action=$page")->body, "$menu: $page");
+        }
+    }
+
     public function testTheSettingIsSavedAndOnlyKnowsTwoMenus(): void {
         $this->setMenu('side');
         $this->assertSame('side', $this->generalSettings()['admin_menu']);
