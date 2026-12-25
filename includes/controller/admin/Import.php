@@ -55,14 +55,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can('change_settings'))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
-
-            if (empty($_POST))
-                redirect("/admin/?action=import");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
+            self::check_import();
 
             $back = '/admin/?action=import&source=chyrp#import-chyrp';
             $parts = array('groups.yaml' => 'groups_file', 'users.yaml' => 'users_file', 'posts.atom' => 'posts_file', 'pages.atom' => 'pages_file');
@@ -238,6 +231,21 @@
         }
 
         /**
+         * Function: check_import
+         * Stops an import that the visitor may not run, that sent no form, or whose form has no valid security key.
+         */
+        private static function check_import() {
+            if (!Visitor::current()->group->can('change_settings'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to import content.'));
+
+            if (empty($_POST))
+                redirect('/admin/?action=import');
+
+            if (!valid_key($_POST))
+                show_403(__('Access Denied'), __('Invalid security key.'));
+        }
+
+        /**
          * Function: import_yaml
          * Reads an exported YAML file, or returns false if it isn't YAML.
          *
@@ -294,14 +302,7 @@
          * WordPress importing.
          */
         public function import_wordpress() {
-            if (!Visitor::current()->group->can('change_settings'))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
-
-            if (empty($_POST))
-                redirect("/admin/?action=import");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
+            self::check_import();
 
             $config = Config::current();
 
@@ -459,14 +460,7 @@
          * Tumblr importing.
          */
         public function import_tumblr() {
-            if (!Visitor::current()->group->can('change_settings'))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
-
-            if (empty($_POST))
-                redirect("/admin/?action=import");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
+            self::check_import();
 
             $config = Config::current();
             if (!in_array("text", $config->enabled_feathers) or
@@ -601,17 +595,9 @@
          */
         public function import_textpattern() {
             $config  = Config::current();
-            $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can('change_settings'))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
-
-            if (empty($_POST))
-                redirect("/admin/?action=import");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
+            self::check_import();
 
             foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
                 if (!is_string($_POST[$field] ?? null))
@@ -685,14 +671,7 @@
             $visitor = Visitor::current();
             $trigger = Trigger::current();
 
-            if (!$visitor->group->can('change_settings'))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
-
-            if (empty($_POST))
-                redirect("/admin/?action=import");
-
-            if (!valid_key($_POST))
-                show_403(__("Access Denied"), __("Invalid security key."));
+            self::check_import();
 
             foreach (array('host', 'username', 'password', 'database', 'prefix') as $field)
                 if (!is_string($_POST[$field] ?? null))
