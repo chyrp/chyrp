@@ -27,7 +27,7 @@
             if (!Visitor::current()->group->can("add_group"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to create groups."));
 
-            $this->admin->display("new_group",
+            $this->admin->display('new_group',
                            array('permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
                                  'permission_sections' => Group::permission_sections()));
         }
@@ -59,7 +59,7 @@
             if (empty($_GET['id']))
                 error(__('No ID Specified'), __('An ID is required to edit a group.'), array(), 400);
 
-            $this->admin->display("edit_group",
+            $this->admin->display('edit_group',
                            array("group" => new Group($_GET['id']),
                                  'permissions' => SQL::current()->select('permissions', '*', array('group_id' => 0))->fetchAll(),
                                  'permission_sections' => Group::permission_sections()));
@@ -110,7 +110,7 @@
             if (empty($_GET['id']))
                 error(__('No ID Specified'), __('An ID is required to delete a group.'), array(), 400);
 
-            $this->admin->display("delete_group",
+            $this->admin->display('delete_group',
                            array("group" => new Group($_GET['id']),
                                  "groups" => Group::find(array("where" => array("id not" => $_GET['id']),
                                                                "order" => "id ASC"))));
@@ -215,7 +215,7 @@
                                             'empty'        => array('none' => __('There are no groups.'),
                                                                     'filtered' => __('No user has that name.'))));
 
-            $this->admin->display("manage_groups",
+            $this->admin->display('manage_groups',
                            array('groups' => $groups, 'listing' => $listing, 'sort' => $sort));
         }
     }

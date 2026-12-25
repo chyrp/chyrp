@@ -29,7 +29,7 @@
 
             $config = Config::current();
 
-            $this->admin->display("new_user",
+            $this->admin->display('new_user',
                 array("default_group" => new Group($config->default_group),
                     "groups" => Group::find(
                         array("where" =>
@@ -104,7 +104,7 @@
             $config = Config::current();
             $user = new User($_GET['id']);
 
-            $this->admin->display("edit_user",
+            $this->admin->display('edit_user',
                 array('user' => $user,
                       'group_id' => ($user->group_id == $config->guest_group) ? $config->default_group : $user->group_id,
                       "groups" => Group::find(
