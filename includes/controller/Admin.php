@@ -115,7 +115,7 @@
                 if ((!isset($nav['show']) or $nav['show']) and preg_match('/^\w+$/', (string) $action))
                     return $action;
 
-            if ($tab == 'manage' and self::admin_menu() == 'row' and $group->can('change_settings'))
+            if ($tab == 'manage' and $group->can('change_settings'))
                 return 'import';
 
             return null;
@@ -2693,7 +2693,6 @@
                                                                "selected" => array("edit_group", "delete_group", "new_group")));
             $trigger->filter($subnav["manage"], "manage_nav");
 
-            $data = (self::admin_menu() == 'side') ? 'settings' : 'manage' ;
             $data_navs = array('import' => array('title' => __('Import'),
                                                  'group' => 'data',
                                                  'show' => $visitor->group->can('change_settings')),
@@ -2701,8 +2700,7 @@
                                                  'group' => 'data',
                                                  'show' => $visitor->group->can('change_settings')));
 
-            if ($data == 'manage')
-                $subnav['manage'] = array_merge($subnav['manage'], $data_navs);
+            $subnav['manage'] = array_merge($subnav['manage'], $data_navs);
 
             $pages["manage"][] = "new_user";
             $pages["manage"][] = "new_group";
@@ -2731,9 +2729,6 @@
                                                                     'group' => 'site',
                                                                     "show" => $visitor->group->can("change_settings")));
             $trigger->filter($subnav["settings"], "settings_nav");
-
-            if ($data == 'settings')
-                $subnav['settings'] = array_merge($subnav['settings'], $data_navs);
 
             $pages["settings"] = array_keys($subnav["settings"]);
 
@@ -2834,7 +2829,6 @@
 
             if ($section == 'settings')
                 $groups = array('site'    => __('Site'),
-                                'data'    => __('Data'),
                                 'modules' => __('Modules'));
             else
                 $groups = array('content' => __('Content'),
@@ -2905,12 +2899,9 @@
             $trigger->filter($this->context, array("admin_context", "admin_context_".str_replace("/", "_", $action)));
 
             # Are there any extension-added pages?
-            $data = array('import', 'export');
-            $side = (self::admin_menu() == 'side');
-
             foreach (array("write" => array(),
-                           'manage' => $side ? array() : $data,
-                           'settings' => $side ? $data : array(),
+                           'manage' => array('import', 'export'),
+                           'settings' => array(),
                            'extend' => array('modules', 'feathers', 'themes', 'disable')) as $main_nav => $val) {
                 $$main_nav = $val;
                 $trigger->filter($$main_nav, $main_nav."_pages");

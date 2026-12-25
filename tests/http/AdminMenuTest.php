@@ -6,7 +6,7 @@ use Chyrp\Tests\TestCase;
 
 /**
  * Settings → General → Admin Menu groups Manage in a labelled row, or Manage and
- * Settings in a side column, with Import and Export in Manage or in Settings (#818,
+ * Settings in a side column, with Import and Export in Manage either way (#818,
  * needs admin credentials). The Test Menu and Comments modules are enabled for the
  * tests if they aren't.
  */
@@ -148,7 +148,7 @@ final class AdminMenuTest extends TestCase {
         }
     }
 
-    public function testTheSideColumnGroupsManageAndSettingsWithImportAndExportInSettings(): void {
+    public function testTheSideColumnGroupsManageAndSettingsWithImportAndExportInManage(): void {
         $restore = [$this->setModule('test_menu', true), $this->setModule('comments', true)];
 
         try {
@@ -158,17 +158,25 @@ final class AdminMenuTest extends TestCase {
 
             $this->assertSame('Manage', self::label($body, 'menu-side'));
             $this->assertStringNotContainsString('id="sub-nav"', $body);
-            $this->assertSame(['Content', 'People', 'Modules'], array_keys($groups));
-            $this->assertStringNotContainsString('action=import"', $body);
+            $this->assertSame(['Content', 'People', 'Modules', 'Data'], array_keys($groups));
+            $this->assertSame(['import', 'export'], array_keys($groups['Data']));
 
-            foreach (['general_settings', 'import', 'export'] as $page) {
+            foreach (['import', 'export'] as $page) {
+                $body = $this->page($this->admin(), "/admin/?action=$page")->body;
+                $this->assertSame('Manage', self::label($body, 'menu-side'), $page);
+                $this->assertSame([$page], self::current($body), $page);
+                $this->assertTrue(self::tab($body, 'manage'), "$page: the Manage tab isn't highlighted.");
+                $this->assertFalse(self::tab($body, 'settings'), "$page: the Settings tab is highlighted.");
+            }
+
+            foreach (['general_settings', 'content_settings'] as $page) {
                 $body = $this->page($this->admin(), "/admin/?action=$page")->body;
                 $groups = self::menu($body, 'menu-side');
 
                 $this->assertSame('Settings', self::label($body, 'menu-side'), $page);
-                $this->assertSame(['Site', 'Data', 'Modules'], array_keys($groups), $page);
+                $this->assertSame(['Site', 'Modules'], array_keys($groups), $page);
                 $this->assertSame(['general_settings', 'content_settings', 'user_settings', 'route_settings'], array_keys($groups['Site']), $page);
-                $this->assertSame(['import', 'export'], array_keys($groups['Data']), $page);
+                $this->assertStringNotContainsString('action=import"', $body, $page);
                 $this->assertArrayHasKey('test_menu_settings', $groups['Modules'], $page);
                 $this->assertArrayHasKey('comment_settings', $groups['Modules'], $page);
                 $this->assertSame([$page], self::current($body), $page);
@@ -236,7 +244,10 @@ final class AdminMenuTest extends TestCase {
 
         $this->setMenu('side');
         $body = $this->page($client, '/admin/?action=general_settings')->body;
-        $this->assertNull(self::tab($body, 'manage'), 'The side column: there is a Manage tab.');
-        $this->assertSame(['import', 'export'], array_keys(self::menu($body, 'menu-side')['Data']));
+        $this->assertNotNull(self::tab($body, 'manage'), 'The side column: there is no Manage tab.');
+        $manage = $this->page($client, '/admin/?action=manage')->body;
+        $this->assertSame(['import'], self::current($manage), 'The side column: Manage does not open on Import.');
+        $this->assertSame(['Data'], array_keys(self::menu($manage, 'menu-side')));
+        $this->assertSame(['import', 'export'], array_keys(self::menu($manage, 'menu-side')['Data']));
     }
 }
