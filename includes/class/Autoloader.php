@@ -13,6 +13,7 @@
                                 'AdminImport'     => 'controller/admin/Import.php',
                                 'AdminPages'      => 'controller/admin/Pages.php',
                                 'AdminPosts'      => 'controller/admin/Posts.php',
+                                'AdminSettings'   => 'controller/admin/Settings.php',
                                 'AdminUsers'      => 'controller/admin/Users.php',
                                 'Captcha'         => 'class/Captcha.php',
                                 'Feather'         => 'class/Feather.php',
