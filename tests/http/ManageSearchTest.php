@@ -5,17 +5,14 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 
 /**
- * Every Manage page labels its search and filter fields, so screen readers
- * name the fields. The bundled modules with Manage pages are enabled for the
- * test if they aren't, and a post makes sure Manage Posts has a month.
+ * Every Manage page labels its search field, so screen readers name it. The
+ * bundled modules with Manage pages are enabled for the test if they aren't.
  */
 final class ManageSearchTest extends TestCase {
     public function testEveryManagePageLabelsItsSearch(): void {
         $restore = array_map(fn($module) => $this->setModule($module, true), ['comments', 'tags', 'attachments', 'categorize', 'aggregator']);
-        $post = $this->createPost('Chyrp test '.bin2hex(random_bytes(4)), 'Body.');
-
         try {
-            foreach (['manage_posts' => ['query', 'filter_month'], 'manage_pages' => ['query'], 'manage_users' => ['query'],
+            foreach (['manage_posts' => ['query'], 'manage_pages' => ['query'], 'manage_users' => ['query'],
                       'manage_groups' => ['search'], 'manage_comments' => ['query'], 'manage_spam' => ['query'],
                       'manage_tags' => ['query'], 'manage_attachments' => ['query'], 'manage_category' => ['query'],
                       'manage_aggregates' => ['query']] as $action => $fields) {
@@ -29,7 +26,6 @@ final class ManageSearchTest extends TestCase {
                 }
             }
         } finally {
-            $this->deletePost($post);
             array_map(fn($undo) => $undo(), array_reverse($restore));
         }
     }

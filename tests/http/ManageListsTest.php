@@ -133,7 +133,7 @@ final class ManageListsTest extends TestCase {
         $form = '//div[@class="list-top"]//form';
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='sort'][@value='title']"), 'The search loses the sorting.');
         $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='dir'][@value='desc']"));
-        $this->assertCount(1, $xpath->query("$form//select[@name='status']/option[@value='draft'][@selected]"), 'The search loses the status.');
+        $this->assertCount(1, $xpath->query("$form//input[@type='hidden'][@name='status'][@value='draft']"), 'The search loses the status.');
     }
 
     public function testStatusesAreSuggestedWithCounts(): void {
@@ -148,8 +148,8 @@ final class ManageListsTest extends TestCase {
         $url = $xpath->query('//li[contains(@class, "list-suggest-status")]')->item(1)->getAttribute('data-url');
         parse_str(parse_url($url, PHP_URL_QUERY), $params);
         $this->assertSame(['action' => 'manage_posts', 'query' => $token, 'sort' => 'title', 'dir' => 'asc', 'status' => 'draft'], $params);
-        $this->assertSame(['', 'public', 'draft'], array_map(fn($option) => $option->getAttribute('value'),
-                                                            iterator_to_array($xpath->query('//select[@name="status"]/option'))));
+        $this->assertSame(0, $xpath->query('//div[@class="list-top"]//details|//div[@class="list-top"]//select')->length, 'More filters is still there.');
+        $this->assertGreaterThan(0, $xpath->query('//li[@role="option"][contains(@data-token, " month:")]')->length, 'The months are not suggested.');
 
         $response = $this->page($this->admin(), "/admin/?action=manage_posts&query=$token&status=draft");
         $xpath = self::document($response);
