@@ -1042,6 +1042,32 @@
     }
 
     /**
+     * Function: remove_old_scripts
+     * Deletes the scripts that PHP wrote before they became plain .js files,
+     * if they are as Chyrp shipped them. A changed one stays, with a note.
+     *
+     * Parameters:
+     *     $shipped - Paths from the site's folder, each with the SHA-256 of every copy Chyrp shipped.
+     */
+    function remove_old_scripts($shipped = null) {
+        if (!isset($shipped))
+            $shipped = array('modules/likes/javascript.php' => array('123f112f2e11420feb5513c49b76ebd07a73522a77e2736af5ba6a28da36451d',
+                                                                     '46aac5b2b5e1e1ba83ffa417e129b4c5eb63f9f3cca277e0dab3200f9e158fa9',
+                                                                     'f625aa839144af84faf88b47511f71b62a5d00c66cd49572e68b861f94a1723e'));
+
+        foreach ($shipped as $file => $sums) {
+            if (!is_file(MAIN_DIR.'/'.$file))
+                continue;
+
+            if (in_array(hash_file('sha256', MAIN_DIR.'/'.$file), $sums, true))
+                echo _f('Deleting <code>%s</code>, which Chyrp no longer uses...', array($file)).
+                     test(@unlink(MAIN_DIR.'/'.$file));
+            else
+                echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays. Chyrp no longer uses it: keep what you need from it, then delete it.', array($file))."</span>\n";
+        }
+    }
+
+    /**
      * Function: update_user_password_column
      * Updates the @password@ column on the "users" table to have a length of 60.
      *
@@ -1811,6 +1837,8 @@
             group_permissions_to_db();
 
             remove_old_files();
+
+            remove_old_scripts();
 
             update_user_password_column();
 
