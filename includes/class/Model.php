@@ -211,7 +211,6 @@
             $options["from"] = (array) $options["from"];
             $options["select"] = (array) $options["select"];
 
-            # "1.5" and "1e3" are numeric too, but PostgreSQL refuses them for an integer column.
             if (is_numeric($id) and ctype_digit((string) $id))
                 $options["where"]["id"] = $id;
             elseif (is_array($id) and self::plain_conditions($id, $model::$lookup))
