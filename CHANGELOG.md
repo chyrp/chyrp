@@ -13,6 +13,15 @@
   exporting with nothing chosen, now says so instead of doing nothing. A
   module's importer from `import_choose` shows once instead of twice
   ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- Manage sorts its pages into groups: Content, People, Modules and Data.
+  Spam is a tab of Comments, and Groups a tab of Users. Comments shows how
+  much spam is waiting. A new setting, Settings → General → Admin Menu, shows
+  the groups as a labelled row of tabs, as before, or in a column beside the
+  page. The side column lists Settings' pages too, and puts Import and Export
+  in Settings instead of Manage, at the same addresses. With the labelled
+  row, someone who may change settings but not manage content now finds
+  Import and Export under Manage. Write and Extend are unchanged
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
 
 ### Fixes
 
@@ -70,6 +79,16 @@
   and `manage_categories_column` (with the category) instead of Comments'
   `manage_comments_column_header`
   ([#812](https://github.com/chyrp/chyrp/issues/812)).
+- Items from `manage_nav` and `settings_nav` may say which group they belong
+  to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
+  `site`, `data` or `modules` in Settings. Without one they go under Modules.
+  `"tab_of"` names the page an item is a tab of. `"waiting"` is a number the
+  menu shows on the item, or on its parent page if it is a tab.
+  `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
+  title). Modules that add nothing keep working as before, and so do
+  `import_choose`, `export_choose` and the `export` filter. With the side
+  column, `admin_subnav` finds Import and Export in Settings
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
 
 ### Contributors
 
