@@ -116,7 +116,8 @@
 
 ### Contributors
 
-Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp.
+Thanks to @enezmeric for #796 and #797, their first contributions to Chyrp,
+and for #826.
 Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #808, their first
 contribution to Chyrp.
 
