@@ -1084,3 +1084,18 @@ nav.page-tabs { margin-bottom: 1.5rem; }
     .menu-side { margin: -1rem -1rem 1.25rem; }
 }
 /* @end */
+
+/* @group Layouts */
+body { --chyrp-form-width: calc(15rem + 1.5rem + 40rem); }
+@media (min-width: 800px) {
+    .layout-row :is(.io-intro, .io-accordion) { max-width: var(--chyrp-form-width); margin-inline: auto; }
+    .layout-side .menu-side-main :is(.io-intro, .io-accordion) { max-width: var(--chyrp-form-width); }
+    .layout-side .menu-side-main > :is(p, h2, h3):not(.message) { max-width: 46rem; }
+}
+@media (min-width: 1024px) {
+    .layout-row .io-export { justify-content: center; }
+}
+@media (min-width: 800px) and (max-width: 1023px) {
+    .layout-row .io-export { max-width: 44rem; margin-inline: auto; }
+}
+/* @end */

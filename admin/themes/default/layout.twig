@@ -29,7 +29,7 @@
 {% endif %}
 ${ trigger.call("admin_head") }
     </head>
-    <body>
+    <body class="layout-${ admin_menu | fallback("row") }">
         <div id="header">
             <div class="column">
                 <ul id="navigation">
