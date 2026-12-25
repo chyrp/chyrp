@@ -65,20 +65,12 @@
 
     function refresh() {
         var typed = word();
-        var empty = input.value.trim() === "";
-        var statuses = empty && options.some(function (option) { return option.hasAttribute("data-url"); });
         var count = 0;
 
         options.forEach(function (option) {
-            var fits;
-
-            if (option.hasAttribute("data-url")) {
-                fits = statuses;
-            } else {
-                var token = option.getAttribute("data-token").toLowerCase();
-                var label = option.textContent.toLowerCase();
-                fits = !statuses && count < 8 && (typed === "" || token.indexOf(typed) === 0 || (typed.length > 1 && label.indexOf(typed) !== -1));
-            }
+            var token = option.getAttribute("data-token").toLowerCase();
+            var label = option.textContent.toLowerCase();
+            var fits = count < 8 && (typed === "" || token.indexOf(typed) === 0 || (typed.length > 1 && label.indexOf(typed) !== -1));
 
             option.hidden = !fits;
             if (fits)
@@ -90,12 +82,6 @@
     }
 
     function pick(option) {
-        if (option.hasAttribute("data-url")) {
-            open(false);
-            window.location.assign(option.getAttribute("data-url"));
-            return;
-        }
-
         var end = input.selectionStart === null ? input.value.length : input.selectionStart;
         var before = input.value.slice(0, end).replace(/\S*$/, "");
         var after = input.value.slice(end).replace(/^\S*/, "");

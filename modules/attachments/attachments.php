@@ -203,26 +203,12 @@
 
             $rows = Attachment::find(array('placeholders' => true, 'where' => $where, 'params' => $params, 'order' => 'id DESC'))[0];
 
-            $kinds = array();
-            foreach ($rows as $row)
-                $kinds[$row['entity_type']] = ($kinds[$row['entity_type']] ?? 0) + 1;
-
-            $total = count($rows);
-            $kind = Listing::param('entity_type');
-            if (isset($kinds[$kind]))
-                $rows = array_values(array_filter($rows, fn($row) => $row['entity_type'] === $kind));
-
             $sort = new Sorting(array('file'  => array('sql' => 'LOWER(__attachments.filename)'),
                                       'added' => array('sql' => '__attachments.id', 'first' => 'desc'),
                                       'to'    => array('sql' => '__attachments.entity_type')),
                                 'added', 'desc');
 
             $attachments = new Paginator($sort->placeholders(array($rows, 'Attachment'), 'attachments'), 25);
-
-            $titles = array('post' => __('Posts'), 'page' => __('Pages'));
-            $tabs = array();
-            foreach ($kinds as $name => $count)
-                $tabs[$name] = array($titles[$name] ?? ucfirst($name), $count);
 
             $listing = Listing::build(array('action'       => 'manage_attachments',
                                             'paginator'    => $attachments,
@@ -231,9 +217,6 @@
                                             'count'        => sprintf(_p('%d attachment', '%d attachments', $attachments->total, 'attachments'), $attachments->total),
                                             'search_label' => __('Search attachments', 'attachments'),
                                             'help'         => true,
-                                            'status'       => (count($tabs) > 1 or $kind !== '') ?
-                                                                  array('param' => 'entity_type', 'label' => __('Attached to', 'attachments'), 'all' => array(__('All'), $total), 'items' => $tabs) :
-                                                                  array(),
                                             'keywords'     => array(array('token' => 'entity_type:post', 'label' => __('Attached to posts', 'attachments')),
                                                                     array('token' => 'entity_type:page', 'label' => __('Attached to pages', 'attachments'))),
                                             'empty'        => array('none' => __('There are no attachments yet.', 'attachments'),

@@ -1231,10 +1231,6 @@ th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6
 }
 span.list-page { opacity: .4; }
 a.list-page:hover { background: var(--chyrp-tab-hover); }
-.list-suggest li.list-suggest-status { justify-content: space-between; }
-.list-suggest li.list-suggest-status.is-current { font-weight: 600; }
-.list-suggest .list-suggest-count { min-width: 1.6rem; padding: 0 .4rem; border-radius: 999px; background: color-mix(in srgb, var(--pico-color) 9%, transparent); color: var(--pico-color); font-size: .75rem; font-weight: 600; text-align: center; }
-.list-suggest .is-current .list-suggest-count { background: color-mix(in srgb, var(--pico-primary) 22%, var(--chyrp-card)); }
 .list-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .75rem; font-size: .85rem; }
 .list-chips ul { display: contents; }
 .list-chips li { margin: 0; list-style: none; }

@@ -370,22 +370,6 @@
                 $feathers[(string) $row['feather']] = true;
             }
 
-            $statuses = array('public'          => __('Published'),
-                              'draft'           => __('Drafts'),
-                              'scheduled'       => __('Scheduled'),
-                              'private'         => __('Private'),
-                              'registered_only' => __('Registered only'));
-
-            $counts = array_fill_keys(array_keys($statuses), 0);
-            foreach ($rows as $row)
-                if (isset($counts[(string) $row['status']]))
-                    $counts[(string) $row['status']]++;
-
-            $total = count($rows);
-            $status = Listing::param('status');
-            if (isset($statuses[$status]))
-                $rows = array_values(array_filter($rows, fn($row) => (string) $row['status'] === $status));
-
             $sorting = array('title'  => array('sql' => "LOWER(COALESCE((SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'title'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'name'), (SELECT MIN(value) FROM __post_attributes WHERE post_id = __posts.id AND name = 'quote'), ''))"),
                              'posted' => array('sql' => '__posts.created_at', 'first' => 'desc'),
                              'status' => array('sql' => '__posts.status'),
@@ -394,11 +378,6 @@
             $sort = new Sorting($sorting, 'posted', 'desc');
 
             $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
-
-            $tabs = array();
-            foreach ($statuses as $value => $title)
-                if ($counts[$value] > 0 or $status === $value)
-                    $tabs[$value] = array($title, $counts[$value]);
 
             $author_options = array();
             if (!empty($authors))
@@ -417,6 +396,8 @@
             $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
                               array('token' => 'status:public', 'label' => __('Published')),
                               array('token' => 'status:scheduled', 'label' => __('Scheduled')),
+                              array('token' => 'status:private', 'label' => __('Private')),
+                              array('token' => 'status:registered_only', 'label' => __('Registered only')),
                               array('token' => 'author:me', 'label' => __('Written by you')),
                               array('token' => 'year:'.date('Y'), 'label' => __('This year')));
             foreach ($author_options as $id => $name) {
@@ -435,10 +416,6 @@
                                             'search'       => 'query',
                                             'search_label' => __('Search posts'),
                                             'help'         => true,
-                                            'status'       => array('param' => 'status',
-                                                                    'label' => __('Status'),
-                                                                    'all'   => array(__('All'), $total),
-                                                                    'items' => $tabs),
                                             'actions'      => Visitor::current()->group->can('add_post', 'add_draft') ?
                                                                   array(array('url' => '?action=write_post', 'title' => __('Write'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),
@@ -631,14 +608,6 @@
             list($where, $params) = keywords($_GET['query'], "title LIKE :query OR body LIKE :query", "pages");
 
             $rows = Page::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
-            $counts = array('public' => 0, 'private' => 0);
-            foreach ($rows as $row)
-                $counts[$row['public'] ? 'public' : 'private']++;
-
-            $total = count($rows);
-            $status = Listing::param('status');
-            if (isset($counts[$status]))
-                $rows = array_values(array_filter($rows, fn($row) => ($row['public'] ? 'public' : 'private') === $status));
 
             $sort = new Sorting(array('title'   => array('sql' => 'LOWER(__pages.title)'),
                                       'created' => array('sql' => '__pages.created_at', 'first' => 'desc'),
@@ -656,11 +625,6 @@
                                             'count'        => sprintf(_p('%d page', '%d pages', $pages->total), $pages->total),
                                             'search_label' => __('Search pages'),
                                             'help'         => true,
-                                            'status'       => array('param' => 'status',
-                                                                    'label' => __('Visibility'),
-                                                                    'all'   => array(__('All'), $total),
-                                                                    'items' => array('public'  => array(__('Public'), $counts['public']),
-                                                                                     'private' => array(__('Private'), $counts['private']))),
                                             'actions'      => $visitor->group->can('add_page') ?
                                                                   array(array('url' => '?action=write_page', 'title' => __('Add Page'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),
@@ -963,24 +927,10 @@
 
             $rows = User::find(array('placeholders' => true, 'where' => $where, 'params' => $params))[0];
 
-            $groups = array();
-            foreach (Group::find(array('order' => 'id ASC')) as $group)
-                $groups[(string) $group->id] = array($group->name, 0);
-
             $unapproved = 0;
-            foreach ($rows as $row) {
+            foreach ($rows as $row)
                 if (!$row['approved'])
                     $unapproved++;
-            }
-
-            foreach ($rows as $row)
-                if (isset($groups[(string) $row['group_id']]))
-                    $groups[(string) $row['group_id']][1]++;
-
-            $total = count($rows);
-            $group = Listing::param('group_id');
-            if (isset($groups[$group]))
-                $rows = array_values(array_filter($rows, fn($row) => (string) $row['group_id'] === $group));
 
             $sort = new Sorting(array('name'   => array('sql' => "LOWER(CASE WHEN __users.full_name IS NULL OR __users.full_name = '' THEN __users.login ELSE __users.full_name END)"),
                                       'email'  => array('sql' => 'LOWER(__users.email)'),
@@ -990,14 +940,9 @@
 
             $users = new Paginator($sort->placeholders(array($rows, 'User'), 'users'), 25);
 
-            $tabs = array();
-            foreach ($groups as $id => $tab)
-                if ($tab[1] > 0 or $group === $id)
-                    $tabs[$id] = array($tab[0], $tab[1]);
-
             $keywords = array();
-            foreach ($groups as $tab)
-                $keywords[] = array('token' => 'group:'.(str_contains($tab[0], ' ') ? '"'.$tab[0].'"' : $tab[0]), 'label' => _f('In the group %s', array($tab[0])));
+            foreach (Group::find(array('order' => 'id ASC')) as $group)
+                $keywords[] = array('token' => 'group:'.(str_contains($group->name, ' ') ? '"'.$group->name.'"' : $group->name), 'label' => _f('In the group %s', array($group->name)));
             if ($unapproved > 0)
                 $keywords[] = array('token' => 'approved:0', 'label' => _f('Waiting for approval (%d)', array($unapproved)));
 
@@ -1008,10 +953,6 @@
                                             'count'        => sprintf(_p('%d user', '%d users', $users->total), $users->total),
                                             'search_label' => __('Search users'),
                                             'help'         => true,
-                                            'status'       => array('param' => 'group_id',
-                                                                    'label' => __('Group'),
-                                                                    'all'   => array(__('Everyone'), $total),
-                                                                    'items' => $tabs),
                                             'actions'      => $visitor->group->can('add_user') ?
                                                                   array(array('url' => '?action=new_user', 'title' => __('New User'), 'icon' => 'add', 'class' => 'yay')) :
                                                                   array(),

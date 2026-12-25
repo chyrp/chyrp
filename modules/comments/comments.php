@@ -467,18 +467,9 @@
 
             $rows = Comment::find(array('placeholders' => true, 'select' => self::list_columns(), 'where' => $where, 'params' => $params))[0];
 
-            $counts = array('approved' => 0, 'denied' => 0);
             $types = array('comment' => 0, 'trackback' => 0, 'pingback' => 0);
-            foreach ($rows as $row) {
-                $state = ($row['status'] == 'denied') ? 'denied' : 'approved';
-                $counts[$state]++;
+            foreach ($rows as $row)
                 $types[isset($types[$row['type']]) ? $row['type'] : 'comment']++;
-            }
-
-            $total = count($rows);
-            $status = Listing::param('status');
-            if (isset($counts[$status]))
-                $rows = array_filter($rows, fn($row) => (($row['status'] == 'denied') ? 'denied' : 'approved') === $status);
 
             $sort = new Sorting(self::sorting(), 'added', 'desc');
             $comments = new Paginator($sort->placeholders(array(array_values($rows), 'Comment'), 'comments'), 25);
@@ -492,7 +483,8 @@
                 foreach (array('comment'   => __('Comments', 'comments'),
                                'trackback' => __('Trackbacks', 'comments'),
                                'pingback'  => __('Pingbacks', 'comments')) as $name => $title)
-                    $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
+                    if ($types[$name] > 0)
+                        $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
 
             $listing = Listing::build(array('action'       => 'manage_comments',
                                             'paginator'    => $comments,
@@ -501,11 +493,6 @@
                                             'count'        => sprintf(_p('%d comment', '%d comments', $comments->total, 'comments'), $comments->total),
                                             'search_label' => __('Search comments', 'comments'),
                                             'help'         => true,
-                                            'status'       => array('param' => 'status',
-                                                                    'label' => __('Status'),
-                                                                    'all'   => array(__('All'), $total),
-                                                                    'items' => array('approved' => array(__('Approved', 'comments'), $counts['approved']),
-                                                                                     'denied'   => array(__('Denied', 'comments'), $counts['denied']))),
                                             'keywords'     => $keywords,
                                             'empty'        => array('none' => __('There are no comments yet.', 'comments'),
                                                                     'filtered' => __('No comments match.', 'comments'))));

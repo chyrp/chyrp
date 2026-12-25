@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Listing
-     * What the top of a list in Manage shows: its search, statuses, count and actions.
+     * What the top of a list in Manage shows: its search, count and actions.
      */
     class Listing {
         /**
@@ -58,8 +58,6 @@
          *         search - The name of the search field, or false.
          *         search_label - The search field's label.
          *         help - Does the search take name:value pairs (help page filtering_results)?
-         *         status - array("param" => name, "label" => ..., "all" => array(title, count),
-         *                        "items" => value => array(title, count)); offered when the search is empty.
          *         actions - Buttons: array("url" => ..., "title" => ..., "icon" => ..., "class" => ...).
          *         keywords - Suggestions for the search: array(array("token" => "status:draft", "label" => ...)).
          *         empty - array("none" => text when there's nothing, "filtered" => text when nothing matches,
@@ -77,7 +75,6 @@
                              'search_label' => $options['search_label'] ?? __('Search'),
                              'help'         => !empty($options['help']),
                              'query'        => $query,
-                             'statuses'     => array(),
                              'actions'      => $options['actions'] ?? array(),
                              'keywords'     => $options['keywords'] ?? array(),
                              'help_keywords' => array_slice($options['keywords'] ?? array(), 0, 4),
@@ -93,37 +90,6 @@
                              'empty_url'    => '',
                              'empty_link'   => '',
                              'sorted'       => (isset($options['sort']) and isset($options['sort']->key)));
-
-            if (!empty($options['status'])) {
-                $param = $options['status']['param'];
-                $current = self::param($param);
-                if (!isset($options['status']['items'][$current]))
-                    $current = '';
-
-                if ($current !== '')
-                    $listing['statuses'][] = array('title'   => $options['status']['all'][0],
-                                                   'count'   => $options['status']['all'][1],
-                                                   'url'     => self::url(array($param => '')),
-                                                   'current' => false);
-
-                foreach ($options['status']['items'] as $value => $item) {
-                    $value = (string) $value;
-                    if ($item[1] < 1 and $current !== $value)
-                        continue;
-
-                    $listing['statuses'][] = array('title'   => $item[0],
-                                                   'count'   => $item[1],
-                                                   'url'     => self::url(array($param => $value)),
-                                                   'current' => ($current === $value));
-
-                    if ($current === $value)
-                        $listing['chips'][] = array('label' => $options['status']['label'].': '.$item[0],
-                                                    'url'   => self::url(array($param => '')));
-                }
-
-                if ($current !== '')
-                    $listing['hidden'][$param] = $current;
-            }
 
             if ($query !== '') {
                 $tokens = self::tokens($query);
