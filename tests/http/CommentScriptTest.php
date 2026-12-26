@@ -77,25 +77,36 @@ final class CommentScriptTest extends TestCase {
         $this->assertStringNotContainsString('<?php', $script->body);
     }
 
+    public function testTheReloadTimerTakesAFunction(): void {
+        $script = $this->guest()->get('/modules/comments/javascript.js');
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('setInterval(function() { Comment.reload() }, Chyrp.data.comments.reload * 1000)', $script->body);
+        $this->assertDoesNotMatchRegularExpression('~setInterval\(\s*["\']~', $script->body, 'A string timer needs unsafe-eval.');
+        $this->assertStringNotContainsString('Chyrp.data.comments.ajax', $script->body);
+    }
+
     public function testTheValuesFollowTheSettings(): void {
         $this->changeSettings(['comments_per_page' => '7', 'auto_reload_comments' => '12',
                                'enable_reload_comments' => 'on', 'allow_nested_comments' => 'on']);
         $comments = $this->data($this->page($this->guest(), '/')->body)['comments'];
-        $this->assertSame(12000, $comments['auto_reload']);
+        $this->assertSame(['reload', 'nested', 'per_page', 'strings'], array_keys($comments));
+        $this->assertEquals(12, $comments['reload']);
         $this->assertTrue($comments['nested']);
-        $this->assertTrue($comments['ajax']);
         $this->assertSame(7, $comments['per_page']);
-        $this->assertSame("Are you sure you want to delete this comment?\n\nIt cannot be restored if you do this.", $comments['confirm_delete']);
-        $this->assertSame('&uarr; Fewer Options', $comments['fewer_options']);
-        $this->assertSame('More Options &darr;', $comments['more_options']);
+        $this->assertSame(['confirm_delete' => "Are you sure you want to delete this comment?\n\nIt cannot be restored if you do this.",
+                           'fewer_options'  => '&uarr; Fewer Options',
+                           'more_options'   => 'More Options &darr;'], $comments['strings']);
+
+        $this->changeSettings(['auto_reload_comments' => '2.5', 'enable_reload_comments' => 'on']);
+        $this->assertEquals(2.5, $this->data($this->page($this->guest(), '/')->body)['comments']['reload']);
 
         $this->changeSettings(['enable_reload_comments' => null, 'allow_nested_comments' => null]);
         $comments = $this->data($this->page($this->guest(), '/')->body)['comments'];
-        $this->assertSame(0, $comments['auto_reload']);
+        $this->assertEquals(0, $comments['reload']);
         $this->assertFalse($comments['nested']);
 
         $this->changeSettings(['auto_reload_comments' => 'soon', 'enable_reload_comments' => 'on']);
-        $this->assertSame(0, $this->data($this->page($this->guest(), '/')->body)['comments']['auto_reload']);
+        $this->assertEquals(0, $this->data($this->page($this->guest(), '/')->body)['comments']['reload']);
     }
 
     public function testTheAdminHasNoCommentsValues(): void {

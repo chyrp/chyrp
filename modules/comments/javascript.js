@@ -1,7 +1,7 @@
 $(function(){
     if ($(".comments:not(:header)").length) {
-        if (Chyrp.data.comments.auto_reload)
-            var updater = setInterval("Comment.reload()", Chyrp.data.comments.auto_reload);
+        if (Chyrp.data.comments.reload)
+            var updater = setInterval(function() { Comment.reload() }, Chyrp.data.comments.reload * 1000);
         $("#add_comment").append($(document.createElement("input")).attr({ type: "hidden", name: "ajax", value: "true", id: "ajax" }))
         $("#add_comment").ajaxForm({ dataType: "json", resetForm: true, beforeSubmit: function() {
             $("#add_comment").loader();
@@ -38,7 +38,7 @@ $(function(){
         }
     }
 
-    if (Chyrp.data.comments.ajax) {
+    if (Chyrp.data.ajax) {
     $(document).on("click", ".comment_edit_link", function() {
         var id = $(this).attr("id").replace(/comment_edit_/, "")
         Comment.edit(id)
@@ -49,7 +49,7 @@ $(function(){
 
         notice++
 
-        if (!confirm(Chyrp.data.comments.confirm_delete)) {
+        if (!confirm(Chyrp.data.comments.strings.confirm_delete)) {
             notice--
             return false
         }
@@ -100,10 +100,10 @@ var Comment = {
             $("#comment_"+id).loader(true).fadeOut("fast", function(){ $(this).empty().append(data).fadeIn("fast", function(){
                 $("#more_options_link_"+id).click(function(){
                     if ($("#more_options_"+id).css("display") == "none") {
-                        $(this).empty().append(Chyrp.data.comments.fewer_options)
+                        $(this).empty().append(Chyrp.data.comments.strings.fewer_options)
                         $("#more_options_"+id).slideDown(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                     } else {
-                        $(this).empty().append(Chyrp.data.comments.more_options)
+                        $(this).empty().append(Chyrp.data.comments.strings.more_options)
                         $("#more_options_"+id).slideUp(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : "fast");
                     }
                     return false;
