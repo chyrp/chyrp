@@ -40,7 +40,7 @@ compose() {
 	docker compose --project-name "$project" --project-directory "$work" -f "$work/compose.yaml" "$@"
 }
 
-# The image the example's chyrp service runs: chyrp or chyrp:fpm.
+# The image the example's chyrp service runs: chyrp/chyrp or chyrp/chyrp:fpm.
 image="$(grep -m1 '^chyrp' <<< "$(compose config --images)")"
 
 # usage: in_chyrp COMMAND

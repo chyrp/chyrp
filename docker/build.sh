@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds both variants of the image: the apache variant as chyrp and the fpm
-# variant as chyrp:fpm.
+# Builds both variants of the image under the names they have on Docker Hub:
+# the apache variant as chyrp/chyrp and the fpm variant as chyrp/chyrp:fpm.
 #
 # Usage: docker/build.sh [--checkout | --release X.Y.Z] [--tag-suffix SUFFIX]
 #
@@ -8,7 +8,7 @@
 #   --checkout    Chyrp from this checkout's HEAD, with the files a release
 #                 archive would have, to test code that isn't released yet.
 #   --release     Chyrp from another release.
-#   --tag-suffix  Tags chyrp:SUFFIX and chyrp:fpm-SUFFIX instead.
+#   --tag-suffix  Tags chyrp/chyrp:SUFFIX and chyrp/chyrp:fpm-SUFFIX instead.
 
 set -euo pipefail
 
@@ -45,5 +45,5 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
-docker build --pull ${args[@]+"${args[@]}"} -t "chyrp${suffix:+:$suffix}" apache
-docker build --pull ${args[@]+"${args[@]}"} -t "chyrp:fpm${suffix:+-$suffix}" fpm
+docker build --pull ${args[@]+"${args[@]}"} -t "chyrp/chyrp${suffix:+:$suffix}" apache
+docker build --pull ${args[@]+"${args[@]}"} -t "chyrp/chyrp:fpm${suffix:+-$suffix}" fpm

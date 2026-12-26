@@ -95,7 +95,7 @@ jobs:
           docker/build.sh --release "$previous" --tag-suffix previous
 
       - name: Smoke test
-        run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && (matrix.example == 'fpm-nginx' && '--upgrade-from chyrp:fpm-previous' || '--upgrade-from chyrp:previous') || '' }}
+        run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && (matrix.example == 'fpm-nginx' && '--upgrade-from chyrp/chyrp:fpm-previous' || '--upgrade-from chyrp/chyrp:previous') || '' }}
 
   publish:
     name: Publish
