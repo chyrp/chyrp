@@ -249,6 +249,38 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertStringNotContainsString('not-asked-for', $out.$err);
     }
 
+    public function testAFailedTaskShowsOnlyItsOwnDatabaseError(): void {
+        $this->assertSame(0, $this->install($this->options())[0]);
+        $db = new \PDO('sqlite:'.$this->site.'/chyrp.db');
+        $db->exec('DROP INDEX posts_url');
+        foreach ([1, 2] as $id)
+            $db->exec("INSERT INTO posts (id, feather, clean, url, status, user_id, created_at) VALUES ($id, 'text', 'shared', 'shared', 'public', 1, '2026-12-01 00:00:00')");
+
+        foreach ([1, 2] as $run) {
+            [$status, $out, $err] = $this->php([PHP_BINARY, 'upgrade.php']);
+            $this->assertSame(1, $status, "Run $run: $out$err");
+            $this->assertStringContainsString("Adding an index that keeps the URLs of posts unique... failed!\n".
+                                              'These URLs belong to more than one post (by ID).', $out);
+            $this->assertStringContainsString("    shared: 1, 2\nChecking that the SQLite database is in WAL mode... success!\n", $out);
+            $this->assertStringNotContainsString('SQLSTATE', $out, "Run $run");
+            $this->assertStringContainsString('1 tasks failed.', $err);
+        }
+
+        $db->exec("UPDATE posts SET url = 'other' WHERE id = 2");
+        $db->exec('CREATE TABLE posts_url (id INTEGER)');
+
+        [$status, $out, $err] = $this->php([PHP_BINARY, 'upgrade.php']);
+        $this->assertSame(1, $status, $out.$err);
+        $this->assertStringContainsString("Adding an index that keeps the URLs of posts unique... failed!\n\n".
+                                          "SQLSTATE[HY000]: General error: 1 there is already a table named posts_url\n", $out);
+        $this->assertSame(1, substr_count($out, 'SQLSTATE'));
+
+        $db->exec('DROP TABLE posts_url');
+        [$status, $out, $err] = $this->php([PHP_BINARY, 'upgrade.php']);
+        $this->assertSame(0, $status, $out.$err);
+        $this->assertStringContainsString('Adding an index that keeps the URLs of posts unique... success!', $out);
+    }
+
     public function testTheUpgradeNeedsAnInstalledSite(): void {
         [$status, $out, $err] = $this->php([PHP_BINARY, 'upgrade.php']);
 
