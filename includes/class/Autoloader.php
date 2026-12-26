@@ -23,6 +23,7 @@
                                 'Flash'           => 'class/Flash.php',
                                 'Group'           => 'model/Group.php',
                                 'Listing'         => 'class/Listing.php',
+                                'MainAccount'     => 'controller/main/Account.php',
                                 'MainController'  => 'controller/Main.php',
                                 'Markup'          => 'class/Markup.php',
                                 'Model'           => 'class/Model.php',
