@@ -78,6 +78,12 @@
   old column: a syntax error near `SHOW` on SQLite and PostgreSQL, or
   `Unknown column 'groups.permissions'` on MySQL and MariaDB
   ([#660](https://github.com/chyrp/chyrp/issues/660)).
+- Child pages keep their parent when a Chyrp export is imported, also when the
+  pages get new ids. The pages export now writes each page's own id, as
+  `chyrp:id` beside `chyrp:parent_id`. A page whose parent isn't in the file,
+  or comes from an export older than this version, is imported at the top
+  level instead of under whichever page has that id on the new site
+  ([#585](https://github.com/chyrp/chyrp/issues/585)).
 - Manage → Export writes each group's permissions, and the list of
   permissions, in alphabetical order, so two exports of the same groups give
   the same `groups.yaml`. The order changed from one export to the next
