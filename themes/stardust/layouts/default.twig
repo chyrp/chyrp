@@ -11,13 +11,6 @@
         <link rel="shortcut icon" href="$site.url/favicon.ico" />
         {% if site.clean_urls %}<link rel="canonical" href="{% if (post.url) %}${ post.clean | escape(true, false) }{% elseif page.url %}${ page.clean | escape(true, false) } {% else %}$site.url{% endif %}" />{% endif %}
         $theme.feeds
-        <script>
-            try {
-                var theme = localStorage.getItem("stardust-theme");
-                if (theme == "light" || theme == "dark")
-                    document.documentElement.setAttribute("data-theme", theme);
-            } catch (e) {}
-        </script>
         $theme.stylesheets
         $theme.javascripts
 ${ trigger.call("head") }

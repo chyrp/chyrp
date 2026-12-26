@@ -1,3 +1,9 @@
+try {
+    var theme = localStorage.getItem("stardust-theme");
+    if (theme == "light" || theme == "dark")
+        document.documentElement.setAttribute("data-theme", theme);
+} catch (e) {}
+
 $(function(){
     var root = document.documentElement,
         system = window.matchMedia("(prefers-color-scheme: dark)"),
