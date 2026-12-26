@@ -21,8 +21,17 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
     /** Whether XML-RPC support was on before the test changed it. */
     private ?bool $xmlrpc_before = null;
 
+    /** Fails every test of the class before it runs when CHYRP_TEST_URL is not set. */
+    public static function setUpBeforeClass(): void {
+        self::baseUrl();
+    }
+
+    /** The site under test, from CHYRP_TEST_URL; the test fails without it, before sending a request. */
     protected static function baseUrl(): string {
-        return rtrim((string) getenv('CHYRP_TEST_URL'), '/');
+        $url = rtrim((string) getenv('CHYRP_TEST_URL'), '/');
+        if ($url === '')
+            self::fail('CHYRP_TEST_URL is not set. Run the HTTP tests with `ddev chyrp-test`, or on a site made with tests/site.sh.');
+        return $url;
     }
 
     /** A fresh, logged-out session. */
