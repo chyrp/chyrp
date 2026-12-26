@@ -101,6 +101,9 @@
   bio and website, and their posts that the visitor may see, a page at a time.
   Users who haven't been approved yet have no author page
   ([#898](https://github.com/chyrp/chyrp/issues/898)).
+- Chyrp installs and runs on MySQL 8 without a table prefix. Every query quotes
+  the names of Chyrp's tables now, since MySQL 8 reserves the word `groups`
+  ([#752](https://github.com/chyrp/chyrp/issues/752)).
 
 ### Other changes
 

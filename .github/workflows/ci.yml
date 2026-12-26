@@ -89,22 +89,26 @@ jobs:
           - name: HTTP tests (MariaDB, strict)
             adapter: mysql
             sql_mode: ONLY_FULL_GROUP_BY,NO_ZERO_DATE,NO_ZERO_IN_DATE
+          - name: HTTP tests (MySQL 8)
+            adapter: mysql
+            image: mysql:8.4
           - name: HTTP tests (PostgreSQL)
             adapter: pgsql
           - name: HTTP tests (SQLite)
             adapter: sqlite
     services:
-      mariadb:
-        image: mariadb:11.8
+      # MariaDB, or MySQL where the matrix names its image. Both read the MYSQL_ variables, and only MariaDB has healthcheck.sh.
+      mysql:
+        image: ${{ matrix.image || 'mariadb:11.8' }}
         env:
-          MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: chyrp
-          MARIADB_USER: chyrp
-          MARIADB_PASSWORD: chyrp
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: chyrp
+          MYSQL_USER: chyrp
+          MYSQL_PASSWORD: chyrp
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-cmd="healthcheck.sh --connect --innodb_initialized || mysqladmin ping -h 127.0.0.1 -u root -proot"
           --health-interval=5s --health-timeout=5s --health-retries=20
       postgres:
         image: postgres:19.0
