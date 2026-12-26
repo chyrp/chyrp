@@ -6,7 +6,8 @@ namespace Chyrp\Tests;
  * Every ?action= that AdminController answers, and what it answers an
  * administrator and a guest who send nothing else (#851). The list is written
  * out, so an action that stops answering fails the tests that use it. Update
- * isn't asked as the administrator, because then it reaches GitHub.
+ * isn't asked as the administrator, because then it reaches GitHub, nor is
+ * uploaded_images, which answers with JSON instead of a page.
  */
 final class AdminActions {
     /** @return array<string, array{?string, string}> The administrator's and the guest's answer per action. */
@@ -20,6 +21,8 @@ final class AdminActions {
             'delete_post'        => ['400 No ID Specified', '400 No ID Specified'],
             'destroy_post'       => ['400 No ID Specified', '400 No ID Specified'],
             'manage_posts'       => ['200 Manage Posts', '403 Access Denied'],
+            'upload_image'       => ['400 Upload Error', '403 Access Denied'],
+            'uploaded_images'    => [null, '403 Access Denied'],
             'write_page'         => ['200 Add Page', '403 Access Denied'],
             'add_page'           => ['403 Access Denied', '403 Access Denied'],
             'edit_page'          => ['400 No ID Specified', '403 Access Denied'],

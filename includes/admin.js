@@ -25,8 +25,8 @@ $(function(){
         ChyrpEditor.attach("#body_field, #body", {
             toolbar: "full",
             autofocus: true,
-            uploadUrl: site_url + "/includes/uploader.php",
-            imagesUrl: site_url + "/includes/uploaded.php"
+            uploadUrl: site_url + "/admin/?action=upload_image",
+            imagesUrl: site_url + "/admin/?action=uploaded_images"
         })
 
         ChyrpEditor.attach("#quote_field, #description_field, #caption_field, #dialogue_field", {

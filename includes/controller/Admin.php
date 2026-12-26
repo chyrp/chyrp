@@ -190,6 +190,22 @@
         }
 
         /**
+         * Function: upload_image
+         * See <AdminPosts.upload_image>.
+         */
+        public function upload_image() {
+            return $this->part('Posts')->upload_image();
+        }
+
+        /**
+         * Function: uploaded_images
+         * See <AdminPosts.uploaded_images>.
+         */
+        public function uploaded_images() {
+            return $this->part('Posts')->uploaded_images();
+        }
+
+        /**
          * Function: write_page
          * See <AdminPages.write_page>.
          */

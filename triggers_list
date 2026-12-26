@@ -612,7 +612,7 @@ manage_nav
 Target:
 	$subnav["manage"]
 Called from:
-	includes/controller/Admin.php on line 634
+	includes/controller/Admin.php on line 650
 
 
 settings_nav
@@ -620,7 +620,7 @@ settings_nav
 Target:
 	$subnav["settings"]
 Called from:
-	includes/controller/Admin.php on line 671
+	includes/controller/Admin.php on line 687
 
 
 extend_nav
@@ -628,7 +628,7 @@ extend_nav
 Target:
 	$subnav["extend"]
 Called from:
-	includes/controller/Admin.php on line 687
+	includes/controller/Admin.php on line 703
 
 
 admin_subnav
@@ -636,7 +636,7 @@ admin_subnav
 Target:
 	$subnav
 Called from:
-	includes/controller/Admin.php on line 700
+	includes/controller/Admin.php on line 716
 
 
 nav_selected
@@ -644,7 +644,7 @@ nav_selected
 Target:
 	$this->context["selected"]
 Called from:
-	includes/controller/Admin.php on line 943
+	includes/controller/Admin.php on line 959
 
 
 url_code
