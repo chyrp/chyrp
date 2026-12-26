@@ -7,7 +7,7 @@
     http/  HTTP tests against a running install.
 
     Environment variables:
-      CHYRP_TEST_URL       Site to test (default: the ddev site below).
+      CHYRP_TEST_URL       Site to test. The HTTP tests fail without it.
       CHYRP_TEST_LOGIN     An administrator's username; tests that need it are skipped without it.
       CHYRP_TEST_PASSWORD  That administrator's password.
 
@@ -32,6 +32,5 @@
     </testsuites>
     <php>
         <ini name="date.timezone" value="UTC"/>
-        <env name="CHYRP_TEST_URL" value="https://chyrp-legacy.ddev.site" force="false"/>
     </php>
 </phpunit>
