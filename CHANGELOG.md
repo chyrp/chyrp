@@ -46,10 +46,20 @@
   `includes/thumb.php` resizes WebP images, and sends the original of one it
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- A database error before Chyrp has started the session, as on a site whose
+  database is empty, shows the database error page in every case. When the
+  page needed the main controller, it stopped with `Undefined constant
+  "PREVIEWING"`
+  ([#931](https://github.com/chyrp/chyrp/issues/931)).
 - A Movable Type import no longer stops with a database error when an author's
   login belongs to another user of the site. The author gets the same login
   with a number, like `anna-2`, and the message after the import names it
   ([#590](https://github.com/chyrp/chyrp/issues/590)).
+
+### Contributors
+
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #924, #926, #928,
+#933 and #934.
 
 ## 2.22.0 — 2026-12-26
 

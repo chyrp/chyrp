@@ -44,7 +44,7 @@
             $this->post_limit = $this->feed ? Config::current()->feed_items : Config::current()->posts_per_page ;
 
             $cache = (is_writable(INCLUDES_DIR."/caches") and
-                      !PREVIEWING and
+                      !(defined('PREVIEWING') and PREVIEWING) and
                       CACHE_TWIG);
 
             if (defined('THEME_DIR'))
