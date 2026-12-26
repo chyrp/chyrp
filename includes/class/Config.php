@@ -1,6 +1,4 @@
 <?php
-    if (!defined("INCLUDES_DIR")) define("INCLUDES_DIR", __DIR__);
-
     /**
      * Class: Config
      * Holds all the configuration variables for the entire site, as well as Module settings.
