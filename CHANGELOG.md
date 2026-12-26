@@ -61,6 +61,12 @@
 - The Default admin theme's preview in Extend → Themes shows the current
   Manage page instead of the one before 2.22
   ([#938](https://github.com/chyrp/chyrp/issues/938)).
+- A task of the upgrader that fails shows only its own database error, in the
+  browser and with `php upgrade.php`. When posts shared an address, the
+  message about them was followed by an unrelated error left by a check for an
+  old column: a syntax error near `SHOW` on SQLite and PostgreSQL, or
+  `Unknown column 'groups.permissions'` on MySQL and MariaDB
+  ([#660](https://github.com/chyrp/chyrp/issues/660)).
 
 ### Contributors
 

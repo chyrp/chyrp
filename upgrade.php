@@ -918,6 +918,8 @@
                                   array("post_id" => $row["id"],
                                         "name" => $name,
                                         "value" => $value))) {
+                    $error = $sql->error;
+
                     # Clear successful attribute insertions so the
                     # user can try again without primary key conflicts.
                     foreach ($inserts as $insertion)
@@ -925,6 +927,7 @@
                                      array("post_id" => $insertion["id"],
                                            "name" => $insertion["name"]));
 
+                    $sql->error = $error;
                     return false;
                 } else
                     $inserts[] = array("id" => $row["id"],
