@@ -32,4 +32,8 @@ final class EmoteMemoryTest extends UnitTestCase {
         $this->assertSame(37450, substr_count($html, '<span class="emoji">&#x1f600;</span>'));
         $this->assertSame(37450, substr_count($html, '<code>:)</code>'));
     }
+
+    public function testAVeryLongTagGivesText(): void {
+        $this->assertIsString(emote(':) <a x='.str_repeat('z', 200000).'> :)'));
+    }
 }
