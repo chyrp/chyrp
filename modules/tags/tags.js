@@ -11,6 +11,11 @@
 
                 scanTags()
 
+                $(document).on("click", ".tags_select a[data-tag]", function(){
+                    add_tag($(this).attr("data-tag"))
+                    return false
+                })
+
                 $("#tags").on("keyup", scanTags)
 
                 $(".tag-cloud-name").draggable({
