@@ -2,20 +2,23 @@
 # Sets up the Chyrp in this folder as a fresh site for the HTTP tests, with
 # PHP's built-in server. CI and `ddev chyrp-test` use it, in a folder of their own.
 #
-# Usage: tests/site.sh start|install|upgrade
+# Usage: tests/site.sh start|install|install-cli|upgrade|upgrade-cli
 #
-#   start    Starts the server.
-#   install  Installs Chyrp in an empty database, with the modules in tests/modules/
-#            and the feathers in tests/feathers/.
-#   upgrade  Runs upgrade.php twice.
+#   start        Starts the server.
+#   install      Installs Chyrp in an empty database through install.php in the browser,
+#                with the modules in tests/modules/ and the feathers in tests/feathers/.
+#   install-cli  The same with `php install.php` on the command line.
+#   upgrade      Runs upgrade.php in the browser twice.
+#   upgrade-cli  Runs `php upgrade.php` twice, and checks that the second run changes nothing.
 #
 # Environment variables:
 #   CHYRP_TEST_URL       Where to serve the site, e.g. http://localhost:8000.
 #   CHYRP_TEST_LOGIN     The administrator's username (install).
 #   CHYRP_TEST_PASSWORD  The administrator's password (install).
 #   SITE_ADAPTER         mysql, pgsql or sqlite (install).
-#   SITE_HOST, SITE_USERNAME, SITE_PASSWORD, SITE_DATABASE
+#   SITE_HOST, SITE_PORT, SITE_USERNAME, SITE_PASSWORD, SITE_DATABASE
 #                        The database; for sqlite only SITE_DATABASE, the path of its file (install).
+#                        The browser's installer has no port: SITE_PORT is for install-cli.
 #   SITE_TEMP            A folder for the server's log (server.log) and process ID (server.pid).
 
 set -euo pipefail
@@ -69,6 +72,59 @@ case "${1:-}" in
         fi
         ;;
 
+    install-cli)
+        cp -R tests/modules/. modules/
+        cp -R tests/feathers/. feathers/
+
+        # Some answers as options, some as environment variables, the passwords from files.
+        (umask 077
+         printf '%s\n' "$CHYRP_TEST_PASSWORD" > "$SITE_TEMP/admin-password"
+         printf '%s' "${SITE_PASSWORD:-}" > "$SITE_TEMP/db-password")
+        set +e
+        CHYRP_DB_ADAPTER="$SITE_ADAPTER" CHYRP_DB_HOST="${SITE_HOST:-}" CHYRP_DB_PASSWORD_FILE="$SITE_TEMP/db-password" \
+        CHYRP_SITE_NAME="Chyrp tests" CHYRP_ADMIN_PASSWORD_FILE="$SITE_TEMP/admin-password" \
+            php install.php --db-name="$SITE_DATABASE" ${SITE_USERNAME:+--db-user="$SITE_USERNAME"} ${SITE_PORT:+--db-port="$SITE_PORT"} \
+                --db-prefix= --site-url="$CHYRP_TEST_URL" --site-description=Tests --timezone=UTC \
+                --admin-login="$CHYRP_TEST_LOGIN" --admin-email=admin@example.test \
+                > "$SITE_TEMP/install.out" 2> "$SITE_TEMP/install.err"
+        status=$?
+        set -e
+        rm -f "$SITE_TEMP/admin-password" "$SITE_TEMP/db-password"
+        cat "$SITE_TEMP/install.out" "$SITE_TEMP/install.err"
+        [ "$status" -eq 0 ] || fail "php install.php exited with $status."
+        grep -q "Chyrp is installed at $CHYRP_TEST_URL." "$SITE_TEMP/install.out" || fail "php install.php didn't say it installed Chyrp."
+        [ ! -s "$SITE_TEMP/install.err" ] || fail "php install.php wrote to stderr."
+        if grep -qF "$CHYRP_TEST_PASSWORD" "$SITE_TEMP/install.out" "$SITE_TEMP/install.err"; then
+            fail "php install.php printed a password."
+        fi
+
+        set +e
+        php install.php --db-adapter=sqlite --db-name=unused --site-url="$CHYRP_TEST_URL" --admin-email=admin@example.test \
+            --admin-password=unused > /dev/null 2>&1
+        status=$?
+        set -e
+        [ "$status" -eq 3 ] || fail "php install.php on an installed site exited with $status, not 3."
+        ;;
+
+    upgrade-cli)
+        htaccess="$(cat .htaccess 2>/dev/null || true)"
+        for run in 1 2; do
+            [ "$run" -eq 1 ] || php tests/site-state.php . --exact > "$SITE_TEMP/before-upgrade.json"
+            if ! php upgrade.php > "$SITE_TEMP/upgrade.out" 2>&1; then
+                cat "$SITE_TEMP/upgrade.out"
+                fail "php upgrade.php failed (run $run)."
+            fi
+            cat "$SITE_TEMP/upgrade.out"
+            grep -q '^Done!$' "$SITE_TEMP/upgrade.out" || fail "php upgrade.php didn't finish (run $run)."
+            ! grep -q '<' "$SITE_TEMP/upgrade.out" || fail "php upgrade.php printed HTML (run $run)."
+        done
+        php tests/site-state.php . --exact > "$SITE_TEMP/after-upgrade.json"
+        diff -u "$SITE_TEMP/before-upgrade.json" "$SITE_TEMP/after-upgrade.json" || fail "The second run of php upgrade.php changed the site."
+        if [ "$(cat .htaccess 2>/dev/null || true)" != "$htaccess" ]; then
+            fail "php upgrade.php changed .htaccess."
+        fi
+        ;;
+
     upgrade)
         key="$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
         htaccess="$(cat .htaccess 2>/dev/null || true)"
@@ -86,6 +142,6 @@ case "${1:-}" in
         ;;
 
     *)
-        fail "Usage: tests/site.sh start|install|upgrade"
+        fail "Usage: tests/site.sh start|install|install-cli|upgrade|upgrade-cli"
         ;;
 esac

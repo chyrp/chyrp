@@ -116,7 +116,9 @@ final class AuthorPageTest extends TestCase {
             $this->assertCount(1, $shown($one->body));
             $this->assertCount(1, $shown($two->body));
             $this->assertNotSame($shown($one->body), $shown($two->body));
-            $this->assertStringContainsString($clean ? '/author/'.rawurlencode($login).'/page/2"' : 'action=author&amp;login='.rawurlencode($login).'&amp;page=2"',
+            if ($clean)
+                $this->assertSame($shown($two->body), $shown($this->page($this->guest(), $base.'page/2')->body));
+            $this->assertStringContainsString($clean ? '/author/'.rawurlencode($login).'/page/2/"' : 'action=author&amp;login='.rawurlencode($login).'&amp;page=2"',
                                               $one->body);
         } finally {
             foreach (array_reverse($restore) as $undo)

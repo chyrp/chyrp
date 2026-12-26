@@ -4,6 +4,28 @@
 
 ### Features
 
+- Chyrp installs and upgrades from the command line, for hosting control
+  panels, containers and server images. `php install.php` takes the database,
+  the site's address, name and e-mail address and the first user as options
+  or `CHYRP_…` environment variables, passwords also from files, and
+  `--admin-password=generate` prints a new password once. It writes the same
+  settings and tables as the form, and its exit status says why it stopped:
+  an option missing or wrong, Chyrp already installed, requirements not met,
+  or the database out of reach. `php upgrade.php` runs every task of the
+  browser's upgrader, modules' and feathers' included, without asking for the
+  key, prints each result and exits with an error when a task fails. Neither
+  can be reached through the web server. The README explains the options
+  ([#929](https://github.com/chyrp/chyrp/issues/929)).
+
+### Fixes
+
+- A `port` in the database settings works on MySQL and MariaDB too. It was
+  used only on PostgreSQL.
+
+## 2.22.0 — 2026-12-26
+
+### Features
+
 - The Import and Export pages are easier to read. Import lists the sources as
   rows that open one at a time, and shows an import's error or success inside
   its own row. Export groups what it can include, folds each filter away, and
@@ -82,6 +104,12 @@
 
 ### Fixes
 
+- `/?action=random` works on SQLite and PostgreSQL, where it was a database
+  error, and goes to a random text post when no feather is given. It only
+  picks posts the visitor may view. A feather without such posts, or one
+  that isn't enabled, is a 404 page; before, it went to the site's address
+  with a doubled slash and showed PHP warnings
+  ([#894](https://github.com/chyrp/chyrp/issues/894)).
 - Stardust shows the label of the button that hides a message as text. A
   translation with `<` or `&` in it became markup
   ([#887](https://github.com/chyrp/chyrp/issues/887)).
@@ -130,6 +158,11 @@
   like the other edit actions. Before, it logged a PHP warning and went to
   Manage → Posts
   ([#855](https://github.com/chyrp/chyrp/issues/855)).
+- With clean URLs, the links to other pages of a list end in `/`, like the
+  rest of Chyrp's addresses: `/page/2/`, `/tag/name/page/2/`,
+  `/search/word/page/2/` and `/author/name/page/2/`. They left it out before,
+  so each page had two addresses. The addresses without the `/` still work
+  ([#904](https://github.com/chyrp/chyrp/issues/904)).
 
 ### Other changes
 
@@ -138,6 +171,12 @@
   an array of its pieces: a megabyte of tags needed about 45 MB and now needs
   about 1.5 MB. Text without tags is unchanged. A single very long tag no
   longer stops the page; that text is shown without emoji.
+- Marking up a comment, or a post by a guest or from a feed, uses at most a
+  fixed margin more memory than the request already uses: 16 MB, plus 32 bytes
+  for each byte of the text. Ordinary texts need far less and are shown as
+  before. A text that would need more is shown without markup, as when its
+  markup fails, and PHP's own memory limit is given back afterwards. A lower
+  limit set by the host is kept.
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).

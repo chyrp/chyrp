@@ -294,18 +294,28 @@
 
         /**
          * Function: random
-         * Grabs a random post and redirects to it.
+         * Redirects to a random post of @$_GET['feather']@ (text by default) that the visitor can view.
          */
         public function random() {
-            $param = preg_replace('|[^a-z]|i', '', $_GET['feather']);
-            $feather = isset($param) ? $param : 'text';
-            $random = SQL::current()->select("posts",
-                                             "posts.url",
-                                       array("posts.feather" => $feather,
-                                             "posts.status" => "public"),
-                                       array("ORDER BY" => "RAND()"),
-                                       array("LIMIT" => 1))->fetchObject();
-            $post = new Post(array("url" => $random->url));
+            $feather = is_string($_GET['feather'] ?? null) ? preg_replace('/[^a-z0-9_]/i', '', $_GET['feather']) : '' ;
+
+            if ($feather === '')
+                $feather = 'text';
+
+            $sql = SQL::current();
+            $where = array('posts.feather' => $feather, Post::feathers(), Post::visible());
+            $count = (int) $sql->count('posts', $where);
+
+            if ($count < 1)
+                show_404();
+
+            $id = $sql->select('posts', 'posts.id', $where, array('posts.id ASC'), array(), 1, random_int(0, $count - 1))->fetchColumn();
+
+            $post = new Post((int) $id);
+
+            if ($post->no_results)
+                show_404();
+
             redirect($post->url());
         }
     }
