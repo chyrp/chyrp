@@ -522,7 +522,8 @@
                                        'url' => url('tag/'.urlencode($tags[$tag]), $main));
 
                 $main->display("pages/tags", array("tag_cloud" => $context), __("Tags", "tags"));
-            }
+            } else
+                return $main->resort('pages/tags', array('tag_cloud' => array()), __('No Tags', 'tags'));
         }
 
         public function import_wordpress_post($item, $post) {

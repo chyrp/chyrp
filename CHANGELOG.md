@@ -96,6 +96,9 @@
   ending in `/`. A page whose address isn't clear (one with a query string,
   any list with dirty URLs, or a page that isn't found) has no canonical link
   ([#905](https://github.com/chyrp/chyrp/issues/905)).
+- The Tags module's page of all tags says that there aren't any tags yet on a
+  site where nothing is tagged. Before, it was empty
+  ([#899](https://github.com/chyrp/chyrp/issues/899)).
 
 ### Other changes
 
