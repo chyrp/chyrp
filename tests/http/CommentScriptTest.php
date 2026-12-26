@@ -54,7 +54,7 @@ final class CommentScriptTest extends TestCase {
     }
 
     private function data(string $body): array {
-        $this->assertSame(1, preg_match(self::BLOCK, $body, $block), "The page has no data block.");
+        $this->assertSame(1, preg_match(self::BLOCK, $body, $block), 'The page has no data block.');
         return json_decode(html_entity_decode($block[1], ENT_QUOTES), true);
     }
 

@@ -646,7 +646,7 @@
 
             $config = Config::current();
             $reload = ($config->auto_reload_comments and $config->enable_reload_comments);
-            $confirm = __("Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this.", 'comments');
+            $confirm = __('Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this.', 'comments');
 
             $data['comments'] = array('auto_reload'    => $reload ? (int) ((float) $config->auto_reload_comments * 1000) : 0,
                                       'nested'         => (bool) $config->allow_nested_comments,
