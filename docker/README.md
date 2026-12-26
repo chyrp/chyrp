@@ -2,18 +2,14 @@
 
 [Chyrp](https://github.com/chyrp/chyrp) is a blogging engine designed to be lightweight while retaining functionality. Its Feathers let one blog hold text, photos, quotes, links, audio, video and files, and its modules add comments, tags, categories, likes and more. It runs on MySQL, MariaDB, PostgreSQL or SQLite.
 
-This folder builds the image. It isn't on a registry yet; build it first:
+The image is `chyrp/chyrp` on Docker Hub and `ghcr.io/chyrp/chyrp` on GitHub, for amd64 and arm64.
 
-    docker/build.sh
+## Tags
 
-That builds `chyrp` (apache) and `chyrp:fpm` from the release the Dockerfiles name. `docker/build.sh --checkout` builds them from your checkout instead, with the files a release would have, to try code that isn't released yet.
+- **`latest`**, **`apache`**, and the version, such as `2`, `2.23` or `2.23.0` (each also with `-apache`): Apache with mod_php. One container serves the whole site, clean URLs included. Start here.
+- **`fpm`**, and the version, such as `2-fpm`, `2.23-fpm` or `2.23.0-fpm`: PHP-FPM on port 9000, for running behind nginx or another web server of your own. That server needs the site's files too: share the volume with it, as in [the `fpm-nginx` example](https://github.com/chyrp/chyrp/tree/main/docker/examples/fpm-nginx).
 
-## Variants
-
-- **`apache`** (also `chyrp`, `chyrp:latest`): Apache with mod_php. One container serves the whole site, clean URLs included. Start here.
-- **`fpm`**: PHP-FPM on port 9000, for running behind nginx or another web server of your own. That server needs the site's files too: share the volume with it, as in [`examples/fpm-nginx`](examples/fpm-nginx).
-
-Both use the official `php` image on Debian, with PHP 8.6 and the extensions Chyrp needs for every database it supports.
+`2` and `2.23` follow the newest release of that line; `2.23.0` stays on that release. Both variants use the official `php` image on Debian, with PHP 8.6 and the extensions Chyrp needs for every database it supports.
 
 ## Start a site
 
@@ -25,21 +21,22 @@ With SQLite, no database server is needed:
         -e CHYRP_ADMIN_EMAIL=you@example.com \
         -e CHYRP_ADMIN_PASSWORD=generate \
         -v chyrp:/var/www/html -v chyrp-db:/var/www/db \
-        chyrp
+        chyrp/chyrp
 
 `generate` makes a password for the first administrator, `admin`, and prints it once in the container's log (`docker logs blog`). Open http://localhost:8080 and log in at `/?action=login`.
 
-The [`examples`](examples) folder has a `compose.yaml` for each database:
+The [`examples`](https://github.com/chyrp/chyrp/tree/main/docker/examples) folder has a `compose.yaml` for each database:
 
 | Example | Database |
 |---|---|
-| [`mariadb`](examples/mariadb/compose.yaml) | MariaDB 11.8 |
-| [`mysql`](examples/mysql/compose.yaml) | MySQL 8.4 |
-| [`postgres`](examples/postgres/compose.yaml) | PostgreSQL 19, with the passwords as Docker secrets |
-| [`sqlite`](examples/sqlite/compose.yaml) | SQLite |
-| [`fpm-nginx`](examples/fpm-nginx/compose.yaml) | SQLite, with the `fpm` variant behind nginx |
+| [`mariadb`](https://github.com/chyrp/chyrp/tree/main/docker/examples/mariadb/compose.yaml) | MariaDB 11.8 |
+| [`mysql`](https://github.com/chyrp/chyrp/tree/main/docker/examples/mysql/compose.yaml) | MySQL 8.4 |
+| [`postgres`](https://github.com/chyrp/chyrp/tree/main/docker/examples/postgres/compose.yaml) | PostgreSQL 19, with the passwords as Docker secrets |
+| [`sqlite`](https://github.com/chyrp/chyrp/tree/main/docker/examples/sqlite/compose.yaml) | SQLite |
+| [`fpm-nginx`](https://github.com/chyrp/chyrp/tree/main/docker/examples/fpm-nginx/compose.yaml) | SQLite, with the `fpm` variant behind nginx |
 
-    cd docker/examples/mariadb
+Save one as `compose.yaml` in a folder of its own, and in that folder:
+
     CHYRP_ADMIN_PASSWORD=a-long-password docker compose up -d
 
 ## Installing
@@ -89,7 +86,7 @@ With a database server, its own volume holds the content. Back up both.
 
 ## Upgrading
 
-Pull or build the newer image and recreate the container:
+Pull the newer image and recreate the container:
 
     docker compose pull && docker compose up -d
 
@@ -123,3 +120,15 @@ The container starts as root, copies the files as `www-data`, runs the installer
 Copy them into the volume, into `modules/`, `feathers/` or `themes/`, then enable them in the admin under Extend. They stay through upgrades. A module with an `upgrades.php` has it run by the upgrader when it is enabled.
 
 The EmailBlog module needs PHP's `imap` extension, which PHP no longer ships; it isn't in the image.
+
+## Building the image
+
+The Dockerfiles are in [`docker/`](https://github.com/chyrp/chyrp/tree/main/docker) in Chyrp's repository. From a clone:
+
+    docker/build.sh
+
+That builds `chyrp/chyrp` and `chyrp/chyrp:fpm` from the release the Dockerfiles name, in place of the ones from Docker Hub. `docker/build.sh --checkout` builds them from your checkout instead, with the files a release would have, to try code that isn't released yet. `docker/test.sh` smoke-tests an example with them.
+
+## Questions and problems
+
+Report them in [Chyrp's issues](https://github.com/chyrp/chyrp/issues).
