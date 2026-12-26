@@ -1,0 +1,87 @@
+# Builds the Docker image in docker/ and smoke-tests it with each example:
+# the site installs itself, the home page and the admin load, and a post is written.
+# The upgrade jobs install the previous release first and switch to the new image.
+
+name: Docker
+
+on:
+  pull_request:
+    paths:
+      - docker/**
+      - .github/workflows/docker.yml
+  push:
+    branches: [develop, main]
+    paths:
+      - docker/**
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files:
+    name: Docker files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Variants hold the shared files
+        run: |
+          docker/update.sh
+          if [ -n "$(git status --porcelain docker)" ]; then
+            git status --short docker
+            echo "::error::A variant's copy of a file in docker/shared differs. Run docker/update.sh and commit."
+            exit 1
+          fi
+
+      - name: Shell scripts
+        run: shellcheck docker/shared/docker-entrypoint.sh docker/update.sh docker/test.sh
+
+  smoke:
+    name: Docker (${{ matrix.example }}${{ matrix.upgrade && ', upgrade' || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - example: mariadb
+          - example: mysql
+          - example: postgres
+          - example: sqlite
+          - example: fpm-nginx
+          - example: mariadb
+            upgrade: true
+          - example: postgres
+            upgrade: true
+          - example: sqlite
+            upgrade: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: |
+          docker build --pull -t chyrp docker/apache
+          docker build --pull -t chyrp:fpm docker/fpm
+
+      - name: Build the previous release
+        if: matrix.upgrade
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(sed -n 's/^ARG CHYRP_VERSION=//p' docker/apache/Dockerfile)"
+          previous="$( { gh release list -R chyrp/chyrp --exclude-drafts --exclude-pre-releases --limit 50 --json tagName --jq '.[].tagName' | sed 's/^v//'; echo "$current"; } \
+            | sort -V -u | grep -B1 -x "$current" | head -1)"
+          [ "$previous" != "$current" ] || { echo "::error::No release before $current."; exit 1; }
+          sha256="$(curl -fsSL "https://github.com/chyrp/chyrp/releases/download/v$previous/chyrp-$previous.tar.gz.sha256" | cut -d' ' -f1)"
+          echo "Previous release: $previous"
+          docker build -t chyrp:previous --build-arg "CHYRP_VERSION=$previous" --build-arg "CHYRP_SHA256=$sha256" docker/apache
+
+      - name: Smoke test
+        run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && '--upgrade-from chyrp:previous' || '' }}
