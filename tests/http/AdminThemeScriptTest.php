@@ -18,6 +18,8 @@ final class AdminThemeScriptTest extends TestCase {
         $this->assertSame(200, $script->status);
         $this->assertStringContainsString('$.post(Chyrp.data.chyrp_url + "/includes/ajax.php",', $script->body);
         $this->assertStringNotContainsString('<?php', $script->body);
+        foreach (['enable', 'disable'] as $action)
+            $this->assertStringContainsString('alert($("ul.extend").attr("data-'.$action.'-error"));', $script->body, 'The menu\'s Extend tab has the class extend too.');
 
         $this->assertSame(404, $this->admin()->get('/admin/themes/default/javascript.php')->status);
     }

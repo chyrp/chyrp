@@ -326,9 +326,9 @@ var Extend = {
                 success: Extend.finish_drop,
                 error: function() {
                     if (Extend.Drop.action == "enable")
-                        alert($(".extend").attr("data-enable-error"));
+                        alert($("ul.extend").attr("data-enable-error"));
                     else
-                        alert($(".extend").attr("data-disable-error"));
+                        alert($("ul.extend").attr("data-disable-error"));
 
                     Extend.Drop.pane.loader(true)
 
