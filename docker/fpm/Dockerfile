@@ -1,4 +1,9 @@
-FROM php:8.6-fpm-trixie
+# Where Chyrp's files come from: "release" downloads the release named below;
+# "checkout" copies them from a build context named chyrp-checkout, as
+# docker/build.sh --checkout does to test code that isn't released yet.
+ARG CHYRP_SOURCE=release
+
+FROM php:8.6-fpm-trixie AS base
 
 # The PHP extensions Chyrp uses: mysqli (MySQL, MariaDB), pdo_pgsql (PostgreSQL),
 # gd (thumbnails) and intl (dates in other languages). pdo_sqlite, curl, mbstring,
@@ -36,6 +41,8 @@ ENV PHP_MEMORY_LIMIT=256M
 ENV PHP_UPLOAD_LIMIT=64M
 COPY chyrp.ini $PHP_INI_DIR/conf.d/
 
+FROM base AS release
+
 ARG CHYRP_VERSION=2.22.0
 ARG CHYRP_SHA256=d1842c641e1602f96678bd0292c48b693b9eee053be7e2104038ffe7e0cdcbdd
 ENV CHYRP_VERSION=$CHYRP_VERSION
@@ -46,19 +53,25 @@ RUN set -eux; \
 	mkdir /usr/src/chyrp; \
 	tar -xzf chyrp.tar.gz -C /usr/src/chyrp --strip-components=1 --no-same-owner; \
 	rm chyrp.tar.gz; \
+	grep -q "define('CHYRP_VERSION', '$CHYRP_VERSION')" /usr/src/chyrp/includes/common.php
+
+FROM base AS checkout
+
+COPY --from=chyrp-checkout . /usr/src/chyrp
+
+FROM $CHYRP_SOURCE
+
+RUN set -eux; \
 	cd /usr/src/chyrp; \
 	chmod -R u=rwX,go=rX .; \
 	find . -type f | LC_ALL=C sort > /tmp/chyrp-files; \
 	echo ./.chyrp-files >> /tmp/chyrp-files; \
 	LC_ALL=C sort /tmp/chyrp-files > .chyrp-files; \
 	rm /tmp/chyrp-files; \
-	grep -q "define('CHYRP_VERSION', '$CHYRP_VERSION')" includes/common.php; \
 	mkdir -p /var/www/db; \
 	chown www-data:www-data /var/www/db
 
-COPY docker-entrypoint.sh /usr/local/bin/
-COPY chyrp-install.php /usr/local/bin/chyrp-install
-COPY chyrp-upgrade.php /usr/local/bin/chyrp-upgrade
+COPY docker-entrypoint.sh chyrp-install chyrp-upgrade /usr/local/bin/
 
 VOLUME /var/www/html
 
