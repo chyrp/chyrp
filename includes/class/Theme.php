@@ -12,7 +12,7 @@
                                                        'ajax_post_edit_form_javascript' => null,
                                                        'likes_javascript'               => 'likes',
                                                        'comments_javascript'            => 'comments'),
-                                      'admin' => array());
+                                      'admin' => array('admin_javascript' => null));
 
         # String: $title
         # The title for the current page.
@@ -341,6 +341,8 @@
 
                 if ($name == 'javascript') {
                     Trigger::current()->call('javascript');
+                } elseif ($name == 'admin_javascript') {
+                    Trigger::current()->call('admin_javascript');
                 } elseif ($name == 'ajax_post_edit_form_javascript') {
                     echo '$(document).on("chyrp:post_edit_form", function(event, id) {'."\n";
                     Trigger::current()->call('ajax_post_edit_form_javascript');
@@ -359,9 +361,13 @@
          *
          * Parameters:
          *     $action - The page's action, if not the current route's.
+         *     $area - "site" or "admin", if not the current page's.
          */
-        public function script_data($action = null) {
+        public function script_data($action = null, $area = null) {
             $config = Config::current();
+
+            if (!isset($area))
+                $area = ADMIN ? 'admin' : 'site' ;
 
             if (!isset($action)) {
                 $route = Route::current();
@@ -372,7 +378,16 @@
                           'url'       => (string) $config->url,
                           'action'    => (string) $action);
 
-            if (!ADMIN) {
+            if ($area == 'admin') {
+                $data['wysiwyg'] = (bool) $config->enable_wysiwyg;
+                $data['strings'] = array('confirm_delete_group'      => __('You are a member of this group. Are you sure you want to delete it?'),
+                                         'toggle_all'                => __('Toggle All'),
+                                         'bookmarklet'               => __('Chyrp!'),
+                                         'preview'                   => __('Preview &rarr;'),
+                                         'fewer_options'             => __('&uarr; Fewer Options'),
+                                         'more_options'              => __('More Options &darr;'),
+                                         'confirm_group_permissions' => __('You are a member of this group. Are you sure the permissions are as you want them?'));
+            } else {
                 $more = (in_array($config->load_more, array('click', 'scroll'), true) and
                          in_array($action, array('index', 'archive', 'search', 'tag', 'category', 'alphabetical'), true));
                 $delete = __('Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft.');
@@ -386,7 +401,7 @@
                                          'confirm_delete_post' => str_replace('\n', "\n", $delete));
             }
 
-            Trigger::current()->filter($data, 'script_data', ADMIN ? 'admin' : 'site');
+            Trigger::current()->filter($data, 'script_data', $area);
             return $data;
         }
 
