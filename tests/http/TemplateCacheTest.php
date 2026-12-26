@@ -24,6 +24,24 @@ final class TemplateCacheTest extends TestCase {
         }
     }
 
+    public function testPreviewedThemeIsntCached(): void {
+        $preview = fn() => $this->admin()->get('/admin/?action=preview_theme&theme=stardust&hash='.$this->hash())->status;
+        $cached = fn() => count((array) glob(dirname(__DIR__, 2).'/includes/caches/twig_*.cache'));
+
+        $this->assertSame(302, $preview());
+        try {
+            $before = $cached();
+            $this->page($this->admin(), '/');
+            $this->assertSame($before, $cached(), 'A preview kept compiled templates.');
+        } finally {
+            $this->assertSame(302, $preview());
+        }
+
+        $before = $cached();
+        $this->page($this->admin(), '/');
+        $this->assertGreaterThan($before, $cached(), 'The templates of the current theme were not kept.');
+    }
+
     private function visits(string $path): array {
         $multi = curl_multi_init();
         $handles = array();
