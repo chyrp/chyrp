@@ -26,7 +26,7 @@
         public $controller;
 
         # String: $query
-        # The request's query string, without the "?".
+        # The request's query string, without the "?", as the visitor sent it: escape it before printing it.
         public $query = '';
 
         # Variable: $instance

@@ -131,6 +131,7 @@
   `pages/404.twig` leaves it out.
 - `Route` has the request's query string, without the `?`, in `$query`
   (`route.query` in templates). `$request` drops it except on the home page.
+  Both are what the visitor sent, so escape them before printing them.
 - `pages/author` gets the author's posts as `posts`, a `Paginator` like the
   index's, beside `author`. The page title is the author's full name, or the
   login if that's empty.
