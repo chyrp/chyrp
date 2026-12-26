@@ -1051,7 +1051,12 @@
      */
     function remove_old_scripts($shipped = null) {
         if (!isset($shipped))
-            $shipped = array('modules/comments/javascript.php' => array('253613db396e1bbd289b3a21029c6ffc4aa814ede01c37cf560bd0cebe91f162',
+            $shipped = array('admin/themes/default/javascript.php' => array('834eb487332ed1f40922f0e60ea6a6d139c84d6418f58bbcb84f93d832aa31c2',
+                                                                            '9776629b6cab3a3b5eed22a3328c14c8a3afb0eac7f0118b922f877eceb7ca2b',
+                                                                            'b8e26630a98257ed08bf8ff82382c5afeb31d34fa1e3d242efde7a72f7fe4c93',
+                                                                            'd9ccc4556b8f5a60ccf0e55d911f19ba6e3a079f55d4bda41cfbf850800d16f3',
+                                                                            'db4930aa2aa3daa51950a4d66a253015c0d90c36f77355b354bbcfe7bca4be51'),
+                             'modules/comments/javascript.php' => array('253613db396e1bbd289b3a21029c6ffc4aa814ede01c37cf560bd0cebe91f162',
                                                                         '4d0cb96790bda10b7e8c19359f37b0714b01c1ff83cec273ee228920ae32b62f',
                                                                         '531cb26cde03ae27bb468d96a77416e74c1aef0ef10c91714e2670cd9982bf93',
                                                                         '58e758f3b1c0a7cdb09f0ae4597ab107d09073b8ca710d0d7945836b82ff0783',

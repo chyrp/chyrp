@@ -1,11 +1,3 @@
-<?php
-    define('JAVASCRIPT', true);
-    require_once "../../../includes/common.php";
-    error_reporting(0);
-    header("Content-Type: application/x-javascript");
-    $route = Route::current(MainController::current());
-?>
-<!-- --><script>
 $(function(){
     Theme.init()
 
@@ -166,7 +158,7 @@ var Write = {
             },
             update: function(e, ui){
                 $(ui.item).find("a").unbind("click")
-                $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
+                $.post(Chyrp.data.chyrp_url + "/includes/ajax.php",
                        "action=reorder_feathers&"+ list.sortable("serialize"))
             }
         })
@@ -225,7 +217,7 @@ var Manage = {
                 hoverClass: "sort-hover",
                 done: function(){
                     $("#content > form > ul.sort_pages").loader()
-                    $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
+                    $.post(Chyrp.data.chyrp_url + "/includes/ajax.php",
                            "action=organize_pages&hash="+ encodeURIComponent($("meta[name=chyrp-hash]").attr("content")) +"&"+ $("ul.sort_pages").sortable("serialize") + Manage.pages.parent_hash(),
                            function(){ $("#content > form > ul.sort_pages").loader(true) })
                 }
@@ -269,7 +261,7 @@ var Extend = {
         })
     },
     prepare_draggables: function(){
-        $(".enable h2, .disable h2").append(" <span class=\"sub desktop\"><?php echo __("(drag)"); ?></span>")
+        $(".enable h2 > .sub, .disable h2 > .sub").removeAttr("hidden")
 
         $(".disable > ul > li:not(.missing_dependency), .enable > ul > li").draggable({
             zIndex: 100,
@@ -290,14 +282,12 @@ var Extend = {
         Extend.equalize_lists()
 
         if ($(".feather").length)
-            <?php $tip = _f("(tip: drag the tabs on the <a href=\\\"%s\\\">write</a> page to reorder them)",
-                            array(url("/admin/?action=write"))); ?>
-            $(document.createElement("small")).html("<?php echo $tip; ?>").css({
+            $(".tip_here > small").css({
                 position: "relative",
                 bottom: "-1em",
                 display: "block",
                 textAlign: "center"
-            }).appendTo(".tip_here")
+            }).removeAttr("hidden")
     },
     handle_drop: function(ev, ui) {
         var classes = $(this).parent().attr("class").split(" ")
@@ -314,7 +304,7 @@ var Extend = {
         if (Extend.Drop.previous == Extend.Drop.action)
             return
 
-        $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", {
+        $.post(Chyrp.data.chyrp_url + "/includes/ajax.php", {
             action: "check_confirm",
             check: Extend.Drop.extension.name,
             type: Extend.Drop.extension.type
@@ -325,7 +315,7 @@ var Extend = {
             $.ajax({
                 type: "post",
                 dataType: "json",
-                url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
+                url: Chyrp.data.chyrp_url + "/includes/ajax.php",
                 data: {
                     action: Extend.Drop.action + "_" + Extend.Drop.extension.type,
                     hash: $("meta[name=chyrp-hash]").attr("content"),
@@ -336,9 +326,9 @@ var Extend = {
                 success: Extend.finish_drop,
                 error: function() {
                     if (Extend.Drop.action == "enable")
-                        alert("<?php echo __("There was an error enabling the extension."); ?>");
+                        alert($("ul.extend").attr("data-enable-error"));
                     else
-                        alert("<?php echo __("There was an error disabling the extension."); ?>");
+                        alert($("ul.extend").attr("data-disable-error"));
 
                     Extend.Drop.pane.loader(true)
 
@@ -663,5 +653,3 @@ var Extend = {
         return true
     }
 }
-
-<!-- --></script>

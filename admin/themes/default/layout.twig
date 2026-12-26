@@ -27,7 +27,7 @@
 {% if theme.hooked_scripts("admin") %}
         <script src="${ (site.chyrp_url ~ '/includes/hooks.js.php?area=admin') | asset_url }" type="text/javascript" charset="utf-8"></script>
 {% endif %}
-        <script src="${ (theme_url ~ '/javascript.php?action=' ~ route.action) | asset_url }" type="text/javascript" charset="utf-8"></script>
+        <script src="${ (theme_url ~ '/javascript.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
 {% if menu_groups %}
         <script src="${ (theme_url ~ '/menu.js') | asset_url }" defer></script>
 {% endif %}
