@@ -65,10 +65,6 @@
         --label-rule: #555;
         --button-bg: #333;
         --button-text: #bcc7ea;
-    --button-hover-bg: #474747;
-    --button-hover-text: #fff;
-    --edit-hover: #b5d982;
-    --delete-hover: #f28b73;
         --button-hover-bg: #474747;
         --button-hover-text: #fff;
         --edit-hover: #b5d982;
@@ -221,7 +217,7 @@ body > header .site_description {
     grid-column: 1 / -1;
     max-width: none;
     margin: 0;
-    color: #664761;
+    color: var(--plum);
     font: italic bold 2rem/1.2 Georgia, serif;
 }
 

@@ -57,6 +57,22 @@ final class UsersTest extends TestCase {
                                               "New User doesn't tick \"Approved?\" by default.");
     }
 
+    public function testEachLabelPointsToItsOwnField(): void {
+        $id = $this->createUser('chyrptest'.bin2hex(random_bytes(4)), 'Friend', approved: true);
+        try {
+            foreach (array('new_user', "edit_user&id=$id") as $action) {
+                $form = $this->page($this->admin(), "/admin/?action=$action")->body;
+                foreach (array('login', 'full_name') as $name) {
+                    $this->assertSame(1, preg_match_all('~<label for="'.$name.'">~', $form), "$action: $name has no label.");
+                    $this->assertSame(1, preg_match_all('~\sid="'.$name.'"~', $form), "$action: the id $name isn't used once.");
+                    $this->assertMatchesRegularExpression('~<input[^>]*name="'.$name.'"[^>]*\sid="'.$name.'"~', $form, "$action: the label of $name points elsewhere.");
+                }
+            }
+        } finally {
+            $this->deleteUser($id);
+        }
+    }
+
     public function testUnapprovedUsersCantLogIn(): void {
         $login = 'chyrptest'.bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));

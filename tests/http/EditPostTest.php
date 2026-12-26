@@ -109,4 +109,39 @@ final class EditPostTest extends TestCase {
                 $this->toggle('disable', $feather);
         }
     }
+
+    public static function captions(): array {
+        return ['with markup' => ["**bold** & <em>HTML</em>\r\n\r\nA second paragraph."], 'empty' => ['']];
+    }
+
+    /** The post is filtered when it's updated: its caption can be HTML then, and it's the file's name if there is none. */
+    #[DataProvider('captions')]
+    public function testAFileKeepsACaptionTheFormLeavesOut(string $caption): void {
+        $enable = !str_contains($this->page($this->admin(), '/admin/?action=feathers')->body, 'action=disable&amp;feather=file&amp;');
+        if ($enable)
+            $this->toggle('enable', 'file');
+
+        $title = self::marker('file caption');
+        $id = null;
+        try {
+            $response = $this->admin()->post('/admin/?action=add_post', [
+                'feather' => 'file', 'hash' => $this->hash(), 'title' => $title, 'caption' => $caption,
+                'filename' => new \CURLStringFile('test', 'chyrp-test-'.self::token($title).'.txt', 'text/plain'),
+                'status' => 'public', 'slug' => '', 'trackbacks' => '',
+            ]);
+            $this->assertSame(302, $response->status, "The file post wasn't saved.");
+            $id = $this->findId('post', $title);
+
+            $response = $this->admin()->post('/admin/?action=update_post', [
+                'id' => (string) $id, 'hash' => $this->hash(), 'title' => $title, 'status' => 'public', 'slug' => '',
+            ]);
+            $this->assertCleanResponse($response, 302);
+            $this->assertSame($caption, $this->value($this->page($this->admin(), "/admin/?action=edit_post&id=$id")->body, 'caption'));
+        } finally {
+            if ($id !== null)
+                $this->deletePost($id);
+            if ($enable)
+                $this->toggle('disable', 'file');
+        }
+    }
 }

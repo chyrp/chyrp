@@ -31,6 +31,14 @@
   that isn't plain text is left out, and an extension without a name is listed
   under its folder's name
   ([#811](https://github.com/chyrp/chyrp/issues/811)).
+- Updating a File post with a form that leaves out the caption keeps the
+  caption. Before, it was cleared, and PHP logged a warning
+  ([#850](https://github.com/chyrp/chyrp/issues/850)).
+- In New User and Edit User, clicking the "Login" label goes to the Login
+  field; both text fields had the same id. Previewing a theme no longer
+  keeps its compiled templates in `includes/caches/`. Stardust's site
+  description uses the theme's plum color, which is lighter in dark mode
+  ([#734](https://github.com/chyrp/chyrp/issues/734)).
 - The Photo feather accepts WebP, and takes the same file types when a post is
   added and edited; TIFF, which most browsers don't show, is no longer taken
   when editing. A photo that's larger than the server allows gets a message
