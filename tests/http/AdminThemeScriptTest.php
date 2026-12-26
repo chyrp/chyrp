@@ -32,6 +32,14 @@ final class AdminThemeScriptTest extends TestCase {
         $this->assertSame(2, substr_count($script->body, '!Extend.side_by_side()'), 'No lines while the lists are stacked on narrow screens.');
     }
 
+    public function testAFailedDropPutsTheExtensionBackWhereItWas(): void {
+        $script = $this->admin()->get('/admin/themes/default/javascript.js');
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('var origin = $("." + Extend.Drop.previous + " > ul.extend")', $script->body);
+        $this->assertStringContainsString('.appendTo(origin)', $script->body);
+        $this->assertStringNotContainsString('appendTo($(".disable ul"))', $script->body, 'That also matched every hidden dependency list and always sent the item to Disabled (#880).');
+    }
+
     public function testExtendPagesCarryTheTextsTheScriptShows(): void {
         foreach (['modules', 'feathers'] as $action) {
             $page = \Dom\HTMLDocument::createFromString($this->page($this->admin(), "/admin/?action=$action")->body, LIBXML_NOERROR);
