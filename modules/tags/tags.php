@@ -540,6 +540,22 @@
                                              "post_id" => $post->id));
         }
 
+        public function import_ghost_post($item, $post) {
+            $tags = array();
+            foreach ((array) ($item['tags'] ?? array()) as $name) {
+                $name = self::clean_name($name);
+
+                if ($name !== '')
+                    $tags[$name] = sanitize($name);
+            }
+
+            if (!empty($tags))
+                SQL::current()->insert('post_attributes',
+                                       array('name' => 'tags',
+                                             'value' => YAML::dump($tags),
+                                             'post_id' => $post->id));
+        }
+
         public function import_movabletype_post($array, $post, $link) {
             $get_pointers = $link->query('SELECT * FROM mt_objecttag WHERE objecttag_object_id = '.(int) $array['entry_id'].' ORDER BY objecttag_object_id ASC') or error(__('Database Error'), $link->error);
             if (!$get_pointers->num_rows)
