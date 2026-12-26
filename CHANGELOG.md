@@ -160,6 +160,13 @@
   after the modules' scripts only while Likes is on and a module responds to it.
   Add a script of your own with the `scripts` filter instead
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Stardust's script is a plain file, `themes/stardust/javascripts/theme.js`,
+  instead of `theme.js.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The texts it shows are attributes in the theme's templates:
+  `data-hide` on `<body>`, `data-replying` and `data-cancel` on the comment form,
+  and the search field's `placeholder`. A theme's `X.js.php` is no longer linked
+  when `X.js` is beside it, so a theme can make the same move without both
+  scripts running ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 

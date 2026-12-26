@@ -22,6 +22,7 @@ final class UpgradeOldScriptsTest extends UnitTestCase {
 
     protected function tearDown(): void {
         @unlink(MAIN_DIR.'/modules/test/javascript.php');
+        @unlink(MAIN_DIR.'/modules/test/theme.js.php');
         rmdir(MAIN_DIR.'/modules/test');
         rmdir(MAIN_DIR.'/modules');
         rmdir(MAIN_DIR);
@@ -29,7 +30,8 @@ final class UpgradeOldScriptsTest extends UnitTestCase {
 
     private function upgrade(): string {
         ob_start();
-        \remove_old_scripts(['modules/test/javascript.php' => [hash('sha256', 'another copy'), hash('sha256', self::SHIPPED)]]);
+        \remove_old_scripts(['modules/test/javascript.php' => [hash('sha256', 'another copy'), hash('sha256', self::SHIPPED)],
+                             'modules/test/theme.js.php'   => [hash('sha256', self::SHIPPED)]]);
         return ob_get_clean();
     }
 
@@ -46,13 +48,20 @@ final class UpgradeOldScriptsTest extends UnitTestCase {
         $this->assertFileExists(MAIN_DIR.'/modules/test/javascript.php');
     }
 
+    public function testAChangedThemeScriptSaysWhereItsChangesGo(): void {
+        file_put_contents(MAIN_DIR.'/modules/test/theme.js.php', self::SHIPPED.'# Mine.');
+        $this->assertSame('<span class="boo"><code>modules/test/theme.js.php</code> has been changed, so it stays, but its changes no longer run: '.
+                          "move them into <code>modules/test/theme.js</code>, then delete it.</span>\n", $this->upgrade());
+        $this->assertFileExists(MAIN_DIR.'/modules/test/theme.js.php');
+    }
+
     public function testChyrpNoLongerShipsTheFilesItDeletes(): void {
         $this->assertSame(1, preg_match('/^    function remove_old_scripts\(.+?^    \}$/ms', file_get_contents(self::ROOT.'/upgrade.php'), $function));
         preg_match_all("~'([a-z0-9_/.]+\.php)' => array\(((?:\s*'[0-9a-f]{64}',?)+)\)~", $function[0], $files, PREG_SET_ORDER);
         $this->assertNotEmpty($files);
         foreach ($files as [, $file]) {
             $this->assertFileDoesNotExist(self::ROOT.'/'.$file);
-            $this->assertFileExists(self::ROOT.'/'.preg_replace('/\.php$/', '.js', $file), "$file has no static file beside it.");
+            $this->assertFileExists(self::ROOT.'/'.preg_replace('/(\.js)?\.php$/', '.js', $file), "$file has no static file beside it.");
         }
     }
 }

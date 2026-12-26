@@ -1053,7 +1053,11 @@
         if (!isset($shipped))
             $shipped = array('modules/likes/javascript.php' => array('123f112f2e11420feb5513c49b76ebd07a73522a77e2736af5ba6a28da36451d',
                                                                      '46aac5b2b5e1e1ba83ffa417e129b4c5eb63f9f3cca277e0dab3200f9e158fa9',
-                                                                     'f625aa839144af84faf88b47511f71b62a5d00c66cd49572e68b861f94a1723e'));
+                                                                     'f625aa839144af84faf88b47511f71b62a5d00c66cd49572e68b861f94a1723e'),
+                             'themes/stardust/javascripts/theme.js.php' => array('155028e533964d7eab9e1082d8a0bbce590dcb51952d48d5e970801e6142acb4',
+                                                                                 '59184872a948c2da8582c5036e89c5f6147f1aafe1065fcfcc427fa94fba7a72',
+                                                                                 'b80a88829436b67caabc1353dd6f68aa6e83adcbae88eafbad4ae39bb7f3899e',
+                                                                                 'be7f1c2dde9573eb143db5f940c23a9cd752f262f22fb5b90e504d63e654d06e'));
 
         foreach ($shipped as $file => $sums) {
             if (!is_file(MAIN_DIR.'/'.$file))
@@ -1062,6 +1066,8 @@
             if (in_array(hash_file('sha256', MAIN_DIR.'/'.$file), $sums, true))
                 echo _f('Deleting <code>%s</code>, which Chyrp no longer uses...', array($file)).
                      test(@unlink(MAIN_DIR.'/'.$file));
+            elseif (str_ends_with($file, '.js.php'))
+                echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays, but its changes no longer run: move them into <code>%s</code>, then delete it.', array($file, substr($file, 0, -4)))."</span>\n";
             else
                 echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays. Chyrp no longer uses it: keep what you need from it, then delete it.', array($file))."</span>\n";
         }
