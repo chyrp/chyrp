@@ -1,13 +1,9 @@
 <?php
-    if (!class_exists("MainController")) {
-        if (defined("INCLUDES_DIR")) {
-            require INCLUDES_DIR."/controller/Main.php";
-        } else {
-            header("Status: 403"); exit("Access denied."); # Undefined constants: xss protection.
-        }
+    if (!defined('INCLUDES_DIR')) {
+        header('Status: 403'); exit('Access denied.'); # Undefined constants: xss protection.
     }
 
-    if (class_exists("Route"))
+    if (class_exists('Route', false))
         Route::current(MainController::current());
 
     if (defined('AJAX') and AJAX or isset($_POST['ajax'])) {
@@ -163,7 +159,7 @@
                 </ol>
             <?php endif; ?>
                 <div class="clear"></div>
-            <?php if (class_exists("Route") and !logged_in() and $body != __("Route was initiated without a Controller.")): ?>
+            <?php if (class_exists('Route', false) and !logged_in() and $body != __('Route was initiated without a Controller.')): ?>
                 <a href="<?php echo url("login", MainController::current()); ?>" class="big login"><?php echo __("Log In"); ?> &rarr;</a>
             <?php endif; ?>
                 <a class="big back" href="<?php echo fix($back, true, true); ?>">&larr; <?php echo __('Back'); ?></a>

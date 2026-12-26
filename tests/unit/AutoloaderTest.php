@@ -23,8 +23,10 @@ final class AutoloaderTest extends UnitTestCase {
         foreach (\Autoloader::$classes as $class => $file) {
             $this->assertFileExists(self::ROOT.'/includes/'.$file, $class);
             $this->assertFalse(class_exists($class, false) or interface_exists($class, false), "$class was loaded before it was used.");
-            $this->assertTrue(class_exists($class) or interface_exists($class), "$class didn't load from $file.");
         }
+
+        foreach (\Autoloader::$classes as $class => $file)
+            $this->assertTrue(class_exists($class) or interface_exists($class), "$class didn't load from $file.");
     }
 
     public function testAClassLoadsWhateverItsLetterCase(): void {
