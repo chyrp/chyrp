@@ -7,6 +7,8 @@ use Chyrp\Tests\TestCase;
 /** Static scripts, and includes/hooks.js.php for modules that still use the deprecated script triggers (#865). */
 final class ScriptHooksTest extends TestCase {
     private const HOOKS = '~<script src="([^"]*/includes/hooks\.js\.php\?area=site[^"]*)"~';
+    private const ADMIN_HOOKS = '~<script src="([^"]*/includes/hooks\.js\.php\?area=admin[^"]*)"~';
+    private const ADMIN = 'Admin.test_scripts = "admin_javascript";';
     private const CORE = "Post.test_scripts = \"javascript\";\n$(document).on(\"chyrp:post_edit_form\", function(event, id) {\nPost.test_scripts_form = id;\n})";
 
     /** @var \Closure[] */
@@ -62,6 +64,39 @@ final class ScriptHooksTest extends TestCase {
         $this->modules(['likes' => true, 'comments' => true, 'tags' => true, 'test_scripts' => false]);
         $this->assertSame(0, preg_match(self::HOOKS, $this->page($this->guest(), '/')->body));
         $this->assertSame('', trim($this->guest()->get('/includes/hooks.js.php?area=site')->body));
+        $this->assertSame(0, preg_match(self::ADMIN_HOOKS, $this->page($this->admin(), '/admin/?action=write_post')->body));
+        $this->assertSame('', trim($this->admin()->get('/includes/hooks.js.php?area=admin')->body));
+    }
+
+    public function testTheAdminTriggerIsPrintedAfterAdminJsAndBeforeTheAdminThemesScript(): void {
+        $this->modules(['test_scripts' => true]);
+        $body = $this->page($this->admin(), '/admin/?action=write_post')->body;
+        $this->assertSame(1, preg_match(self::ADMIN_HOOKS, $body, $hooks), "The admin page doesn't link hooks.js.php.");
+        $this->assertLessThan(strpos($body, 'includes/hooks.js.php'), strpos($body, '/includes/admin.js?v='));
+        $this->assertLessThan(strpos($body, '/admin/themes/default/javascript.php'), strpos($body, 'includes/hooks.js.php'));
+        $this->assertMatchesRegularExpression('~[?&]v=\d+$~', html_entity_decode($hooks[1]));
+
+        $script = $this->admin()->get(html_entity_decode($hooks[1]));
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('javascript', (string) $script->header('content-type'));
+        $this->assertSame(self::ADMIN, trim($script->body));
+        $this->assertSame(self::CORE, trim($this->guest()->get('/includes/hooks.js.php?area=site')->body), 'The admin trigger stays off public pages.');
+    }
+
+    public function testTheOldAdminScriptSendsTheNewOneWithThePagesValues(): void {
+        $this->modules(['test_scripts' => true]);
+        $script = $this->admin()->get('/includes/admin.js.php?action=edit_group');
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('javascript', (string) $script->header('content-type'));
+        $this->assertSame(1, preg_match('~^window\.ChyrpData = (\{.*\});\n~', $script->body, $data), 'The values come first.');
+        $data = json_decode($data[1], true);
+        $this->assertSame('edit_group', $data['action']);
+        $this->assertArrayHasKey('wysiwyg', $data);
+        $this->assertSame('Toggle All', $data['strings']['toggle_all']);
+        $this->assertSame('admin', $data['test_scripts']['area']);
+        $this->assertStringContainsString("Chyrp.data = window.ChyrpData\n", $script->body);
+        $this->assertStringContainsString(file_get_contents(__DIR__.'/../../includes/admin.js'), $script->body);
+        $this->assertStringEndsWith(self::ADMIN, trim($script->body));
     }
 
     public function testATriggerOfAModuleThatIsOffIsLeftOut(): void {

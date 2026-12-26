@@ -47,6 +47,29 @@ final class ScriptDataTest extends TestCase {
         $this->assertLessThan(strpos($body, '<script src='), strpos($body, 'id="chyrp-data"'), 'The block comes after a script.');
     }
 
+    public function testAdminPagesHaveTheAdminScriptsValues(): void {
+        $body = $this->page($this->admin(), '/admin/?action=write_post')->body;
+        [, $data] = $this->block($body);
+        $this->assertIsBool($data['wysiwyg']);
+        $this->assertSame(['confirm_delete_group'      => 'You are a member of this group. Are you sure you want to delete it?',
+                           'toggle_all'                => 'Toggle All',
+                           'bookmarklet'               => 'Chyrp!',
+                           'preview'                   => 'Preview &rarr;',
+                           'fewer_options'             => '&uarr; Fewer Options',
+                           'more_options'              => 'More Options &darr;',
+                           'confirm_group_permissions' => 'You are a member of this group. Are you sure the permissions are as you want them?'],
+                          $data['strings']);
+        $this->assertArrayNotHasKey('load_more', $data);
+
+        $this->assertMatchesRegularExpression('~<script src="[^"]*/includes/admin\.js\?v=\d+"~', $body);
+        $this->assertStringNotContainsString('admin.js.php', $body);
+
+        $script = $this->admin()->get('/includes/admin.js');
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('var site_url = Chyrp.data.chyrp_url', $script->body);
+        $this->assertStringNotContainsString('<?php', $script->body);
+    }
+
     public function testEveryGuestGetsTheSameBlock(): void {
         foreach (['/', '/?action=archive'] as $path)
             $this->assertSame($this->block($this->page($this->guest(), $path)->body)[0],

@@ -188,6 +188,15 @@
 - The Tags module's script is a plain file, `modules/tags/tags.js`, loaded on
   public pages and in the admin instead of being printed into both
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Chyrp's own admin script is a plain file, `includes/admin.js`, which the
+  admin layout links without the page's action in its query string. It reads
+  the page's values from the data block: `wysiwyg` and the texts it shows as
+  `strings`. The globals `Route`, `site_url`, `Admin` and `togglers` stay.
+  `includes/admin.js.php` still answers for admin themes that link it, until
+  Chyrp 2.24. The `admin_javascript` trigger still works but is deprecated: what
+  a module prints for it now comes from `includes/hooks.js.php?area=admin`,
+  linked after `admin.js` and before the admin theme's script
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 

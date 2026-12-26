@@ -23,7 +23,10 @@
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=tiptap/editor.min.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
 {% endif %}
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=flexnav/jquery.flexnav.min.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
-        <script src="${ (site.chyrp_url ~ '/includes/admin.js.php?action=' ~ route.action) | asset_url }" type="text/javascript" charset="utf-8"></script>
+        <script src="${ (site.chyrp_url ~ '/includes/admin.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
+{% if theme.hooked_scripts("admin") %}
+        <script src="${ (site.chyrp_url ~ '/includes/hooks.js.php?area=admin') | asset_url }" type="text/javascript" charset="utf-8"></script>
+{% endif %}
         <script src="${ (theme_url ~ '/javascript.php?action=' ~ route.action) | asset_url }" type="text/javascript" charset="utf-8"></script>
 {% if menu_groups %}
         <script src="${ (theme_url ~ '/menu.js') | asset_url }" defer></script>

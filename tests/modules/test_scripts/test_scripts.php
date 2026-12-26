@@ -20,4 +20,8 @@
         static function comments_javascript() {
             echo 'Comment.test_scripts = "comments_javascript";';
         }
+
+        static function admin_javascript() {
+            echo 'Admin.test_scripts = "admin_javascript";';
+        }
     }

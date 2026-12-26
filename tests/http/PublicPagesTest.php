@@ -143,8 +143,12 @@ final class PublicPagesTest extends TestCase {
         $body = $this->page($this->guest(), '/includes/javascript.php?action=%FF')->body;
         $this->assertStringContainsString('"action":"\\ufffd"', $body);
 
+        $body = $this->page($this->guest(), '/includes/admin.js.php?action='.rawurlencode('"+x+"</script>'))->body;
+        $this->assertStringContainsString('"action":"\\u0022+x+\\u0022\\u003C/script\\u003E"', $body);
+        $this->assertStringNotContainsString('</script>', $body);
+
         $body = $this->page($this->guest(), '/includes/admin.js.php?action=write_post')->body;
-        $this->assertStringContainsString('action: "write_post"', $body);
+        $this->assertStringContainsString('"action":"write_post"', $body);
     }
 
     public function testRequestCantAddMarkupToScriptOrFeedLinks(): void {
