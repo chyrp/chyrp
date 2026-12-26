@@ -5,6 +5,14 @@
             return $data;
         }
 
+        static function javascript() {
+            echo 'Post.test_scripts = "javascript";';
+        }
+
+        static function ajax_post_edit_form_javascript() {
+            echo 'Post.test_scripts_form = id;';
+        }
+
         static function likes_javascript() {
             echo 'likes.test_scripts = "likes_javascript";';
         }

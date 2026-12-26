@@ -10,7 +10,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class AssetUrlTest extends UnitTestCase {
     private const FILES = ['themes/test/stylesheets/screen.css', 'themes/test/js/theme.js', 'themes/test/a b.css', 'modules/likes/style.css',
-                           'modules/likes/javascript.php', 'includes/lib/jquery.js', 'includes/lib/gz.php', 'includes/config.yaml'];
+                           'modules/likes/javascript.php', 'includes/lib/jquery.js', 'includes/lib/gz.php', 'includes/config.yaml',
+                           'includes/javascript.js'];
     private string $dir;
 
     protected function setUp(): void {
@@ -38,6 +39,7 @@ final class AssetUrlTest extends UnitTestCase {
             'module' => ['/modules/likes/style.css', '?v=1700000003'],
             'module with a query' => ['/modules/likes/style.css?a=1&amp;b=2', '&amp;v=1700000003'],
             'PHP script' => ['/modules/likes/javascript.php', '?v=1700000004'],
+            'core script' => ['/includes/javascript.js', '?v=1700000008'],
             'library' => ['/includes/lib/gz.php?file=jquery.js', '&amp;v=1700000005'],
             'theme script' => ['/includes/lib/gz.php?file=/themes/test/js/theme.js', '&amp;v=1700000001'],
             'own version' => ['/modules/likes/style.css?v=3', ''],

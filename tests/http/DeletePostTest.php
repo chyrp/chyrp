@@ -84,6 +84,6 @@ final class DeletePostTest extends TestCase {
         $this->assertNotEmpty($meta, "The page doesn't have the key for its scripts.");
         $this->assertSame(200, $this->admin()->post('/includes/ajax.php', ['action' => 'delete_post', 'id' => (string) $id, 'hash' => $meta[1]])->status);
         $this->assertStringNotContainsString("id=\"post_$id\"", $this->page($this->admin(), '/admin/?action=manage_posts')->body);
-        $this->assertStringContainsString('action: "delete_post", id: id, hash: $("meta[name=chyrp-hash]")', $this->page($this->admin(), '/includes/javascript.php')->body);
+        $this->assertStringContainsString('action: "delete_post", id: id, hash: $("meta[name=chyrp-hash]")', $this->page($this->admin(), '/includes/javascript.js')->body);
     }
 }
