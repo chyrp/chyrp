@@ -99,6 +99,11 @@
 - The Tags module's page of all tags says that there aren't any tags yet on a
   site where nothing is tagged. Before, it was empty
   ([#899](https://github.com/chyrp/chyrp/issues/899)).
+- Author pages (`/author/name/`) work on Stardust. They answered an error
+  page since Stardust became the default theme. They show the author's name,
+  bio and website, and their posts that the visitor may see, a page at a time.
+  Users who haven't been approved yet have no author page
+  ([#898](https://github.com/chyrp/chyrp/issues/898)).
 
 ### Other changes
 
@@ -130,6 +135,9 @@
 - `Route` has the request's query string, without the `?`, in `$query`
   (`route.query` in templates). `$request` drops it except on the home page.
   Both are what the visitor sent, so escape them before printing them.
+- `pages/author` gets the author's posts as `posts`, a `Paginator` like the
+  index's, beside `author`. The page title is the author's full name, or the
+  login if that's empty.
 
 - Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
   Ghost's post, which has its public tags' names in `tags`, the new post or
