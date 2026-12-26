@@ -45,6 +45,11 @@
   `includes/thumb.php` resizes WebP images, and sends the original of one it
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- A database error before Chyrp has started the session, as on a site whose
+  database is empty, shows the database error page in every case. When the
+  page needed the main controller, it stopped with `Undefined constant
+  "PREVIEWING"`
+  ([#931](https://github.com/chyrp/chyrp/issues/931)).
 - Stardust's site description is easy to read in light mode too. The header
   is near-black in both modes, so the description uses the lighter plum in
   both, where light mode had the dark one
