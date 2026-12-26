@@ -4,7 +4,7 @@
 
 services:
   chyrp:
-    image: chyrp
+    image: chyrp/chyrp
     restart: unless-stopped
     ports:
       - 8080:80

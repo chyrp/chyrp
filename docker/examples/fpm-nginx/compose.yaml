@@ -5,7 +5,7 @@
 
 services:
   chyrp:
-    image: chyrp:fpm
+    image: chyrp/chyrp:fpm
     restart: unless-stopped
     environment:
       CHYRP_SITE_URL: http://localhost:8080
