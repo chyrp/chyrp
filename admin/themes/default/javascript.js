@@ -304,6 +304,8 @@ var Extend = {
         if (Extend.Drop.previous == Extend.Drop.action)
             return
 
+        var origin = $("." + Extend.Drop.previous + " > ul.extend")
+
         $.post(Chyrp.data.chyrp_url + "/includes/ajax.php", {
             action: "check_confirm",
             check: Extend.Drop.extension.name,
@@ -332,7 +334,7 @@ var Extend = {
 
                     Extend.Drop.pane.loader(true)
 
-                    $(ui.draggable).css({ left: 0, right: 0, top: 0, bottom: 0 }).appendTo($(".disable ul"))
+                    $(ui.draggable).css({ left: 0, right: 0, top: 0, bottom: 0 }).appendTo(origin)
 
                     Extend.redraw()
                 }
