@@ -1,4 +1,4 @@
-<form action="<?php echo url("submit"); ?>" enctype="multipart/form-data" accept-charset="utf-8" method="post" class="regular_post" onsubmit="if (! document.getElementById('confirm_submit_tos').checked) { alert('You must accept the Terms of Submission.'); return false; } else return true;">
+<form action="<?php echo url('submit'); ?>" enctype="multipart/form-data" accept-charset="utf-8" method="post" class="regular_post">
         
     <span id="post_type_title" style="position: relative; font-size: 20px;">
     <?php echo __('Submit a Text Post', 'submission'); ?>
@@ -14,7 +14,7 @@
 
     <label for="confirm_submit_tos">
         <div id="confirm_tos">
-            <input type="checkbox" id="confirm_submit_tos" name="confirm_tos">
+            <input type="checkbox" id="confirm_submit_tos" name="confirm_tos" required>
             <?php echo _f("I accept the <a href=\"%s\" target=\"_blank\">Terms of Submission</a>", array(url("terms_of_submission")), "submission"); ?>
         </div>
     </label>
