@@ -91,7 +91,7 @@ final class UpgradePermissionsTest extends UnitTestCase {
         $this->assertSame(1, preg_match('/function add_permissions_table\(\).+?\$permissions = array\((.+?)\);/s', self::source('upgrade.php'), $upgraded));
         $this->upgrade();
 
-        $names = fn(string $list) => preg_match_all('/"(\w+)"\s*=>\s*"([^"]+)"/', $list, $match) ? array_combine($match[1], $match[2]) : [];
+        $names = fn(string $list) => preg_match_all('/([\'"])(\w+)\1\s*=>\s*([\'"])([^\'"]+)\3/', $list, $match) ? array_combine($match[2], $match[4]) : [];
         $added = \SQL::current()->select('permissions', ['id', 'name'], ['group_id' => 0])->fetchAll();
         $this->assertCount(27, $names($installed[1]));
         $this->assertEquals($names($installed[1]), array_merge($names($upgraded[1]), array_column($added, 'name', 'id')));

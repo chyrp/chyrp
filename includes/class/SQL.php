@@ -193,7 +193,8 @@
                     break;
                 case "mysqli":
                     try {
-                        $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database);
+                        $this->db = @new MySQLi($this->host, $this->username, $this->password, $this->database,
+                                                 isset($this->port) ? (int) $this->port : null);
                     } catch (mysqli_sql_exception $error) {
                         $this->error = $error->getMessage();
                         return ($checking) ? false : database_error($this->error) ;
