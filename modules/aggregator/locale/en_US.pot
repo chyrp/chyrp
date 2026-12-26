@@ -1,14 +1,14 @@
-# Chyrp v2.20 Translation File.
+# Chyrp v2.22 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.20 package.
+# This file is distributed under the same license as the Chyrp v2.22 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.20\n"
+"Project-Id-Version: Chyrp v2.22\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-23 21:53+0000\n"
+"POT-Creation-Date: 2026-12-26 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,15 +18,14 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: modules/aggregator/aggregator.php:17
-#: modules/aggregator/pages/admin/manage_aggregates.twig:10
+#: modules/aggregator/aggregator.php:193
 #: modules/aggregator/pages/admin/new_aggregate.twig:3
-#: modules/aggregator/pages/admin/new_aggregate.twig:63
+#: modules/aggregator/pages/admin/new_aggregate.twig:59
 msgid "Add Aggregate"
 msgstr ""
 
 #: modules/aggregator/aggregator.php:18
 #: modules/aggregator/pages/admin/edit_aggregate.twig:3
-#: modules/aggregator/pages/admin/edit_aggregate.twig:7
 msgid "Edit Aggregate"
 msgstr ""
 
@@ -38,119 +37,164 @@ msgstr ""
 msgid "You do not have sufficient privileges to manage aggregates."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:156
-#: modules/aggregator/pages/admin/manage_aggregates.twig:7
+#: modules/aggregator/aggregator.php:151
+#, php-format
+msgid "Default status: %s"
+msgstr ""
+
+#: modules/aggregator/aggregator.php:161
+#, php-format
+msgid "Posted by %s"
+msgstr ""
+
+#: modules/aggregator/aggregator.php:186
+#: modules/aggregator/aggregator.php:211
 msgid "Aggregates"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:174
+#: modules/aggregator/aggregator.php:187
+#, php-format
+msgid "%d aggregate"
+msgid_plural "%d aggregates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/aggregator/aggregator.php:188
+msgid "Search aggregates"
+msgstr ""
+
+#: modules/aggregator/aggregator.php:195
+msgid "There are no aggregates yet."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:196
+msgid "No aggregates match."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:230
 msgid "Aggregation"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:316
+#: modules/aggregator/aggregator.php:370
 msgid "You do not have sufficient privileges to add aggregates."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:347
+#: modules/aggregator/aggregator.php:409
 msgid "Aggregate created."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:352
+#: modules/aggregator/aggregator.php:434
+msgid "Please enter a name for the aggregate."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:437
+msgid "Please enter the source URL of the aggregate."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:440
+msgid "Please enter the attributes for the Feather."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:443
+msgid "An aggregate with that name already exists."
+msgstr ""
+
+#: modules/aggregator/aggregator.php:450
 msgid "The source URL isn't a public web address, so its feed can't be read."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:357
+#: modules/aggregator/aggregator.php:455
 msgid "An ID is required to edit an aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:360
+#: modules/aggregator/aggregator.php:458
 msgid "You do not have sufficient privileges to edit this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:367
-#: modules/aggregator/aggregator.php:414
+#: modules/aggregator/aggregator.php:463
+#: modules/aggregator/aggregator.php:518
 msgid "Aggregate not found."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:401
+#: modules/aggregator/aggregator.php:505
 msgid "Aggregate updated."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:406
-#: modules/aggregator/aggregator.php:428
+#: modules/aggregator/aggregator.php:510
+#: modules/aggregator/aggregator.php:532
 msgid "An ID is required to delete an aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:409
-#: modules/aggregator/aggregator.php:437
+#: modules/aggregator/aggregator.php:513
+#: modules/aggregator/aggregator.php:541
 msgid "You do not have sufficient privileges to delete this aggregate."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:442
+#: modules/aggregator/aggregator.php:546
 msgid "Aggregate and its posts deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:444
+#: modules/aggregator/aggregator.php:548
 msgid "Aggregate deleted."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:462
+#: modules/aggregator/aggregator.php:566
 msgid "Post Values"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:464
+#: modules/aggregator/aggregator.php:568
 msgid "Use <a href=\"http://yaml.org/\">YAML</a> to specify what post attribute holds what value of the feed entry."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:466
+#: modules/aggregator/aggregator.php:570
 msgid "Only text, lists, quotes, code, tables, links and images are kept from the HTML in a value."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:468
+#: modules/aggregator/aggregator.php:572
 msgid "XPath"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:470
+#: modules/aggregator/aggregator.php:574
 msgid "You can use XPath to navigate the feed and find the correct attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:472
+#: modules/aggregator/aggregator.php:576
 msgid "Attributes"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:474
+#: modules/aggregator/aggregator.php:578
 msgid "To get the attribute of an element, use XPath to find it and the <code>.attr[]</code> syntax to grab an attribute."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:476
+#: modules/aggregator/aggregator.php:580
 msgid "Functions"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:478
+#: modules/aggregator/aggregator.php:582
 msgid "To call a function and use its return value for the post's value, use <code>call:</code>. Separate arguments with <code> || </code>."
 msgstr ""
 
-#: modules/aggregator/aggregator.php:479
+#: modules/aggregator/aggregator.php:583
 msgid "These functions can be used:"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:480
+#: modules/aggregator/aggregator.php:584
 msgid "The Aggregator module provides a couple helper functions:"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:481
+#: modules/aggregator/aggregator.php:585
 msgid "To upload an image from the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:482
+#: modules/aggregator/aggregator.php:586
 msgid "To get the URL of an image in the content"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:484
+#: modules/aggregator/aggregator.php:588
 msgid "Example"
 msgstr ""
 
-#: modules/aggregator/aggregator.php:485
+#: modules/aggregator/aggregator.php:589
 msgid "From the Photo feather:"
 msgstr ""
 
@@ -187,66 +231,71 @@ msgstr ""
 msgid "Don't check feeds for now"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:11
-#: modules/aggregator/pages/admin/manage_aggregates.twig:17
+#: modules/aggregator/pages/admin/edit_aggregate.twig:9
+#, php-format
+msgid "Editing Aggregate &#8220;%s&#8221;"
+msgstr ""
+
+#: modules/aggregator/pages/admin/edit_aggregate.twig:13
+#: modules/aggregator/pages/admin/manage_aggregates.twig:10
 #: modules/aggregator/pages/admin/new_aggregate.twig:10
 msgid "Name"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:15
+#: modules/aggregator/pages/admin/edit_aggregate.twig:17
 #: modules/aggregator/pages/admin/new_aggregate.twig:14
 msgid "Source URL"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:19
-#: modules/aggregator/pages/admin/manage_aggregates.twig:18
+#: modules/aggregator/pages/admin/edit_aggregate.twig:21
+#: modules/aggregator/pages/admin/manage_aggregates.twig:11
 #: modules/aggregator/pages/admin/new_aggregate.twig:18
 msgid "Feather"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:27
-#: modules/aggregator/pages/admin/manage_aggregates.twig:19
+#: modules/aggregator/pages/admin/edit_aggregate.twig:29
+#: modules/aggregator/pages/admin/manage_aggregates.twig:12
 #: modules/aggregator/pages/admin/new_aggregate.twig:26
 msgid "Default Status"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:29
+#: modules/aggregator/pages/admin/edit_aggregate.twig:31
 #: modules/aggregator/pages/admin/new_aggregate.twig:28
 msgid "Draft"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:30
+#: modules/aggregator/pages/admin/edit_aggregate.twig:32
 #: modules/aggregator/pages/admin/new_aggregate.twig:29
 msgid "Public"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:31
+#: modules/aggregator/pages/admin/edit_aggregate.twig:33
 #: modules/aggregator/pages/admin/new_aggregate.twig:30
 msgid "Private"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:32
+#: modules/aggregator/pages/admin/edit_aggregate.twig:34
 #: modules/aggregator/pages/admin/new_aggregate.twig:31
 msgid "Scheduled"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:33
+#: modules/aggregator/pages/admin/edit_aggregate.twig:35
 #: modules/aggregator/pages/admin/new_aggregate.twig:32
 msgid "Registered Only"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:35
+#: modules/aggregator/pages/admin/edit_aggregate.twig:37
 #: modules/aggregator/pages/admin/new_aggregate.twig:34
 msgid "Group"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:44
-#: modules/aggregator/pages/admin/manage_aggregates.twig:20
+#: modules/aggregator/pages/admin/edit_aggregate.twig:46
+#: modules/aggregator/pages/admin/manage_aggregates.twig:13
 #: modules/aggregator/pages/admin/new_aggregate.twig:43
 msgid "Author"
 msgstr ""
 
-#: modules/aggregator/pages/admin/edit_aggregate.twig:53
+#: modules/aggregator/pages/admin/edit_aggregate.twig:55
 #: modules/aggregator/pages/admin/new_aggregate.twig:52
 msgid "Post Attributes"
 msgstr ""
@@ -255,11 +304,11 @@ msgstr ""
 msgid "Manage Aggregates"
 msgstr ""
 
-#: modules/aggregator/pages/admin/manage_aggregates.twig:21
+#: modules/aggregator/pages/admin/manage_aggregates.twig:14
 msgid "Last Update"
 msgstr ""
 
-#: modules/aggregator/pages/admin/manage_aggregates.twig:29
+#: modules/aggregator/pages/admin/manage_aggregates.twig:22
 msgid "source"
 msgstr ""
 

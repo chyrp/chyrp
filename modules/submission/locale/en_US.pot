@@ -1,14 +1,14 @@
-# Chyrp v2.20 Translation File.
+# Chyrp v2.22 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.20 package.
+# This file is distributed under the same license as the Chyrp v2.22 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.20\n"
+"Project-Id-Version: Chyrp v2.22\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-23 21:53+0000\n"
+"POT-Creation-Date: 2026-12-26 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -74,7 +74,11 @@ msgstr ""
 msgid "Post body can't be empty!"
 msgstr ""
 
-#: modules/submission/submission.php:43
+#: modules/submission/submission.php:42
+msgid "You have to accept the Terms of Submission."
+msgstr ""
+
+#: modules/submission/submission.php:46
 msgid "Thank you for your submission."
 msgstr ""
 
