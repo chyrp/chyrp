@@ -49,6 +49,11 @@ final class CanonicalTest extends TestCase {
         return array_map(fn($href) => preg_replace('~^https?://[^/]+~', '', html_entity_decode($href, ENT_QUOTES)), $m[1]);
     }
 
+    private function nextLink(string $path): string {
+        preg_match('~<a\s+rel="next"[^>]*href="([^"]*)"~', $this->page($this->guest(), $path)->body, $m);
+        return isset($m[1]) ? preg_replace('~^https?://[^/]+~', '', html_entity_decode($m[1], ENT_QUOTES)) : '';
+    }
+
     private function address(string $path): string {
         return preg_replace('~^https?://[^/]+~', '', (string) $this->guest()->get($path)->header('location'));
     }
@@ -86,10 +91,13 @@ final class CanonicalTest extends TestCase {
                 $this->assertSame(['/page/2/'], $this->canonical('/page/2/'));
                 $this->assertSame([], $this->canonical('/archive/?page=2'));
                 $this->assertSame([], $this->canonical('/page/2/?utm_source=x'));
+                $this->assertSame('/page/2/', $this->nextLink('/'));
+                $this->assertSame('/page/2/?utm_source=x', $this->nextLink('/?utm_source=x'));
                 $this->assertSame([$page_address], $this->canonical(rtrim($page_address, '/')));
             } else {
                 $this->assertSame([], $this->canonical('/?action=archive'));
                 $this->assertSame([], $this->canonical('/?page=2'));
+                $this->assertSame('/?page=2', $this->nextLink('/'));
             }
         } finally {
             foreach (array_reverse($restore) as $undo)

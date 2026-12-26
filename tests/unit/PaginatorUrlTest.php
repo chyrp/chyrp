@@ -18,13 +18,17 @@ final class PaginatorUrlTest extends UnitTestCase {
     }
 
     public static function addresses(): array {
-        return array(array(true, '/', '/page/3'),
-                     array(true, '/tag/php/', '/tag/php/page/3'),
-                     array(true, '/tag/php/page/2', '/tag/php/page/3'),
+        return array(array(true, '/', '/page/3/'),
+                     array(true, '/tag/php/', '/tag/php/page/3/'),
+                     array(true, '/tag/php', '/tag/php/page/3/'),
+                     array(true, '/tag/php/page/2', '/tag/php/page/3/'),
                      array(true, '/tag/php/page/2/', '/tag/php/page/3/'),
-                     array(true, '/tag/php/?a=1&b=2', '/tag/php/page/3?a=1&amp;b=2'),
-                     array(true, '/tag/php/page/2?a=1', '/tag/php/page/3?a=1'),
-                     array(true, '/?fbclid=abc', '/page/3?fbclid=abc'),
+                     array(true, '/tag/php/?a=1&b=2', '/tag/php/page/3/?a=1&amp;b=2'),
+                     array(true, '/tag/php/page/2?a=1', '/tag/php/page/3/?a=1'),
+                     array(true, '/category/news/page/2/', '/category/news/page/3/'),
+                     array(true, '/search/word/', '/search/word/page/3/'),
+                     array(true, '/author/admin/page/2', '/author/admin/page/3/'),
+                     array(true, '/?fbclid=abc', '/page/3/?fbclid=abc'),
                      array(true, '/?action=tag&name=php', '/?action=tag&amp;name=php&amp;page=3'),
                      array(true, '/?action=tag&name=php&page=2', '/?action=tag&amp;name=php&amp;page=3'),
                      array(false, '/', '/?page=3'),
