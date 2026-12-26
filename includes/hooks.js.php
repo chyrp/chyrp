@@ -8,7 +8,4 @@
 
     $area = (isset($_GET['area']) and $_GET['area'] === 'admin') ? 'admin' : 'site' ;
 
-    foreach (Theme::hooked_scripts($area) as $name) {
-        echo "\n";
-        Trigger::current()->call($name);
-    }
+    Theme::print_hooked_scripts(Theme::hooked_scripts($area));

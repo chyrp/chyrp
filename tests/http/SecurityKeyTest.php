@@ -31,11 +31,18 @@ final class SecurityKeyTest extends TestCase {
 
     public function testScriptsDontContainTheKey(): void {
         $key = $this->hash();
-        foreach (['/includes/javascript.php', '/modules/comments/javascript.js', '/includes/hooks.js.php?area=site',
+        foreach (['/includes/javascript.js', '/includes/javascript.php?action=index', '/modules/comments/javascript.js',
+                  '/modules/likes/javascript.js', '/modules/tags/tags.js', '/includes/hooks.js.php?area=site',
                   '/admin/themes/default/javascript.php?action=manage_pages', '/includes/admin.js.php?action=manage_pages'] as $path) {
             $response = $this->admin()->get($path);
             $this->assertSame(200, $response->status, "$path isn't there.");
             $this->assertStringNotContainsString($key, $response->body, "$path contains the security key.");
+        }
+
+        foreach (['/', '/admin/?action=manage_posts'] as $path) {
+            $this->assertSame(1, preg_match('~<script type="application/json" id="chyrp-data">([^<]*)</script>~', $this->page($this->admin(), $path)->body, $block),
+                              "$path has no data block.");
+            $this->assertStringNotContainsString($key, $block[1], "The data block of $path contains the security key.");
         }
     }
 

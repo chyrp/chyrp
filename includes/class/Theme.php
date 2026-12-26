@@ -8,8 +8,10 @@
         # Array: SCRIPT_TRIGGERS
         # Deprecated triggers that print JavaScript, by area, each with the module whose script it extends.
         # <includes/hooks.js.php> prints what they print.
-        const SCRIPT_TRIGGERS = array('site'  => array('likes_javascript'    => 'likes',
-                                                       'comments_javascript' => 'comments'),
+        const SCRIPT_TRIGGERS = array('site'  => array('javascript'                     => null,
+                                                       'ajax_post_edit_form_javascript' => null,
+                                                       'likes_javascript'               => 'likes',
+                                                       'comments_javascript'            => 'comments'),
                                       'admin' => array());
 
         # String: $title
@@ -269,14 +271,9 @@
             $config = Config::current();
             $route = Route::current();
 
-            $query = array('action' => $route->action);
-            foreach ($_GET as $key => $val)
-                if (!empty($val) and $val != $route->action)
-                    $query[$key] = $val;
-
             $javascripts = array($config->chyrp_url."/includes/lib/gz.php?file=jquery.js",
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
-                                 $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
+                                 $config->chyrp_url.'/includes/javascript.js');
             Trigger::current()->filter($javascripts, "scripts");
             $javascripts = (array) $javascripts;
 
@@ -331,18 +328,63 @@
         }
 
         /**
+         * Function: print_hooked_scripts
+         * Prints what modules print for the given triggers of <Theme::SCRIPT_TRIGGERS>.
+         * What they print for ajax_post_edit_form_javascript runs on the chyrp:post_edit_form event, with the post's id.
+         *
+         * Parameters:
+         *     $names - The triggers, as <Theme::hooked_scripts> returns them.
+         */
+        public static function print_hooked_scripts($names) {
+            foreach ($names as $name) {
+                echo "\n";
+
+                if ($name == 'javascript') {
+                    Trigger::current()->call('javascript');
+                } elseif ($name == 'ajax_post_edit_form_javascript') {
+                    echo '$(document).on("chyrp:post_edit_form", function(event, id) {'."\n";
+                    Trigger::current()->call('ajax_post_edit_form_javascript');
+                    echo "\n})\n";
+                } else {
+                    Trigger::current()->call($name);
+                }
+            }
+        }
+
+        /**
          * Function: script_data
          * Returns the values that scripts read as Chyrp.data. Modules add theirs with the script_data filter,
          * which gets "site" or "admin" as its second argument. Only values that are the same for every visitor
          * belong here, because a cached page is sent to every guest.
+         *
+         * Parameters:
+         *     $action - The page's action, if not the current route's.
          */
-        public function script_data() {
+        public function script_data($action = null) {
             $config = Config::current();
-            $route = Route::current();
+
+            if (!isset($action)) {
+                $route = Route::current();
+                $action = isset($route) ? (string) $route->action : '' ;
+            }
 
             $data = array('chyrp_url' => (string) $config->chyrp_url,
                           'url'       => (string) $config->url,
-                          'action'    => isset($route) ? (string) $route->action : '');
+                          'action'    => (string) $action);
+
+            if (!ADMIN) {
+                $more = (in_array($config->load_more, array('click', 'scroll'), true) and
+                         in_array($action, array('index', 'archive', 'search', 'tag', 'category', 'alphabetical'), true));
+                $delete = __('Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft.');
+
+                $data['ajax'] = (!isset($config->enable_ajax) or $config->enable_ajax);
+                $data['load_more'] = $more ? $config->load_more : null ;
+                $data['strings'] = array('fewer_options'       => __('&uarr; Fewer Options'),
+                                         'more_options'        => __('More Options &darr;'),
+                                         'saved_as_draft'      => __('Post has been saved as a draft.'),
+                                         'published'           => __('Post has been published.'),
+                                         'confirm_delete_post' => str_replace('\n', "\n", $delete));
+            }
 
             Trigger::current()->filter($data, 'script_data', ADMIN ? 'admin' : 'site');
             return $data;

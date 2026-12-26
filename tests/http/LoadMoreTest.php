@@ -5,7 +5,7 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\Client;
 use Chyrp\Tests\TestCase;
 
-/** Settings → Content's Next Page choice, and the script that loads the next page in place (needs admin credentials). */
+/** Settings → Content's Next Page choice, and the page's load_more value that starts loading the next page in place (needs admin credentials). */
 final class LoadMoreTest extends TestCase {
     private function settingsForm(Client $admin): array {
         $page = $this->page($admin, '/admin/?action=content_settings');
@@ -29,8 +29,16 @@ final class LoadMoreTest extends TestCase {
         return $fields;
     }
 
-    private function script(string $action): string {
-        return $this->page($this->guest(), "/includes/javascript.php?action=$action")->body;
+    /** The page's load_more value, from its data block. */
+    private function loadMore(string $body): ?string {
+        $this->assertSame(1, preg_match('~<script type="application/json" id="chyrp-data">([^<]*)</script>~', $body, $block), 'The page has no data block.');
+        $data = json_decode($block[1], true);
+        $this->assertArrayHasKey('load_more', $data);
+        return $data['load_more'];
+    }
+
+    public function testTheScriptHasLoadMore(): void {
+        $this->assertStringContainsString('var LoadMore', $this->page($this->guest(), '/includes/javascript.js')->body);
     }
 
     public function testNextPageChoiceIsSavedAndUsed(): void {
@@ -38,25 +46,25 @@ final class LoadMoreTest extends TestCase {
         $fields = $this->settingsForm($admin);
         $this->assertArrayHasKey('load_more', $fields, 'Content Settings has no Next Page choice.');
         $before = $fields['load_more'];
+        $id = $this->createPost(self::marker('load more'), 'A post page, which never loads more.');
 
         try {
-            foreach (['click' => 'false', 'scroll' => 'true', 'pages' => null, 'sideways' => null] as $choice => $on_scroll) {
+            foreach (['click' => 'click', 'scroll' => 'scroll', 'pages' => null, 'sideways' => null] as $choice => $expected) {
                 $response = $admin->post('/admin/?action=content_settings', ['load_more' => $choice] + $fields);
                 $this->assertSame(302, $response->status, "Saving Next Page as $choice failed.");
-                $this->assertSame(($on_scroll === null) ? 'pages' : $choice, $this->settingsForm($admin)['load_more']);
+                $this->assertSame($expected ?? 'pages', $this->settingsForm($admin)['load_more']);
 
-                $index = $this->script('index');
-                if ($on_scroll === null) {
-                    $this->assertStringNotContainsString('var LoadMore', $index, "The script loads more posts with $choice.");
-                } else {
-                    $this->assertStringContainsString('var LoadMore', $index, "The front page doesn't load more posts with $choice.");
-                    $this->assertStringContainsString("on_scroll: $on_scroll,", $index);
-                    $this->assertStringContainsString('var LoadMore', $this->script('search'));
-                    $this->assertStringNotContainsString('var LoadMore', $this->script('view'), 'A post page loads more posts.');
-                }
+                $this->assertSame($expected, $this->loadMore($this->page($this->guest(), '/')->body), "The front page with $choice.");
+                $this->assertSame($expected, $this->loadMore($this->searchPage($this->guest(), 'post')->body), "A search with $choice.");
+                $response = $this->guest()->get("/?action=id&id=$id");
+                $this->assertSame(302, $response->status);
+                $post = $this->guest()->follow($response);
+                $this->assertCleanResponse($post);
+                $this->assertNull($this->loadMore($post->body), "A post page loads more posts with $choice.");
             }
         } finally {
             $admin->post('/admin/?action=content_settings', ['load_more' => $before] + $fields);
+            $this->deletePost($id);
         }
     }
 }
