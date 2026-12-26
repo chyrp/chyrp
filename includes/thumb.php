@@ -41,7 +41,8 @@
 
     list($original_width, $original_height, $type, $attr) = $size;
 
-    $extensions = array(IMAGETYPE_GIF => 'gif', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_BMP => 'bmp');
+    $extensions = array(IMAGETYPE_GIF => 'gif', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_BMP => 'bmp',
+                        IMAGETYPE_WEBP => 'webp');
     if (!isset($extensions[$type]) or $original_width < 1 or $original_height < 1)
         display_error('Unsupported image type.');
 
@@ -52,9 +53,11 @@
         $max_height = $max_height ?: $max_width;
     }
 
+    $original_url = $config->chyrp_url.$config->uploads_path.str_replace('%2F', '/', rawurlencode($relative));
+
     # If it's already below the maximum, just redirect to it.
     if ((!$max_width or $original_width <= $max_width) and (!$max_height or $original_height <= $max_height)) {
-        header('Location: '.$config->chyrp_url.$config->uploads_path.str_replace('%2F', '/', rawurlencode($relative)));
+        header('Location: '.$original_url);
         exit;
     }
 
@@ -119,6 +122,18 @@
             $mime = "image/bmp";
             break;
 
+        case IMAGETYPE_WEBP:
+            # GD can't read animated images, and can be built without WebP. Browsers show the original.
+            $image = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($filename) : false ;
+            if (!$image) {
+                header('Location: '.$original_url);
+                exit;
+            }
+
+            $done = 'imagewebp';
+            $mime = 'image/webp';
+            break;
+
         default:
             display_error("Unsupported image type.");
             break;
@@ -134,7 +149,7 @@
     # Create the final resized image.
     $thumbnail = $create($new_width, $new_height);
 
-    if ($done == "imagepng")
+    if ($done == 'imagepng' or $done == 'imagewebp')
         imagealphablending($thumbnail, false);
 
     $copy($thumbnail, $image, 0, 0, $crop_x, $crop_y, $new_width, $new_height, $original_width, $original_height);
@@ -143,7 +158,7 @@
     header("Content-type: ".$mime);
     header('Content-Disposition: inline; filename='.basename($filename));
 
-    if ($done == "imagepng")
+    if ($done == 'imagepng' or $done == 'imagewebp')
         imagesavealpha($thumbnail, true);
 
     # Generate the cache image, and keep the newest 50 of each image.
@@ -159,12 +174,12 @@
             @unlink(INCLUDES_DIR.'/caches/'.$file);
 
         store_file($cache_file, function($file) use ($done, $thumbnail, $quality) {
-            return ($done == 'imagejpeg') ? $done($thumbnail, $file, $quality) : $done($thumbnail, $file) ;
+            return ($done == 'imagejpeg' or $done == 'imagewebp') ? $done($thumbnail, $file, $quality) : $done($thumbnail, $file) ;
         });
     }
 
     # Serve the image.
-    if ($done == "imagejpeg")
+    if ($done == 'imagejpeg' or $done == 'imagewebp')
         $done($thumbnail, null, $quality);
     else
         $done($thumbnail);

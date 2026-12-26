@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- The Photo feather accepts WebP, and takes the same file types when a post is
+  added and edited; TIFF, which most browsers don't show, is no longer taken
+  when editing. A photo that's larger than the server allows gets a message
+  with the largest size, also when editing, where it was ignored before.
+  `includes/thumb.php` resizes WebP images, and sends the original of one it
+  can't read, such as an animated one
+  ([#721](https://github.com/chyrp/chyrp/issues/721)).
+
 ## 2.22.0 — 2026-12-26
 
 ### Features

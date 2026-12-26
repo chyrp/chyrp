@@ -1580,7 +1580,7 @@
      * Removes cached thumbnails that aren't images, or have a name from before 2.14.
      */
     function remove_old_thumbnails() {
-        $old = preg_grep('/^thumb_[0-9a-f]{32}_[0-9a-f]{32}\.(gif|jpg|png|bmp)$/',
+        $old = preg_grep('/^thumb_[0-9a-f]{32}_[0-9a-f]{32}\.(gif|jpg|png|bmp|webp)$/',
                          array_map('basename', (array) glob(INCLUDES_DIR.'/caches/thumb_*')), PREG_GREP_INVERT);
         if (!$old)
             return;
