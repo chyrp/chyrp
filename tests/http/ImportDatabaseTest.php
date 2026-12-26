@@ -99,6 +99,40 @@ final class ImportDatabaseTest extends TestCase {
         $this->assertSame($group[1], (string) $user['group_id']);
     }
 
+    public function testAMovableTypeAuthorWhoseLoginIsTakenGetsAnotherOne(): void {
+        $login = 'chyrptest'.bin2hex(random_bytes(4));
+        $author = ucfirst($login);
+        $this->createUser($login, 'Member', true);
+
+        $titles = [1 => self::marker('Movable Type taken login'), 2 => self::marker('Movable Type free login')];
+        foreach ([1 => $author, 2 => "free$login"] as $id => $name) {
+            $this->db->execute_query("INSERT INTO mt_author VALUES (?, ?, '', '', ?, '', 1, NOW())", [$id, $name, "$name@movabletype.example.test"]);
+            $this->db->execute_query("INSERT INTO mt_entry VALUES (?, ?, 'Imported body', NULL, ?, 'entry', ?, 2, NOW(), NOW())",
+                                     [$id, $titles[$id], 'chyrp-test-'.self::token($titles[$id]), $id]);
+        }
+
+        $this->import('movabletype');
+        $page = $this->page($this->admin(), '/admin/?action=import&source=movabletype')->body;
+        $posts = array_map(fn($title) => $this->findId('post', $title), $titles);
+
+        $users = $this->db->query("SHOW TABLES LIKE '%users'")->fetch_row()[0];
+        $table = substr($users, 0, -strlen('users')).'posts';
+        $owners = [];
+        foreach ($posts as $id => $post)
+            $owners[$id] = $this->db->execute_query("SELECT u.id, u.login, u.email FROM $table p JOIN $users u ON u.id = p.user_id WHERE p.id = ?", [$post])->fetch_assoc();
+
+        array_map($this->deletePost(...), $posts);
+        foreach ($owners as $owner)
+            $this->deleteUser((int) $owner['id']);
+
+        $this->assertSame(["$author-2", "free$login"], array_column($owners, 'login'));
+        $this->assertSame("$author@movabletype.example.test", $owners[1]['email']);
+
+        preg_match('~<p class="message yay" role="status">(.*?)</p>~s', $page, $notice);
+        $this->assertStringContainsString("&#8220;$author&#8221; is now &#8220;$author-2&#8221;", $notice[1] ?? '');
+        $this->assertStringNotContainsString("free$login", $notice[1]);
+    }
+
     public function testTextpatternKeepsHiddenArticlesHidden(): void {
         $expected = $ids = [];
         foreach ([1 => false, 2 => false, 3 => false, 4 => true, 5 => true, 9 => false] as $status => $visible) {
