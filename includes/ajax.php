@@ -26,7 +26,7 @@
             $post = new Post($_POST['id'], array("filter" => false, "drafts" => true));
 
             if ($post->no_results) {
-                header("HTTP/1.1 404 Not Found");
+                http_response_code(404);
                 $trigger->call("not_found");
                 exit;
             }
@@ -54,7 +54,7 @@
             $post = new Post($_POST['id'], array("drafts" => true));
 
             if ($post->no_results) {
-                header("HTTP/1.1 404 Not Found");
+                http_response_code(404);
                 $trigger->call("not_found");
                 exit;
             }
@@ -75,7 +75,7 @@
                 $post = new Post($_POST['id'], array("drafts" => true));
 
             if ($post->no_results) {
-                header("HTTP/1.1 404 Not Found");
+                http_response_code(404);
                 $trigger->call("not_found");
                 exit;
             }
