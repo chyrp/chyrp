@@ -118,6 +118,13 @@
   `AdminController::current()`, its `display()` and its `$context` work as
   before, so modules that use them need no change
   ([#851](https://github.com/chyrp/chyrp/issues/851)).
+- Core's own classes, such as `Config`, `SQL`, the models, `Theme`, `Trigger`,
+  `Route`, `MainController` and `AdminController`, are autoloaded too instead
+  of being required at startup, so `class_exists('Route')` now loads the class
+  instead of saying whether startup has reached it. A module that asks this to
+  find out how far startup has got should pass `false`:
+  `class_exists('Route', false)`
+  ([#889](https://github.com/chyrp/chyrp/issues/889)).
 - On the Import page, what `import_choose` returns goes into a "More sources"
   row, so a module's import form posts to its own action instead of landing
   inside Chyrp's, and `import_wordpress_enhancement` stays inside the
