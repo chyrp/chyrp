@@ -1595,6 +1595,37 @@
     }
 
     /**
+     * Function: clear_page_caches
+     * Removes the pages Cacher kept, so that none of them still links a script this version deleted.
+     *
+     * Parameters:
+     *     $caches - The folder Cacher keeps its pages in.
+     *     $memcached - Does Cacher keep its pages in Memcached?
+     */
+    function clear_page_caches($caches = null, $memcached = null) {
+        if (!isset($caches))
+            $caches = INCLUDES_DIR.'/caches';
+
+        if (!isset($memcached))
+            $memcached = (in_array('cacher', (array) Config::get('enabled_modules')) and
+                          !empty(array_filter((array) Config::get('cache_memcached_hosts'), 'trim')));
+
+        if ($memcached)
+            echo '<span class="boo">'.__('Cacher keeps its pages in Memcached: clear them with Clear Cache on its settings page.')."</span>\n";
+
+        if (!$pages = glob($caches.'/*/*.html'))
+            return;
+
+        $removed = true;
+
+        foreach ($pages as $page)
+            if (!@unlink($page))
+                $removed = false;
+
+        echo __('Clearing the page cache...').test($removed);
+    }
+
+    /**
      * Function: clear_template_caches
      * Removes compiled templates, so that they're compiled again by this version.
      */
@@ -1902,6 +1933,8 @@
             sqlite_wal_mode();
 
             clear_template_caches();
+
+            clear_page_caches();
 
             Config::fallback('locale', 'en_US');
             Config::fallback('theme', 'stardust');
