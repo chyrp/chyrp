@@ -90,7 +90,8 @@
   ([#880](https://github.com/chyrp/chyrp/issues/880)).
 - Author pages (`/author/name/`) work on Stardust. They answered an error
   page since Stardust became the default theme. They show the author's name,
-  bio and website, and their posts that the visitor may see, a page at a time
+  bio and website, and their posts that the visitor may see, a page at a time.
+  Users who haven't been approved yet have no author page
   ([#898](https://github.com/chyrp/chyrp/issues/898)).
 
 ### Other changes

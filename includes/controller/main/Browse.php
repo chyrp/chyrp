@@ -267,7 +267,7 @@
             $login = (isset($_GET['login']) and is_string($_GET['login'])) ? $_GET['login'] : '' ;
             $author = User::named($login);
 
-            if (!$author)
+            if (!$author or !$author->approved)
                 Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($login)), '/');
 
             $posts = new Paginator(Post::find(array('placeholders' => true,

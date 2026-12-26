@@ -75,6 +75,17 @@ final class AuthorPageTest extends TestCase {
         $this->assertStringNotContainsString("author-$token@example.test", $page->body);
     }
 
+    public function testAnAuthorWhoIsNotApprovedGoesHome(): void {
+        $login = 'chyrp-test-waiting-'.bin2hex(random_bytes(4));
+        $this->createUser($login, 'Member', false);
+
+        foreach ([$this->guest(), $this->admin()] as $client) {
+            $response = $client->get("/?action=author&login=$login");
+            $this->assertSame(302, $response->status);
+            $this->assertSame('/', preg_replace('~^https?://[^/]+~', '', (string) $response->header('location')));
+        }
+    }
+
     public function testAMissingAuthorGoesHome(): void {
         $response = $this->guest()->get('/?action=author&login=chyrp-test-nobody-'.bin2hex(random_bytes(4)));
         $this->assertSame(302, $response->status);
