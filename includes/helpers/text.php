@@ -122,6 +122,17 @@
     }
 
     /**
+     * Function: plain_text
+     * Returns HTML as text for a terminal: without its tags, and with its entities as the characters they stand for.
+     *
+     * Parameters:
+     *     $html - The HTML.
+     */
+    function plain_text($html) {
+        return html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'utf-8');
+    }
+
+    /**
      * Function: fix_xml
      * Returns a string of HTML text as text for XML, which doesn't know HTML's named entities.
      *

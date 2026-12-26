@@ -159,16 +159,53 @@ jobs:
             sqlite)      export SITE_DATABASE="$RUNNER_TEMP/chyrp.db" ;;
           esac
           tests/site.sh install
+          php tests/site-state.php . > "$RUNNER_TEMP/browser-install.json"
           CHYRP_TEST_ADAPTER="$SITE_ADAPTER" composer test -- tests/unit/CommentUpdateTest.php tests/unit/SqlEscapeTest.php tests/unit/SessionStoreTest.php
 
       - name: Upgrade Chyrp
         run: |
           echo "::add-mask::$(sed -n 's/^secure_hashkey: *//p' includes/config.yaml.php)"
           tests/site.sh upgrade
+          php tests/site-state.php . > "$RUNNER_TEMP/browser-upgrade.json"
+
+      # A second site from the same commit, installed and upgraded with `php install.php` and `php upgrade.php`
+      # in a database of its own, must match the browser's site and work.
+      - name: Install and upgrade from the command line
+        env:
+          SITE_ADAPTER: ${{ matrix.adapter }}
+          CHYRP_TEST_URL: http://localhost:8001
+          SITE_TEMP: ${{ runner.temp }}/cli
+        run: |
+          mkdir -p "$SITE_TEMP"
+          case "$SITE_ADAPTER" in
+            mysql)
+              mysql -h 127.0.0.1 -u root -proot -e "CREATE DATABASE chyrp_cli; GRANT ALL ON chyrp_cli.* TO 'chyrp'@'%'"
+              export SITE_HOST=127.0.0.1 SITE_PORT=3306 SITE_USERNAME=chyrp SITE_PASSWORD=chyrp SITE_DATABASE=chyrp_cli ;;
+            pgsql)
+              php -r '(new PDO("pgsql:host=127.0.0.1;dbname=chyrp", "chyrp", "chyrp"))->exec("CREATE DATABASE chyrp_cli");'
+              export SITE_HOST=127.0.0.1 SITE_PORT=5432 SITE_USERNAME=chyrp SITE_PASSWORD=chyrp SITE_DATABASE=chyrp_cli ;;
+            sqlite)
+              export SITE_DATABASE="$RUNNER_TEMP/chyrp-cli.db" ;;
+          esac
+          git worktree add --detach "$RUNNER_TEMP/cli-site" HEAD
+          cd "$RUNNER_TEMP/cli-site"
+          tests/site.sh start
+          tests/site.sh install-cli
+          php tests/site-state.php . > "$SITE_TEMP/cli-install.json"
+          diff -u "$RUNNER_TEMP/browser-install.json" "$SITE_TEMP/cli-install.json"
+          tests/site.sh upgrade-cli
+          php tests/site-state.php . > "$SITE_TEMP/cli-upgrade.json"
+          diff -u "$RUNNER_TEMP/browser-upgrade.json" "$SITE_TEMP/cli-upgrade.json"
+          curl -sf "$CHYRP_TEST_URL/" | grep -q '<title>Chyrp tests'
+          curl -s "$CHYRP_TEST_URL/install.php" | grep -q 'Already Installed'
+          cd "$GITHUB_WORKSPACE"
+          composer test -- tests/http/AdminPagesTest.php
 
       - name: HTTP tests
         run: composer test -- --testsuite http --display-skipped
 
       - name: Web server log
         if: failure()
-        run: cat "$RUNNER_TEMP/server.log"
+        run: |
+          cat "$RUNNER_TEMP/server.log"
+          cat "$RUNNER_TEMP/cli/server.log" 2>/dev/null || true
