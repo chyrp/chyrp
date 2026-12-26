@@ -258,6 +258,8 @@
 
                 if (!$replaced)
                     $path = rtrim($path, '/').'/'.$this->name.'/'.$page;
+
+                $path = rtrim($path, '/').'/';
             } else {
                 $query = preg_replace("/(\?|&){$name}=[^&]*/", '\\1'.$this->name.'='.$page, $query, 1, $replaced);
 

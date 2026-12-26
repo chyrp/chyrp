@@ -29,6 +29,14 @@
         # The size of all marked up texts from outside in one request.
         const BYTES = 20000000;
 
+        # Integer: MEMORY
+        # The memory that marking up one text may use on top of what the request uses already.
+        const MEMORY = 16777216;
+
+        # Integer: MEMORY_PER_BYTE
+        # The memory it may use on top of <MEMORY> for each byte of the text.
+        const MEMORY_PER_BYTE = 32;
+
         # Boolean: $outside
         # Are the texts being marked up from outside?
         private static $outside = false;
@@ -44,6 +52,10 @@
         # Array: $lengths
         # The length of the text that each marked up text came from in the first step, by the result's hash.
         private static $lengths = array();
+
+        # String: $limit
+        # The memory limit that <lower> lowered, until <restore> gives it back.
+        private static $limit = null;
 
         /**
          * Function: outside
@@ -67,7 +79,8 @@
          * Function: once
          * Marks up a text. If the text is from outside, it's done once and the result is used again. A text that
          * ended the request, threw an error or became far larger than the text before the first step is tried once more after a few hours, when the page
-         * is sent. One over a megabyte isn't tried.
+         * is sent. One over a megabyte isn't tried. Marking up one text may use at most <MEMORY> and <MEMORY_PER_BYTE>
+         * more memory than the request uses already.
          *
          * Parameters:
          *     $name - A name for the markup, such as "markdown". With another name, texts are marked up again.
@@ -170,12 +183,16 @@
 
             fclose($mark);
             $start = microtime(true);
+            $lowered = self::lower($text);
 
             try {
                 $html = (string) $markup($text);
             } catch (Throwable $error) {
                 return null;
             } finally {
+                if ($lowered)
+                    self::restore();
+
                 self::$time+= microtime(true) - $start;
             }
 
@@ -209,9 +226,55 @@
                 if (function_exists('fastcgi_finish_request'))
                     fastcgi_finish_request();
 
+                self::restore();
                 ini_set('display_errors', 0);
                 $function();
             });
+        }
+
+        /**
+         * Function: lower
+         * Lets the request use at most <MEMORY> and <MEMORY_PER_BYTE> more than it uses now, until <restore>. A lower
+         * limit is kept. If the request ends before <restore>, its shutdown functions give the limit back.
+         *
+         * Parameters:
+         *     $text - The text that is marked up.
+         *
+         * Returns:
+         *     Whether the limit was lowered.
+         */
+        private static function lower($text) {
+            static $registered = false;
+
+            $limit = (string) ini_get('memory_limit');
+            $most = memory_get_usage(true) + self::MEMORY + self::MEMORY_PER_BYTE * strlen($text);
+
+            if (isset(self::$limit) or (ini_parse_quantity($limit) > 0 and ini_parse_quantity($limit) <= $most))
+                return false;
+
+            if (!$registered)
+                register_shutdown_function(function() {
+                    self::restore();
+                });
+
+            $registered = true;
+
+            if (@ini_set('memory_limit', (string) $most) === false)
+                return false;
+
+            self::$limit = $limit;
+            return true;
+        }
+
+        /**
+         * Function: restore
+         * Gives back the memory limit that <lower> lowered.
+         */
+        private static function restore() {
+            if (isset(self::$limit))
+                @ini_set('memory_limit', self::$limit);
+
+            self::$limit = null;
         }
 
         /**
