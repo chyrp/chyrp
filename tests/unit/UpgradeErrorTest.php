@@ -5,13 +5,18 @@ namespace Chyrp\Tests\Unit;
 use Chyrp\Tests\UnitTestCase;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
-/** When a task fails, upgrade.php shows the database's message, without the stack trace and the server's paths. */
+/**
+ * When a task fails, upgrade.php shows the database's message, without the stack trace and the server's paths,
+ * and counts it, so that `php upgrade.php` can exit with an error.
+ */
 #[RunTestsInSeparateProcesses]
 final class UpgradeErrorTest extends UnitTestCase {
     protected function setUp(): void {
         eval('class SQL { public $error = ""; public static function current() { static $sql; return $sql ??= new self; } }');
-        $this->assertSame(1, preg_match('/^    function test\(.+?^    \}$/ms', file_get_contents(self::ROOT.'/upgrade.php'), $function));
-        eval($function[0]);
+        foreach (['test', 'failed_tasks'] as $name) {
+            $this->assertSame(1, preg_match('/^    function '.$name.'\(.+?^    \}$/ms', file_get_contents(self::ROOT.'/upgrade.php'), $function));
+            eval($function[0]);
+        }
     }
 
     private static function failed(): \Exception {
@@ -37,6 +42,16 @@ final class UpgradeErrorTest extends UnitTestCase {
         \SQL::current()->error = 'Connection refused';
 
         $this->assertStringContainsString("\nConnection refused\n", \test(false));
+    }
+
+    public function testFailedTasksAreCounted(): void {
+        \test(true);
+        $this->assertSame(0, \failed_tasks());
+
+        \test(false);
+        \test(true);
+        \test(false);
+        $this->assertSame(2, \failed_tasks());
     }
 
     public function testNothingIsAddedOnSuccess(): void {

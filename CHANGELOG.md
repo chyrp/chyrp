@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- Chyrp installs and upgrades from the command line, for hosting control
+  panels, containers and server images. `php install.php` takes the database,
+  the site's address, name and e-mail address and the first user as options
+  or `CHYRP_…` environment variables, passwords also from files, and
+  `--admin-password=generate` prints a new password once. It writes the same
+  settings and tables as the form, and its exit status says why it stopped:
+  an option missing or wrong, Chyrp already installed, requirements not met,
+  or the database out of reach. `php upgrade.php` runs every task of the
+  browser's upgrader, modules' and feathers' included, without asking for the
+  key, prints each result and exits with an error when a task fails. Neither
+  can be reached through the web server. The README explains the options
+  ([#929](https://github.com/chyrp/chyrp/issues/929)).
+
+### Fixes
+
+- A `port` in the database settings works on MySQL and MariaDB too. It was
+  used only on PostgreSQL.
+
 ## 2.22.0 — 2026-12-26
 
 ### Features
