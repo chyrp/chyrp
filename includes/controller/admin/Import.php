@@ -298,6 +298,22 @@
         }
 
         /**
+         * Function: free_login
+         * Returns a login that no user has: the given one or, if it's taken, the same with a number.
+         *
+         * Parameters:
+         *     $login - The login of an imported author.
+         */
+        private static function free_login($login) {
+            $free = $login;
+
+            for ($number = 2; User::login_used($free); $number++)
+                $free = $login.'-'.$number;
+
+            return $free;
+        }
+
+        /**
          * Function: import_wordpress
          * WordPress importing.
          */
@@ -569,13 +585,7 @@
             if (User::email_used($author['email']))
                 return $authors[$author['id']] = new User(null, array('where' => array('LOWER(email)' => strtolower($author['email']))));
 
-            $base = ($author['login'] === '') ? 'ghost' : $author['login'] ;
-            $login = $base;
-
-            for ($number = 2; User::login_used($login); $number++)
-                $login = $base.'-'.$number;
-
-            return $authors[$author['id']] = User::add($login,
+            return $authors[$author['id']] = User::add(self::free_login(($author['login'] === '') ? 'ghost' : $author['login']),
                                                        User::hashPassword(random(32)),
                                                        $author['email'],
                                                        $author['full_name'],
@@ -821,7 +831,7 @@
 
             $mysqli->query("SET NAMES 'utf8mb4'");
 
-            $authors = array();
+            $authors = $renamed = array();
             $result = $mysqli->query("SELECT * FROM mt_author ORDER BY author_id ASC") or error(__("Database Error"), $mysqli->error);
 
             while ($author = $result->fetch_assoc()) {
@@ -836,8 +846,13 @@
                     if (empty($password) or $password == '(none)')
                         $password = User::hashPassword(random(32));
 
+                    $login = self::free_login($author['author_name']);
+
+                    if ($login !== $author['author_name'])
+                        $renamed[] = _f('&#8220;%1$s&#8221; is now &#8220;%2$s&#8221;', array(fix($author['author_name']), fix($login)));
+
                     $users[$author["author_id"]] = User::add(
-                        $author['author_name'],
+                        $login,
                         $password,
                         $author['author_email'],
                         ($author['author_nickname'] != $author['author_name'] ?
@@ -906,6 +921,11 @@
 
             $mysqli->close();
 
-            Flash::notice(__('MovableType content successfully imported!'), '/admin/?action=import&source=movabletype#import-movabletype');
+            $notice = __('MovableType content successfully imported!');
+
+            if (!empty($renamed))
+                $notice.= ' '._f('Some authors have a new login, because another user has theirs: %s.', array(list_notate($renamed)));
+
+            Flash::notice($notice, '/admin/?action=import&source=movabletype#import-movabletype');
         }
     }
