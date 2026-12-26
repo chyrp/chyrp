@@ -47,7 +47,7 @@
                 else
                     array_unshift($classes[$folder], $folder);
 
-                $info = YAML::load(MODULES_DIR."/".$folder."/info.yaml");
+                $info = extension_info(MODULES_DIR.'/'.$folder);
 
                 $info["conflicts_true"] = array();
                 $info["depends_true"] = array();
@@ -81,7 +81,6 @@
                     }
                 }
 
-                fallback($info["name"], $folder);
                 fallback($info["version"], "0");
                 fallback($info["url"]);
                 fallback($info["description"]);
@@ -148,9 +147,8 @@
                 if (file_exists(FEATHERS_DIR."/".$folder."/locale/".$config->locale.".mo"))
                     load_translator($folder, FEATHERS_DIR."/".$folder."/locale/".$config->locale.".mo");
 
-                $info = YAML::load(FEATHERS_DIR."/".$folder."/info.yaml");
+                $info = extension_info(FEATHERS_DIR.'/'.$folder);
 
-                fallback($info["name"], $folder);
                 fallback($info["version"], "0");
                 fallback($info["url"]);
                 fallback($info["description"]);
@@ -336,7 +334,7 @@
             if (file_exists($folder."/".$_GET[$type]."/locale/".$config->locale.".mo"))
                 load_translator($_GET[$type], $folder."/".$_GET[$type]."/locale/".$config->locale.".mo");
 
-            $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
+            $info = extension_info($folder.'/'.$_GET[$type]);
             fallback($info["uploader"], false);
             fallback($info["notifications"], array());
 
@@ -391,7 +389,7 @@
             $enabled_array = ($type == "module") ? "enabled_modules" : "enabled_feathers" ;
             $folder        = ($type == "module") ? MODULES_DIR : FEATHERS_DIR ;
 
-            $info = YAML::load($folder."/".$_GET[$type]."/info.yaml");
+            $info = extension_info($folder.'/'.$_GET[$type]);
             fallback($info['confirm'], '');
 
             if (!empty($info['confirm']) and isset($_GET['confirm']) and !isset($_POST['confirm']))
