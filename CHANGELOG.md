@@ -16,6 +16,13 @@
   key, prints each result and exits with an error when a task fails. Neither
   can be reached through the web server. The README explains the options
   ([#929](https://github.com/chyrp/chyrp/issues/929)).
+- An official Docker image, `chyrp/chyrp` on Docker Hub and
+  `ghcr.io/chyrp/chyrp`, for amd64 and arm64: Apache (`latest`, `X.Y.Z`,
+  `X.Y`, `X`) or PHP-FPM (the same tags with `-fpm`). Examples in `docker/`
+  run it with MySQL, MariaDB, PostgreSQL or SQLite. A new container installs
+  Chyrp on its first start from the same `CHYRP_…` variables as
+  `php install.php`, and runs the upgrader on the first start after the image
+  is updated ([#930](https://github.com/chyrp/chyrp/pull/930)).
 
 ### Fixes
 
