@@ -24,6 +24,15 @@ final class AdminThemeScriptTest extends TestCase {
         $this->assertSame(404, $this->admin()->get('/admin/themes/default/javascript.php')->status);
     }
 
+    public function testExtendDrawsItsLinesWithTodaysJquery(): void {
+        $script = $this->admin()->get('/admin/themes/default/javascript.js');
+        $this->assertSame(200, $script->status);
+        $this->assertStringContainsString('draw_conflicts: function(){', $script->body);
+        $this->assertStringContainsString('draw_dependencies: function() {', $script->body);
+        $this->assertStringNotContainsString('boxModel', $script->body, 'jQuery 3 has no $.support.boxModel, so the lines were never drawn (#879).');
+        $this->assertSame(2, substr_count($script->body, 'pointerEvents: "none"'), 'The side menu stays clickable under both canvases.');
+    }
+
     public function testExtendPagesCarryTheTextsTheScriptShows(): void {
         foreach (['modules', 'feathers'] as $action) {
             $page = \Dom\HTMLDocument::createFromString($this->page($this->admin(), "/admin/?action=$action")->body, LIBXML_NOERROR);

@@ -403,8 +403,7 @@ var Extend = {
         Extend.draw_dependencies()
     },
     draw_conflicts: function(){
-        if (!$.support.boxModel ||
-            Route.action != "modules" ||
+        if (Route.action != "modules" ||
             (!$(".extend li.conflict").length))
             return false
 
@@ -424,7 +423,8 @@ var Extend = {
             position: "absolute",
             top: 0,
             bottom: 0,
-            zIndex: 1
+            zIndex: 1,
+            pointerEvents: "none"
         }).attr({ width: $(document).width(), height: $(document).height() })
 
         var canvas = document.getElementById("conflicts_canvas").getContext("2d")
@@ -516,8 +516,7 @@ var Extend = {
         return true
     },
     draw_dependencies: function() {
-        if (!$.support.boxModel ||
-            Route.action != "modules" ||
+        if (Route.action != "modules" ||
             (!$(".extend li.depends").length))
             return false
 
@@ -537,7 +536,8 @@ var Extend = {
             position: "absolute",
             top: 0,
             bottom: 0,
-            zIndex: 1
+            zIndex: 1,
+            pointerEvents: "none"
         }).attr({ width: $(document).width(), height: $(document).height() })
 
         var canvas = document.getElementById("depends_canvas").getContext("2d")
