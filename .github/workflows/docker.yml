@@ -3,6 +3,8 @@
 # and the admin load, and a post is written. The upgrade jobs install the
 # release before the checkout's version in the browser first, then switch to
 # the new image, which upgrades the site with `php upgrade.php`.
+# On a release tag, once those pass, the publish job pushes both variants for
+# amd64 and arm64 to Docker Hub (chyrp/chyrp) and GHCR (ghcr.io/chyrp/chyrp).
 
 name: Docker
 
@@ -15,6 +17,8 @@ on:
       - .github/workflows/docker.yml
   push:
     branches: [develop, main]
+    # Path filters don't apply to tags: every release tag runs the workflow.
+    tags: ['v*']
     paths:
       - docker/**
       - install.php
@@ -93,3 +97,96 @@ jobs:
       - name: Smoke test
         run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && (matrix.example == 'fpm-nginx' && '--upgrade-from chyrp:fpm-previous' || '--upgrade-from chyrp:previous') || '' }}
 
+  publish:
+    name: Publish
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [files, smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: docker-hub
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The images are built from the tag's files, which are what its release
+      # archive holds (tools/release.sh packs it with `git archive`): the archive
+      # may not be uploaded yet when the tag arrives, and the Dockerfiles only
+      # name the new release after docker/update.sh has run.
+      - name: Tags
+        id: tags
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME isn't a release tag vX.Y.Z."
+            exit 1
+          fi
+          major="${BASH_REMATCH[1]}"
+          minor="$major.${BASH_REMATCH[2]}"
+          grep -q "define('CHYRP_VERSION', '$version')" includes/common.php || { echo "::error::includes/common.php isn't Chyrp $version."; exit 1; }
+
+          # X.Y, X and latest only move forward: an older release's tag doesn't take them.
+          releases="$(git ls-remote --tags --refs origin 'v*' | sed -n 's|.*refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' | sort -V)"
+          names=("$version")
+          [ "$(grep "^$minor\." <<< "$releases" | tail -1)" != "$version" ] || names+=("$minor")
+          [ "$(grep "^$major\." <<< "$releases" | tail -1)" != "$version" ] || names+=("$major")
+          [ "$(tail -1 <<< "$releases")" != "$version" ] || names+=(latest)
+
+          apache=() fpm=()
+          for repository in chyrp/chyrp ghcr.io/chyrp/chyrp; do
+            for name in "${names[@]}"; do
+              if [ "$name" = latest ]; then
+                apache+=("$repository:latest" "$repository:apache")
+                fpm+=("$repository:fpm")
+              else
+                apache+=("$repository:$name" "$repository:$name-apache")
+                fpm+=("$repository:$name-fpm")
+              fi
+            done
+          done
+          { echo 'apache<<EOF'; printf '%s\n' "${apache[@]}"; echo EOF
+            echo 'fpm<<EOF'; printf '%s\n' "${fpm[@]}"; echo EOF; } >> "$GITHUB_OUTPUT"
+          printf 'apache: %s\nfpm: %s\n' "${apache[*]}" "${fpm[*]}"
+
+          mkdir "$RUNNER_TEMP/chyrp"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/chyrp"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: chyrp
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push the apache variant
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker/apache
+          build-contexts: chyrp-checkout=${{ runner.temp }}/chyrp
+          build-args: CHYRP_SOURCE=checkout
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          push: true
+          tags: ${{ steps.tags.outputs.apache }}
+
+      - name: Push the fpm variant
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker/fpm
+          build-contexts: chyrp-checkout=${{ runner.temp }}/chyrp
+          build-args: CHYRP_SOURCE=checkout
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          push: true
+          tags: ${{ steps.tags.outputs.fpm }}
