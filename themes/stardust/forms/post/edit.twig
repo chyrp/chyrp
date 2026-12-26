@@ -26,7 +26,7 @@
                     </p>
                     {% endfor %}
 
-                    <a id="more_options_link_$post.id" href="javascript:void(0)" class="more_options_link">${ "More Options &darr;" | translate("chyrp") }</a>
+                    <a id="more_options_link_$post.id" href="#" class="more_options_link">${ "More Options &darr;" | translate("chyrp") }</a>
                     <div id="more_options_$post.id" class="more_options" style="display: none">
                         {% if visitor.group.can("add_post") %}
                         <p>
@@ -99,7 +99,7 @@
 
                     <div class="buttons">
                         <input type="submit" value="${ "Save" | translate }" accesskey="s" /> ${ "or" | translate }
-                        <a href="javascript:void(0)" id="post_cancel_edit_$post.id" class="cancel">${ "Cancel" | translate }</a>
+                        <a href="#" id="post_cancel_edit_$post.id" class="cancel">${ "Cancel" | translate }</a>
                     </div>
 
                     <input type="hidden" name="id" value="$post.id" id="id" />

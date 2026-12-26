@@ -85,6 +85,7 @@ $(function(){
             Cookie.set("hide_debug", "true", 30);
             collapse_debug();
         }
+        return false;
     })
 
     $(document).on("keyup", "input#slug", function(e){
