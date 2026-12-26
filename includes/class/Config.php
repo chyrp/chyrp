@@ -56,7 +56,7 @@
             # Add the setting
             $this->yaml[$setting] = $this->$setting = $value;
 
-            if (class_exists("Trigger"))
+            if (class_exists('Trigger', false))
                 Trigger::current()->call("change_setting", $setting, $value, $overwrite);
 
             if (!$this->save($setting, $value)) {
