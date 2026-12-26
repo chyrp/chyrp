@@ -54,6 +54,18 @@ final class PublicPagesTest extends TestCase {
         }
     }
 
+    public function testTheCookieNoticeIsNotAPage(): void {
+        $title = fn(string $body) => preg_match('~<title>(.*?)</title>~s', $body, $match) ? $match[1] : '';
+        $expected = $title($this->page($this->guest(), '/?action=rghtueighntrwiu5ytn5ueygn', 404)->body);
+
+        foreach (['/?action=cookies_notification', '/?action=Cookies_Notification', '/?action=cookies_notification&feed',
+                  '/cookies_notification/', '/Cookies_Notification/'] as $address) {
+            $body = $this->page($this->guest(), $address, 404)->body;
+            $this->assertSame($expected, $title($body), "$address isn't the theme's 404 page.");
+            $this->assertStringContainsString('</html>', $body, "$address isn't a whole page.");
+        }
+    }
+
     public function testAnActionThatIsNotTextIsRefused(): void {
         $this->assertSame($this->guest()->get('/?action=a-b')->body, $this->guest()->get('/?action[]=index')->body);
     }

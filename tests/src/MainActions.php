@@ -23,7 +23,6 @@ final class MainActions {
             'rss'                  => ['301 /?action=feed', '301 /?action=feed'],
             'id'                   => ['404 404', '404 404'],
             'toggle_admin'         => ['302 /', '302 /'],
-            'cookies_notification' => ['200 ', '200 '],
             'register'             => ['403 Registration Disabled', '403 Registration Disabled'],
             'validate'             => ['403 Error', '400 Error'],
             'login'                => ['403 Error', '200 Log In'],
