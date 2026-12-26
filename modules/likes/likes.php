@@ -208,7 +208,7 @@
             $html = "<div class='likes' id='likes_post-$post->id'>";
 
             if (!$liked) {
-                $html.= "<a class='like' href=\"javascript:likes.toggle($post->id);\">";
+                $html.= "<a class='like' href='#' data-post='$post->id'>";
                 $html.= '<img src="'.$settings['likeImage']."\" alt='".$settings['likeText'][6]."' /> ";
                 if ($settings['likeWithText']) {
                     $html.= "<span class='like'>(".$settings['likeText'][6].')</span> '; # $this->text_default[6] = "Like!"
@@ -227,7 +227,7 @@
                 $html.= '</span>';
             } else {
                 if ($visitor->group->can('unlike_post') and $liked)
-                    $html.= "<a class='liked' href=\"javascript:likes.toggle($post->id);\">";
+                    $html.= "<a class='liked' href='#' data-post='$post->id'>";
                 else
                     $html.= "<a class='liked'>";
                 $html.= '<img src="'.$settings['likeImage']."\" alt='".$settings['likeText'][7]."' /> ";

@@ -3,6 +3,10 @@
         likes.didPrevFinish = true;
         likes.init = function() {
             $("div.likes a").css("display", "inline"); // Enable liking
+            $(document).on("click", "div.likes a[data-post]", function() {
+                likes.toggle($(this).attr("data-post"));
+                return false;
+            });
             likes.watch();
         }
         likes.watch = function() {
