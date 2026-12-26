@@ -88,6 +88,10 @@
   when it was still enabled, and on Modules copies of it were left in the
   other modules' hidden dependency lists
   ([#880](https://github.com/chyrp/chyrp/issues/880)).
+- Submission refuses an article when the Terms of Submission weren't accepted.
+  Before, only the browser checked the box, so a script could leave it out. A
+  theme with its own `forms/post/submit` has to send `confirm_tos` too
+  ([#886](https://github.com/chyrp/chyrp/issues/886)).
 - Stardust's canonical link names the page's real address, which search
   engines take as the one to show. With clean URLs, a post's link was its
   bare slug and a page's its slug and a space, and every other page named

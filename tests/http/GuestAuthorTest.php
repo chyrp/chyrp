@@ -43,7 +43,7 @@ final class GuestAuthorTest extends TestCase {
         $form = $this->page($client, '/?action=submit');
         $response = $client->post('/?action=submit', [
             'title' => $title, 'body' => "Words of $name $this->token.", 'name' => 'Ada', 'email' => "ada-$this->token@example.test",
-            'hash' => $form->inputValue('hash'),
+            'confirm_tos' => 'on', 'hash' => $form->inputValue('hash'),
         ]);
         $this->assertSame(302, $response->status);
         $this->assertStringContainsString('Thank you for your submission.', $client->follow($response)->body);

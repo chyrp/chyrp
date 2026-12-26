@@ -45,6 +45,7 @@ final class SubmissionTest extends TestCase {
         $form = $this->page($client, '/?action=submit');
         $this->assertStringContainsString('Submit a Text Post', $form->body);
         $this->assertMatchesRegularExpression('~<button [^>]*>Submit</button>~', $form->body);
+        $this->assertMatchesRegularExpression('~<input type="checkbox"[^>]* name="confirm_tos"~', $form->body);
 
         return $client->post('/?action=submit', $fields + ['hash' => $form->inputValue('hash')]);
     }
@@ -55,7 +56,7 @@ final class SubmissionTest extends TestCase {
             $response = $this->submit($client, [
                 'title' => $title, 'name' => 'Ada "A" <b>', 'email' => 'ada@example.test',
                 'body' => '<p onclick="void 0">Some <strong>text</strong> &amp; more &lt;em title=&quot;x&quot;&gt;</p><script>/* marker */</script>',
-                'feather' => 'photo', 'status' => 'public', 'pinned' => '1', 'slug' => 'chyrp-test-chosen', 'tags' => 'chosen',
+                'confirm_tos' => 'on', 'feather' => 'photo', 'status' => 'public', 'pinned' => '1', 'slug' => 'chyrp-test-chosen', 'tags' => 'chosen',
                 'created_at' => '2001-01-01 00:00:00', 'option[chyrp_test]' => 'chosen', 'trackbacks' => 'https://example.org/',
             ]);
             $this->assertSame(302, $response->status);
@@ -89,12 +90,29 @@ final class SubmissionTest extends TestCase {
         $this->submitter(function (Client $client): void {
             foreach ([['body' => '  '], ['body[]' => 'x'], []] as $fields) {
                 $title = self::marker('empty submission');
-                $response = $this->submit($client, $fields + ['title' => $title, 'name' => 'Ada', 'email' => 'ada@example.test']);
+                $response = $this->submit($client, $fields + ['title' => $title, 'name' => 'Ada', 'email' => 'ada@example.test', 'confirm_tos' => 'on']);
                 $this->assertSame(302, $response->status);
                 $this->assertStringContainsString("Post body can't be empty!", html_entity_decode($client->follow($response)->body, ENT_QUOTES));
 
                 $list = $this->page($this->admin(), '/admin/?action=manage_posts&query='.self::token($title));
                 $this->assertDoesNotMatchRegularExpression('~<tr id="post_\d+"~', $list->body, 'An empty submission was saved.');
+            }
+        });
+    }
+
+    public function testTheTermsHaveToBeAccepted(): void {
+        $this->submitter(function (Client $client): void {
+            foreach ([[], ['confirm_tos' => '']] as $fields) {
+                $title = self::marker('submission without the terms');
+                $response = $this->submit($client, $fields + ['title' => $title, 'body' => 'Some text', 'name' => 'Ada', 'email' => 'ada@example.test']);
+                $this->assertSame(302, $response->status);
+
+                $page = $client->follow($response)->body;
+                $this->assertStringContainsString('You have to accept the Terms of Submission.', $page);
+                $this->assertStringNotContainsString('Thank you for your submission.', $page);
+
+                $list = $this->page($this->admin(), '/admin/?action=manage_posts&query='.self::token($title));
+                $this->assertDoesNotMatchRegularExpression('~<tr id="post_\d+"~', $list->body, 'A submission was saved without the terms.');
             }
         });
     }
