@@ -84,6 +84,10 @@
   or comes from an export older than this version, is imported at the top
   level instead of under whichever page has that id on the new site
   ([#585](https://github.com/chyrp/chyrp/issues/585)).
+- Manage → Export writes each group's permissions, and the list of
+  permissions, in alphabetical order, so two exports of the same groups give
+  the same `groups.yaml`. The order changed from one export to the next
+  ([#856](https://github.com/chyrp/chyrp/issues/856)).
 
 ### Contributors
 
