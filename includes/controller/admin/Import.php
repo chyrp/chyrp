@@ -28,7 +28,7 @@
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to import content."));
 
             $source = $_GET['source'] ?? '';
-            $sources = array('chyrp', 'wordpress', 'tumblr', 'textpattern', 'movabletype');
+            $sources = array('chyrp', 'wordpress', 'ghost', 'tumblr', 'textpattern', 'movabletype');
 
             if (!is_string($source) or !in_array($source, $sources, true))
                 $source = '';
@@ -277,10 +277,10 @@
 
         /**
          * Function: is_importer
-         * Whether a MovableType author is the person doing the import. An empty field matches nothing.
+         * Whether an imported author is the person doing the import. An empty field matches nothing.
          *
          * Parameters:
-         *     $author - The author's row from mt_author.
+         *     $author - The author, with the fields of a row from MovableType's mt_author.
          *     $visitor - The person doing the import.
          */
         private static function is_importer($author, $visitor) {
@@ -453,6 +453,139 @@
             }
 
             Flash::notice(__('WordPress content successfully imported!'), '/admin/?action=import&source=wordpress#import-wordpress');
+        }
+
+        /**
+         * Function: import_ghost
+         * Ghost importing.
+         */
+        public function import_ghost() {
+            self::check_import();
+
+            $visitor = Visitor::current();
+            $trigger = Trigger::current();
+            $back = '/admin/?action=import&source=ghost#import-ghost';
+
+            if (!feather_enabled('text'))
+                error(__('Missing Feather'), __('Importing from Ghost requires the Text feather to be installed and enabled.'));
+
+            if (in_array($_FILES['json_file']['error'] ?? null, array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true))
+                Flash::warning(_f('A file is larger than %s, the most this server accepts.', array(ini_get('upload_max_filesize'))), $back);
+
+            if (!isset($_FILES['json_file']['error']) or $_FILES['json_file']['error'] != 0)
+                Flash::warning(__('Choose a Ghost export file.'), $back);
+
+            raise_memory_limit('20M');
+            set_time_limit(3600);
+
+            $export = GhostImport::read(file_get_contents($_FILES['json_file']['tmp_name']));
+
+            if ($export === false)
+                Flash::warning(__('This file is not a Ghost export. In Ghost, export your content from Import/Export in the settings.'), $back);
+
+            $address = is_string($_POST['ghost_url'] ?? null) ? trim($_POST['ghost_url']) : '' ;
+
+            if ($address !== '' and web_address($address) === '')
+                Flash::warning(__('The old address must be a web address, like https://example.com.'), $back);
+
+            if ($address === '' and GhostImport::needs_address($export))
+                Flash::warning(__('Ghost left its own address out of this export. Fill in the old address.'), $back);
+
+            $address = ($address === '') ? '' : web_address($address);
+            $authors = array();
+            $imported = array('posts' => 0, 'pages' => 0);
+
+            foreach (GhostImport::entries($export, $address) as $entry) {
+                $user = self::ghost_author($entry['author'], $visitor, $authors);
+                $created_at = datetime($entry['created_at']);
+                $updated_at = isset($entry['updated_at']) ? datetime($entry['updated_at']) : null ;
+
+                if ($entry['type'] == 'page') {
+                    $page = Page::add($entry['title'],
+                                      $entry['body'],
+                                      $user,
+                                      0,
+                                      $entry['public'],
+                                      false,
+                                      0,
+                                      $entry['clean'],
+                                      Page::check_url($entry['clean']),
+                                      $created_at,
+                                      $updated_at);
+
+                    $trigger->call('import_ghost_page', $entry['item'], $page, $export);
+                    $imported['pages']++;
+                } else {
+                    $post = Post::add(array('title' => $entry['title'],
+                                            'body' => $entry['body'],
+                                            'imported_from' => 'ghost'),
+                                      $entry['clean'],
+                                      Post::check_url($entry['clean']),
+                                      'text',
+                                      $user,
+                                      (int) $entry['pinned'],
+                                      $entry['status'],
+                                      $created_at,
+                                      $updated_at,
+                                      '',
+                                      false);
+
+                    $trigger->call('import_ghost_post', $entry['item'], $post, $export);
+                    $imported['posts']++;
+                }
+            }
+
+            Flash::notice(_f('Imported %s from Ghost.',
+                             array(list_notate(array(sprintf(_p('%d post', '%d posts', $imported['posts']), $imported['posts']),
+                                                     sprintf(_p('%d page', '%d pages', $imported['pages']), $imported['pages']))))),
+                          $back);
+        }
+
+        /**
+         * Function: ghost_author
+         * Returns the user for a Ghost author: the person doing the import if it is them, the user with the same
+         * e-mail address, or a new user in the default group.
+         *
+         * Parameters:
+         *     $author - The author, from <GhostImport.entries>, or null.
+         *     $visitor - The person doing the import.
+         *     &$authors - The users found so far, by Ghost's IDs.
+         */
+        private static function ghost_author($author, $visitor, &$authors) {
+            if (!isset($author))
+                return $visitor;
+
+            if (isset($authors[$author['id']]))
+                return $authors[$author['id']];
+
+            $row = array('author_name'     => $author['login'],
+                         'author_nickname' => $author['full_name'],
+                         'author_url'      => $author['website'],
+                         'author_email'    => $author['email']);
+
+            if (self::is_importer($row, $visitor))
+                return $authors[$author['id']] = $visitor;
+
+            if (User::email_used($author['email']))
+                return $authors[$author['id']] = new User(null, array('where' => array('LOWER(email)' => strtolower($author['email']))));
+
+            $base = ($author['login'] === '') ? 'ghost' : $author['login'] ;
+            $login = $base;
+
+            for ($number = 2; User::login_used($login); $number++)
+                $login = $base.'-'.$number;
+
+            return $authors[$author['id']] = User::add($login,
+                                                       User::hashPassword(random(32)),
+                                                       $author['email'],
+                                                       $author['full_name'],
+                                                       $author['bio'],
+                                                       $author['website'],
+                                                       null,
+                                                       true,
+                                                       Config::current()->default_group,
+                                                       isset($author['joined_at']) ? datetime($author['joined_at']) : null,
+                                                       false);
         }
 
         /**

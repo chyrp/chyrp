@@ -46,6 +46,7 @@ final class AdminActions {
             'import'             => ['200 Import', '403 Access Denied'],
             'import_chyrp'       => ['302 /admin/?action=import', '403 Access Denied'],
             'import_wordpress'   => ['302 /admin/?action=import', '403 Access Denied'],
+            'import_ghost'       => ['302 /admin/?action=import', '403 Access Denied'],
             'import_tumblr'      => ['302 /admin/?action=import', '403 Access Denied'],
             'import_textpattern' => ['302 /admin/?action=import', '403 Access Denied'],
             'import_movabletype' => ['302 /admin/?action=import', '403 Access Denied'],

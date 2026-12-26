@@ -21,6 +21,7 @@
                                 'Feather'         => 'class/Feather.php',
                                 'Feathers'        => 'class/Feathers.php',
                                 'Flash'           => 'class/Flash.php',
+                                'GhostImport'     => 'class/GhostImport.php',
                                 'Group'           => 'model/Group.php',
                                 'Listing'         => 'class/Listing.php',
                                 'MainController'  => 'controller/Main.php',

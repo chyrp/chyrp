@@ -37,7 +37,7 @@ final class ImportExportPagesTest extends TestCase {
             foreach ($xpath->query('//div[@class="io-accordion"]/details[@name="import-source"]') as $row)
                 $rows[] = $row->getAttribute('id');
 
-            $this->assertSame(['import-chyrp', 'import-wordpress', 'import-tumblr', 'import-textpattern', 'import-movabletype', 'import-more'], $rows);
+            $this->assertSame(['import-chyrp', 'import-wordpress', 'import-ghost', 'import-tumblr', 'import-textpattern', 'import-movabletype', 'import-more'], $rows);
             $this->assertCount(0, $xpath->query('//details[@open]'), 'A row is open before anything happened.');
             $this->assertSame(1, substr_count($response->body, 'id="test_import_form"'), "import_choose isn't shown once.");
             $this->assertCount(1, $xpath->query('//details[@id="import-more"]//form[@id="test_import_form"]'));
@@ -52,6 +52,7 @@ final class ImportExportPagesTest extends TestCase {
         $client = $this->admin();
         foreach (['import_chyrp'     => ['import-chyrp', 'Choose at least one file to import.', []],
                   'import_wordpress' => ['import-wordpress', 'Choose a WordPress export file.', []],
+                  'import_ghost'     => ['import-ghost', 'Choose a Ghost export file.', []],
                   'import_textpattern' => ['import-textpattern', 'Could not connect to the specified TextPattern database.',
                                            ['host' => 'chyrp-test-unreachable.invalid', 'username' => '', 'password' => '', 'database' => 'none', 'prefix' => '']]] as $action => [$row, $message, $fields]) {
             $response = $client->post("/admin/?action=$action", ['hash' => $this->hash()] + $fields);
