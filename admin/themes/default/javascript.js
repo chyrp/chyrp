@@ -387,6 +387,9 @@ var Extend = {
 
         Extend.redraw()
     },
+    side_by_side: function(){
+        return $(".disable").offset().left > $(".enable").offset().left
+    },
     equalize_lists: function(){
         $("ul.extend").height("auto")
         $("ul.extend").each(function(){
@@ -403,11 +406,12 @@ var Extend = {
         Extend.draw_dependencies()
     },
     draw_conflicts: function(){
-        if (Route.action != "modules" ||
-            (!$(".extend li.conflict").length))
-            return false
-
         $("#conflicts_canvas").remove()
+
+        if (Route.action != "modules" ||
+            (!$(".extend li.conflict").length) ||
+            !Extend.side_by_side())
+            return false
 
         $("#header, #welcome, #sub-nav, #content a.button, .extend li, #footer, h1, h2").css({
             position: "relative",
@@ -516,11 +520,12 @@ var Extend = {
         return true
     },
     draw_dependencies: function() {
-        if (Route.action != "modules" ||
-            (!$(".extend li.depends").length))
-            return false
-
         $("#depends_canvas").remove()
+
+        if (Route.action != "modules" ||
+            (!$(".extend li.depends").length) ||
+            !Extend.side_by_side())
+            return false
 
         $("#header, #welcome, #sub-nav, #content a.button, .extend li, #footer, h1, h2").css({
             position: "relative",

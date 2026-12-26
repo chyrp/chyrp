@@ -27,10 +27,9 @@ final class AdminThemeScriptTest extends TestCase {
     public function testExtendDrawsItsLinesWithTodaysJquery(): void {
         $script = $this->admin()->get('/admin/themes/default/javascript.js');
         $this->assertSame(200, $script->status);
-        $this->assertStringContainsString('draw_conflicts: function(){', $script->body);
-        $this->assertStringContainsString('draw_dependencies: function() {', $script->body);
         $this->assertStringNotContainsString('boxModel', $script->body, 'jQuery 3 has no $.support.boxModel, so the lines were never drawn (#879).');
         $this->assertSame(2, substr_count($script->body, 'pointerEvents: "none"'), 'The side menu stays clickable under both canvases.');
+        $this->assertSame(2, substr_count($script->body, '!Extend.side_by_side()'), 'No lines while the lists are stacked on narrow screens.');
     }
 
     public function testExtendPagesCarryTheTextsTheScriptShows(): void {
