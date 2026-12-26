@@ -36,8 +36,7 @@
   ([#850](https://github.com/chyrp/chyrp/issues/850)).
 - In New User and Edit User, clicking the "Login" label goes to the Login
   field; both text fields had the same id. Previewing a theme no longer
-  keeps its compiled templates in `includes/caches/`. Stardust's site
-  description uses the theme's plum color, which is lighter in dark mode
+  keeps its compiled templates in `includes/caches/`
   ([#734](https://github.com/chyrp/chyrp/issues/734)).
 - The Photo feather accepts WebP, and takes the same file types when a post is
   added and edited; TIFF, which most browsers don't show, is no longer taken
@@ -51,6 +50,10 @@
   page needed the main controller, it stopped with `Undefined constant
   "PREVIEWING"`
   ([#931](https://github.com/chyrp/chyrp/issues/931)).
+- Stardust's site description is easy to read in light mode too. The header
+  is near-black in both modes, so the description uses the lighter plum in
+  both, where light mode had the dark one
+  ([#935](https://github.com/chyrp/chyrp/issues/935)).
 
 ### Contributors
 
