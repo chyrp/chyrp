@@ -133,6 +133,22 @@ final class GhostImportTest extends UnitTestCase {
         $this->assertStringContainsString('<img src="/content/images/2020/01/photo.jpg"', $kept);
     }
 
+    public function testMoreShapesOfRootRelativeFiles(): void {
+        $body = fn(string $html) => \GhostImport::entries(self::export(['html' => $html]), 'https://old.example.test')[0]['body'];
+
+        $this->assertSame('<img srcset="https://old.example.test/content/a.jpg 1x,https://old.example.test/content/b.jpg 2x">', $body('<img srcset="/content/a.jpg 1x,/content/b.jpg 2x">'));
+        $this->assertSame('<IMG SRC="https://old.example.test/content/a.jpg">', $body('<IMG SRC="/content/a.jpg">'));
+        $this->assertSame('<img data-srcset="/content/a.jpg 1x" src="https://old.example.test/content/a.jpg">', $body('<img data-srcset="/content/a.jpg 1x" src="/content/a.jpg">'));
+    }
+
+    public function testHtmlTooLargeToReadIsKeptAsItIs(): void {
+        foreach (['<a '.str_repeat('"', 3001), '<p class=a'.str_repeat('b', 200000).'>', '<img '.str_repeat('a="1" ', 5000).'src="/content/a.jpg">'] as $html) {
+            $body = \GhostImport::entries(self::export(['html' => $html]), 'https://old.example.test')[0]['body'];
+            $this->assertIsString($body);
+            $this->assertSame(strlen($html), strlen(str_replace('https://old.example.test', '', $body)));
+        }
+    }
+
     public function testOtherRelativeAddressesDontNeedTheAddress(): void {
         $this->assertFalse(\GhostImport::needs_address(self::export(['html' => '<p><a href="/about/">About</a> <img src="//cdn.example.test/content/a.jpg"> /content/images/ <img data-src="/content/b.jpg"></p>'])));
         $this->assertFalse(\GhostImport::needs_address(self::export(['feature_image' => 'https://images.example.test/content/a.jpg'])));

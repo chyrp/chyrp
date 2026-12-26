@@ -77,7 +77,8 @@
          *     An array of entries. Each has "type" (post or page), "title", "clean", "body", "plaintext" (whether the
          *     body came from Ghost's plain text), "status" (for a post), "public" (for a page), "pinned",
          *     "created_at" and "updated_at" (Unix times or null), "author" (or null) and "item", Ghost's post with
-         *     its public tags' names as "tags". The body starts with the post's feature image, if it has one.
+         *     its public tags' names as "tags". The body starts with the post's feature image, if it has one, also when
+         *     "plaintext" is true.
          */
         public static function entries($export, $address = '') {
             $data = $export['data'];
@@ -251,7 +252,7 @@
         /**
          * Function: root_files
          * Puts an address in front of the addresses of Ghost's files that start at its root (/content/…), in the
-         * src, href and srcset attributes of HTML.
+         * src, href and srcset attributes of HTML. HTML that is too large to read is returned as it is.
          *
          * Parameters:
          *     $html - The HTML.
@@ -266,9 +267,9 @@
                 return $match[1].$match[3].$value.$match[3];
             };
 
-            return preg_replace_callback('/<[a-z](?:"[^"]*"|\'[^\']*\'|[^\'">])*>/i',
-                                         fn($tag) => preg_replace_callback('/(\s(src|href|srcset)\s*=\s*)(["\'])(.*?)\3/is', $attribute, $tag[0]),
-                                         $html);
+            return preg_replace_callback('/<[a-z](?:[^\'">]++|"[^"]*+"|\'[^\']*+\')*+>/i',
+                                         fn($tag) => preg_replace_callback('/(\s(src|href|srcset)\s*=\s*)(["\'])(.*?)\3/is', $attribute, $tag[0]) ?? $tag[0],
+                                         $html) ?? $html;
         }
 
         /**
