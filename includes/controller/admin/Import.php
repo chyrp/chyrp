@@ -195,29 +195,50 @@
                     $imported['posts.atom']++;
                 }
 
-            if (isset($files['pages.atom']))
+            if (isset($files['pages.atom'])) {
+                $waiting = array();
                 foreach ($pages->entry as $entry) {
-                    $chyrp = $entry->children("http://chyrp.net/export/1.0/");
-                    $attr  = $entry->attributes("http://chyrp.net/export/1.0/");
-
-                    $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
-                    $user_id = $author ? $author->id : false ;
-
-                    $page = Page::add($entry->title,
-                                      $entry->content,
-                                      ($user_id ? $user_id : $visitor->id),
-                                      $attr->parent_id,
-                                      (bool) (int) $chyrp->public,
-                                      (bool) (int) $chyrp->show_in_list,
-                                      $chyrp->list_order,
-                                      $chyrp->clean,
-                                      Page::check_url($chyrp->url),
-                                      datetime($entry->published),
-                                      ((string) $entry->updated == (string) $entry->published) ? null : datetime($entry->updated));
-
-                    $trigger->call("import_chyrp_page", $entry, $page);
-                    $imported['pages.atom']++;
+                    $attr = $entry->attributes('http://chyrp.net/export/1.0/');
+                    $waiting[] = array($entry, max(0, (int) $attr->id), (int) $attr->parent_id);
                 }
+
+                $in_file = array_flip(array_filter(array_column($waiting, 1)));
+                $added = array();
+
+                while (!empty($waiting)) {
+                    $ready = array_filter($waiting, fn($item) => !isset($in_file[$item[2]]) or isset($added[$item[2]]));
+
+                    if (empty($ready))
+                        $ready = array_slice($waiting, 0, 1, true);
+
+                    foreach ($ready as $key => list($entry, $id, $parent_id)) {
+                        $chyrp = $entry->children('http://chyrp.net/export/1.0/');
+
+                        $author = User::named($entry->author->children('http://chyrp.net/export/1.0/')->login);
+                        $user_id = $author ? $author->id : false ;
+
+                        $page = Page::add($entry->title,
+                                          $entry->content,
+                                          ($user_id ? $user_id : $visitor->id),
+                                          $added[$parent_id] ?? 0,
+                                          (bool) (int) $chyrp->public,
+                                          (bool) (int) $chyrp->show_in_list,
+                                          $chyrp->list_order,
+                                          $chyrp->clean,
+                                          Page::check_url($chyrp->url),
+                                          datetime($entry->published),
+                                          ((string) $entry->updated == (string) $entry->published) ? null : datetime($entry->updated));
+
+                        if ($id > 0)
+                            $added[$id] = $page->id;
+
+                        unset($waiting[$key]);
+
+                        $trigger->call('import_chyrp_page', $entry, $page);
+                        $imported['pages.atom']++;
+                    }
+                }
+            }
 
             $counts = array();
             foreach (array('groups.yaml' => _p('%d group', '%d groups', $imported['groups.yaml']),
