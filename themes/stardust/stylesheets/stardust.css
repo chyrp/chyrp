@@ -17,6 +17,7 @@
     --rule: #ddd;
     --header-bg: #111;
     --header-text: #eee;
+    --header-description: #b58cae;
     --dot-grey: #ccc;
     --dot-lightgrey: #ddd;
     --dot-green: #d1ffb1;
@@ -217,7 +218,7 @@ body > header .site_description {
     grid-column: 1 / -1;
     max-width: none;
     margin: 0;
-    color: var(--plum);
+    color: var(--header-description);
     font: italic bold 2rem/1.2 Georgia, serif;
 }
 

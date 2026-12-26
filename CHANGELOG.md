@@ -46,6 +46,10 @@
   `includes/thumb.php` resizes WebP images, and sends the original of one it
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- Stardust's site description is easy to read in light mode too. The header
+  is near-black in both modes, so the description uses the lighter plum in
+  both, where light mode had the dark one
+  ([#935](https://github.com/chyrp/chyrp/issues/935)).
 
 ### Contributors
 
