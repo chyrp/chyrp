@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A `port` in the database settings works on MySQL and MariaDB too. It was
+  used only on PostgreSQL.
+
 ## 2.22.0 — 2026-12-26
 
 ### Features
