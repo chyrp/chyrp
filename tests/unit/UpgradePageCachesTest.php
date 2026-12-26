@@ -53,7 +53,7 @@ final class UpgradePageCachesTest extends UnitTestCase {
 
     public function testMemcachedIsReadFromTheSettings(): void {
         \Config::current()->enabled_modules = ['cacher'];
-        \Config::current()->cache_memcached_hosts = ['', ' '];
+        \Config::current()->cache_memcached_hosts = ['', ' ', ['127.0.0.1'], null];
         ob_start();
         \clear_page_caches($this->caches);
         $this->assertSame('', ob_get_clean());

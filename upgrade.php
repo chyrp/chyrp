@@ -1608,7 +1608,8 @@
 
         if (!isset($memcached))
             $memcached = (in_array('cacher', (array) Config::get('enabled_modules')) and
-                          !empty(array_filter((array) Config::get('cache_memcached_hosts'), 'trim')));
+                          !empty(array_filter((array) Config::get('cache_memcached_hosts'),
+                                              fn($host) => is_string($host) and trim($host) !== '')));
 
         if ($memcached)
             echo '<span class="boo">'.__('Cacher keeps its pages in Memcached: clear them with Clear Cache on its settings page.')."</span>\n";
