@@ -14,7 +14,7 @@
         <link rel="canonical" href="${ post.url | escape(true, false) }" />
         {% elseif route.action == "page" and page.url %}
         <link rel="canonical" href="${ page.url | escape(true, false) }" />
-        {% elseif (site.clean_urls or not (route.request | strip("/"))) and not (route.request | contains("?")) and (route.request | strip("/")) != "index.php" %}
+        {% elseif (site.clean_urls or not (route.request | strip("/"))) and not route.query and (route.request | strip("/")) != "index.php" %}
         <link rel="canonical" href="${ site.url | escape(true, false) }/{% if route.request | strip("/") %}${ route.request | strip("/") | escape(true, false) }/{% endif %}" />
         {% endif %}
         {% endblock %}

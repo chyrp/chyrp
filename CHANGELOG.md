@@ -124,6 +124,8 @@
 - Stardust's canonical link is in a `canonical` block of
   `layouts/default.twig`, so a page template can replace it or leave it out.
   `pages/404.twig` leaves it out.
+- `Route` has the request's query string, without the `?`, in `$query`
+  (`route.query` in templates). `$request` drops it except on the home page.
 
 - Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
   Ghost's post, which has its public tags' names in `tags`, the new post or

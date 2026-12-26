@@ -62,9 +62,11 @@ final class CanonicalTest extends TestCase {
         $this->createPost('Canonical older '.bin2hex(random_bytes(4)), 'Words.');
         $newer = $this->createPost('Canonical newer '.bin2hex(random_bytes(4)), 'Words.');
         $this->createPage('Canonical page '.bin2hex(random_bytes(4)), 'Words.');
-        $restore = [$this->setPostsPerPage(1), $this->setCleanUrls($clean)];
+        $restore = [];
 
         try {
+            $restore[] = $this->setPostsPerPage(1);
+            $restore[] = $this->setCleanUrls($clean);
             $post_address = $this->address("/?action=id&id=$newer");
             $this->assertNotSame('', $post_address);
             $this->assertSame([$post_address], $this->canonical($post_address));
@@ -82,6 +84,8 @@ final class CanonicalTest extends TestCase {
                 $this->assertSame(['/archive/'], $this->canonical('/archive/'));
                 $this->assertSame(['/page/2/'], $this->canonical('/page/2'));
                 $this->assertSame(['/page/2/'], $this->canonical('/page/2/'));
+                $this->assertSame([], $this->canonical('/archive/?page=2'));
+                $this->assertSame([], $this->canonical('/page/2/?utm_source=x'));
                 $this->assertSame([$page_address], $this->canonical(rtrim($page_address, '/')));
             } else {
                 $this->assertSame([], $this->canonical('/?action=archive'));
