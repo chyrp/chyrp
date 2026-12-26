@@ -398,6 +398,14 @@
         }
 
         /**
+         * Function: import_ghost
+         * See <AdminImport.import_ghost>.
+         */
+        public function import_ghost() {
+            return $this->part('Import')->import_ghost();
+        }
+
+        /**
          * Function: import_tumblr
          * See <AdminImport.import_tumblr>.
          */

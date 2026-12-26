@@ -22,13 +22,13 @@ Arguments:
 admin_head
 ----------
 Called from:
-	admin/themes/default/layout.twig on line 27
+	admin/themes/default/layout.twig on line 37
 
 
 before_bookmarklet_fields
 -------------------------
 Called from:
-	admin/themes/default/pages/bookmarklet.twig on line 55
+	admin/themes/default/pages/bookmarklet.twig on line 32
 Arguments:
 	feather
 
@@ -36,7 +36,7 @@ Arguments:
 after_post_fields
 -----------------
 Called from:
-	admin/themes/default/pages/bookmarklet.twig on line 77
+	admin/themes/default/pages/bookmarklet.twig on line 54
 	admin/themes/default/partials/post_fields.twig on line 38
 Arguments:
 	feather
@@ -45,7 +45,7 @@ Arguments:
 bookmarklet_fields
 ------------------
 Called from:
-	admin/themes/default/pages/bookmarklet.twig on line 87
+	admin/themes/default/pages/bookmarklet.twig on line 64
 
 
 delete_user_form
@@ -64,35 +64,16 @@ Arguments:
 	user
 
 
-export_choose
--------------
-Called from:
-	admin/themes/default/pages/export.twig on line 53
-
-
-import_choose
--------------
-Called from:
-	admin/themes/default/pages/import.twig on line 36
-	admin/themes/default/pages/import.twig on line 177
-
-
-import_wordpress_enhancement
-----------------------------
-Called from:
-	admin/themes/default/pages/import.twig on line 66
-
-
 manage_pages_column_header
 --------------------------
 Called from:
-	admin/themes/default/pages/manage_pages.twig on line 29
+	admin/themes/default/pages/manage_pages.twig on line 15
 
 
 manage_pages_column
 -------------------
 Called from:
-	admin/themes/default/pages/manage_pages.twig on line 41
+	admin/themes/default/pages/manage_pages.twig on line 27
 Arguments:
 	page
 
@@ -100,13 +81,13 @@ Arguments:
 manage_posts_column_header
 --------------------------
 Called from:
-	admin/themes/default/pages/manage_posts.twig on line 39
+	admin/themes/default/pages/manage_posts.twig on line 14
 
 
 manage_posts_column
 -------------------
 Called from:
-	admin/themes/default/pages/manage_posts.twig on line 50
+	admin/themes/default/pages/manage_posts.twig on line 25
 Arguments:
 	post
 
@@ -114,13 +95,13 @@ Arguments:
 manage_users_column_header
 --------------------------
 Called from:
-	admin/themes/default/pages/manage_users.twig on line 33
+	admin/themes/default/pages/manage_users.twig on line 14
 
 
 manage_users_column
 -------------------
 Called from:
-	admin/themes/default/pages/manage_users.twig on line 52
+	admin/themes/default/pages/manage_users.twig on line 33
 Arguments:
 	user
 
@@ -135,6 +116,12 @@ post_view_url_settings
 ----------------------
 Called from:
 	admin/themes/default/pages/route_settings.twig on line 38
+
+
+import_wordpress_enhancement
+----------------------------
+Called from:
+	admin/themes/default/partials/import/wordpress.twig on line 29
 
 
 before_page_fields
@@ -171,31 +158,25 @@ Arguments:
 	feather
 
 
-admin_javascript
-----------------
-Called from:
-	includes/admin.js.php on line 238
-
-
 not_found
 ---------
 Called from:
 	includes/ajax.php on line 30
 	includes/ajax.php on line 58
 	includes/ajax.php on line 79
-	includes/helpers/errors.php on line 157
+	includes/helpers/errors.php on line 190
 
 
 ajax
 ----
 Called from:
-	includes/ajax.php on line 247
+	includes/ajax.php on line 253
 
 
 change_setting
 --------------
 Called from:
-	includes/class/Config.php on line 60
+	includes/class/Config.php on line 58
 Arguments:
 	$setting, $value, $overwrite
 
@@ -224,96 +205,34 @@ Arguments:
 	$this
 
 
+javascript
+----------
+Called from:
+	includes/class/Theme.php on line 343
+
+
+admin_javascript
+----------------
+Called from:
+	includes/class/Theme.php on line 345
+
+
+ajax_post_edit_form_javascript
+------------------------------
+Called from:
+	includes/class/Theme.php on line 348
+
+
 runtime
 -------
 Called from:
-	includes/common.php on line 307
-
-
-import_chyrp_group
-------------------
-Called from:
-	includes/controller/Admin.php on line 1292
-Arguments:
-	Group::add($name, array_filter((array) $permissions, $is_permission))
-
-
-import_chyrp_user
------------------
-Called from:
-	includes/controller/Admin.php on line 1321
-Arguments:
-	$user
-
-
-import_chyrp_post
------------------
-Called from:
-	includes/controller/Admin.php on line 1352
-Arguments:
-	$entry, $post
-
-
-import_chyrp_page
------------------
-Called from:
-	includes/controller/Admin.php on line 1375
-Arguments:
-	$entry, $page
-
-
-import_wordpress_post
----------------------
-Called from:
-	includes/controller/Admin.php on line 1540
-Arguments:
-	$item, $post
-
-
-import_wordpress_page
----------------------
-Called from:
-	includes/controller/Admin.php on line 1553
-Arguments:
-	$item, $page
-
-
-import_tumble
--------------
-Called from:
-	includes/controller/Admin.php on line 1695
-Arguments:
-	$post, $new_post
-
-
-import_textpattern_post
------------------------
-Called from:
-	includes/controller/Admin.php on line 1768
-Arguments:
-	$post, $new_post, $mysqli
-
-
-import_movabletype_post
------------------------
-Called from:
-	includes/controller/Admin.php on line 1883
-Arguments:
-	$post, $new_post, $mysqli
-
-
-import_movabletype_page
------------------------
-Called from:
-	includes/controller/Admin.php on line 1886
-Arguments:
-	$post, $new_page, $mysqli
+	includes/common.php on line 201
 
 
 user_registered
 ---------------
 Called from:
-	includes/controller/Main.php on line 587
+	includes/controller/Main.php on line 594
 Arguments:
 	$user
 
@@ -321,19 +240,115 @@ Arguments:
 authenticate
 ------------
 Called from:
-	includes/controller/Main.php on line 664
+	includes/controller/Main.php on line 671
 
 
-ajax_post_edit_form_javascript
-------------------------------
+export_choose
+-------------
 Called from:
-	includes/javascript.php on line 46
+	includes/controller/admin/Export.php on line 32
 
 
-javascript
-----------
+import_choose
+-------------
 Called from:
-	includes/javascript.php on line 211
+	includes/controller/admin/Import.php on line 46
+
+
+import_chyrp_group
+------------------
+Called from:
+	includes/controller/admin/Import.php on line 132
+Arguments:
+	Group::add($name, array_filter((array) $permissions, $is_permission))
+
+
+import_chyrp_user
+-----------------
+Called from:
+	includes/controller/admin/Import.php on line 163
+Arguments:
+	$user
+
+
+import_chyrp_post
+-----------------
+Called from:
+	includes/controller/admin/Import.php on line 194
+Arguments:
+	$entry, $post
+
+
+import_chyrp_page
+-----------------
+Called from:
+	includes/controller/admin/Import.php on line 218
+Arguments:
+	$entry, $page
+
+
+import_wordpress_post
+---------------------
+Called from:
+	includes/controller/admin/Import.php on line 438
+Arguments:
+	$item, $post
+
+
+import_wordpress_page
+---------------------
+Called from:
+	includes/controller/admin/Import.php on line 451
+Arguments:
+	$item, $page
+
+
+import_ghost_page
+-----------------
+Called from:
+	includes/controller/admin/Import.php on line 516
+Arguments:
+	$entry['item'], $page, $export
+
+
+import_ghost_post
+-----------------
+Called from:
+	includes/controller/admin/Import.php on line 533
+Arguments:
+	$entry['item'], $post, $export
+
+
+import_tumble
+-------------
+Called from:
+	includes/controller/admin/Import.php on line 719
+Arguments:
+	$post, $new_post
+
+
+import_textpattern_post
+-----------------------
+Called from:
+	includes/controller/admin/Import.php on line 790
+Arguments:
+	$post, $new_post, $mysqli
+
+
+import_movabletype_post
+-----------------------
+Called from:
+	includes/controller/admin/Import.php on line 900
+Arguments:
+	$post, $new_post, $mysqli
+
+
+import_movabletype_page
+-----------------------
+Called from:
+	includes/controller/admin/Import.php on line 903
+Arguments:
+	$post, $new_page, $mysqli
 
 
 add_group
@@ -507,6 +522,16 @@ Arguments:
 	$redirect_to
 
 
+list_keywords
+-------------
+Target:
+	$keywords
+Called from:
+	includes/class/Listing.php on line 130
+Arguments:
+	$options['action']
+
+
 parse_urls
 ----------
 Target:
@@ -520,7 +545,7 @@ stylesheets
 Target:
 	$stylesheets
 Called from:
-	includes/class/Theme.php on line 216
+	includes/class/Theme.php on line 225
 
 
 scripts
@@ -528,7 +553,17 @@ scripts
 Target:
 	$javascripts
 Called from:
-	includes/class/Theme.php on line 272
+	includes/class/Theme.php on line 277
+
+
+script_data
+-----------
+Target:
+	$data
+Called from:
+	includes/class/Theme.php on line 404
+Arguments:
+	$area
 
 
 links
@@ -536,7 +571,7 @@ links
 Target:
 	$links
 Called from:
-	includes/class/Theme.php on line 368
+	includes/class/Theme.php on line 498
 
 
 admin_notices
@@ -544,7 +579,7 @@ admin_notices
 Target:
 	$notices
 Called from:
-	includes/class/Theme.php on line 407
+	includes/class/Theme.php on line 537
 
 
 update_latest
@@ -560,7 +595,7 @@ visitor
 Target:
 	$visitor
 Called from:
-	includes/common.php on line 298
+	includes/common.php on line 192
 
 
 admin_determine_action
@@ -568,8 +603,57 @@ admin_determine_action
 Target:
 	$route->action
 Called from:
-	includes/controller/Admin.php on line 70
-	includes/controller/Admin.php on line 108
+	includes/controller/Admin.php on line 74
+	includes/controller/Admin.php on line 112
+
+
+manage_nav
+----------
+Target:
+	$subnav["manage"]
+Called from:
+	includes/controller/Admin.php on line 634
+
+
+settings_nav
+------------
+Target:
+	$subnav["settings"]
+Called from:
+	includes/controller/Admin.php on line 671
+
+
+extend_nav
+----------
+Target:
+	$subnav["extend"]
+Called from:
+	includes/controller/Admin.php on line 687
+
+
+admin_subnav
+------------
+Target:
+	$subnav
+Called from:
+	includes/controller/Admin.php on line 700
+
+
+nav_selected
+------------
+Target:
+	$this->context["selected"]
+Called from:
+	includes/controller/Admin.php on line 943
+
+
+url_code
+--------
+Target:
+	Post::$url_attrs
+Called from:
+	includes/controller/Main.php on line 201
+	includes/controller/Main.php on line 233
 
 
 post_export_url
@@ -577,7 +661,7 @@ post_export_url
 Target:
 	$url
 Called from:
-	includes/controller/Admin.php on line 1092
+	includes/controller/admin/Export.php on line 99
 Arguments:
 	$post)
 
@@ -587,7 +671,7 @@ posts_export
 Target:
 	$posts_atom
 Called from:
-	includes/controller/Admin.php on line 1112
+	includes/controller/admin/Export.php on line 119
 Arguments:
 	$post
 
@@ -597,7 +681,7 @@ page_export_url
 Target:
 	$url
 Called from:
-	includes/controller/Admin.php on line 1155
+	includes/controller/admin/Export.php on line 162
 Arguments:
 	$page)
 
@@ -607,7 +691,7 @@ pages_export
 Target:
 	$pages_atom
 Called from:
-	includes/controller/Admin.php on line 1170
+	includes/controller/admin/Export.php on line 177
 Arguments:
 	$page
 
@@ -617,56 +701,15 @@ export
 Target:
 	$exports
 Called from:
-	includes/controller/Admin.php on line 1215
+	includes/controller/admin/Export.php on line 222
 
 
-manage_nav
-----------
+manage_posts_sorting
+--------------------
 Target:
-	$subnav["manage"]
+	$sorting
 Called from:
-	includes/controller/Admin.php on line 2633
-
-
-settings_nav
-------------
-Target:
-	$subnav["settings"]
-Called from:
-	includes/controller/Admin.php on line 2662
-
-
-extend_nav
-----------
-Target:
-	$subnav["extend"]
-Called from:
-	includes/controller/Admin.php on line 2674
-
-
-admin_subnav
-------------
-Target:
-	$subnav
-Called from:
-	includes/controller/Admin.php on line 2685
-
-
-nav_selected
-------------
-Target:
-	$this->context["selected"]
-Called from:
-	includes/controller/Admin.php on line 2794
-
-
-url_code
---------
-Target:
-	Post::$url_attrs
-Called from:
-	includes/controller/Main.php on line 198
-	includes/controller/Main.php on line 230
+	includes/controller/admin/Posts.php on line 272
 
 
 keyword_search
@@ -674,7 +717,7 @@ keyword_search
 Target:
 	$keywords
 Called from:
-	includes/helpers/content.php on line 119
+	includes/helpers/content.php on line 201
 Arguments:
 	$query, $plain
 
@@ -692,7 +735,7 @@ send_mail
 Target:
 	$function
 Called from:
-	includes/helpers/http.php on line 376
+	includes/helpers/http.php on line 384
 
 
 group

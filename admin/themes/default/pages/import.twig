@@ -17,6 +17,12 @@
 {% include "partials/import/wordpress.twig" %}
                     </div>
                 </details>
+                <details name="import-source" id="import-ghost"{% if import_from == "ghost" %} open{% endif %}>
+                    <summary><span class="io-name">Ghost</span> <span class="io-desc">${ "The JSON file from Ghost's Import/Export settings." | translate }</span></summary>
+                    <div class="io-body">
+{% include "partials/import/ghost.twig" %}
+                    </div>
+                </details>
                 <details name="import-source" id="import-tumblr"{% if import_from == "tumblr" %} open{% endif %}>
                     <summary><span class="io-name">Tumblr</span> <span class="io-desc">${ "Read from a public Tumblr blog." | translate }</span></summary>
                     <div class="io-body">

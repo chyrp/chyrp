@@ -9,7 +9,7 @@ use Chyrp\Tests\TestCase;
  * key, before it reads anything (#851).
  */
 final class ImportChecksTest extends TestCase {
-    private const IMPORTERS = ['import_chyrp', 'import_wordpress', 'import_tumblr', 'import_textpattern', 'import_movabletype'];
+    private const IMPORTERS = ['import_chyrp', 'import_wordpress', 'import_ghost', 'import_tumblr', 'import_textpattern', 'import_movabletype'];
 
     public function testGuestsMayNotImport(): void {
         foreach (self::IMPORTERS as $action) {
