@@ -54,6 +54,13 @@
   is near-black in both modes, so the description uses the lighter plum in
   both, where light mode had the dark one
   ([#935](https://github.com/chyrp/chyrp/issues/935)).
+- The arrows beside the admin lists' sortable column headers are drawn as
+  images instead of text characters. On Linux the up-and-down arrow could show
+  as a grey emoji square
+  ([#937](https://github.com/chyrp/chyrp/issues/937)).
+- The Default admin theme's preview in Extend → Themes shows the current
+  Manage page instead of the one before 2.22
+  ([#938](https://github.com/chyrp/chyrp/issues/938)).
 
 ### Contributors
 
