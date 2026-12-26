@@ -33,7 +33,7 @@ final class SecurityKeyTest extends TestCase {
         $key = $this->hash();
         foreach (['/includes/javascript.js', '/includes/javascript.php?action=index', '/modules/comments/javascript.js',
                   '/modules/likes/javascript.js', '/modules/tags/tags.js', '/includes/hooks.js.php?area=site',
-                  '/admin/themes/default/javascript.php?action=manage_pages', '/includes/admin.js', '/includes/admin.js.php?action=manage_pages',
+                  '/admin/themes/default/javascript.js', '/includes/admin.js', '/includes/admin.js.php?action=manage_pages',
                   '/includes/hooks.js.php?area=admin'] as $path) {
             $response = $this->admin()->get($path);
             $this->assertSame(200, $response->status, "$path isn't there.");

@@ -4,8 +4,8 @@
 
 {% block content %}
             <div class="enable feather left">
-                <h2>${ "Enabled" | translate }</h2>
-                <ul class="extend">
+                <h2>${ "Enabled" | translate } <span class="sub desktop" hidden>${ "(drag)" | translate }</span></h2>
+                <ul class="extend" data-enable-error="${ "There was an error enabling the extension." | translate | escape(true, false) }" data-disable-error="${ "There was an error disabling the extension." | translate | escape(true, false) }">
                     {% for safename, feather in enabled_feathers | items %}
                     <li class="$safename">
                         <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
@@ -24,8 +24,8 @@
                 </ul>
             </div>
             <div class="disable feather right">
-                <h2>${ "Disabled" | translate }</h2>
-                <ul class="extend">
+                <h2>${ "Disabled" | translate } <span class="sub desktop" hidden>${ "(drag)" | translate }</span></h2>
+                <ul class="extend" data-enable-error="${ "There was an error enabling the extension." | translate | escape(true, false) }" data-disable-error="${ "There was an error disabling the extension." | translate | escape(true, false) }">
                     {% for safename, feather in disabled_feathers | items %}
                     <li class="$safename">
                         <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
@@ -43,7 +43,7 @@
                     {% endfor %}
                 </ul>
             </div>
-            <div class="clear tip_here"></div>
+            <div class="clear tip_here"><small hidden>${ "(tip: drag the tabs on the <a href=\"%s\">write</a> page to reorder them)" | translate | format(route.url("/admin/?action=write")) }</small></div>
             <br />
             <a class="button right" href="https://chyrp.net/extend/type/feather">${ "Get More Feathers &rsaquo;" | translate }</a>
 {% endblock %}

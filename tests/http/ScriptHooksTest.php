@@ -73,7 +73,7 @@ final class ScriptHooksTest extends TestCase {
         $body = $this->page($this->admin(), '/admin/?action=write_post')->body;
         $this->assertSame(1, preg_match(self::ADMIN_HOOKS, $body, $hooks), "The admin page doesn't link hooks.js.php.");
         $this->assertLessThan(strpos($body, 'includes/hooks.js.php'), strpos($body, '/includes/admin.js?v='));
-        $this->assertLessThan(strpos($body, '/admin/themes/default/javascript.php'), strpos($body, 'includes/hooks.js.php'));
+        $this->assertLessThan(strpos($body, '/admin/themes/default/javascript.js?v='), strpos($body, 'includes/hooks.js.php'));
         $this->assertMatchesRegularExpression('~[?&]v=\d+$~', html_entity_decode($hooks[1]));
 
         $script = $this->admin()->get(html_entity_decode($hooks[1]));
