@@ -14,14 +14,24 @@
     define('INCLUDES_DIR', MAIN_DIR."/includes");
     define('USE_ZLIB',     false);
 
+    # Run from a terminal rather than for a web request. Web servers never use the cli SAPI.
+    define('COMMAND_LINE', PHP_SAPI === 'cli' and !isset($_SERVER['REQUEST_METHOD']));
+
     # Report all errors except PHP 8 deprecations, which do not affect behaviour.
     error_reporting(E_ALL & ~E_DEPRECATED);
-    ini_set('display_errors', true);
+    ini_set('display_errors', COMMAND_LINE ? 'stderr' : true);
 
-    ob_start();
+    if (!COMMAND_LINE)
+        ob_start();
 
-    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+    if (version_compare(PHP_VERSION, '8.3.0', '<')) {
+        if (COMMAND_LINE) {
+            fwrite(STDERR, "Chyrp requires PHP 8.3 or newer. Installation cannot continue.\n");
+            exit(4);
+        }
+
         exit('Chyrp requires PHP 8.3 or newer. Installation cannot continue.');
+    }
 
     require_once INCLUDES_DIR."/helpers.php";
     require_once INCLUDES_DIR.'/helpers/schema.php';
@@ -36,6 +46,643 @@
 
     require_once INCLUDES_DIR."/model/User.php";
 
+    /**
+     * Function: installed
+     * Is Chyrp installed here already?
+     *
+     * Returns:
+     *     @true@ or @false@, or @null@ if the settings name a database that Chyrp can't connect to.
+     */
+    function installed() {
+        $config = Config::current();
+
+        if (empty($config->url) or empty($config->sql['database']))
+            return false;
+
+        $sql = SQL::current(true);
+        if (!$sql->connect(true))
+            return null;
+
+        try {
+            return (bool) $sql->count('users', null, array(), true);
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Function: install_htaccess
+     * Returns the .htaccess rules for a site at this address, and whether the .htaccess file has them already.
+     *
+     * Parameters:
+     *     $url - The site's address.
+     */
+    function install_htaccess($url) {
+        $index = (parse_url($url, PHP_URL_PATH)) ? '/'.trim(parse_url($url, PHP_URL_PATH), '/').'/' : '/' ;
+
+        return array(htaccess_rules($index),
+                     file_exists(MAIN_DIR.'/.htaccess') and htaccess_has_rules(file_get_contents(MAIN_DIR.'/.htaccess'), $index));
+    }
+
+    /**
+     * Function: install_requirements
+     * Returns what keeps Chyrp from being installed in this folder.
+     *
+     * Parameters:
+     *     $htaccess - The .htaccess rules.
+     *     $htaccess_has_chyrp - Does the .htaccess file have them already?
+     */
+    function install_requirements($htaccess, $htaccess_has_chyrp) {
+        $errors = array();
+
+        if ((!is_writable(MAIN_DIR) and !file_exists(MAIN_DIR.'/.htaccess')) or
+            (file_exists(MAIN_DIR.'/.htaccess') and !is_writable(MAIN_DIR.'/.htaccess') and !$htaccess_has_chyrp))
+            $errors[] = _f("STOP! Before you go any further, you must create a .htaccess file in Chyrp's install directory and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
+
+        if (!is_writable(INCLUDES_DIR))
+            $errors[] = __("Chyrp's includes directory is not writable by the server. In order for the installer to generate your configuration files, please CHMOD or CHOWN it so that Chyrp can write to it.");
+
+        return $errors;
+    }
+
+    /**
+     * Function: install_connect
+     * Connects to the database in the answers and prepares it for Chyrp.
+     *
+     * Parameters:
+     *     $answers - The answers: adapter, host, port (optional), username, password, database and prefix.
+     *     $sql - Receives the connection.
+     *
+     * Returns:
+     *     What went wrong.
+     */
+    function install_connect($answers, &$sql) {
+        if ($answers['adapter'] == 'sqlite' and !@is_writable(dirname($answers['database'])))
+            return array(__('SQLite database file could not be created. Please make sure your server has write permissions to the location for the database.'));
+
+        $settings = array('host'     => $answers['host'],
+                          'username' => $answers['username'],
+                          'password' => $answers['password'],
+                          'database' => $answers['database'],
+                          'prefix'   => $answers['prefix'],
+                          'adapter'  => $answers['adapter']);
+
+        if (isset($answers['port']))
+            $settings['port'] = $answers['port'];
+
+        $sql = SQL::current($settings);
+
+        if (!$sql->connect(true))
+            return array(_f("Could not connect to the specified database:\n<pre>%s</pre>", array(fix($sql->error))));
+
+        if ($answers['adapter'] == 'pgsql')
+            foreach (array('year', 'month', 'day', 'hour', 'minute', 'second') as $part)
+                new Query($sql, "CREATE OR REPLACE FUNCTION $part(timestamp) RETURNS double precision AS 'select extract($part from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
+
+        return array();
+    }
+
+    /**
+     * Function: install_check
+     * Returns what's missing or wrong in the answers about the site and its first user.
+     *
+     * Parameters:
+     *     $answers - The answers: name, timezone, login, password_1, password_2 and email.
+     */
+    function install_check($answers) {
+        $errors = array();
+
+        if (empty($answers['name']))
+            $errors[] = __("Please enter a name for your website.");
+
+        if (!isset($answers['timezone']))
+            $errors[] = __("Time zone cannot be blank.");
+
+        if (empty($answers['login']))
+            $errors[] = __("Please enter a username for your account.");
+
+        if (empty($answers['password_1']))
+            $errors[] = __("Password cannot be blank.");
+
+        if ($answers['password_1'] != $answers['password_2'])
+            $errors[] = __("Passwords do not match.");
+
+        if (empty($answers['email']))
+            $errors[] = __("E-Mail address cannot be blank.");
+
+        return $errors;
+    }
+
+    /**
+     * Function: install_site
+     * Writes the .htaccess file, the settings and the database tables, and adds the first user.
+     * The browser and the command line both install with it.
+     *
+     * Parameters:
+     *     $sql - The connection from <install_connect>.
+     *     $answers - The answers. The first user gets admin_email if it's given, otherwise email.
+     *     $url - The site's address.
+     *     $htaccess - The .htaccess rules.
+     *     $htaccess_has_chyrp - Does the .htaccess file have them already?
+     *
+     * Returns:
+     *     What went wrong without stopping the install.
+     */
+    function install_site($sql, $answers, $url, $htaccess, $htaccess_has_chyrp) {
+        $config = Config::current();
+        $errors = array();
+
+        if (!$htaccess_has_chyrp)
+            if (!file_exists(MAIN_DIR.'/.htaccess')) {
+                if (!@file_put_contents(MAIN_DIR.'/.htaccess', $htaccess))
+                    $errors[] = _f("Could not generate .htaccess file. Clean URLs will not be available unless you create it and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
+            } elseif (!@file_put_contents(MAIN_DIR.'/.htaccess', "\n\n".$htaccess, FILE_APPEND)) {
+                $errors[] = _f("Could not generate .htaccess file. Clean URLs will not be available unless you create it and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
+            }
+
+        $config->set('sql', array());
+        $config->set('name', $answers['name']);
+        $config->set('description', $answers['description']);
+        $config->set('url', $url);
+        $config->set('chyrp_url', $url);
+        $config->set('email', $answers['email']);
+        $config->set('timezone', $answers['timezone']);
+        $config->set('locale', 'en_US');
+        $config->set('cookies_notification', true);
+        $config->set('check_updates', true);
+        $config->set('check_updates_last', 0);
+        $config->set('theme', 'stardust');
+        $config->set('admin_theme', 'default');
+        $config->set('admin_menu', 'row');
+        $config->set('posts_per_page', 5);
+        $config->set('feed_items', 20);
+        $config->set('feed_url', '');
+        $config->set('uploads_path', '/uploads/');
+        $config->set('enable_trackbacking', true);
+        $config->set('send_pingbacks', false);
+        $config->set('enable_xmlrpc', false);
+        $config->set('enable_ajax', true);
+        $config->set('enable_wysiwyg', true);
+        $config->set('enable_emoji', true);
+        $config->set('default_post_status', 'public');
+        $config->set('load_more', 'pages');
+        $config->set('can_register', false);
+        $config->set('email_activation', false);
+        $config->set('enable_recaptcha', false);
+        $config->set('enable_gravatar', true);
+        $config->set('gravatar_default', 'mp');
+        $config->set('default_group', 0);
+        $config->set('guest_group', 0);
+        $config->set('clean_urls', false);
+        $config->set('post_url', '(year)/(month)/(day)/(url)/');
+        $config->set('enabled_modules', array());
+        $config->set('enabled_feathers', array('text'));
+        $config->set('routes', array());
+        $config->set('secure_hashkey', md5(random(32, true)));
+
+        foreach (array('host', 'username', 'password', 'database', 'prefix', 'adapter') as $field)
+            $sql->set($field, $answers[$field], true);
+
+        if (isset($answers['port']))
+            $sql->set('port', $answers['port'], true);
+
+        if ($sql->adapter == 'mysql' and class_exists('MySQLi'))
+            $sql->method = 'mysqli';
+        elseif ($sql->adapter == 'sqlite' and in_array('sqlite', PDO::getAvailableDrivers()))
+            $sql->method = 'pdo';
+
+        $sql->connect();
+
+        # Posts table
+        $sql->query("CREATE TABLE IF NOT EXISTS __posts (
+                         id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                         feather VARCHAR(32) DEFAULT '',
+                         clean VARCHAR(128) DEFAULT '',
+                         url VARCHAR(128) DEFAULT '',
+                         pinned BOOLEAN DEFAULT FALSE,
+                         status VARCHAR(32) DEFAULT 'public',
+                         user_id INTEGER DEFAULT 0,
+                         created_at DATETIME DEFAULT NULL,
+                         updated_at DATETIME DEFAULT NULL
+                     ) DEFAULT CHARSET=utf8");
+
+        add_posts_status_index($sql);
+        add_url_index('posts', $sql);
+
+        # Post attributes table.
+        $sql->query("CREATE TABLE IF NOT EXISTS __post_attributes (
+                         post_id INTEGER NOT NULL ,
+                         name VARCHAR(100) DEFAULT '',
+                         value LONGTEXT,
+                         PRIMARY KEY (post_id, name)
+                     ) DEFAULT CHARSET=utf8");
+
+        # Pages table
+        $sql->query("CREATE TABLE IF NOT EXISTS __pages (
+                         id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                         title VARCHAR(250) DEFAULT '',
+                         body LONGTEXT,
+                         public BOOLEAN DEFAULT '1',
+                         show_in_list BOOLEAN DEFAULT '1',
+                         list_order INTEGER DEFAULT 0,
+                         clean VARCHAR(128) DEFAULT '',
+                         url VARCHAR(128) DEFAULT '',
+                         user_id INTEGER DEFAULT 0,
+                         parent_id INTEGER DEFAULT 0,
+                         created_at DATETIME DEFAULT NULL,
+                         updated_at DATETIME DEFAULT NULL
+                     ) DEFAULT CHARSET=utf8");
+
+        add_url_index('pages', $sql);
+
+        # Users table
+        $sql->query("CREATE TABLE IF NOT EXISTS __users (
+                         id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                         login VARCHAR(64) DEFAULT '',
+                         password VARCHAR(60) DEFAULT '',
+                         email VARCHAR(128) DEFAULT NULL,
+                         full_name VARCHAR(250) DEFAULT '',
+                         bio VARCHAR(250) DEFAULT '',
+                         website VARCHAR(128) DEFAULT '',
+                         avatar VARCHAR(250) DEFAULT '',
+                         approved BOOLEAN DEFAULT '1',
+                         token VARCHAR(40) DEFAULT NULL,
+                         group_id INTEGER DEFAULT 0,
+                         joined_at DATETIME DEFAULT NULL,
+                         UNIQUE (login)
+                     ) DEFAULT CHARSET=utf8");
+
+        add_users_email_index($sql);
+        add_users_lower_index('login', $sql);
+        add_users_lower_index('email', $sql);
+
+        # Groups table
+        $sql->query("CREATE TABLE IF NOT EXISTS __groups (
+                         id INTEGER PRIMARY KEY AUTO_INCREMENT,
+                         name VARCHAR(100) DEFAULT '',
+                         UNIQUE (name)
+                     ) DEFAULT CHARSET=utf8");
+
+        # Permissions table
+        $sql->query("CREATE TABLE IF NOT EXISTS __permissions (
+                         id VARCHAR(100) DEFAULT '',
+                         name VARCHAR(100) DEFAULT '',
+                         group_id INTEGER DEFAULT 0,
+                         PRIMARY KEY (id, group_id)
+                     ) DEFAULT CHARSET=utf8");
+
+        # Sessions table
+        $sql->query("CREATE TABLE IF NOT EXISTS __sessions (
+                         id VARCHAR(40) DEFAULT '',
+                         data LONGTEXT,
+                         user_id INTEGER DEFAULT 0,
+                         created_at DATETIME DEFAULT NULL,
+                         updated_at DATETIME DEFAULT NULL,
+                         PRIMARY KEY (id)
+                     ) DEFAULT CHARSET=utf8");
+
+        # This is to let the gettext scanner add these strings to the .pot file.
+        # They are translated on display via Twig.
+        # We don't want translated strings in the database.
+        /* $translations = array(__("Change Settings"),
+                                 __("Toggle Extensions"),
+                                 __("View Site"),
+                                 __("View Private Posts"),
+                                 __("View Scheduled Posts"),
+                                 __("View Drafts"),
+                                 __("View Own Drafts"),
+                                 __("Add Posts"),
+                                 __("Add Drafts"),
+                                 __("Edit Posts"),
+                                 __("Edit Drafts"),
+                                 __("Edit Own Posts"),
+                                 __("Edit Own Drafts"),
+                                 __("Delete Posts"),
+                                 __("Delete Drafts"),
+                                 __("Delete Own Posts"),
+                                 __("Delete Own Drafts"),
+                                 __("View Pages"),
+                                 __("Add Pages"),
+                                 __("Edit Pages"),
+                                 __("Delete Pages"),
+                                 __("Add Users"),
+                                 __("Edit Users"),
+                                 __("Delete Users"),
+                                 __("Add Groups"),
+                                 __("Edit Groups"),
+                                 __("Delete Groups")); */
+
+        $names = array('change_settings'   => 'Change Settings',
+                       'toggle_extensions' => 'Toggle Extensions',
+                       'view_site'         => 'View Site',
+                       'view_private'      => 'View Private Posts',
+                       'view_scheduled'    => 'View Scheduled Posts',
+                       'view_draft'        => 'View Drafts',
+                       'view_own_draft'    => 'View Own Drafts',
+                       'add_post'          => 'Add Posts',
+                       'add_draft'         => 'Add Drafts',
+                       'edit_post'         => 'Edit Posts',
+                       'edit_draft'        => 'Edit Drafts',
+                       'edit_own_post'     => 'Edit Own Posts',
+                       'edit_own_draft'    => 'Edit Own Drafts',
+                       'delete_post'       => 'Delete Posts',
+                       'delete_draft'      => 'Delete Drafts',
+                       'delete_own_post'   => 'Delete Own Posts',
+                       'delete_own_draft'  => 'Delete Own Drafts',
+                       'view_page'         => 'View Pages',
+                       'add_page'          => 'Add Pages',
+                       'edit_page'         => 'Edit Pages',
+                       'delete_page'       => 'Delete Pages',
+                       'add_user'          => 'Add Users',
+                       'edit_user'         => 'Edit Users',
+                       'delete_user'       => 'Delete Users',
+                       'add_group'         => 'Add Groups',
+                       'edit_group'        => 'Edit Groups',
+                       'delete_group'      => 'Delete Groups');
+
+        foreach ($names as $id => $name)
+            $sql->replace('permissions',
+                          array('id', 'group_id'),
+                          array('id' => $id,
+                                'name' => $name,
+                                'group_id' => 0));
+
+        $groups = array('admin'  => array_keys($names),
+                        'member' => array('view_site'),
+                        'friend' => array('view_site', 'view_private', 'view_scheduled'),
+                        'banned' => array(),
+                        'guest'  => array('view_site'));
+
+        # Insert the default groups (see above)
+        $group_id = array();
+        foreach ($groups as $name => $permissions) {
+            $sql->replace('groups', 'name', array('name' => ucfirst($name)));
+
+            $group_id[$name] = $sql->latest('groups');
+
+            foreach ($permissions as $permission)
+                $sql->replace("permissions",
+                              array("id", "group_id"),
+                              array('id' => $permission,
+                                    'name' => $names[$permission],
+                                    'group_id' => $group_id[$name]));
+        }
+
+        $config->set('default_group', $group_id['member']);
+        $config->set('guest_group', $group_id['guest']);
+
+        if (!$sql->select('users', 'id', array('login' => $answers['login']))->fetchColumn())
+            $sql->insert('users',
+                         array('login'     => $answers['login'],
+                               'password'  => User::hashPassword($answers['password_1']),
+                               'email'     => oneof(@$answers['admin_email'], $answers['email']),
+                               'website'   => $config->url,
+                               'group_id'  => $group_id['admin'],
+                               'joined_at' => datetime()));
+
+        return $errors;
+    }
+
+    /**
+     * Function: install_stop
+     * Says on stderr why the command line install stopped.
+     *
+     * Parameters:
+     *     $status - The exit status.
+     *     $errors - What went wrong, as HTML.
+     *
+     * Returns:
+     *     The exit status.
+     */
+    function install_stop($status, $errors) {
+        foreach ((array) $errors as $error)
+            fwrite(STDERR, trim(plain_text($error))."\n");
+
+        return $status;
+    }
+
+    /**
+     * Function: install_value
+     * Returns the value of a command line option, from the options or else the environment, or null if it isn't given.
+     * Passwords can also come from a file.
+     *
+     * Parameters:
+     *     $given - The options given on the command line.
+     *     $option - The option's name.
+     */
+    function install_value($given, $option) {
+        $variable = 'CHYRP_'.strtoupper(str_replace('-', '_', $option));
+        $secret = in_array($option, array('db-password', 'admin-password'));
+
+        if (isset($given[$option]))
+            return $given[$option];
+
+        if (isset($given[$option.'-file']))
+            $file = $given[$option.'-file'];
+        elseif (getenv($variable) !== false)
+            return getenv($variable);
+        elseif ($secret and getenv($variable.'_FILE') !== false)
+            $file = getenv($variable.'_FILE');
+        else
+            return null;
+
+        $value = is_file($file) ? @file_get_contents($file) : false ;
+        if ($value === false)
+            throw new RuntimeException(_f("Can't read %s.", array($file)));
+
+        return rtrim($value, "\r\n");
+    }
+
+    /**
+     * Function: install_help
+     * Returns how to install Chyrp from the command line.
+     *
+     * Parameters:
+     *     $timezone - The default time zone.
+     */
+    function install_help($timezone) {
+        return <<<HELP
+Installs Chyrp from the command line.
+
+Usage: php install.php --option=value ...
+
+Every option can also be an environment variable: CHYRP_ and the option's
+name in capitals with underscores, e.g. CHYRP_DB_HOST for --db-host.
+Options win over environment variables.
+
+Database:
+  --db-adapter=NAME            mysql, mariadb, pgsql or sqlite (required)
+  --db-host=HOST               Default: localhost
+  --db-port=PORT               Default: the database's usual port
+  --db-name=NAME               The database, or for sqlite the path of its
+                               file (required)
+  --db-user=NAME
+  --db-password=TEXT
+  --db-password-file=PATH      Reads the password from a file
+                               (or CHYRP_DB_PASSWORD_FILE)
+  --db-prefix=TEXT             Put before each table's name
+
+Site:
+  --site-url=URL               Where the site is, e.g. https://example.com/blog
+                               (required)
+  --site-name=TEXT             Default: My Awesome Site
+  --site-description=TEXT
+  --site-email=ADDRESS         Default: the admin's e-mail address
+  --timezone=ZONE              Default: $timezone
+
+First user, an administrator:
+  --admin-login=NAME           Default: admin
+  --admin-email=ADDRESS        Default: the site's e-mail address
+  --admin-password=TEXT        Or "generate" to make one, which is printed once
+                               (required)
+  --admin-password-file=PATH   Reads the password from a file
+                               (or CHYRP_ADMIN_PASSWORD_FILE)
+
+Give --site-email, --admin-email or both.
+
+Exit status:
+  0  Chyrp is installed
+  1  The install stopped part way
+  2  An option is missing or wrong
+  3  Chyrp is installed here already
+  4  PHP or this folder doesn't meet the requirements
+  5  The database can't be reached
+
+HELP;
+    }
+
+    /**
+     * Function: install_command
+     * Installs Chyrp from the command line, with the same steps as the browser.
+     *
+     * Parameters:
+     *     $args - The command line arguments, without the script's name.
+     *
+     * Returns:
+     *     The exit status. <install_help> lists them.
+     */
+    function install_command($args) {
+        $options = array('db-adapter', 'db-host', 'db-port', 'db-name', 'db-user', 'db-password', 'db-password-file', 'db-prefix',
+                         'site-url', 'site-name', 'site-description', 'site-email', 'timezone',
+                         'admin-login', 'admin-email', 'admin-password', 'admin-password-file');
+        $timezone = date_default_timezone_get();
+        $given = array();
+        $value = array();
+
+        for ($index = 0; $index < count($args); $index++) {
+            $arg = $args[$index];
+
+            if ($arg == '--help' or $arg == '-h') {
+                echo install_help($timezone);
+                return 0;
+            }
+
+            if (!preg_match('/^--([a-z-]+)(=(.*))?$/s', $arg, $match) or !in_array($match[1], $options))
+                return install_stop(2, _f("Unknown option: %s\nRun php install.php --help to see the options.", array($arg)));
+
+            if (isset($match[3]))
+                $given[$match[1]] = $match[3];
+            elseif (isset($args[$index + 1]))
+                $given[$match[1]] = $args[++$index];
+            else
+                return install_stop(2, _f('The option --%s needs a value.', array($match[1])));
+        }
+
+        try {
+            foreach ($options as $option)
+                if (!str_ends_with($option, '-file'))
+                    $value[$option] = install_value($given, $option);
+        } catch (RuntimeException $error) {
+            return install_stop(2, $error->getMessage());
+        }
+
+        $missing = array();
+        foreach (array('db-adapter', 'db-name', 'site-url', 'admin-password') as $option)
+            if (!isset($value[$option]) or $value[$option] === '')
+                $missing[] = '--'.$option;
+
+        if (oneof($value['site-email'], $value['admin-email'], '') === '')
+            $missing[] = '--site-email or --admin-email';
+
+        if (!empty($missing))
+            return install_stop(2, _f("Missing: %s\nRun php install.php --help to see the options.", array(implode(', ', $missing))));
+
+        $adapter = str_replace('mariadb', 'mysql', strtolower($value['db-adapter']));
+        if (!in_array($adapter, array('mysql', 'pgsql', 'sqlite')))
+            return install_stop(2, _f('Unknown database adapter: %s. Use mysql, mariadb, pgsql or sqlite.', array($value['db-adapter'])));
+
+        $url = rtrim($value['site-url'], '/');
+        if (!preg_match('~^https?://[^/?#\s]+(/[^?#\s]*)?$~i', $url))
+            return install_stop(2, _f("The site's address must begin with http:// or https://: %s", array($value['site-url'])));
+
+        if (isset($value['db-port']) and (!preg_match('/^[1-9][0-9]{0,4}$/', $value['db-port']) or (int) $value['db-port'] > 65535))
+            return install_stop(2, _f('The database port must be a number: %s', array($value['db-port'])));
+
+        $timezone = oneof($value['timezone'], $timezone);
+        if (!in_array($timezone, timezone_identifiers_list()))
+            return install_stop(2, _f('Unknown time zone: %s', array($timezone)));
+
+        $password = $value['admin-password'];
+        $generated = ($password === 'generate');
+        if ($generated)
+            $password = random(24);
+
+        $database = $value['db-name'];
+        if ($adapter == 'sqlite' and !str_starts_with($database, '/') and realpath(dirname($database)))
+            $database = realpath(dirname($database)).'/'.basename($database);
+
+        $remote = ($adapter != 'sqlite');
+        $answers = array('adapter'     => $adapter,
+                         'host'        => $remote ? oneof($value['db-host'], 'localhost') : '',
+                         'username'    => $remote ? (string) $value['db-user'] : '',
+                         'password'    => $remote ? (string) $value['db-password'] : '',
+                         'database'    => $database,
+                         'prefix'      => (string) $value['db-prefix'],
+                         'name'        => oneof($value['site-name'], __('My Awesome Site')),
+                         'description' => (string) $value['site-description'],
+                         'timezone'    => $timezone,
+                         'login'       => oneof($value['admin-login'], 'admin'),
+                         'password_1'  => $password,
+                         'password_2'  => $password,
+                         'email'       => oneof($value['site-email'], $value['admin-email']),
+                         'admin_email' => oneof($value['admin-email'], $value['site-email']));
+
+        if ($remote and isset($value['db-port']))
+            $answers['port'] = (int) $value['db-port'];
+
+        if ($errors = install_check($answers))
+            return install_stop(2, $errors);
+
+        $installed = installed();
+        if ($installed === null)
+            return install_stop(3, __('Chyrp is already installed, but it can\'t connect to its database. Check the "sql" settings in includes/config.yaml.php. To install Chyrp again, delete that file first.'));
+
+        if ($installed)
+            return install_stop(3, __('Chyrp is already correctly installed and configured.'));
+
+        list($htaccess, $htaccess_has_chyrp) = install_htaccess($url);
+        $errors = install_requirements($htaccess, $htaccess_has_chyrp);
+
+        if (($adapter == 'mysql' and !class_exists('MySQLi') and !(class_exists('PDO') and in_array('mysql', PDO::getAvailableDrivers()))) or
+            ($adapter != 'mysql' and !(class_exists('PDO') and in_array($adapter, PDO::getAvailableDrivers()))))
+            $errors[] = _f("PHP can't use this database. Install PHP's %s extension.", array(($adapter == 'mysql') ? 'mysqli' : 'pdo_'.$adapter));
+
+        if ($errors)
+            return install_stop(4, $errors);
+
+        if ($errors = install_connect($answers, $sql))
+            return install_stop(5, $errors);
+
+        install_stop(0, install_site($sql, $answers, $url, $htaccess, $htaccess_has_chyrp));
+
+        echo _f('Chyrp is installed at %s.', array($url))."\n";
+
+        if ($generated)
+            echo _f('Password for %s: %s', array($answers['login'], $password))."\n";
+
+        return 0;
+    }
+
     # Prepare the Config interface.
     $config = Config::current();
 
@@ -44,326 +691,29 @@
     $default_timezone = oneof(ini_get("date.timezone"), "Atlantic/Reykjavik");
     set_timezone($default_timezone);
 
+    if (COMMAND_LINE)
+        exit(install_command(array_slice($argv, 1)));
+
     $protocol = (!empty($_SERVER['HTTPS']) and $_SERVER['HTTPS'] !== "off" or $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://" ;
     $url = $protocol.$_SERVER['HTTP_HOST'].str_replace("/install.php", "", $_SERVER['REQUEST_URI']);
-    $index = (parse_url($url, PHP_URL_PATH)) ? "/".trim(parse_url($url, PHP_URL_PATH), "/")."/" : "/" ;
-    $htaccess = htaccess_rules($index);
-    $htaccess_has_chyrp = (file_exists(MAIN_DIR.'/.htaccess') and htaccess_has_rules(file_get_contents(MAIN_DIR.'/.htaccess'), $index));
+    list($htaccess, $htaccess_has_chyrp) = install_htaccess($url);
 
-    $errors = array();
-    $installed = false;
+    $installed = installed();
 
-    if (!empty($config->url) and !empty($config->sql['database'])) {
-        $sql = SQL::current(true);
-        if (!$sql->connect(true))
-            error(__('Already Installed'),
-                  __('Chyrp is already installed, but it can\'t connect to its database. Check the "sql" settings in includes/config.yaml.php. To install Chyrp again, delete that file first.'));
+    if ($installed === null)
+        error(__('Already Installed'),
+              __('Chyrp is already installed, but it can\'t connect to its database. Check the "sql" settings in includes/config.yaml.php. To install Chyrp again, delete that file first.'));
 
-        try {
-            $installed = (bool) $sql->count('users', null, array(), true);
-        } catch (Throwable $e) {
-            $installed = false;
-        }
+    if ($installed)
+        error(__('Already Installed'), __('Chyrp is already correctly installed and configured.'), array(), 403);
 
-        if ($installed)
-            error(__('Already Installed'), __('Chyrp is already correctly installed and configured.'), array(), 403);
-    }
-
-    if ((!is_writable(MAIN_DIR) and !file_exists(MAIN_DIR."/.htaccess")) or
-        (file_exists(MAIN_DIR."/.htaccess") and !is_writable(MAIN_DIR."/.htaccess") and !$htaccess_has_chyrp))
-        $errors[] = _f("STOP! Before you go any further, you must create a .htaccess file in Chyrp's install directory and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
-
-    if (!is_writable(INCLUDES_DIR))
-        $errors[] = __("Chyrp's includes directory is not writable by the server. In order for the installer to generate your configuration files, please CHMOD or CHOWN it so that Chyrp can write to it.");
+    $errors = install_requirements($htaccess, $htaccess_has_chyrp);
 
     if (!empty($_POST)) {
-        if ($_POST['adapter'] == "sqlite" and !@is_writable(dirname($_POST['database'])))
-            $errors[] = __("SQLite database file could not be created. Please make sure your server has write permissions to the location for the database.");
-        else {
-            $sql = SQL::current(array("host"     => $_POST['host'],
-                                      "username" => $_POST['username'],
-                                      "password" => $_POST['password'],
-                                      "database" => $_POST['database'],
-                                      "prefix"   => $_POST['prefix'],
-                                      "adapter"  => $_POST['adapter']));
-
-            if (!$sql->connect(true))
-                $errors[] = _f("Could not connect to the specified database:\n<pre>%s</pre>", array(fix($sql->error)));
-            elseif ($_POST['adapter'] == "pgsql") {
-                new Query($sql, "CREATE FUNCTION year(timestamp) RETURNS double precision AS 'select extract(year from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-                new Query($sql, "CREATE FUNCTION month(timestamp) RETURNS double precision AS 'select extract(month from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-                new Query($sql, "CREATE FUNCTION day(timestamp) RETURNS double precision AS 'select extract(day from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-                new Query($sql, "CREATE FUNCTION hour(timestamp) RETURNS double precision AS 'select extract(hour from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-                new Query($sql, "CREATE FUNCTION minute(timestamp) RETURNS double precision AS 'select extract(minute from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-                new Query($sql, "CREATE FUNCTION second(timestamp) RETURNS double precision AS 'select extract(second from $1);' LANGUAGE SQL IMMUTABLE RETURNS NULL ON NULL INPUT");
-            }
-        }
-
-        if (empty($_POST['name']))
-            $errors[] = __("Please enter a name for your website.");
-
-        if (!isset($_POST['timezone']))
-            $errors[] = __("Time zone cannot be blank.");
-
-        if (empty($_POST['login']))
-            $errors[] = __("Please enter a username for your account.");
-
-        if (empty($_POST['password_1']))
-            $errors[] = __("Password cannot be blank.");
-
-        if ($_POST['password_1'] != $_POST['password_2'])
-            $errors[] = __("Passwords do not match.");
-
-        if (empty($_POST['email']))
-            $errors[] = __("E-Mail address cannot be blank.");
+        $errors = array_merge($errors, install_connect($_POST, $sql), install_check($_POST));
 
         if (empty($errors)) {
-
-            if (!$htaccess_has_chyrp)
-                if (!file_exists(MAIN_DIR."/.htaccess")) {
-                    if (!@file_put_contents(MAIN_DIR."/.htaccess", $htaccess))
-                        $errors[] = _f("Could not generate .htaccess file. Clean URLs will not be available unless you create it and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
-                } elseif (!@file_put_contents(MAIN_DIR."/.htaccess", "\n\n".$htaccess, FILE_APPEND)) {
-                    $errors[] = _f("Could not generate .htaccess file. Clean URLs will not be available unless you create it and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
-                }
-
-            $config->set("sql", array());
-            $config->set("name", $_POST['name']);
-            $config->set("description", $_POST['description']);
-            $config->set("url", $url);
-            $config->set("chyrp_url", $url);
-            $config->set("email", $_POST['email']);
-            $config->set("timezone", $_POST['timezone']);
-            $config->set("locale", "en_US");
-            $config->set("cookies_notification", true);
-            $config->set("check_updates", true);
-            $config->set("check_updates_last", 0);
-            $config->set("theme", "stardust");
-            $config->set("admin_theme", "default");
-            $config->set('admin_menu', 'row');
-            $config->set("posts_per_page", 5);
-            $config->set("feed_items", 20);
-            $config->set("feed_url", "");
-            $config->set("uploads_path", "/uploads/");
-            $config->set("enable_trackbacking", true);
-            $config->set("send_pingbacks", false);
-            $config->set('enable_xmlrpc', false);
-            $config->set("enable_ajax", true);
-            $config->set("enable_wysiwyg", true);
-            $config->set("enable_emoji", true);
-            $config->set('default_post_status', 'public');
-            $config->set('load_more', 'pages');
-            $config->set("can_register", false);
-            $config->set("email_activation", false);
-            $config->set("enable_recaptcha", false);
-            $config->set('enable_gravatar', true);
-            $config->set('gravatar_default', 'mp');
-            $config->set("default_group", 0);
-            $config->set("guest_group", 0);
-            $config->set("clean_urls", false);
-            $config->set("post_url", "(year)/(month)/(day)/(url)/");
-            $config->set("enabled_modules", array());
-            $config->set("enabled_feathers", array("text"));
-            $config->set("routes", array());
-            $config->set("secure_hashkey", md5(random(32, true)));
-
-            foreach (array("host", "username", "password", "database", "prefix", "adapter") as $field)
-                $sql->set($field, $_POST[$field], true);
-
-            if ($sql->adapter == "mysql" and class_exists("MySQLi"))
-                $sql->method = "mysqli";
-            elseif ($sql->adapter == "sqlite" and in_array("sqlite", PDO::getAvailableDrivers()))
-                $sql->method = "pdo";
-
-            $sql->connect();
-
-            # Posts table
-            $sql->query("CREATE TABLE IF NOT EXISTS __posts (
-                             id INTEGER PRIMARY KEY AUTO_INCREMENT,
-                             feather VARCHAR(32) DEFAULT '',
-                             clean VARCHAR(128) DEFAULT '',
-                             url VARCHAR(128) DEFAULT '',
-                             pinned BOOLEAN DEFAULT FALSE,
-                             status VARCHAR(32) DEFAULT 'public',
-                             user_id INTEGER DEFAULT 0,
-                             created_at DATETIME DEFAULT NULL,
-                             updated_at DATETIME DEFAULT NULL
-                         ) DEFAULT CHARSET=utf8");
-
-            add_posts_status_index($sql);
-            add_url_index('posts', $sql);
-
-            # Post attributes table.
-            $sql->query("CREATE TABLE IF NOT EXISTS __post_attributes (
-                             post_id INTEGER NOT NULL ,
-                             name VARCHAR(100) DEFAULT '',
-                             value LONGTEXT,
-                             PRIMARY KEY (post_id, name)
-                         ) DEFAULT CHARSET=utf8");
-
-            # Pages table
-            $sql->query("CREATE TABLE IF NOT EXISTS __pages (
-                             id INTEGER PRIMARY KEY AUTO_INCREMENT,
-                             title VARCHAR(250) DEFAULT '',
-                             body LONGTEXT,
-                             public BOOLEAN DEFAULT '1',
-                             show_in_list BOOLEAN DEFAULT '1',
-                             list_order INTEGER DEFAULT 0,
-                             clean VARCHAR(128) DEFAULT '',
-                             url VARCHAR(128) DEFAULT '',
-                             user_id INTEGER DEFAULT 0,
-                             parent_id INTEGER DEFAULT 0,
-                             created_at DATETIME DEFAULT NULL,
-                             updated_at DATETIME DEFAULT NULL
-                         ) DEFAULT CHARSET=utf8");
-
-            add_url_index('pages', $sql);
-
-            # Users table
-            $sql->query("CREATE TABLE IF NOT EXISTS __users (
-                             id INTEGER PRIMARY KEY AUTO_INCREMENT,
-                             login VARCHAR(64) DEFAULT '',
-                             password VARCHAR(60) DEFAULT '',
-                             email VARCHAR(128) DEFAULT NULL,
-                             full_name VARCHAR(250) DEFAULT '',
-                             bio VARCHAR(250) DEFAULT '',
-                             website VARCHAR(128) DEFAULT '',
-                             avatar VARCHAR(250) DEFAULT '',
-                             approved BOOLEAN DEFAULT '1',
-                             token VARCHAR(40) DEFAULT NULL,
-                             group_id INTEGER DEFAULT 0,
-                             joined_at DATETIME DEFAULT NULL,
-                             UNIQUE (login)
-                         ) DEFAULT CHARSET=utf8");
-
-            add_users_email_index($sql);
-            add_users_lower_index('login', $sql);
-            add_users_lower_index('email', $sql);
-
-            # Groups table
-            $sql->query("CREATE TABLE IF NOT EXISTS __groups (
-                             id INTEGER PRIMARY KEY AUTO_INCREMENT,
-                             name VARCHAR(100) DEFAULT '',
-                             UNIQUE (name)
-                         ) DEFAULT CHARSET=utf8");
-
-            # Permissions table
-            $sql->query("CREATE TABLE IF NOT EXISTS __permissions (
-                             id VARCHAR(100) DEFAULT '',
-                             name VARCHAR(100) DEFAULT '',
-                             group_id INTEGER DEFAULT 0,
-                             PRIMARY KEY (id, group_id)
-                         ) DEFAULT CHARSET=utf8");
-
-            # Sessions table
-            $sql->query("CREATE TABLE IF NOT EXISTS __sessions (
-                             id VARCHAR(40) DEFAULT '',
-                             data LONGTEXT,
-                             user_id INTEGER DEFAULT 0,
-                             created_at DATETIME DEFAULT NULL,
-                             updated_at DATETIME DEFAULT NULL,
-                             PRIMARY KEY (id)
-                         ) DEFAULT CHARSET=utf8");
-
-            # This is to let the gettext scanner add these strings to the .pot file.
-            # They are translated on display via Twig.
-            # We don't want translated strings in the database.
-            /* $translations = array(__("Change Settings"),
-                                     __("Toggle Extensions"),
-                                     __("View Site"),
-                                     __("View Private Posts"),
-                                     __("View Scheduled Posts"),
-                                     __("View Drafts"),
-                                     __("View Own Drafts"),
-                                     __("Add Posts"),
-                                     __("Add Drafts"),
-                                     __("Edit Posts"),
-                                     __("Edit Drafts"),
-                                     __("Edit Own Posts"),
-                                     __("Edit Own Drafts"),
-                                     __("Delete Posts"),
-                                     __("Delete Drafts"),
-                                     __("Delete Own Posts"),
-                                     __("Delete Own Drafts"),
-                                     __("View Pages"),
-                                     __("Add Pages"),
-                                     __("Edit Pages"),
-                                     __("Delete Pages"),
-                                     __("Add Users"),
-                                     __("Edit Users"),
-                                     __("Delete Users"),
-                                     __("Add Groups"),
-                                     __("Edit Groups"),
-                                     __("Delete Groups")); */
-
-            $names = array("change_settings"   => "Change Settings",
-                           "toggle_extensions" => "Toggle Extensions",
-                           "view_site"         => "View Site",
-                           "view_private"      => "View Private Posts",
-                           "view_scheduled"    => "View Scheduled Posts",
-                           "view_draft"        => "View Drafts",
-                           "view_own_draft"    => "View Own Drafts",
-                           "add_post"          => "Add Posts",
-                           "add_draft"         => "Add Drafts",
-                           "edit_post"         => "Edit Posts",
-                           "edit_draft"        => "Edit Drafts",
-                           "edit_own_post"     => "Edit Own Posts",
-                           "edit_own_draft"    => "Edit Own Drafts",
-                           "delete_post"       => "Delete Posts",
-                           "delete_draft"      => "Delete Drafts",
-                           "delete_own_post"   => "Delete Own Posts",
-                           "delete_own_draft"  => "Delete Own Drafts",
-                           "view_page"         => "View Pages",
-                           "add_page"          => "Add Pages",
-                           "edit_page"         => "Edit Pages",
-                           "delete_page"       => "Delete Pages",
-                           "add_user"          => "Add Users",
-                           "edit_user"         => "Edit Users",
-                           "delete_user"       => "Delete Users",
-                           "add_group"         => "Add Groups",
-                           "edit_group"        => "Edit Groups",
-                           "delete_group"      => "Delete Groups");
-
-            foreach ($names as $id => $name)
-                $sql->replace("permissions",
-                              array("id", "group_id"),
-                              array("id" => $id,
-                                    "name" => $name,
-                                    "group_id" => 0));
-
-            $groups = array("admin"  => array_keys($names),
-                            "member" => array("view_site"),
-                            "friend" => array("view_site", "view_private", "view_scheduled"),
-                            "banned" => array(),
-                            "guest"  => array("view_site"));
-
-            # Insert the default groups (see above)
-            $group_id = array();
-            foreach ($groups as $name => $permissions) {
-                $sql->replace("groups", "name", array("name" => ucfirst($name)));
-
-                $group_id[$name] = $sql->latest("groups");
-
-                foreach ($permissions as $permission)
-                    $sql->replace("permissions",
-                                  array("id", "group_id"),
-                                  array("id" => $permission,
-                                        "name" => $names[$permission],
-                                        "group_id" => $group_id[$name]));
-            }
-
-            $config->set("default_group", $group_id["member"]);
-            $config->set("guest_group", $group_id["guest"]);
-
-            if (!$sql->select("users", "id", array("login" => $_POST['login']))->fetchColumn())
-                $sql->insert("users",
-                             array("login"     => $_POST['login'],
-                                   "password"  => User::hashPassword($_POST['password_1']),
-                                   "email"     => $_POST['email'],
-                                   "website"   => $config->url,
-                                   "group_id"  => $group_id["admin"],
-                                   "joined_at" => datetime()));
-
+            $errors = install_site($sql, $_POST, $url, $htaccess, $htaccess_has_chyrp);
             $installed = true;
         }
     }

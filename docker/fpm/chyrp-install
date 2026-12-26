@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Installs Chyrp in /var/www/html with `php install.php`, from the CHYRP_
+# environment variables and any options given (see `php install.php --help`).
+# Started as root, it reads the password files first, then installs as the
+# user that owns the site's files. It waits up to CHYRP_DB_WAIT seconds for
+# the database server and exits with install.php's status.
+#
+# Usage: chyrp-install [OPTION...]
+
+set -Eeuo pipefail
+
+cd /var/www/html
+
+# usage: file_env VAR
+# Reads VAR from the file named in VAR_FILE. Docker secrets are often readable
+# only by root, and the installer runs as the web server's user.
+file_env() {
+	local var="$1"
+	local file_var="${var}_FILE"
+	if [ -n "${!var:-}" ] && [ -n "${!file_var:-}" ]; then
+		printf >&2 'chyrp-install: both %s and %s are set, but only one of them may be\n' "$var" "$file_var"
+		exit 2
+	fi
+	if [ -n "${!file_var:-}" ]; then
+		if [ ! -r "${!file_var}" ]; then
+			printf >&2 "chyrp-install: can't read %s\n" "${!file_var}"
+			exit 2
+		fi
+		export "$var"="$(< "${!file_var}")"
+	fi
+	unset "$file_var"
+}
+
+file_env 'CHYRP_DB_PASSWORD'
+file_env 'CHYRP_ADMIN_PASSWORD'
+
+if [ "$(id -u)" = '0' ]; then
+	owner="$(stat -c '%u:%g' includes 2> /dev/null || echo 0:0)"
+	[ "$owner" != '0:0' ] || owner='www-data:www-data'
+	exec setpriv --reuid="${owner%:*}" --regid="${owner#*:}" --clear-groups -- "$0" "$@"
+fi
+
+if [ ! -e install.php ]; then
+	if [ -e includes/config.yaml.php ]; then
+		echo >&2 'chyrp-install: Chyrp is installed here already.'
+		exit 3
+	fi
+	echo >&2 "chyrp-install: there is no install.php in $PWD."
+	exit 1
+fi
+
+if ! grep -q "define('COMMAND_LINE'" install.php; then
+	echo >&2 'chyrp-install: this Chyrp installs from the command line from 2.23 on. Open /install.php in your browser instead.'
+	exit 1
+fi
+
+# The image keeps SQLite databases in /var/www/db, and takes the time zone from TZ.
+if [ "$(tr '[:upper:]' '[:lower:]' <<< "${CHYRP_DB_ADAPTER:-}")" = 'sqlite' ] && [ -z "${CHYRP_DB_NAME:-}" ]; then
+	export CHYRP_DB_NAME=/var/www/db/chyrp.db
+fi
+if [ -z "${CHYRP_TIMEZONE:-}" ] && [ -n "${TZ:-}" ]; then
+	export CHYRP_TIMEZONE="$TZ"
+fi
+
+# The image serves Chyrp at /, so the site's address can't have a path.
+if [[ "${CHYRP_SITE_URL:-}" =~ ^[A-Za-z]+://[^/]+/+[^/] ]]; then
+	echo >&2 "chyrp-install: CHYRP_SITE_URL must be an address without a path, such as https://blog.example.com: the image serves Chyrp at /."
+	exit 2
+fi
+
+wait="${CHYRP_DB_WAIT:-60}"
+[[ "$wait" =~ ^[0-9]+$ ]] || { echo >&2 'chyrp-install: CHYRP_DB_WAIT must be a number of seconds.'; exit 2; }
+
+had_config=''
+[ ! -e includes/config.yaml.php ] || had_config=1
+errors="$(mktemp)"
+trap 'rm -f "$errors"' EXIT
+
+for (( second = 0; ; second++ )); do
+	status=0
+	php install.php "$@" 2> "$errors" || status=$?
+	# 5: the database server doesn't take the connection yet.
+	if [ "$status" -ne 5 ] || [ "$second" -ge "$wait" ]; then
+		break
+	fi
+	if [ "$second" -eq 0 ]; then
+		echo >&2 "chyrp-install: waiting up to $wait seconds for the database server..."
+	fi
+	sleep 1
+done
+
+sed 's/^/chyrp-install: /' "$errors" >&2
+
+# An install that stopped part way is started again the next time.
+if [ "$status" -ne 0 ] && [ "$status" -ne 3 ] && [ -z "$had_config" ]; then
+	rm -f includes/config.yaml.php
+fi
+
+exit "$status"

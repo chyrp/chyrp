@@ -154,7 +154,7 @@
                     $tagged = preg_replace("/(".preg_quote(parse_url($page->url(), PHP_URL_HOST)).")/", "\\1,".when("Y-m-d", $updated).":", $tagged, 1);
 
                     $url = $page->url();
-                    $pages_atom.= '    <entry xml:base="'.fix($url).'" chyrp:parent_id="'.$page->parent_id.'">'."\r";
+                    $pages_atom.= '    <entry xml:base="'.fix($url).'" chyrp:id="'.$page->id.'" chyrp:parent_id="'.$page->parent_id.'">'."\r";
                     $pages_atom.= '        <title type="html">'.xml_text($page->title).'</title>'."\r";
                     $pages_atom.= '        <id>tag:'.$tagged.'</id>'."\r";
                     $pages_atom.= '        <updated>'.when("c", $updated).'</updated>'."\r";
@@ -194,8 +194,13 @@
                 foreach (SQL::current()->select("permissions", "*", array("group_id" => 0))->fetchAll() as $permission)
                     $groups_yaml["permissions"][$permission["id"]] = $permission["name"];
 
-                foreach ($groups as $index => $group)
-                    $groups_yaml["groups"][$group->name] = $group->permissions;
+                ksort($groups_yaml['permissions'], SORT_STRING);
+
+                foreach ($groups as $group) {
+                    $permissions = $group->permissions;
+                    sort($permissions, SORT_STRING);
+                    $groups_yaml['groups'][$group->name] = $permissions;
+                }
 
                 $exports["groups.yaml"] = YAML::dump($groups_yaml);
             }

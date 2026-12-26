@@ -40,6 +40,7 @@
                 global $time_start;
 
             $this->sql = $sql;
+            $this->sql->error = '';
 
             # Don't count config setting queries.
             $count = !preg_match("/^SET /", strtoupper($query));

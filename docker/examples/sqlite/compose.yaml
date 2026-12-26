@@ -1,0 +1,25 @@
+# Chyrp with SQLite: no database server, the database is a file in its own volume.
+# Start it with: CHYRP_ADMIN_PASSWORD=... docker compose up -d
+# Then open http://localhost:8080 and log in as admin.
+
+services:
+  chyrp:
+    image: chyrp
+    restart: unless-stopped
+    ports:
+      - 8080:80
+    environment:
+      CHYRP_SITE_URL: http://localhost:8080
+      CHYRP_DB_ADAPTER: sqlite
+      CHYRP_DB_NAME: /var/www/db/chyrp.db
+      CHYRP_SITE_NAME: My Chyrp site
+      CHYRP_ADMIN_LOGIN: admin
+      CHYRP_ADMIN_EMAIL: admin@example.com
+      CHYRP_ADMIN_PASSWORD: ${CHYRP_ADMIN_PASSWORD:?Set CHYRP_ADMIN_PASSWORD}
+    volumes:
+      - chyrp:/var/www/html
+      - db:/var/www/db
+
+volumes:
+  chyrp:
+  db:

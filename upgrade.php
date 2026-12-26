@@ -5,13 +5,40 @@
      *
      * Performs upgrade functions based on individual tasks, and checks whether or not they need to be done.
      *
-     * Version-agnostic. Completely safe to be run at all times, by whoever has the site's secure_hashkey.
+     * Version-agnostic. Completely safe to be run at all times, by whoever has the site's secure_hashkey,
+     * or from the command line with `php upgrade.php`.
      */
 
     header("Content-type: text/html; charset=UTF-8");
 
-    if (version_compare(PHP_VERSION, '8.3.0', '<'))
+    # Run from a terminal rather than for a web request. Web servers never use the cli SAPI.
+    define('COMMAND_LINE', PHP_SAPI === 'cli' and !isset($_SERVER['REQUEST_METHOD']));
+
+    if (version_compare(PHP_VERSION, '8.3.0', '<')) {
+        if (COMMAND_LINE) {
+            fwrite(STDERR, "Chyrp requires PHP 8.3 or newer. The upgrade cannot continue.\n");
+            exit(1);
+        }
+
         exit('Chyrp requires PHP 8.3 or newer. The upgrade cannot continue.');
+    }
+
+    if (COMMAND_LINE and count($argv) > 1) {
+        if (in_array($argv[1], array('--help', '-h'))) {
+            echo "Upgrades Chyrp from the command line: the same tasks as upgrade.php in the browser,\n".
+                 "the enabled modules' and feathers' upgrades included, without asking for the key.\n".
+                 "Run it as the user the web server runs as. Each task's result is printed.\n\n".
+                 "Usage: php upgrade.php\n\n".
+                 "Exit status:\n".
+                 "  0  Every task succeeded, or there was nothing to do\n".
+                 "  1  A task failed, or Chyrp isn't installed here\n".
+                 "  2  Unknown option\n";
+            exit(0);
+        }
+
+        fwrite(STDERR, "Unknown option: {$argv[1]}\nRun php upgrade.php --help to see how to use it.\n");
+        exit(2);
+    }
 
     define('DEBUG',        true);
     define('CHYRP_VERSION', "2.1.2");
@@ -32,12 +59,14 @@
     define('THEMES_DIR',   MAIN_DIR."/themes");
     define('USE_ZLIB',     true);
 
-    if (!AJAX and
-        extension_loaded("zlib") and
-        !ini_get("zlib.output_compression") and
-        isset($_SERVER['HTTP_ACCEPT_ENCODING']) and
-        substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], "gzip") and
-        USE_ZLIB) {
+    if (COMMAND_LINE)
+        ini_set('display_errors', 'stderr');
+    elseif (!AJAX and
+            extension_loaded('zlib') and
+            !ini_get('zlib.output_compression') and
+            isset($_SERVER['HTTP_ACCEPT_ENCODING']) and
+            substr_count($_SERVER['HTTP_ACCEPT_ENCODING'], 'gzip') and
+            USE_ZLIB) {
         ob_start("ob_gzhandler");
         header("Content-Encoding: gzip");
     } else
@@ -56,6 +85,11 @@
 
         if (file_exists(INCLUDES_DIR."/config.php"))
             return INCLUDES_DIR."/config.php";
+
+        if (COMMAND_LINE) {
+            fwrite(STDERR, "Chyrp isn't installed here: includes/config.yaml.php is missing.\n");
+            exit(1);
+        }
 
         exit("Config file not found.");
     }
@@ -100,6 +134,10 @@
     # File: Helpers
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
+
+    # The tasks print HTML for the browser. The command line gets it as text, each line as soon as it's printed.
+    if (COMMAND_LINE)
+        ob_start('plain_text', 1);
 
     # File: Helpers: Schema
     # Database indexes that the upgrader adds.
@@ -259,8 +297,28 @@
 
         if ($try)
             return " <span class=\"yay\">".__("success!")."</span>\n";
-        else
-            return " <span class=\"boo\">".__("failed!")."</span>\n".$info;
+
+        failed_tasks(true);
+        return ' <span class="boo">'.__('failed!')."</span>\n".$info;
+    }
+
+    /**
+     * Function: failed_tasks
+     * Counts the tasks that failed.
+     *
+     * Parameters:
+     *     $failed - Count one more?
+     *
+     * Returns:
+     *     How many tasks failed so far.
+     */
+    function failed_tasks($failed = false) {
+        static $count = 0;
+
+        if ($failed)
+            $count++;
+
+        return $count;
     }
 
     /**
@@ -307,7 +365,9 @@
      * Repairs their .htaccess file.
      */
     function fix_htaccess() {
-        $url = "http://".$_SERVER['HTTP_HOST'].str_replace("/upgrade.php", "", $_SERVER['REQUEST_URI']);
+        $url = COMMAND_LINE ?
+            (string) oneof(Config::get('chyrp_url'), Config::get('url')) :
+            'http://'.$_SERVER['HTTP_HOST'].str_replace('/upgrade.php', '', $_SERVER['REQUEST_URI']) ;
         $index = (parse_url($url, PHP_URL_PATH)) ? "/".trim(parse_url($url, PHP_URL_PATH), "/")."/" : "/" ;
 
         if (file_exists(MAIN_DIR.'/.htaccess') and htaccess_has_rules(file_get_contents(MAIN_DIR.'/.htaccess'), $index))
@@ -858,6 +918,8 @@
                                   array("post_id" => $row["id"],
                                         "name" => $name,
                                         "value" => $value))) {
+                    $error = $sql->error;
+
                     # Clear successful attribute insertions so the
                     # user can try again without primary key conflicts.
                     foreach ($inserts as $insertion)
@@ -865,6 +927,7 @@
                                      array("post_id" => $insertion["id"],
                                            "name" => $insertion["name"]));
 
+                    $sql->error = $error;
                     return false;
                 } else
                     $inserts[] = array("id" => $row["id"],
@@ -1580,7 +1643,7 @@
      * Removes cached thumbnails that aren't images, or have a name from before 2.14.
      */
     function remove_old_thumbnails() {
-        $old = preg_grep('/^thumb_[0-9a-f]{32}_[0-9a-f]{32}\.(gif|jpg|png|bmp)$/',
+        $old = preg_grep('/^thumb_[0-9a-f]{32}_[0-9a-f]{32}\.(gif|jpg|png|bmp|webp)$/',
                          array_map('basename', (array) glob(INCLUDES_DIR.'/caches/thumb_*')), PREG_GREP_INVERT);
         if (!$old)
             return;
@@ -1643,152 +1706,12 @@
         echo __('Clearing the template cache...').test($removed);
     }
 
-?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title><?php echo __("Chyrp Upgrader"); ?></title>
-        <style type="text/css" media="screen">
-            html, body, ul, ol, li,
-            h1, h2, h3, h4, h5, h6,
-            form, fieldset, a, p {
-                margin: 0;
-                padding: 0;
-                border: 0;
-            }
-            html {
-                font-size: 62.5%;
-                -webkit-text-size-adjust: 100%;
-                text-size-adjust: 100%;
-            }
-            body {
-                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
-                color: #626262;
-                background: #e8e8e8;
-                padding: 0 0 5em;
-            }
-            .window {
-                max-width: 30em;
-                background: #fff;
-                padding: 2em;
-                margin: 5em auto 0;
-                border-radius: 2em;
-            }
-            h1 {
-                color: #ccc;
-                font-size: 3em;
-                margin: 1em 0 .5em;
-                text-align: center;
-                line-height: 1;
-            }
-            h1.first {
-                margin-top: .25em;
-            }
-            h1.what_now {
-                margin-top: .5em;
-            }
-            code {
-                color: #06B;
-                font-family: Monaco, monospace;
-                overflow-wrap: anywhere;
-            }
-            a:link, a:visited {
-                color: #6B0;
-            }
-            pre.pane {
-                font: .85em/1.5 Monaco, monospace;
-                height: 18em;
-                overflow: auto;
-                white-space: pre-wrap;
-                margin: -2.35em -2.35em 3em;   /* the .window padding, in this font size */
-                padding: 2.35em;
-                background: #333;
-                color: #fff;
-                border-radius: 2.35em 2.35em 0 0;
-            }
-            span.yay { color: #0f0; }
-            span.boo { color: #f00; }
-            a.big,
-            button {
-                background: #eee;
-                display: block;
-                text-align: center;
-                margin-top: 2em;
-                padding: .75em 1em;
-                color: #777;
-                text-shadow: #fff .1em .1em 0;
-                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
-                text-decoration: none;
-                border: 0;
-                cursor: pointer;
-                border-radius: .5em;
-            }
-            button {
-                width: 100%;
-            }
-            input {
-                box-sizing: border-box;
-                width: 100%;
-                padding: .5em;
-                font: 1em monospace;
-            }
-            p.boo {
-                color: #c00;
-            }
-            a.big:hover,
-            button:hover {
-                background: #f5f5f5;
-            }
-            a.big:active,
-            button:active {
-                background: #e0e0e0;
-            }
-            ul, ol {
-                margin: 0 0 1em 2em;
-            }
-            li {
-                margin-bottom: .5em;
-            }
-            ul {
-                margin-bottom: 1.5em;
-            }
-            p {
-                margin-bottom: 1em;
-            }
-            @media (max-width: 34em) {
-                .window {
-                    margin: 1em;
-                    padding: 1.25em;
-                    border-radius: 1em;
-                }
-                pre.pane {
-                    margin: -1.47em -1.47em 2em;
-                    padding: 1.47em;
-                    border-radius: 1.17em 1.17em 0 0;
-                }
-                h1 {
-                    font-size: 2.25em;
-                }
-                ul, ol {
-                    margin-left: 1.5em;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <div class="window">
-<?php
-    $hashkey = Config::get('secure_hashkey');
-    $has_key = (is_string($hashkey) and trim($hashkey) !== '');
-    $key_given = (isset($_POST['upgrade'], $_POST['key']) and is_string($_POST['key']));
-    $authorized = ($has_key and $key_given and hash_equals($hashkey, trim($_POST['key'])));
-    $config_name = 'includes/'.basename(config_file());
-?>
-<?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
-            <pre class="pane"><?php
+    /**
+     * Function: upgrade_chyrp
+     * Runs every upgrade task, then the upgrades of the enabled modules and feathers, and prints each result.
+     * Tasks that are done already do nothing, so it can run any number of times.
+     */
+    function upgrade_chyrp() {
         warn_old_backups();
 
         # Begin with file/config upgrade tasks.
@@ -1977,6 +1900,168 @@
                 }
         } else
             echo __('Connecting to the database...').test(false);
+    }
+
+    if (COMMAND_LINE) {
+        upgrade_chyrp();
+        echo "\n".__('Done!')."\n";
+        ob_end_flush();
+
+        if (failed_tasks()) {
+            fwrite(STDERR, _f('%d tasks failed. Look through the results above, correct what stopped them and run the upgrade again.', array(failed_tasks()))."\n");
+            exit(1);
+        }
+
+        exit(0);
+    }
+
+?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title><?php echo __("Chyrp Upgrader"); ?></title>
+        <style type="text/css" media="screen">
+            html, body, ul, ol, li,
+            h1, h2, h3, h4, h5, h6,
+            form, fieldset, a, p {
+                margin: 0;
+                padding: 0;
+                border: 0;
+            }
+            html {
+                font-size: 62.5%;
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+            body {
+                font: normal 1.5em/1.5 Verdana, Helvetica, Arial, sans-serif;
+                color: #626262;
+                background: #e8e8e8;
+                padding: 0 0 5em;
+            }
+            .window {
+                max-width: 30em;
+                background: #fff;
+                padding: 2em;
+                margin: 5em auto 0;
+                border-radius: 2em;
+            }
+            h1 {
+                color: #ccc;
+                font-size: 3em;
+                margin: 1em 0 .5em;
+                text-align: center;
+                line-height: 1;
+            }
+            h1.first {
+                margin-top: .25em;
+            }
+            h1.what_now {
+                margin-top: .5em;
+            }
+            code {
+                color: #06B;
+                font-family: Monaco, monospace;
+                overflow-wrap: anywhere;
+            }
+            a:link, a:visited {
+                color: #6B0;
+            }
+            pre.pane {
+                font: .85em/1.5 Monaco, monospace;
+                height: 18em;
+                overflow: auto;
+                white-space: pre-wrap;
+                margin: -2.35em -2.35em 3em;   /* the .window padding, in this font size */
+                padding: 2.35em;
+                background: #333;
+                color: #fff;
+                border-radius: 2.35em 2.35em 0 0;
+            }
+            span.yay { color: #0f0; }
+            span.boo { color: #f00; }
+            a.big,
+            button {
+                background: #eee;
+                display: block;
+                text-align: center;
+                margin-top: 2em;
+                padding: .75em 1em;
+                color: #777;
+                text-shadow: #fff .1em .1em 0;
+                font: normal 1em "Lucida Grande", Verdana, Helvetica, Arial, sans-serif;
+                text-decoration: none;
+                border: 0;
+                cursor: pointer;
+                border-radius: .5em;
+            }
+            button {
+                width: 100%;
+            }
+            input {
+                box-sizing: border-box;
+                width: 100%;
+                padding: .5em;
+                font: 1em monospace;
+            }
+            p.boo {
+                color: #c00;
+            }
+            a.big:hover,
+            button:hover {
+                background: #f5f5f5;
+            }
+            a.big:active,
+            button:active {
+                background: #e0e0e0;
+            }
+            ul, ol {
+                margin: 0 0 1em 2em;
+            }
+            li {
+                margin-bottom: .5em;
+            }
+            ul {
+                margin-bottom: 1.5em;
+            }
+            p {
+                margin-bottom: 1em;
+            }
+            @media (max-width: 34em) {
+                .window {
+                    margin: 1em;
+                    padding: 1.25em;
+                    border-radius: 1em;
+                }
+                pre.pane {
+                    margin: -1.47em -1.47em 2em;
+                    padding: 1.47em;
+                    border-radius: 1.17em 1.17em 0 0;
+                }
+                h1 {
+                    font-size: 2.25em;
+                }
+                ul, ol {
+                    margin-left: 1.5em;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="window">
+<?php
+    $hashkey = Config::get('secure_hashkey');
+    $has_key = (is_string($hashkey) and trim($hashkey) !== '');
+    $key_given = (isset($_POST['upgrade'], $_POST['key']) and is_string($_POST['key']));
+    $authorized = ($has_key and $key_given and hash_equals($hashkey, trim($_POST['key'])));
+    $config_name = 'includes/'.basename(config_file());
+?>
+<?php if (isset($_POST['upgrade']) and $_POST['upgrade'] === 'yes' and $authorized) : ?>
+            <pre class="pane"><?php
+        upgrade_chyrp();
 ?>
 
 <?php echo __("Done!"); ?>

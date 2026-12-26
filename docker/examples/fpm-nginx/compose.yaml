@@ -1,0 +1,35 @@
+# Chyrp's fpm variant behind nginx, with SQLite. nginx reads the same volume to
+# serve static files and passes PHP to Chyrp. Start it with:
+# CHYRP_ADMIN_PASSWORD=... docker compose up -d
+# Then open http://localhost:8080 and log in as admin.
+
+services:
+  chyrp:
+    image: chyrp:fpm
+    restart: unless-stopped
+    environment:
+      CHYRP_SITE_URL: http://localhost:8080
+      CHYRP_DB_ADAPTER: sqlite
+      CHYRP_DB_NAME: /var/www/db/chyrp.db
+      CHYRP_SITE_NAME: My Chyrp site
+      CHYRP_ADMIN_LOGIN: admin
+      CHYRP_ADMIN_EMAIL: admin@example.com
+      CHYRP_ADMIN_PASSWORD: ${CHYRP_ADMIN_PASSWORD:?Set CHYRP_ADMIN_PASSWORD}
+    volumes:
+      - chyrp:/var/www/html
+      - db:/var/www/db
+
+  web:
+    image: nginx:1.30
+    restart: unless-stopped
+    ports:
+      - 8080:80
+    volumes:
+      - chyrp:/var/www/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - chyrp
+
+volumes:
+  chyrp:
+  db:

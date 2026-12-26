@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Upgrades the site in /var/www/html with `php upgrade.php`: the same tasks as
+# upgrade.php in the browser, the enabled modules' and feathers' included.
+# Started as root, it runs as the user that owns the site's files. It exits
+# with upgrade.php's status: 1 if a task failed.
+#
+# Usage: chyrp-upgrade
+
+set -Eeuo pipefail
+
+cd /var/www/html
+
+if [ "$(id -u)" = '0' ]; then
+	owner="$(stat -c '%u:%g' includes 2> /dev/null || echo 0:0)"
+	[ "$owner" != '0:0' ] || owner='www-data:www-data'
+	exec setpriv --reuid="${owner%:*}" --regid="${owner#*:}" --clear-groups -- "$0" "$@"
+fi
+
+if [ ! -e upgrade.php ]; then
+	echo >&2 "chyrp-upgrade: there is no upgrade.php in $PWD."
+	exit 1
+fi
+
+if [ ! -e includes/config.yaml.php ]; then
+	echo >&2 'chyrp-upgrade: Chyrp isn'\''t installed here yet.'
+	exit 1
+fi
+
+if ! grep -q "define('COMMAND_LINE'" upgrade.php; then
+	echo >&2 'chyrp-upgrade: this Chyrp upgrades from the command line from 2.23 on. Open /upgrade.php in your browser instead.'
+	exit 1
+fi
+
+php upgrade.php "$@"
+
+# The entrypoint marks a site whose files are newer than its database.
+rm -f .chyrp-upgrade

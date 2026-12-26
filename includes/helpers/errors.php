@@ -7,8 +7,14 @@
     /**
      * Function: unreadable_config
      * Says that the settings file can't be read, and stops. It needs no settings, theme or translation.
+     * From the command line it says so on stderr and exits with status 1.
      */
     function unreadable_config() {
+        if (defined('COMMAND_LINE') and COMMAND_LINE) {
+            fwrite(STDERR, "Chyrp can't read its settings. The file includes/config.yaml.php is empty or damaged.\n");
+            exit(1);
+        }
+
         http_response_code(500);
         header('Content-Type: text/plain; charset=utf-8');
         exit("Chyrp can't read its settings.\n\n".
@@ -17,7 +23,7 @@
 
     /**
      * Function: error
-     * Shows an error message.
+     * Shows an error message. From the command line it prints the message as text on stderr and exits with status 1.
      *
      * Parameters:
      *     $title - The title for the error dialog.
@@ -27,6 +33,11 @@
      *               Default: an error status already set, or 500.
      */
     function error($title, $body, $backtrace = array(), $status = null) {
+        if (defined('COMMAND_LINE') and COMMAND_LINE) {
+            fwrite(STDERR, trim(plain_text($title.': '.$body))."\n");
+            exit(1);
+        }
+
         $current = http_response_code();
 
         if (!isset($status))
@@ -178,7 +189,7 @@
      * than <MainController> had the request, so its links don't get that controller's base.
      */
      function show_404() {
-        header("HTTP/1.1 404 Not Found");
+        http_response_code(404);
 
         if (!defined('CHYRP_VERSION'))
             exit("404 Not Found");

@@ -115,8 +115,9 @@
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
                 $_POST['option']['source'] = "http://".$_POST['option']['source'];
 
+            # $post->caption is filtered here: it can be HTML, and it's the file's name if the caption is empty.
             $post->update(array("filename" => $filename,
-                                "caption" => $_POST['caption'],
+                                'caption' => $_POST['caption'] ?? $post->attributes['caption'] ?? '',
                                 "title" => $_POST['title']
                                 )
                                 );

@@ -44,9 +44,8 @@
             $this->post_limit = $this->feed ? Config::current()->feed_items : Config::current()->posts_per_page ;
 
             $cache = (is_writable(INCLUDES_DIR."/caches") and
-                      !DEBUG and
-                      !PREVIEWING and
-                      !defined('CACHE_TWIG') or CACHE_TWIG);
+                      !(defined('PREVIEWING') and PREVIEWING) and
+                      CACHE_TWIG);
 
             if (defined('THEME_DIR'))
                 $this->twig = new Twig_Loader(THEME_DIR,
@@ -299,7 +298,7 @@
          * Redirects to /feed (backwards compatibility).
          */
         public function rss() {
-            header("HTTP/1.1 301 Moved Permanently");
+            http_response_code(301);
             redirect(oneof(@Config::current()->feed_url, url("feed")));
         }
 

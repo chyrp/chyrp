@@ -609,7 +609,7 @@
             $sections = array();
 
             foreach (Config::current()->enabled_feathers as $index => $feather) {
-                $info = YAML::load(FEATHERS_DIR."/".$feather."/info.yaml");
+                $info = extension_info(FEATHERS_DIR.'/'.$feather);
                 $subnav["write"]["write_post&feather=".$feather] = array("title" => __($info["name"], $feather),
                                                                          'group' => 'posts',
                                                                          "show" => $visitor->group->can("add_draft", "add_post"),

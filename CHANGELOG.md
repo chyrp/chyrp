@@ -1,5 +1,110 @@
 # Changelog
 
+## 2.23.0 — 2026-12-26
+
+### Features
+
+- Chyrp installs and upgrades from the command line, for hosting control
+  panels, containers and server images. `php install.php` takes the database,
+  the site's address, name and e-mail address and the first user as options
+  or `CHYRP_…` environment variables, passwords also from files, and
+  `--admin-password=generate` prints a new password once. It writes the same
+  settings and tables as the form, and its exit status says why it stopped:
+  an option missing or wrong, Chyrp already installed, requirements not met,
+  or the database out of reach. `php upgrade.php` runs every task of the
+  browser's upgrader, modules' and feathers' included, without asking for the
+  key, prints each result and exits with an error when a task fails. Neither
+  can be reached through the web server. The README explains the options
+  ([#929](https://github.com/chyrp/chyrp/issues/929)).
+- An official Docker image, `chyrp/chyrp` on Docker Hub and
+  `ghcr.io/chyrp/chyrp`, for amd64 and arm64: Apache (`latest`, `X.Y.Z`,
+  `X.Y`, `X`) or PHP-FPM (the same tags with `-fpm`). Examples in `docker/`
+  run it with MySQL, MariaDB, PostgreSQL or SQLite. A new container installs
+  Chyrp on its first start from the same `CHYRP_…` variables as
+  `php install.php`, and runs the upgrader on the first start after the image
+  is updated ([#930](https://github.com/chyrp/chyrp/pull/930)).
+
+### Fixes
+
+- A `port` in the database settings works on MySQL and MariaDB too. It was
+  used only on PostgreSQL.
+- A page that isn't found no longer logs "Calling http_response_code() after
+  header('HTTP/...') has no effect" on PHP 8.6 when the theme has no 404 page.
+  Chyrp's core leaves the status line, with its protocol, to the web server
+  ([#814](https://github.com/chyrp/chyrp/issues/814)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
+- Updating a File post with a form that leaves out the caption keeps the
+  caption. Before, it was cleared, and PHP logged a warning
+  ([#850](https://github.com/chyrp/chyrp/issues/850)).
+- In New User and Edit User, clicking the "Login" label goes to the Login
+  field; both text fields had the same id. Previewing a theme no longer
+  keeps its compiled templates in `includes/caches/`
+  ([#734](https://github.com/chyrp/chyrp/issues/734)).
+- The Photo feather accepts WebP, and takes the same file types when a post is
+  added and edited; TIFF, which most browsers don't show, is no longer taken
+  when editing. A photo that's larger than the server allows gets a message
+  with the largest size, also when editing, where it was ignored before.
+  `includes/thumb.php` resizes WebP images, and sends the original of one it
+  can't read, such as an animated one
+  ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- A Movable Type import no longer stops with a database error when an author's
+  login belongs to another user of the site. The author gets the same login
+  with a number, like `anna-2`, and the message after the import names it
+  ([#590](https://github.com/chyrp/chyrp/issues/590)).
+- A database error before Chyrp has started the session, as on a site whose
+  database is empty, shows the database error page in every case. When the
+  page needed the main controller, it stopped with `Undefined constant
+  "PREVIEWING"`
+  ([#931](https://github.com/chyrp/chyrp/issues/931)).
+- Stardust's site description is easy to read in light mode too. The header
+  is near-black in both modes, so the description uses the lighter plum in
+  both, where light mode had the dark one
+  ([#935](https://github.com/chyrp/chyrp/issues/935)).
+- The arrows beside the admin lists' sortable column headers are drawn as
+  images instead of text characters. On Linux the up-and-down arrow could show
+  as a grey emoji square
+  ([#937](https://github.com/chyrp/chyrp/issues/937)).
+- The Default admin theme's preview in Extend → Themes shows the current
+  Manage page instead of the one before 2.22
+  ([#938](https://github.com/chyrp/chyrp/issues/938)).
+- A task of the upgrader that fails shows only its own database error, in the
+  browser and with `php upgrade.php`. When posts shared an address, the
+  message about them was followed by an unrelated error left by a check for an
+  old column: a syntax error near `SHOW` on SQLite and PostgreSQL, or
+  `Unknown column 'groups.permissions'` on MySQL and MariaDB
+  ([#660](https://github.com/chyrp/chyrp/issues/660)).
+- Child pages keep their parent when a Chyrp export is imported, also when the
+  pages get new ids. The pages export now writes each page's own id, as
+  `chyrp:id` beside `chyrp:parent_id`. A page whose parent isn't in the file,
+  or comes from an export older than this version, is imported at the top
+  level instead of under whichever page has that id on the new site
+  ([#585](https://github.com/chyrp/chyrp/issues/585)).
+- Manage → Export writes each group's permissions, and the list of
+  permissions, in alphabetical order, so two exports of the same groups give
+  the same `groups.yaml`. The order changed from one export to the next
+  ([#856](https://github.com/chyrp/chyrp/issues/856)).
+- Importing from Tumblr works with what Tumblr sends today. Its post types,
+  such as `Regular`, are read in any letter case, where every post became an
+  empty, hidden post of a feather named after its type. Audio posts and posts
+  of types Chyrp has no feather for are skipped: the first audio post ended
+  the import, and a post of an unknown type was saved with the content of the
+  post before it. Video posts fill the Video feather's Video field, so they
+  can be edited, and conversations in Tumblr's current format keep their
+  lines. Fetching stops when a request brings no new posts, where it could
+  go on forever
+  ([#584](https://github.com/chyrp/chyrp/issues/584),
+  [#750](https://github.com/chyrp/chyrp/issues/750)).
+
+### Contributors
+
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #924, #926, #928,
+#933, #934 and #941.
+
 ## 2.22.0 — 2026-12-26
 
 ### Features

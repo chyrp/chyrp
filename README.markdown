@@ -51,6 +51,21 @@ It puts the latest release into a new folder, `blog`. Make it your site's web ro
 
 The installer refuses to run on a site that's already installed. To start over on purpose, delete `includes/config.yaml.php` first and use an empty database.
 
+## From the command line
+
+`php install.php` installs Chyrp without a browser, with the same steps and the same result as the form. Run it in Chyrp's folder as the user the web server runs as, so that the web server can change the files it writes:
+
+    sudo -u www-data php install.php \
+        --db-adapter=mysql --db-host=localhost --db-name=chyrp --db-user=chyrp --db-password-file=/run/secrets/db \
+        --site-url=https://example.com --site-name="My Blog" --admin-email=you@example.com --admin-password=generate
+
+* `--db-adapter` is `mysql`, `mariadb`, `pgsql` or `sqlite`. For SQLite, `--db-name` is the path of the database file.
+* `--admin-password=generate` makes a password and prints it once. No other password is ever printed.
+* Every option can be an environment variable instead: `CHYRP_` and the option's name in capitals with underscores, such as `CHYRP_DB_HOST`. Options win over environment variables. The two passwords can also come from files, with `--db-password-file` and `--admin-password-file` or `CHYRP_DB_PASSWORD_FILE` and `CHYRP_ADMIN_PASSWORD_FILE`.
+* `php install.php --help` lists every option and its default.
+
+It exits with 0 when Chyrp is installed, 2 when an option is missing or wrong, 3 when Chyrp is already installed, 4 when PHP or the folder doesn't meet the requirements, 5 when the database can't be reached, and 1 when the install stopped part way. The reason is on stderr.
+
 Upgrading
 =========
 
@@ -64,6 +79,8 @@ Keeping Chyrp up to date keeps your blog safe. Read the upgrade notes in the [ch
 6. Open `upgrade.php` in your browser and run the upgrader. It asks for the `secure_hashkey` value from `includes/config.yaml.php`. A site from before Chyrp 1.1.3 has no key yet: the upgrader shows "Add a key first" and which line to add to the config file. Add it, then enter the same text.
 7. Re-enable your modules and feathers, then run the upgrader again; it runs their upgrade tasks too.
 8. Delete `install.php` again; it came back with the new files.
+
+To run steps 6 and 7 from the command line, run `php upgrade.php` in Chyrp's folder as the user the web server runs as. It runs the same tasks as the browser, modules' and feathers' included, without asking for the key, and prints each result. It exits with 1 if a task failed, and running it again changes nothing that is done already.
 
 <sup>1</sup> Depending on the version you're upgrading from, any of these in `includes/`: `config.yaml.php`, `database.yaml.php`, `config.yml.php`, `database.yml.php`, `config.php`, `database.php`.
 
