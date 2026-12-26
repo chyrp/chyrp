@@ -46,6 +46,10 @@
   `includes/thumb.php` resizes WebP images, and sends the original of one it
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- The arrows beside the admin lists' sortable column headers are drawn as
+  images instead of text characters. On Linux the up-and-down arrow could show
+  as a grey emoji square
+  ([#937](https://github.com/chyrp/chyrp/issues/937)).
 
 ### Contributors
 

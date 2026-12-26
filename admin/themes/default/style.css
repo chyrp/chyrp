@@ -1166,11 +1166,20 @@ table thead th:has(> .sort-link) { padding: 0; }
 }
 .sort-link:is(:hover, :focus-visible) { background: color-mix(in srgb, #fff 12%, transparent); color: #fff; }
 .sort-link:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.sort-arrow { flex-shrink: 0; width: .7em; height: .7em; opacity: .35; }
-.sort-arrow::before { content: "\2195"; display: block; font-size: .85em; line-height: .8; }
+.sort-arrow {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2v20M2.5 5.5L6 2l3.5 3.5M2.5 18.5L6 22l3.5-3.5'/%3E%3C/svg%3E");
+    flex-shrink: 0;
+    width: .5em;
+    height: 1em;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+    opacity: .35;
+    forced-color-adjust: none;
+}
 th[aria-sort] .sort-arrow { opacity: 1; }
-th[aria-sort="ascending"] .sort-arrow::before { content: "\25B2"; font-size: .6em; line-height: 1.2; }
-th[aria-sort="descending"] .sort-arrow::before { content: "\25BC"; font-size: .6em; line-height: 1.2; }
+th[aria-sort="ascending"] .sort-arrow { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cpath d='M6 8.5l5.5 7.5H.5z'/%3E%3C/svg%3E"); }
+th[aria-sort="descending"] .sort-arrow { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cpath d='M6 15.5L.5 8h11z'/%3E%3C/svg%3E"); }
 
 .list-top { margin-bottom: 1rem; }
 .list-top form { margin: 0; }
