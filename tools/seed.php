@@ -470,8 +470,8 @@ function seed_posts($posts, $users, $categories) {
     $comments = 0;
 
     foreach ($posts as $index => $post) {
-        $when = isset($post['days_ahead']) ?
-                    strtotime('+'.$post['days_ahead'].' days 11:00') :
+        $when = isset($post['scheduled_for']) ?
+                    strtotime($post['scheduled_for']) :
                     strtotime('-'.$post['days_ago'].' days '.(7 + $index % 12).':'.sprintf('%02d', ($index * 13) % 60));
 
         $options = array('category_id' => $categories[$post['category']]);

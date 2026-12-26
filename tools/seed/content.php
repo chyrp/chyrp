@@ -826,7 +826,7 @@ MD
 
                               array('feather' => 'text',
                                     'author' => 'admin',
-                                    'days_ahead' => 6,
+                                    'scheduled_for' => '1 January next year 11:00',
                                     'status' => 'scheduled',
                                     'category' => 'harbour',
                                     'tags' => array('swimming', 'events'),
