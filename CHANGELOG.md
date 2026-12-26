@@ -82,6 +82,12 @@
 
 ### Fixes
 
+- `/?action=random` works on SQLite and PostgreSQL, where it was a database
+  error, and goes to a random text post when no feather is given. It only
+  picks posts the visitor may view. A feather without such posts, or one
+  that isn't enabled, is a 404 page; before, it went to the site's address
+  with a doubled slash and showed PHP warnings
+  ([#894](https://github.com/chyrp/chyrp/issues/894)).
 - Stardust shows the label of the button that hides a message as text. A
   translation with `<` or `&` in it became markup
   ([#887](https://github.com/chyrp/chyrp/issues/887)).
