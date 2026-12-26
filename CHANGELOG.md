@@ -138,6 +138,12 @@
   an array of its pieces: a megabyte of tags needed about 45 MB and now needs
   about 1.5 MB. Text without tags is unchanged. A single very long tag no
   longer stops the page; that text is shown without emoji.
+- Marking up a comment, or a post by a guest or from a feed, uses at most a
+  fixed margin more memory than the request already uses: 16 MB, plus 32 bytes
+  for each byte of the text. Ordinary texts need far less and are shown as
+  before. A text that would need more is shown without markup, as when its
+  markup fails, and PHP's own memory limit is given back afterwards. A lower
+  limit set by the host is kept.
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).

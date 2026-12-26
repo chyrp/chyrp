@@ -320,6 +320,68 @@ final class MarkupTest extends UnitTestCase {
         $this->assertNotContains('markup_old.php', $names);
     }
 
+    public function testMarkingUpATextUsesAtMostAMarginMoreMemory(): void {
+        $code = 'define("INCLUDES_DIR", '.var_export(INCLUDES_DIR, true).');
+                 define("CHYRP_VERSION", "2.0");
+                 define("MARKUP_KEY", "key");
+                 error_reporting(E_ALL & ~E_DEPRECATED);
+                 require '.var_export(self::ROOT.'/includes/helpers.php', true).';
+                 require '.var_export(self::ROOT.'/includes/class/Model.php', true).';
+                 require '.var_export(self::ROOT.'/includes/class/Markup.php', true).';
+                 require '.var_export(self::ROOT.'/tests/src/attachment_stubs.php', true).';
+                 register_shutdown_function(function() {
+                     register_shutdown_function(function() {
+                         echo "\nAfterwards: ", memory_get_peak_usage(true), " ", ini_get("memory_limit");
+                     });
+                 });
+                 $before = memory_get_usage(true);
+                 echo "Before: $before\n";
+                 Markup::outside(function() {
+                     Markup::once("test", "one", function($text) {
+                         for ($parts = array(); ; $parts[] = str_repeat($text, 100000));
+                     });
+                 });';
+        $page = shell_exec(escapeshellarg(PHP_BINARY).' -d display_errors=1 -d log_errors=0 -d memory_limit=128M -r '.escapeshellarg($code).' 2>&1');
+
+        $this->assertStringContainsString('Allowed memory size', $page);
+        $this->assertMatchesRegularExpression('/^Before: (\d+)$.*^Afterwards: (\d+) 128M$/ms', $page);
+        preg_match('/^Before: (\d+)$.*^Afterwards: (\d+) /ms', $page, $match);
+        $this->assertLessThanOrEqual((int) $match[1] + \Markup::MEMORY + 2097152, (int) $match[2]);
+        $this->assertLessThan(64 * 1048576, (int) $match[2]);
+        $this->assertCount(1, self::files('.tried'));
+    }
+
+    public function testALongTextIsMarkedUpAsBefore(): void {
+        $text = str_repeat("Some *words* and a [link](https://example.com/) with `code`.\n\n- one\n- two\n\n> A quote.\n\n", 750);
+        $this->assertGreaterThan(60000, strlen($text));
+        $expected = \Michelf\MarkdownExtra::defaultTransform($text);
+
+        foreach (['128M', '-1'] as $limit) {
+            ini_set('memory_limit', $limit);
+            $html = $this->mark("$limit $text", function($text) use (&$during) {
+                $during = ini_parse_quantity(ini_get('memory_limit'));
+                return \Michelf\MarkdownExtra::defaultTransform(substr($text, strpos($text, ' ') + 1));
+            });
+
+            $this->assertSame($expected, $html, "With a limit of $limit.");
+            $this->assertSame($limit, ini_get('memory_limit'), 'The limit is given back.');
+            $this->assertGreaterThan(memory_get_usage(true) + \Markup::MEMORY, $during);
+            $this->assertLessThanOrEqual(memory_get_usage(true) + \Markup::MEMORY + \Markup::MEMORY_PER_BYTE * strlen($text) + 4194304, $during);
+        }
+    }
+
+    public function testALowerLimitIsKept(): void {
+        $limit = (string) (memory_get_usage(true) + 8388608);
+        ini_set('memory_limit', $limit);
+        $this->mark('one', function($text) use (&$during) {
+            $during = ini_get('memory_limit');
+            throw new \RuntimeException;
+        });
+
+        $this->assertSame($limit, $during);
+        $this->assertSame($limit, ini_get('memory_limit'));
+    }
+
     public function testPlainHtmlShowsTheTextAsItIs(): void {
         $this->assertSame("<p>&lt;b onclick=x&gt; &amp; &lt;i&gt;\n*two*</p>\n\n<p>\"three\"</p>\n",
                           plain_html("\r\n<b onclick=x> & &lt;i>\r\n*two*\r\n \t\r\n\r\n\"three\"\n\n"));
