@@ -9,32 +9,9 @@
         <link rel="stylesheet" href="${ (site.chyrp_url ~ '/includes/lib/pico.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
         <link rel="stylesheet" href="${ (theme_url ~ '/style.css') | asset_url }" type="text/css" media="screen" charset="utf-8" />
 {% if not done %}
+        ${ theme.script_data_block }
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=jquery.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
         <script src="${ (site.chyrp_url ~ '/includes/lib/gz.php?file=plugins.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
-        <script>
-            function activate_nav_tab(id) {
-                $$(".navigation li").removeClass("selected")
-                $$("[id$$='_form']").hide()
-                $$("#"+id+"_form").show()
-                $$(".nav_" + id).addClass("selected")
-            }
-            $$(function(){
-                $$(".navigation").sortable({
-                    axis: "x",
-                    containment: ".navigation",
-                    placeholder: "feathers_sort",
-                    opacity: 0.8,
-                    delay: 1,
-                    revert: true,
-                    start: function(e, ui){
-                        ui.placeholder.width(ui.item.width())
-                    },
-                    update: function(){
-                        $$.post("$site.chyrp_url/includes/ajax.php", "action=reorder_feathers&"+$$(".navigation").sortable("serialize"))
-                    }
-                })
-            })
-        </script>
 {% endif %}
     </head>
     <body class="bookmarklet_window">
@@ -43,7 +20,7 @@
         <ul class="navigation">
             {% for feather in feathers %}
             <li id="list_feathers[$feather.safename]" class="nav_$feather.safename${ feather.safename | selected(selected_feather.safename, true) }">
-                <a href="javascript:activate_nav_tab('$feather.safename')">$feather.name</a>
+                <a href="#${ feather.safename }_form" data-feather="$feather.safename">$feather.name</a>
             </li>
             {% endfor %}
         </ul>
@@ -92,26 +69,10 @@ ${ trigger.call("bookmarklet_fields") }
 {% else %}
         <div id="content" class="done">
             <h1>${ "Done!" | translate }</h1>
-            <a href="javascript:self.close()">${ "Close this window" | translate }</a>
-            <span id="countdown" class="sub">${ "or wait 3 seconds." | translate }</span>
+            <a href="#" id="close_window">${ "Close this window" | translate }</a>
+            <span id="countdown" class="sub" data-one="${ "or wait 1 seconds." | translate | escape(true, false) }" data-two="${ "or wait 2 seconds." | translate | escape(true, false) }">${ "or wait 3 seconds." | translate }</span>
         </div>
-        <script>
-            var countdown = 3;
-
-            function countdown_func() {
-                countdown--
-
-                if (countdown == 0)
-                    return self.close()
-
-                document.getElementById("countdown").textContent = (countdown == 1) ?
-                    "${ "or wait 1 seconds." | translate }" :
-                    "${ "or wait 2 seconds." | translate }"
-                setTimeout(countdown_func, 1000)
-            }
-
-            setTimeout(countdown_func, 1000)
-        </script>
 {% endif %}
+        <script src="${ (theme_url ~ '/bookmarklet.js') | asset_url }" type="text/javascript" charset="utf-8"></script>
     </body>
 </html>

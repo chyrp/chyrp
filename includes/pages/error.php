@@ -15,6 +15,15 @@
             $body.= "\n"._f("%s on line %d", array($trace["file"], fallback($trace["line"], 0)));
         exit($body."HEY_JAVASCRIPT_THIS_IS_AN_ERROR_JUST_SO_YOU_KNOW");
     }
+
+    $site_url = Config::current()->url ?? null;
+    $chyrp_url = Config::current()->chyrp_url ?? null;
+    $back = is_string($site_url) ? $site_url : '/' ;
+    $referrer = $_SERVER['HTTP_REFERER'] ?? '';
+
+    foreach (array($site_url, $chyrp_url) as $address)
+        if (is_string($address) and $address !== '' and ($referrer === $address or str_starts_with($referrer, rtrim($address, '/').'/')))
+            $back = $referrer;
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
     "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -157,12 +166,15 @@
             <?php if (class_exists("Route") and !logged_in() and $body != __("Route was initiated without a Controller.")): ?>
                 <a href="<?php echo url("login", MainController::current()); ?>" class="big login"><?php echo __("Log In"); ?> &rarr;</a>
             <?php endif; ?>
-                <a class="big back" href="javascript:history.back()">&larr; <?php echo __('Back'); ?></a>
+                <a class="big back" href="<?php echo fix($back, true, true); ?>">&larr; <?php echo __('Back'); ?></a>
                 <div class="clear last"></div>
             </div>
         </div>
     <?php if (defined("CHYRP_VERSION")): ?>
         <p class="footer">Chyrp <?php echo CHYRP_VERSION; ?> &copy; <?php echo date('Y'); ?> Chyrp</p>
+    <?php endif; ?>
+    <?php if (is_string($chyrp_url) and $chyrp_url !== ''): ?>
+        <script src="<?php echo fix($chyrp_url, true); ?>/includes/error.js" type="text/javascript" charset="utf-8"></script>
     <?php endif; ?>
     </body>
 </html>
