@@ -173,6 +173,19 @@
   `Chyrp.data.comments`. The `comments_javascript` trigger still works but is
   deprecated, like `likes_javascript`: what a module prints for it now comes from
   `includes/hooks.js.php` ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Chyrp's own script on public pages is a plain file, `includes/javascript.js`,
+  which pages link without the page's address in its query string. It reads the
+  page's values from the data block: `ajax`, `load_more` and the texts it shows
+  as `strings`. The globals `Route`, `site_url`, `Post` and `LoadMore` stay.
+  `includes/javascript.php` still answers for pages that link it, until Chyrp
+  2.24. The `javascript` trigger still works but is deprecated. Code for the
+  `ajax_post_edit_form_javascript` trigger, also deprecated, now runs on the
+  `chyrp:post_edit_form` event, which `Post.edit` fires with the post's id once
+  its form is shown: listen for that event instead
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Tags module's script is a plain file, `modules/tags/tags.js`, loaded on
+  public pages and in the admin instead of being printed into both
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
