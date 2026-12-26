@@ -130,6 +130,11 @@
   like the other edit actions. Before, it logged a PHP warning and went to
   Manage → Posts
   ([#855](https://github.com/chyrp/chyrp/issues/855)).
+- With clean URLs, the links to other pages of a list end in `/`, like the
+  rest of Chyrp's addresses: `/page/2/`, `/tag/name/page/2/`,
+  `/search/word/page/2/` and `/author/name/page/2/`. They left it out before,
+  so each page had two addresses. The addresses without the `/` still work
+  ([#904](https://github.com/chyrp/chyrp/issues/904)).
 
 ### Other changes
 
