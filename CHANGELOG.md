@@ -88,6 +88,17 @@
   permissions, in alphabetical order, so two exports of the same groups give
   the same `groups.yaml`. The order changed from one export to the next
   ([#856](https://github.com/chyrp/chyrp/issues/856)).
+- Importing from Tumblr works with what Tumblr sends today. Its post types,
+  such as `Regular`, are read in any letter case, where every post became an
+  empty, hidden post of a feather named after its type. Audio posts and posts
+  of types Chyrp has no feather for are skipped: the first audio post ended
+  the import, and a post of an unknown type was saved with the content of the
+  post before it. Video posts fill the Video feather's Video field, so they
+  can be edited, and conversations in Tumblr's current format keep their
+  lines. Fetching stops when a request brings no new posts, where it could
+  go on forever
+  ([#584](https://github.com/chyrp/chyrp/issues/584),
+  [#750](https://github.com/chyrp/chyrp/issues/750)).
 
 ### Contributors
 

@@ -41,6 +41,7 @@
                                 'Theme'           => 'class/Theme.php',
                                 'Translation'     => 'class/Translation.php',
                                 'Trigger'         => 'class/Trigger.php',
+                                'TumblrImport'    => 'class/TumblrImport.php',
                                 'Update'          => 'class/Update.php',
                                 'User'            => 'model/User.php',
                                 'Visitor'         => 'model/Visitor.php',

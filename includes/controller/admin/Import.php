@@ -643,111 +643,34 @@
 
             set_time_limit(3600);
             $url = rtrim($_POST['tumblr_url'], "/")."/api/read?num=50";
-            $api = preg_replace('/<(\/?)([a-z]+)\-([a-z]+)/', '<\\1\\2_\\3', get_public_remote($url));
-            $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
-            $xml = simplexml_load_string($api);
+            $posts = TumblrImport::posts(function($start) use ($url) {
+                set_time_limit(3600);
+                return get_public_remote($url.'&start='.$start);
+            });
 
-            if (!isset($xml->tumblelog))
+            if ($posts === false)
                 Flash::warning(__('Content could not be retrieved from the given URL.'),
                                   '/admin/?action=import&source=tumblr#import-tumblr');
 
-            $already_in = $posts = array();
-            foreach ($xml->posts->post as $post) {
-                $posts[] = $post;
-                $already_in[] = $post->attributes()->id;
-            }
-
-            while ($xml->posts->attributes()->total > count($posts)) {
+            foreach (TumblrImport::entries($posts) as $entry) {
                 set_time_limit(3600);
-                $api = preg_replace('/<(\/?)([a-z]+)\-([a-z]+)/', '<\\1\\2_\\3', get_public_remote($url.'&start='.count($posts)));
-                $api = preg_replace("/ ([a-z]+)\-([a-z]+)=/", " \\1_\\2=", $api);
-                $xml = simplexml_load_string($api, "SimpleXMLElement", LIBXML_NOCDATA);
-                foreach ($xml->posts->post as $post)
-                    if (!in_array($post->attributes()->id, $already_in)) {
-                        $posts[] = $post;
-                        $already_in[] = $post->attributes()->id;
-                    }
-            }
 
-            function reverse($a, $b) {
-                if (empty($a) or empty($b)) return 0;
-                return (strtotime($a->attributes()->date) < strtotime($b->attributes()->date)) ? -1 : 1 ;
-            }
+                if ($entry['feather'] == 'photo')
+                    $entry = TumblrImport::uploaded($entry, upload_from_url($entry['photo']));
 
-            set_time_limit(3600);
-            usort($posts, "reverse");
-
-            foreach ($posts as $key => $post) {
-                set_time_limit(3600);
-                if ($post->attributes()->type == "audio")
-                    break; # Can't import Audio posts since Tumblr has the files locked in to Amazon.
-
-                $translate_types = array("regular" => "text", "conversation" => "chat");
-
-                $clean = "";
-                switch($post->attributes()->type) {
-                    case "regular":
-                        $title = fallback($post->regular_title);
-                        $values = array("title" => $title,
-                                        "body" => $post->regular_body);
-                        $clean = sanitize($title);
-                        break;
-                    case "video":
-                        $values = array("embed" => $post->video_player,
-                                        "caption" => fallback($post->video_caption));
-                        break;
-                    case "conversation":
-                        $title = fallback($post->conversation_title);
-
-                        $lines = array();
-                        foreach ($post->conversation_line as $line)
-                            $lines[] = $line->attributes()->label." ".$line;
-
-                        $values = array("title" => $title,
-                                        "dialogue" => implode("\n", $lines));
-                        $clean = sanitize($title);
-                        break;
-                    case "photo":
-                        if ($filename = upload_from_url((string) $post->photo_url[0]))
-                            $values = array('filename' => $filename,
-                                            'caption' => fallback($post->photo_caption));
-                        else {
-                            $translate_types['photo'] = 'text';
-                            $link = fix((string) $post->photo_url[0], true);
-                            $values = array('title' => '',
-                                            'body' => (preg_match('~^https?://~i', $link) ? '<p><a href="'.$link.'">'.$link.'</a></p>' : '').
-                                                      fallback($post->photo_caption));
-                        }
-                        break;
-                    case "quote":
-                        $values = array("quote" => $post->quote_text,
-                                        "source" => preg_replace("/^&mdash; /", "",
-                                                                 fallback($post->quote_source)));
-                        break;
-                    case "link":
-                        $name = fallback($post->link_text);
-                        $values = array("name" => $name,
-                                        "source" => $post->link_url,
-                                        "description" => fallback($post->link_description));
-                        $clean = sanitize($name);
-                        break;
-                }
-
-                $values["imported_from"] = "tumblr";
-
-                $new_post = Post::add($values,
-                                      $clean,
-                                      Post::check_url($clean),
-                                      fallback($translate_types[(string) $post->attributes()->type], (string) $post->attributes()->type),
+                $new_post = Post::add($entry['values'],
+                                      $entry['clean'],
+                                      Post::check_url($entry['clean']),
+                                      $entry['feather'],
                                       null,
                                       null,
-                                      "public",
-                                      datetime((int) $post->attributes()->unix_timestamp),
+                                      'public',
+                                      datetime($entry['created_at']),
                                       null,
-                                      "",
+                                      '',
                                       false);
 
-                Trigger::current()->call("import_tumble", $post, $new_post);
+                Trigger::current()->call('import_tumble', $entry['post'], $new_post);
             }
 
             Flash::notice(__('Tumblr content successfully imported!'), '/admin/?action=import&source=tumblr#import-tumblr');
