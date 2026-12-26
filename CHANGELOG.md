@@ -88,6 +88,10 @@
   when it was still enabled, and on Modules copies of it were left in the
   other modules' hidden dependency lists
   ([#880](https://github.com/chyrp/chyrp/issues/880)).
+- Author pages (`/author/name/`) work on Stardust. They answered an error
+  page since Stardust became the default theme. They show the author's name,
+  bio and website, and their posts that the visitor may see, a page at a time
+  ([#898](https://github.com/chyrp/chyrp/issues/898)).
 
 ### Other changes
 
@@ -112,6 +116,10 @@
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ### For authors of themes and modules
+
+- `pages/author` gets the author's posts as `posts`, a `Paginator` like the
+  index's, beside `author`. The page title is the author's full name, or the
+  login if that's empty.
 
 - Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
   Ghost's post, which has its public tags' names in `tags`, the new post or

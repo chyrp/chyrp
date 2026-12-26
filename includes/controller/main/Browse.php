@@ -270,7 +270,13 @@
             if (!$author)
                 Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($login)), '/');
 
-            $this->main->display(array('pages/author'), array('author' => $author), $author->login);
+            $posts = new Paginator(Post::find(array('placeholders' => true,
+                                                    'where' => array('user_id' => $author->id))),
+                                   $this->main->post_limit);
+
+            $this->main->display(array('pages/author'),
+                                 array('author' => $author, 'posts' => $posts),
+                                 oneof($author->full_name, $author->login));
         }
 
         /**
