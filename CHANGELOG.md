@@ -139,11 +139,6 @@
   find out how far startup has got should pass `false`:
   `class_exists('Route', false)`
   ([#889](https://github.com/chyrp/chyrp/issues/889)).
-- The editor uploads images to `admin/?action=upload_image` and lists them
-  from `admin/?action=uploaded_images`, two new admin actions in `AdminPosts`
-  with the same checks and answers as before. `includes/uploader.php` and
-  `includes/uploaded.php` still answer for admin themes that use them, until
-  Chyrp 2.24.
 - On the Import page, what `import_choose` returns goes into a "More sources"
   row, so a module's import form posts to its own action instead of landing
   inside Chyrp's, and `import_wordpress_enhancement` stays inside the
@@ -154,6 +149,11 @@
   (`chyrp`, `wordpress`, `tumblr`, `textpattern` or `movabletype`) and
   `flash_inline`, and the layout leaves those messages out when `flash_inline`
   is set ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- The editor uploads images to `admin/?action=upload_image` and lists them
+  from `admin/?action=uploaded_images`, two new admin actions in `AdminPosts`
+  with the same checks and answers as before. `includes/uploader.php` and
+  `includes/uploaded.php` still answer for admin themes that use them, until
+  Chyrp 2.24.
 - Items from `manage_nav` and `settings_nav` may say which group they belong
   to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
   `site` or `modules` in Settings. Without one they go under Modules.
