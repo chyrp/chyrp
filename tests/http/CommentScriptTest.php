@@ -22,8 +22,16 @@ final class CommentScriptTest extends TestCase {
     }
 
     protected function tearDown(): void {
-        foreach (array_reverse($this->restore) as $restore)
-            $restore();
+        $failed = null;
+        foreach (array_reverse($this->restore) as $restore) {
+            try {
+                $restore();
+            } catch (\Throwable $e) {
+                $failed ??= $e;
+            }
+        }
+        if (isset($failed))
+            throw $failed;
     }
 
     /** @return array<string, string> The comment settings form's fields as they are. */
