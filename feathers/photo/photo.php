@@ -1,5 +1,9 @@
 <?php
     class Photo extends Feathers implements Feather {
+        # Array: $extensions
+        # The file types a photo can have.
+        private static $extensions = array('jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp');
+
         public function __init() {
             $this->setField(array("attr" => "title",
                                   "type" => "text",
@@ -30,7 +34,7 @@
             $this->respondTo("filter_post", "filter_post");
             $this->respondTo("post_options", "add_option");
 
-            if ($this->bookmarkletFile(array('jpg', 'jpeg', 'png', 'gif', 'bmp'))) {
+            if ($this->bookmarkletFile(self::$extensions)) {
                 $this->bookmarkletSelected();
 
                 $this->setField(array('attr' => 'from_url',
@@ -41,14 +45,31 @@
             }
         }
 
+        /**
+         * Function: store_photo
+         * Stores the photo that was sent, or copies it from the address in "From URL?".
+         *
+         * Returns:
+         *     The file's name in the uploads directory, or null if there's no new photo.
+         */
+        private static function store_photo() {
+            $error = $_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE;
+
+            if ($error === UPLOAD_ERR_OK)
+                return upload($_FILES['photo'], self::$extensions);
+
+            if ($error === UPLOAD_ERR_INI_SIZE or $error === UPLOAD_ERR_FORM_SIZE)
+                error(__('Error'), _f('A file is larger than %s, the most this server accepts.', array(ini_get('upload_max_filesize'))), array(), 400);
+
+            if (empty($_POST['from_url']))
+                return null;
+
+            return upload_from_url($_POST['from_url'], self::$extensions) ?:
+                error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."), array(), 400);
+        }
+
         public function submit() {
-            if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0)
-                $filename = upload($_FILES['photo'], array('jpg', 'jpeg', 'png', 'gif', 'bmp'));
-            elseif (!empty($_POST['from_url']))
-                $filename = upload_from_url($_POST['from_url'], array('jpg', 'jpeg', 'png', 'gif', 'bmp')) or
-                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."), array(), 400);
-            else
-                error(__('Error'), __("Couldn't upload photo."));
+            $filename = self::store_photo() ?? error(__('Error'), __("Couldn't upload photo."));
                 
             // Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
@@ -64,15 +85,11 @@
         }
 
         public function update($post) {
-            if (isset($_FILES['photo']) and $_FILES['photo']['error'] == 0) {
-                $filename = upload($_FILES['photo'], array('jpg', 'jpeg', 'png', 'gif', 'tiff', 'bmp'));
-                $this->delete_file($post);
-            } elseif (!empty($_POST['from_url'])) {
-                $filename = upload_from_url($_POST['from_url'], array('jpg', 'jpeg', 'png', 'gif', 'tiff', 'bmp')) or
-                    error(__('Error'), __("Couldn't copy the file. Files can only be copied from public web addresses."), array(), 400);
-                $this->delete_file($post);
-            } else
+            $filename = self::store_photo();
+            if ($filename === null)
                 $filename = $post->filename;
+            else
+                $this->delete_file($post);
             
             // Prepend scheme if a URL is detected
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))

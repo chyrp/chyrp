@@ -21,6 +21,51 @@
 
 - A `port` in the database settings works on MySQL and MariaDB too. It was
   used only on PostgreSQL.
+- A page that isn't found no longer logs "Calling http_response_code() after
+  header('HTTP/...') has no effect" on PHP 8.6 when the theme has no 404 page.
+  Chyrp's core leaves the status line, with its protocol, to the web server
+  ([#814](https://github.com/chyrp/chyrp/issues/814)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
+- Updating a File post with a form that leaves out the caption keeps the
+  caption. Before, it was cleared, and PHP logged a warning
+  ([#850](https://github.com/chyrp/chyrp/issues/850)).
+- In New User and Edit User, clicking the "Login" label goes to the Login
+  field; both text fields had the same id. Previewing a theme no longer
+  keeps its compiled templates in `includes/caches/`
+  ([#734](https://github.com/chyrp/chyrp/issues/734)).
+- The Photo feather accepts WebP, and takes the same file types when a post is
+  added and edited; TIFF, which most browsers don't show, is no longer taken
+  when editing. A photo that's larger than the server allows gets a message
+  with the largest size, also when editing, where it was ignored before.
+  `includes/thumb.php` resizes WebP images, and sends the original of one it
+  can't read, such as an animated one
+  ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- A database error before Chyrp has started the session, as on a site whose
+  database is empty, shows the database error page in every case. When the
+  page needed the main controller, it stopped with `Undefined constant
+  "PREVIEWING"`
+  ([#931](https://github.com/chyrp/chyrp/issues/931)).
+- Stardust's site description is easy to read in light mode too. The header
+  is near-black in both modes, so the description uses the lighter plum in
+  both, where light mode had the dark one
+  ([#935](https://github.com/chyrp/chyrp/issues/935)).
+- The arrows beside the admin lists' sortable column headers are drawn as
+  images instead of text characters. On Linux the up-and-down arrow could show
+  as a grey emoji square
+  ([#937](https://github.com/chyrp/chyrp/issues/937)).
+- The Default admin theme's preview in Extend → Themes shows the current
+  Manage page instead of the one before 2.22
+  ([#938](https://github.com/chyrp/chyrp/issues/938)).
+
+### Contributors
+
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #924, #926, #928,
+#933 and #934.
 
 ## 2.22.0 — 2026-12-26
 
