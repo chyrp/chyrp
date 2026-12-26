@@ -78,6 +78,10 @@
   old column: a syntax error near `SHOW` on SQLite and PostgreSQL, or
   `Unknown column 'groups.permissions'` on MySQL and MariaDB
   ([#660](https://github.com/chyrp/chyrp/issues/660)).
+- Manage → Export writes each group's permissions, and the list of
+  permissions, in alphabetical order, so two exports of the same groups give
+  the same `groups.yaml`. The order changed from one export to the next
+  ([#856](https://github.com/chyrp/chyrp/issues/856)).
 
 ### Contributors
 
