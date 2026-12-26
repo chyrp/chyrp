@@ -18,7 +18,7 @@ final class MainActionsTest extends UnitTestCase {
     }
 
     public function testEveryActionIsAResponder(): void {
-        $this->assertCount(20, MainActions::answers());
+        $this->assertCount(19, MainActions::answers());
 
         foreach (array_keys(MainActions::answers()) as $action) {
             $this->assertTrue(method_exists(\MainController::class, $action), $action);
