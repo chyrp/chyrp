@@ -73,6 +73,11 @@
   which moved to jQuery 3. The side menu stays clickable under them, and on
   narrow screens, where the two lists are stacked, they aren't drawn
   ([#879](https://github.com/chyrp/chyrp/issues/879)).
+- When enabling or disabling an extension by dragging it on Extend fails, it
+  goes back to the list it came from. Before, it always went to Disabled, even
+  when it was still enabled, and on Modules copies of it were left in the
+  other modules' hidden dependency lists
+  ([#880](https://github.com/chyrp/chyrp/issues/880)).
 
 ### Other changes
 
