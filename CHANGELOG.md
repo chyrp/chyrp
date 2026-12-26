@@ -21,6 +21,19 @@
 
 - A `port` in the database settings works on MySQL and MariaDB too. It was
   used only on PostgreSQL.
+- A page that isn't found no longer logs "Calling http_response_code() after
+  header('HTTP/...') has no effect" on PHP 8.6 when the theme has no 404 page.
+  Chyrp's core leaves the status line, with its protocol, to the web server
+  ([#814](https://github.com/chyrp/chyrp/issues/814)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
+- Updating a File post with a form that leaves out the caption keeps the
+  caption. Before, it was cleared, and PHP logged a warning
+  ([#850](https://github.com/chyrp/chyrp/issues/850)).
 - In New User and Edit User, clicking the "Login" label goes to the Login
   field; both text fields had the same id. Previewing a theme no longer
   keeps its compiled templates in `includes/caches/`. Stardust's site
