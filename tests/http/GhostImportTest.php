@@ -54,6 +54,7 @@ final class GhostImportTest extends TestCase {
             $this->assertCleanResponse($view);
             $this->assertStringContainsString("Published body $token", $view->body);
             $this->assertStringContainsString('src="https://old.example.test/content/images/2024/01/photo.jpg"', $view->body);
+            $this->assertStringContainsString("<figure><img src=\"https://old.example.test/content/images/2024/01/feature.jpg\" alt=\"Alt $token\"></figure>", $view->body);
             $this->assertStringContainsString("href=\"https://old.example.test/ghost-page-$token/\"", $view->body);
             $this->assertStringNotContainsString('__GHOST_URL__', $view->body);
 
@@ -93,7 +94,7 @@ final class GhostImportTest extends TestCase {
 
     public function testAnOlderExportIsImported(): void {
         $token = bin2hex(random_bytes(4));
-        $page = $this->import('ghost-0.json', $token);
+        $page = $this->import('ghost-0.json', $token, 'https://old.example.test');
         $this->assertStringContainsString('Imported 2 posts and 1 page from Ghost.', $page->body);
 
         $posts = $this->found('post', $token);
@@ -109,6 +110,8 @@ final class GhostImportTest extends TestCase {
             $this->assertSame("old-ghost-post-$token", $post['url']);
             $this->assertSame(1388318310, $post['published']);
             $this->assertSame("Getting Started $token", $this->storedTags(array_search("Old Ghost post $token", $posts)));
+            $this->assertStringContainsString('<figure><img src="https://old.example.test/content/images/old.png" alt=""></figure>',
+                                              $this->guest()->get("/?action=view&url=old-ghost-post-$token")->body);
 
             $this->assertSame('draft', $this->exported('posts', array_search("Old Ghost draft $token", $posts))['status']);
             $this->assertStringContainsString("Old page body $token", $this->guest()->get("/?action=page&url=old-ghost-page-$token")->body);
@@ -122,13 +125,46 @@ final class GhostImportTest extends TestCase {
         }
     }
 
+    public function testAGhost3ExportGetsTheOldAddressForItsFiles(): void {
+        $token = bin2hex(random_bytes(4));
+        $page = $this->import('ghost-3.json', $token, 'https://old.example.test');
+        $this->assertStringContainsString('Imported 1 post and 1 page from Ghost.', $page->body);
+
+        $posts = $this->found('post', $token);
+        $pages = $this->found('page', $token);
+        $users = $this->users($token);
+        try {
+            $view = $this->guest()->get("/?action=view&url=ghost-three-$token");
+            $this->assertCleanResponse($view);
+            foreach (['<figure><img src="https://old.example.test/content/images/2020/01/feature.jpg" alt=""></figure>',
+                      '<a href="https://old.example.test/content/files/2020/01/notes.pdf">Notes</a>',
+                      '<img src="https://old.example.test/content/images/2020/01/photo.jpg"',
+                      'srcset="https://old.example.test/content/images/size/w600/2020/01/photo.jpg 600w, https://old.example.test/content/images/size/w1000/2020/01/photo.jpg 1000w',
+                      '<a href="/about/">About</a>',
+                      '<a href="//cdn.example.test/content/x.js">CDN</a>'] as $part)
+                $this->assertStringContainsString($part, $view->body);
+
+            $this->assertStringContainsString('<figure><img src="https://images.example.test/page.jpg" alt=""></figure>',
+                                              $this->guest()->get("/?action=page&url=ghost-three-page-$token")->body);
+        } finally {
+            foreach (array_keys($posts) as $id)
+                $this->deletePost($id);
+            foreach (array_keys($pages) as $id)
+                $this->deletePage($id);
+            foreach (array_keys($users) as $id)
+                $this->deleteUser($id);
+        }
+    }
+
     public function testFilesThatCantBeImportedAreRefused(): void {
         $token = bin2hex(random_bytes(4));
         $ghost = str_replace('TOKEN', $token, file_get_contents(__DIR__.'/../fixtures/ghost-5.json'));
+        $three = str_replace('TOKEN', $token, file_get_contents(__DIR__.'/../fixtures/ghost-3.json'));
 
         foreach (['not Ghost' => ['{"posts":[{"title":"x"}]}', '', 'This file is not a Ghost export.'],
                   'not JSON' => ['<rss></rss>', '', 'This file is not a Ghost export.'],
                   'no address' => [$ghost, '', 'Ghost left its own address out of this export. Fill in the old address.'],
+                  'no address for files at the root' => [$three, '', 'Ghost left its own address out of this export. Fill in the old address.'],
                   'a bad address' => [$ghost, 'javascript:alert(1)', 'The old address must be a web address']] as $case => [$file, $address, $message]) {
             $response = $this->admin()->post('/admin/?action=import_ghost', [
                 'hash' => $this->hash(), 'ghost_url' => $address,

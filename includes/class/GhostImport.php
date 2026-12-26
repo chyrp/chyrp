@@ -40,15 +40,26 @@
 
         /**
          * Function: needs_address
-         * Whether the content that would be imported holds Ghost's placeholder for its address.
+         * Whether the content that would be imported holds Ghost's placeholder for its address, or addresses of
+         * Ghost's files that start at its root (/content/…), as Ghost 1 to 3 wrote them.
          *
          * Parameters:
          *     $export - The export, from <read>.
          */
         public static function needs_address($export) {
-            foreach ($export['data']['posts'] as $post)
-                if (is_array($post) and str_contains(self::content($post), self::PLACEHOLDER))
+            $meta = self::meta($export['data']);
+
+            foreach ($export['data']['posts'] as $post) {
+                if (!is_array($post))
+                    continue;
+
+                $content = self::feature_image($post, $meta).self::content($post);
+                $found = 0;
+                self::root_files($content, '', $found);
+
+                if (str_contains($content, self::PLACEHOLDER) or $found > 0)
                     return true;
+            }
 
             return false;
         }
@@ -59,13 +70,14 @@
          *
          * Parameters:
          *     $export - The export, from <read>.
-         *     $address - The old site's address, which takes the place of Ghost's placeholder.
+         *     $address - The old site's address, which takes the place of Ghost's placeholder and goes in front of
+         *                addresses of Ghost's files that start at its root.
          *
          * Returns:
          *     An array of entries. Each has "type" (post or page), "title", "clean", "body", "plaintext" (whether the
          *     body came from Ghost's plain text), "status" (for a post), "public" (for a page), "pinned",
          *     "created_at" and "updated_at" (Unix times or null), "author" (or null) and "item", Ghost's post with
-         *     its public tags' names as "tags".
+         *     its public tags' names as "tags". The body starts with the post's feature image, if it has one.
          */
         public static function entries($export, $address = '') {
             $data = $export['data'];
@@ -92,6 +104,8 @@
             foreach (self::sorted(self::rows($data, 'posts_authors')) as $link)
                 $authors[(string) ($link['post_id'] ?? '')] ??= (string) ($link['author_id'] ?? '');
 
+            $meta = self::meta($data);
+
             $entries = array();
             foreach ($data['posts'] as $post) {
                 if (!is_array($post))
@@ -107,6 +121,12 @@
                 if ($body === '<p></p>')
                     $body = '';
 
+                $text = $body;
+                $image = self::feature_image($post, $meta);
+
+                if ($image !== '')
+                    $body = ($body === '') ? $image : $image."\n".$body;
+
                 $title = trim((string) ($post['title'] ?? ''));
                 $clean = sanitize((string) ($post['slug'] ?? ''));
                 $created = self::time($post['published_at'] ?? null) ?? self::time($post['created_at'] ?? null);
@@ -117,8 +137,8 @@
                 $entries[] = array('type'       => self::is_page($post) ? 'page' : 'post',
                                    'title'      => $title,
                                    'clean'      => ($clean !== '') ? $clean : sanitize($title),
-                                   'body'       => ($address === '') ? $body : str_replace(self::PLACEHOLDER, $address, $body),
-                                   'plaintext'  => ($html === '' and $body !== ''),
+                                   'body'       => ($address === '') ? $body : self::root_files(str_replace(self::PLACEHOLDER, $address, $body), $address),
+                                   'plaintext'  => ($html === '' and $text !== ''),
                                    'status'     => $status,
                                    'public'     => ($status == 'public'),
                                    'pinned'     => (bool) (int) ($post['featured'] ?? 0),
@@ -202,6 +222,66 @@
                          'website'   => trim((string) ($user['website'] ?? '')),
                          'bio'       => trim((string) ($user['bio'] ?? '')),
                          'joined_at' => self::time($user['created_at'] ?? null));
+        }
+
+        /**
+         * Function: feature_image
+         * Returns a Ghost post's feature image as a figure, with its caption if it has one, or an empty string if it
+         * has none or didn't show it.
+         *
+         * Parameters:
+         *     $post - Ghost's post.
+         *     $meta - The export's posts_meta rows, by post.
+         */
+        private static function feature_image($post, $meta) {
+            $src = trim((string) ($post['feature_image'] ?? $post['image'] ?? ''));
+
+            if ($src === '' or !(int) ($post['show_title_and_feature_image'] ?? 1))
+                return '';
+
+            $more = $meta[(string) ($post['id'] ?? '')] ?? array();
+            $alt = (string) ($post['feature_image_alt'] ?? $more['feature_image_alt'] ?? '');
+            $caption = trim((string) ($post['feature_image_caption'] ?? $more['feature_image_caption'] ?? ''));
+
+            return '<figure><img src="'.fix($src, true).'" alt="'.fix($alt, true).'">'.
+                   (($caption !== '') ? '<figcaption>'.$caption.'</figcaption>' : '').
+                   '</figure>';
+        }
+
+        /**
+         * Function: root_files
+         * Puts an address in front of the addresses of Ghost's files that start at its root (/content/…), in the
+         * src, href and srcset attributes of HTML.
+         *
+         * Parameters:
+         *     $html - The HTML.
+         *     $address - The address to put in front.
+         *     &$found - Counts the addresses found.
+         */
+        private static function root_files($html, $address, &$found = 0) {
+            $attribute = function($match) use ($address, &$found) {
+                $pattern = (strtolower($match[2]) == 'srcset') ? '/(^|,)(\s*)(?=\/content\/)/' : '/^(\s*)(?=\/content\/)/' ;
+                $value = preg_replace_callback($pattern, fn($start) => $start[0].$address, $match[4], -1, $count);
+                $found += $count;
+                return $match[1].$match[3].$value.$match[3];
+            };
+
+            return preg_replace_callback('/<[a-z](?:"[^"]*"|\'[^\']*\'|[^\'">])*>/i',
+                                         fn($tag) => preg_replace_callback('/(\s(src|href|srcset)\s*=\s*)(["\'])(.*?)\3/is', $attribute, $tag[0]),
+                                         $html);
+        }
+
+        /**
+         * Function: meta
+         * Returns the export's posts_meta rows, where Ghost 4 and later keep the feature image's alt text and
+         * caption, by post.
+         */
+        private static function meta($data) {
+            $meta = array();
+            foreach (self::rows($data, 'posts_meta') as $row)
+                $meta[(string) ($row['post_id'] ?? '')] = $row;
+
+            return $meta;
         }
 
         /**

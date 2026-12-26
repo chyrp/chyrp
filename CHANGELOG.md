@@ -72,9 +72,13 @@
   members become posts for registered users, or drafts if they were
   scheduled. Tags go to the Tags module, without Ghost's internal `#` tags.
   Authors are matched to you or to a user with the same e-mail address, or
-  added as new users. Ghost leaves its own address out of exported posts;
-  the form asks for it and puts it back, so links and images keep working
-  ([#890](https://github.com/chyrp/chyrp/issues/890)).
+  added as new users. A post's or page's feature image goes at the top, with
+  its alt text and caption, unless Ghost hid it. Ghost leaves its own address
+  out of exported posts, and Ghost 1 to 3 point to their images and files as
+  `/content/…`; the form asks for the old address and puts it back, so links
+  and images keep working. Other links starting with `/` stay as they are
+  ([#890](https://github.com/chyrp/chyrp/issues/890),
+  [#914](https://github.com/chyrp/chyrp/issues/914)).
 
 ### Fixes
 
