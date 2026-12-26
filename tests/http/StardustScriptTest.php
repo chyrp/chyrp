@@ -35,6 +35,12 @@ final class StardustScriptTest extends TestCase {
         $this->assertStringNotContainsString('<?php', $script->body);
     }
 
+    public function testTheHideButtonsLabelIsSetAsText(): void {
+        $script = $this->page($this->guest(), '/themes/stardust/javascripts/theme.js')->body;
+        $this->assertStringContainsString('.text($("body").attr("data-hide"))', $script);
+        $this->assertSame(1, substr_count($script, 'data-hide'), 'The label is used in another place too.');
+    }
+
     public function testAnOldPhpScriptBesideItIsLeftOut(): void {
         $folder = __DIR__.'/../../themes/stardust/javascripts';
         file_put_contents("$folder/theme.js.php", '<?php /* old */');
