@@ -43,6 +43,7 @@
                                 'User'            => 'model/User.php',
                                 'Visitor'         => 'model/Visitor.php',
                                 'WordPressImport' => 'class/WordPressImport.php',
+                                'XMLRPC'          => 'class/XMLRPC.php',
                                 'YAML'            => 'lib/YAML.php',
                                 'Zip'             => 'class/Zip.php');
 
