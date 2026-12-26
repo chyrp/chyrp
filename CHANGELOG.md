@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- In New User and Edit User, clicking the "Login" label goes to the Login
+  field; both text fields had the same id. Previewing a theme no longer
+  keeps its compiled templates in `includes/caches/`. Stardust's site
+  description uses the theme's plum color, which is lighter in dark mode
+  ([#734](https://github.com/chyrp/chyrp/issues/734)).
+
 ## 2.22.0 — 2026-12-26
 
 ### Features
