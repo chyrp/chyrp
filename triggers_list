@@ -434,7 +434,7 @@ Arguments:
 pingback
 --------
 Called from:
-	includes/xmlrpc.php on line 133
+	includes/class/XMLRPC.php on line 121
 Arguments:
 	$post, $linked_to, $linked_from, $title, $excerpt
 
@@ -442,7 +442,7 @@ Arguments:
 metaWeblog_newPost_preQuery
 ---------------------------
 Called from:
-	includes/xmlrpc.php on line 294
+	includes/class/XMLRPC.php on line 282
 Arguments:
 	$args[3]
 
@@ -450,7 +450,7 @@ Arguments:
 metaWeblog_newPost
 ------------------
 Called from:
-	includes/xmlrpc.php on line 308
+	includes/class/XMLRPC.php on line 296
 Arguments:
 	$args[3], $post
 
@@ -458,7 +458,7 @@ Arguments:
 metaWeblog_editPost_preQuery
 ----------------------------
 Called from:
-	includes/xmlrpc.php on line 355
+	includes/class/XMLRPC.php on line 343
 Arguments:
 	$args[3], $post
 
@@ -466,7 +466,7 @@ Arguments:
 metaWeblog_editPost
 -------------------
 Called from:
-	includes/xmlrpc.php on line 366
+	includes/class/XMLRPC.php on line 354
 Arguments:
 	$args[3], $post
 
@@ -474,7 +474,7 @@ Arguments:
 mt_setPostCategories
 --------------------
 Called from:
-	includes/xmlrpc.php on line 507
+	includes/class/XMLRPC.php on line 495
 Arguments:
 	$args[3], $post
 
@@ -953,7 +953,7 @@ xmlrpc_methods
 Target:
 	$methods
 Called from:
-	includes/xmlrpc.php on line 56
+	includes/class/XMLRPC.php on line 44
 
 
 metaWeblog_getPost
@@ -961,8 +961,8 @@ metaWeblog_getPost
 Target:
 	$struct
 Called from:
-	includes/xmlrpc.php on line 166
-	includes/xmlrpc.php on line 254
+	includes/class/XMLRPC.php on line 154
+	includes/class/XMLRPC.php on line 242
 Arguments:
 	$post
 
@@ -972,7 +972,7 @@ metaWeblog_getCategories
 Target:
 	$categories
 Called from:
-	includes/xmlrpc.php on line 183
+	includes/class/XMLRPC.php on line 171
 
 
 metaWeblog_newMediaObject
@@ -980,7 +980,7 @@ metaWeblog_newMediaObject
 Target:
 	$url
 Called from:
-	includes/xmlrpc.php on line 221
+	includes/class/XMLRPC.php on line 209
 Arguments:
 	$path
 
@@ -990,7 +990,7 @@ mt_getCategoryList
 Target:
 	$categories
 Called from:
-	includes/xmlrpc.php on line 464
+	includes/class/XMLRPC.php on line 452
 
 
 mt_getPostCategories
@@ -998,6 +998,6 @@ mt_getPostCategories
 Target:
 	$categories
 Called from:
-	includes/xmlrpc.php on line 486
+	includes/class/XMLRPC.php on line 474
 Arguments:
 	$post
