@@ -170,8 +170,10 @@
 - The Comments module's script is a plain file, `modules/comments/javascript.js`,
   instead of `javascript.php`, which `upgrade.php` deletes if it's as Chyrp
   shipped it. The settings and texts it uses are in the page's data block as
-  `Chyrp.data.comments`. The `comments_javascript` trigger still works but is
-  deprecated, like `likes_javascript`: what a module prints for it now comes from
+  `Chyrp.data.comments`: `reload` (seconds, 0 when off), `nested`, `per_page`
+  and `strings`; whether AJAX is on is core's `Chyrp.data.ajax`. The
+  `comments_javascript` trigger still works but is deprecated, like
+  `likes_javascript`: what a module prints for it now comes from
   `includes/hooks.js.php` ([#865](https://github.com/chyrp/chyrp/issues/865)).
 - Chyrp's own script on public pages is a plain file, `includes/javascript.js`,
   which pages link without the page's address in its query string. It reads the
