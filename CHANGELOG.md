@@ -50,6 +50,9 @@
   images instead of text characters. On Linux the up-and-down arrow could show
   as a grey emoji square
   ([#937](https://github.com/chyrp/chyrp/issues/937)).
+- The Default admin theme's preview in Extend → Themes shows the current
+  Manage page instead of the one before 2.22
+  ([#938](https://github.com/chyrp/chyrp/issues/938)).
 
 ### Contributors
 
