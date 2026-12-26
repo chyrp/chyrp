@@ -197,6 +197,13 @@
   a module prints for it now comes from `includes/hooks.js.php?area=admin`,
   linked after `admin.js` and before the admin theme's script
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The default admin theme's script is a plain file,
+  `admin/themes/default/javascript.js`, instead of `javascript.php`, which
+  `upgrade.php` deletes if it's as Chyrp shipped it. The texts it showed are in
+  the theme's templates: the "(drag)" hints and the feathers tip as hidden
+  elements it shows, and the error messages as `data-enable-error` and
+  `data-disable-error` on the Extend lists. The feathers tip can now be
+  translated ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
