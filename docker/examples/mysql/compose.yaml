@@ -1,0 +1,45 @@
+# Chyrp with MySQL 8. Start it with: CHYRP_ADMIN_PASSWORD=... docker compose up -d
+# Then open http://localhost:8080 and log in as admin.
+
+services:
+  chyrp:
+    image: chyrp
+    restart: unless-stopped
+    ports:
+      - 8080:80
+    environment:
+      CHYRP_URL: http://localhost:8080
+      CHYRP_DB_TYPE: mysql
+      CHYRP_DB_HOST: db
+      CHYRP_DB_NAME: chyrp
+      CHYRP_DB_USER: chyrp
+      CHYRP_DB_PASSWORD: chyrp
+      CHYRP_SITE_NAME: My Chyrp site
+      CHYRP_ADMIN_USER: admin
+      CHYRP_ADMIN_EMAIL: admin@example.com
+      CHYRP_ADMIN_PASSWORD: ${CHYRP_ADMIN_PASSWORD:?Set CHYRP_ADMIN_PASSWORD}
+    volumes:
+      - chyrp:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: chyrp
+      MYSQL_USER: chyrp
+      MYSQL_PASSWORD: chyrp
+      MYSQL_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u chyrp -pchyrp --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  chyrp:
+  db:

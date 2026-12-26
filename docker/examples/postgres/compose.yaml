@@ -1,0 +1,57 @@
+# Chyrp with PostgreSQL, with its passwords in files as Docker secrets.
+# Put the database's password in db_password.txt and the administrator's in
+# admin_password.txt next to this file, then: docker compose up -d
+# Then open http://localhost:8080 and log in as admin.
+
+services:
+  chyrp:
+    image: chyrp
+    restart: unless-stopped
+    ports:
+      - 8080:80
+    environment:
+      CHYRP_URL: http://localhost:8080
+      CHYRP_DB_TYPE: pgsql
+      CHYRP_DB_HOST: db
+      CHYRP_DB_NAME: chyrp
+      CHYRP_DB_USER: chyrp
+      CHYRP_DB_PASSWORD_FILE: /run/secrets/db_password
+      CHYRP_SITE_NAME: My Chyrp site
+      CHYRP_ADMIN_USER: admin
+      CHYRP_ADMIN_EMAIL: admin@example.com
+      CHYRP_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+    secrets:
+      - db_password
+      - admin_password
+    volumes:
+      - chyrp:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chyrp
+      POSTGRES_USER: chyrp
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "chyrp", "-d", "chyrp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+secrets:
+  db_password:
+    file: ./db_password.txt
+  admin_password:
+    file: ./admin_password.txt
+
+volumes:
+  chyrp:
+  db:

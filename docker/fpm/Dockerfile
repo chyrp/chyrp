@@ -1,0 +1,66 @@
+FROM php:8.6-fpm-trixie
+
+# The PHP extensions Chyrp uses: mysqli (MySQL, MariaDB), pdo_pgsql (PostgreSQL),
+# gd (thumbnails) and intl (dates in other languages). pdo_sqlite, curl, mbstring,
+# dom, simplexml, zlib and opcache come with the base image.
+RUN set -eux; \
+	savedAptMark="$(apt-mark showmanual)"; \
+	apt-get update; \
+	apt-get install -y --no-install-recommends \
+		libicu-dev \
+		libjpeg62-turbo-dev \
+		libpng-dev \
+		libpq-dev \
+	; \
+	docker-php-ext-configure gd --with-jpeg; \
+	docker-php-ext-install -j "$(nproc)" gd intl mysqli pdo_pgsql; \
+	apt-mark auto '.*' > /dev/null; \
+	apt-mark manual $savedAptMark; \
+	extDir="$(php -r 'echo ini_get("extension_dir");')"; \
+	ldd "$extDir"/*.so \
+		| awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' \
+		| sort -u \
+		| xargs -r dpkg-query --search \
+		| cut -d: -f1 \
+		| sort -u \
+		| xargs -rt apt-mark manual; \
+	apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
+	rm -rf /var/lib/apt/lists/*; \
+	! { ldd "$extDir"/*.so | grep 'not found'; }; \
+	php -m | grep -qix pdo_sqlite; \
+	php -m | grep -qix 'zend opcache'; \
+	err="$(php --version 3>&1 1>&2 2>&3)"; \
+	[ -z "$err" ]
+
+ENV PHP_MEMORY_LIMIT=256M
+ENV PHP_UPLOAD_LIMIT=64M
+COPY chyrp.ini $PHP_INI_DIR/conf.d/
+
+ARG CHYRP_VERSION=2.22.0
+ARG CHYRP_SHA256=d1842c641e1602f96678bd0292c48b693b9eee053be7e2104038ffe7e0cdcbdd
+ENV CHYRP_VERSION=$CHYRP_VERSION
+
+RUN set -eux; \
+	curl -fsSL -o chyrp.tar.gz "https://github.com/chyrp/chyrp/releases/download/v${CHYRP_VERSION}/chyrp-${CHYRP_VERSION}.tar.gz"; \
+	echo "$CHYRP_SHA256 *chyrp.tar.gz" | sha256sum -c -; \
+	mkdir /usr/src/chyrp; \
+	tar -xzf chyrp.tar.gz -C /usr/src/chyrp --strip-components=1 --no-same-owner; \
+	rm chyrp.tar.gz; \
+	cd /usr/src/chyrp; \
+	chmod -R u=rwX,go=rX .; \
+	find . -type f | LC_ALL=C sort > /tmp/chyrp-files; \
+	echo ./.chyrp-files >> /tmp/chyrp-files; \
+	LC_ALL=C sort /tmp/chyrp-files > .chyrp-files; \
+	rm /tmp/chyrp-files; \
+	grep -q "define('CHYRP_VERSION', '$CHYRP_VERSION')" includes/common.php; \
+	mkdir -p /var/www/db; \
+	chown www-data:www-data /var/www/db
+
+COPY docker-entrypoint.sh /usr/local/bin/
+COPY chyrp-install.php /usr/local/bin/chyrp-install
+COPY chyrp-upgrade.php /usr/local/bin/chyrp-upgrade
+
+VOLUME /var/www/html
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["php-fpm"]
