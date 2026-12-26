@@ -66,6 +66,13 @@
   the placeholder names the list's own first filter, and the search field is
   320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
 
+### Fixes
+
+- Extend → Modules draws the lines between modules that conflict and between a
+  module and the ones it depends on again. They hadn't been drawn since jQuery
+  1.9. The side menu stays clickable under them
+  ([#879](https://github.com/chyrp/chyrp/issues/879)).
+
 ### Other changes
 
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
