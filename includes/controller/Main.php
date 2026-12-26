@@ -299,7 +299,7 @@
          * Redirects to /feed (backwards compatibility).
          */
         public function rss() {
-            header("HTTP/1.1 301 Moved Permanently");
+            http_response_code(301);
             redirect(oneof(@Config::current()->feed_url, url("feed")));
         }
 

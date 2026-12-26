@@ -56,6 +56,29 @@
     }
 
     /**
+     * Function: extension_info
+     * Reads the info.yaml of a module or feather. YAML takes "description: Two parts: one, two" as a list, so
+     * a field that has to be text is left out if it isn't, and an extension without a name gets its folder's.
+     *
+     * Parameters:
+     *     $path - The path of the extension's folder.
+     *
+     * Returns:
+     *     The values in the file, by their key.
+     */
+    function extension_info($path) {
+        $info = (array) YAML::load($path.'/info.yaml');
+
+        foreach (array('name', 'version', 'url', 'description', 'help') as $field)
+            if (isset($info[$field]) and !is_scalar($info[$field]))
+                unset($info[$field]);
+
+        fallback($info['name'], basename($path));
+
+        return $info;
+    }
+
+    /**
      * Function: init_extensions
      * Initialize all Modules and Feathers.
      */

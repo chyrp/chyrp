@@ -189,7 +189,7 @@
      * than <MainController> had the request, so its links don't get that controller's base.
      */
      function show_404() {
-        header("HTTP/1.1 404 Not Found");
+        http_response_code(404);
 
         if (!defined('CHYRP_VERSION'))
             exit("404 Not Found");

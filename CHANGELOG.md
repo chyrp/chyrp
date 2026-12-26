@@ -21,6 +21,16 @@
 
 - A `port` in the database settings works on MySQL and MariaDB too. It was
   used only on PostgreSQL.
+- A page that isn't found no longer logs "Calling http_response_code() after
+  header('HTTP/...') has no effect" on PHP 8.6 when the theme has no 404 page.
+  Chyrp's core leaves the status line, with its protocol, to the web server
+  ([#814](https://github.com/chyrp/chyrp/issues/814)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
 - The Photo feather accepts WebP, and takes the same file types when a post is
   added and edited; TIFF, which most browsers don't show, is no longer taken
   when editing. A photo that's larger than the server allows gets a message
