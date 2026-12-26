@@ -47,6 +47,11 @@
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
 
+### Contributors
+
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #924, #926, #928,
+#933 and #934.
+
 ## 2.22.0 — 2026-12-26
 
 ### Features
