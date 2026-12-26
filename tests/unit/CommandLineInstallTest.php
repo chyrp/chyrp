@@ -105,7 +105,7 @@ final class CommandLineInstallTest extends UnitTestCase {
     public function testASiteInstalledFromTheCommandLineIsTheSameAsOneFromTheBrowser(): void {
         [$status, $out, $err] = $this->install($this->options());
         $this->assertSame(0, $status, $err);
-        $this->assertSame("Chyrp is installed at ".self::URL.".\n", $out);
+        $this->assertSame('Chyrp is installed at '.self::URL.".\n", $out);
         $this->assertSame('', $err);
 
         $browser = $this->folder();
@@ -115,7 +115,7 @@ final class CommandLineInstallTest extends UnitTestCase {
         $code = '$_SERVER["HTTP_HOST"] = "blog.example.test"; $_SERVER["REQUEST_URI"] = "/journal/install.php";'.
                 '$_SERVER["SERVER_PORT"] = 80; $_SERVER["REQUEST_METHOD"] = "POST"; $_POST = json_decode($argv[2], true);'.
                 'require $argv[1];';
-        [, $page] = $this->php([PHP_BINARY, '-r', $code, $browser.'/install.php', json_encode($post)], [], $browser);
+        [$status, $page] = $this->php([PHP_BINARY, '-r', $code, $browser.'/install.php', json_encode($post)], [], $browser);
         $this->assertStringContainsString('Chyrp has been successfully installed.', $page);
 
         $this->assertSame($this->state($browser), $this->state($this->site));
@@ -125,7 +125,7 @@ final class CommandLineInstallTest extends UnitTestCase {
 
     public function testEnvironmentVariablesAndPasswordFilesWork(): void {
         file_put_contents($this->site.'/password', self::PASSWORD."\n");
-        [$status, , $err] = $this->install(['--site-url='.self::URL],
+        [$status, $out, $err] = $this->install(['--site-url='.self::URL],
                                            ['CHYRP_DB_ADAPTER' => 'sqlite', 'CHYRP_DB_NAME' => 'chyrp.db', 'CHYRP_SITE_URL' => 'http://ignored.example.test',
                                             'CHYRP_SITE_EMAIL' => 'site@example.test', 'CHYRP_ADMIN_PASSWORD_FILE' => $this->site.'/password']);
         $this->assertSame(0, $status, $err);
@@ -152,7 +152,7 @@ final class CommandLineInstallTest extends UnitTestCase {
 
     public function testPasswordsAreNeverPrinted(): void {
         foreach ([[], ['db-adapter' => 'pgsql', 'db-host' => '127.0.0.1', 'db-port' => '1', 'db-user' => 'chyrp', 'db-password' => 'Db-secret-never-shown']] as $extra) {
-            [, $out, $err] = $this->install($this->options($extra));
+            [$status, $out, $err] = $this->install($this->options($extra));
             foreach ([self::PASSWORD, 'Db-secret-never-shown'] as $secret)
                 $this->assertStringNotContainsString($secret, $out.$err);
         }
@@ -231,7 +231,7 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame(0, $status);
         $this->assertStringContainsString('Usage: php upgrade.php', $out);
 
-        [$status, , $err] = $this->php([PHP_BINARY, 'upgrade.php', '--key=anything']);
+        [$status, $out, $err] = $this->php([PHP_BINARY, 'upgrade.php', '--key=anything']);
         $this->assertSame(2, $status);
         $this->assertStringContainsString('Unknown option: --key=anything', $err);
     }

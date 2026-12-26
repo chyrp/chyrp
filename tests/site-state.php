@@ -71,7 +71,7 @@ function sorted(array $list): array {
 
 $state = [];
 foreach ($tables as $table) {
-    $rows = $query("SELECT * FROM ".($sql['adapter'] == 'mysql' ? "`$table`" : "\"$table\""));
+    $rows = $query('SELECT * FROM '.($sql['adapter'] == 'mysql' ? "`$table`" : "\"$table\""));
     $indexed = $indexes($table);
 
     if (!$exact) {
