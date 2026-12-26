@@ -177,9 +177,6 @@ var LoadMore = {
                 var page = $($.parseHTML(data, document, true))
                 var found = page.find(".post").add(page.filter(".post"))
                 $(".post").last().after(found)
-                page.filter("script").not("[type='application/json']").each(function() {
-                    $.globalEval(this.text || this.textContent || this.innerHTML || "")
-                })
                 $(".pages").last().replaceWith(page.find(".pages").last())
 
                 var link = page.find("#next_page_page")
