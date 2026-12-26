@@ -5,6 +5,7 @@
 # the new image, which upgrades the site with `php upgrade.php`.
 # On a release tag, once those pass, the publish job pushes both variants for
 # amd64 and arm64 to Docker Hub (chyrp/chyrp) and GHCR (ghcr.io/chyrp/chyrp).
+# The jobs run only in chyrp/chyrp, not in forks or sites that copy its workflows.
 
 name: Docker
 
@@ -36,6 +37,7 @@ concurrency:
 jobs:
   files:
     name: Docker files
+    if: github.repository == 'chyrp/chyrp'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -55,6 +57,7 @@ jobs:
 
   smoke:
     name: Docker (${{ matrix.example }}${{ matrix.upgrade && ', upgrade' || '' }})
+    if: github.repository == 'chyrp/chyrp'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -99,7 +102,7 @@ jobs:
 
   publish:
     name: Publish
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.repository == 'chyrp/chyrp' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [files, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 90
