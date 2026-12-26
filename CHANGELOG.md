@@ -46,6 +46,10 @@
   `includes/thumb.php` resizes WebP images, and sends the original of one it
   can't read, such as an animated one
   ([#721](https://github.com/chyrp/chyrp/issues/721)).
+- A Movable Type import no longer stops with a database error when an author's
+  login belongs to another user of the site. The author gets the same login
+  with a number, like `anna-2`, and the message after the import names it
+  ([#590](https://github.com/chyrp/chyrp/issues/590)).
 
 ## 2.22.0 — 2026-12-26
 
