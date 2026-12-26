@@ -41,6 +41,20 @@ final class LoadMoreTest extends TestCase {
         $this->assertStringContainsString('var LoadMore', $this->page($this->guest(), '/includes/javascript.js')->body);
     }
 
+    public function testTheLoadedPagesDataBlockIsNotRun(): void {
+        $script = $this->page($this->guest(), '/includes/javascript.js')->body;
+        $this->assertSame(1, preg_match('~page\.filter\(["\']script["\']\)\s*\.not\((["\'])(.+?)\1\)\s*\.each\(\s*function\s*\(\)\s*\{\s*\$\.globalEval\(~', $script, $not),
+                          'LoadMore no longer picks the scripts it runs with filter("script").not(…).');
+
+        $page = \Dom\HTMLDocument::createFromString($this->page($this->guest(), '/')->body, LIBXML_NOERROR);
+        $this->assertNotNull($page->querySelector('script#chyrp-data'), 'The page has no data block.');
+        $run = [...$page->querySelectorAll('script:not('.$not[2].')')];
+        $this->assertNotEmpty($run);
+        $this->assertCount(count($page->querySelectorAll('script')) - 1, $run, 'Only the data block is left out.');
+        foreach ($run as $element)
+            $this->assertNotSame('chyrp-data', $element->id);
+    }
+
     public function testNextPageChoiceIsSavedAndUsed(): void {
         $admin = $this->admin();
         $fields = $this->settingsForm($admin);
