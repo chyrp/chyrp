@@ -42,7 +42,7 @@
         "gettext": "Regenerate the locale/en_US.pot translation templates (core, feathers, modules, themes).",
         "triggers": "Regenerate triggers_list, the list of trigger calls and filters in core.",
         "seed": "Fill a development site with sample content (add -- --fresh to delete all content first).",
-        "test": "Run the HTTP tests against a running install (see tests/phpunit.xml for settings).",
+        "test": "Run the tests; the HTTP tests need CHYRP_TEST_URL, see tests/phpunit.xml.",
         "release": "Build and verify the release archives in dist/ (see tools/release.sh).",
         "publish": "Tag the release and publish it on GitHub (see tools/publish.sh; try -- --dry-run first)."
     }

@@ -1,0 +1,4 @@
+                    <input type="hidden" name="action" value="${ listing.action | escape(true, false) }" />
+                    {% for name, value in listing.hidden | items %}
+                    <input type="hidden" name="${ name | escape(true, false) }" value="${ value | escape(true, false) }" />
+                    {% endfor %}

@@ -1,0 +1,7 @@
+                <div class="list-pager">
+                    <span class="list-range">{% if listing.range %}$listing.range{% else %}$listing.count{% endif %}</span>
+                    {% if listing.pages > 1 %}
+                    {% if listing.prev_url %}<a class="list-page" href="${ listing.prev_url | escape(true, false) }" rel="prev"><span aria-hidden="true">&lsaquo;</span><span class="menu-hidden">${ "Previous page" | translate }</span></a>{% else %}<span class="list-page" aria-hidden="true">&lsaquo;</span>{% endif %}
+                    {% if listing.next_url %}<a class="list-page" href="${ listing.next_url | escape(true, false) }" rel="next"><span aria-hidden="true">&rsaquo;</span><span class="menu-hidden">${ "Next page" | translate }</span></a>{% else %}<span class="list-page" aria-hidden="true">&rsaquo;</span>{% endif %}
+                    {% endif %}
+                </div>

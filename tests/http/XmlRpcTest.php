@@ -39,6 +39,17 @@ final class XmlRpcTest extends TestCase {
         }
     }
 
+    public function testTheAddressAnswersRequests(): void {
+        $this->assertCount(0, $this->call('mt.supportedTextFilters')->xpath('//data/value'));
+
+        $response = $this->guest()->get('/includes/xmlrpc.php');
+        $this->assertSame(200, $response->status);
+        $this->assertSame('XML-RPC server accepts POST requests only.', $response->body);
+
+        $parsed = simplexml_load_string($this->request('blogger.getUsersBlogs', ['', 'chyrp-test-nobody', 'wrong']));
+        $this->assertSame('Login incorrect.', (string) $parsed->xpath("//member[name='faultString']/value/string")[0]);
+    }
+
     public function testMediaUploadRefusesScripts(): void {
         $token = 'chyrp-test-'.bin2hex(random_bytes(4));
         foreach (["../$token.php", "$token.php", "$token.phtml", "$token.pHp"] as $name) {

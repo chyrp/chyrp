@@ -9,20 +9,21 @@
         <link rel="pingback" href="$site.chyrp_url/includes/xmlrpc.php" />
         {% if site.enable_xmlrpc %}<link rel="EditURI" type="application/rsd+xml" href="$site.chyrp_url/includes/rsd.php" />{% endif %}
         <link rel="shortcut icon" href="$site.url/favicon.ico" />
-        {% if site.clean_urls %}<link rel="canonical" href="{% if (post.url) %}${ post.clean | escape(true, false) }{% elseif page.url %}${ page.clean | escape(true, false) } {% else %}$site.url{% endif %}" />{% endif %}
+        {% block canonical %}
+        {% if route.action == "view" and post.url %}
+        <link rel="canonical" href="${ post.url | escape(true, false) }" />
+        {% elseif route.action == "page" and page.url %}
+        <link rel="canonical" href="${ page.url | escape(true, false) }" />
+        {% elseif (site.clean_urls or not (route.request | strip("/"))) and not route.query and (route.request | strip("/")) != "index.php" %}
+        <link rel="canonical" href="${ site.url | escape(true, false) }/{% if route.request | strip("/") %}${ route.request | strip("/") | escape(true, false) }/{% endif %}" />
+        {% endif %}
+        {% endblock %}
         $theme.feeds
-        <script>
-            try {
-                var theme = localStorage.getItem("stardust-theme");
-                if (theme == "light" || theme == "dark")
-                    document.documentElement.setAttribute("data-theme", theme);
-            } catch (e) {}
-        </script>
         $theme.stylesheets
         $theme.javascripts
 ${ trigger.call("head") }
     </head>
-    <body>
+    <body data-hide="${ "(click to hide)" | translate("theme") | escape(true, false) }">
         {% if visitor.group.can("add_post", "add_draft", "add_page", "view_own_draft", "view_draft", "change_settings", "toggle_extensions") %}
         <nav id="controls"{% if hide_admin %} style="display: none"{% endif %}>
             <ul>
@@ -84,7 +85,7 @@ ${ trigger.call("head") }
         {% if debug and visitor.group.name == "Admin" %}
         <div id="debug">
             <h5>
-                <a class="toggle" href="javascript:void(0)">${ "Toggle" | translate }</a>
+                <a class="toggle" href="#">${ "Toggle" | translate }</a>
                 ${ "Stats" | translate }
             </h5>
             <ul>

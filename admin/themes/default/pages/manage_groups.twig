@@ -3,45 +3,31 @@
 {% block title %}${ "Manage Groups" | translate }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_groups" />
-                    {% if visitor.group.can("add_group") %}
-                    <a href="{% admin "new_group" %}" class="button yay right">
-                        <span class="icon icon-add" aria-hidden="true"></span>${ "New Group" | translate }
-                    </a>
-                    {% endif %}
-                    <div class="pad">
-                        <h3><label for="search">${ "Search all groups for user&hellip;" | translate }</label></h3>
-                        <input class="text" type="text" name="search" value="${ GET.search | escape(true, false) }" id="search" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                </fieldset>
-            </form>
-            <br />
-            <h2>${ "Groups" | translate }</h2>
-            {% for group in groups.paginated %}
-            <div class="box">
-                <h1>
-                    <span class="right">
-                        ${ group.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate)) }
-                        ${ group.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate)) }
-                    </span>
-                    {% if group.id == site.guest_group %}
-                    ${ "&#8220;%s&#8221; is the group for guests." | translate | format(group.name | escape) }
-                    {% elseif group.id == site.default_group %}
-                    ${ "&#8220;<a href=\"%s\">%s</a>&#8221; is the default group and has %d member." | translate_plural("&#8220;<a href=\"%s\">%s</a>&#8221; is the default group and has %d members.", group.size) | format(route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)), group.name | escape, group.size) }
-                    {% else %}
-                    ${ "&#8220;<a href=\"%s\">%s</a>&#8221; has %d member." | translate_plural("&#8220;<a href=\"%s\">%s</a>&#8221; has %d members.", group.size) | format(route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)), group.name | escape, group.size) }
-                    {% endif %}
-                </h1>
-            </div>
-            {% endfor %}
-            {% if groups.paginated and groups.pages > 1 %}
-            <div class="pagination">
-                $groups.next_link
-                $groups.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(groups.page, groups.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_top.twig" %}
+            <table class="wide list-table">
+                <thead>
+                    <tr class="head">
+                        ${ sort.th("name", "Name" | translate) }
+                        ${ sort.th("members", "Members" | translate) }
+                        <th>${ "Role" | translate }</th>
+                        <th colspan="2">${ "Controls" | translate }</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for group in groups.paginated %}
+                    <tr id="group_$group.id" class="group{% if loop.last %} last{% endif %}">
+                        <td class="main">${ group.name | escape }</td>
+                        <td>{% if group.id == site.guest_group %}<span class="sub">${ "guests" | translate }</span>{% else %}<a href="${ route.url("/admin/?action=manage_users&query=group%3A"~(group.name | urlencode)) | escape(true, false) }">${ "%d member" | translate_plural("%d members", group.size) | format(group.size) }</a>{% endif %}</td>
+                        <td>{% if group.id == site.guest_group %}${ "Guests" | translate }{% elseif group.id == site.default_group %}${ "Default for new users" | translate }{% endif %}</td>
+                        <td class="controls">${ group.edit_link('<span class="icon icon-edit" aria-hidden="true"></span>'~("edit" | translate)) }</td>
+                        <td class="controls">${ group.delete_link('<span class="icon icon-delete" aria-hidden="true"></span>'~("delete" | translate)) }</td>
+                    </tr>
+                {% else %}
+                    <tr class="last">
+                        <td colspan="5" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

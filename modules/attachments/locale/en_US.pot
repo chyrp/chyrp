@@ -1,14 +1,14 @@
-# Chyrp v2.21 Translation File.
+# Chyrp v2.22 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.21 package.
+# This file is distributed under the same license as the Chyrp v2.22 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.21\n"
+"Project-Id-Version: Chyrp v2.22\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-25 19:54+0000\n"
+"POT-Creation-Date: 2026-12-26 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: modules/attachments/attachments.php:80
-#: modules/attachments/attachments.php:209
+#: modules/attachments/attachments.php:227
 #: modules/attachments/pages/admin/manage_attachments.twig:3
 msgid "Manage Attachments"
 msgstr ""
@@ -59,10 +59,38 @@ msgstr ""
 msgid "You do not have sufficient privileges to manage attachments."
 msgstr ""
 
-#: modules/attachments/attachments.php:214
-#: modules/attachments/attachments.php:227
+#: modules/attachments/attachments.php:216
+#: modules/attachments/attachments.php:232
+#: modules/attachments/attachments.php:246
 #: modules/attachments/info.yaml:1
 msgid "Attachments"
+msgstr ""
+
+#: modules/attachments/attachments.php:217
+#, php-format
+msgid "%d attachment"
+msgid_plural "%d attachments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/attachments/attachments.php:218
+msgid "Search attachments"
+msgstr ""
+
+#: modules/attachments/attachments.php:220
+msgid "Attached to posts"
+msgstr ""
+
+#: modules/attachments/attachments.php:221
+msgid "Attached to pages"
+msgstr ""
+
+#: modules/attachments/attachments.php:222
+msgid "There are no attachments yet."
+msgstr ""
+
+#: modules/attachments/attachments.php:223
+msgid "No attachments match."
 msgstr ""
 
 #: modules/attachments/info.yaml:4
@@ -99,7 +127,7 @@ msgid "Attachments can be at most %s MB."
 msgstr ""
 
 #: modules/attachments/model.Attachment.php:419
-#: modules/attachments/pages/admin/manage_attachments.twig:36
+#: modules/attachments/pages/admin/manage_attachments.twig:25
 msgid "(missing)"
 msgstr ""
 
@@ -128,19 +156,15 @@ msgstr ""
 msgid "Delete attachments, and their files, when the post, page or other item they're attached to is deleted."
 msgstr ""
 
-#: modules/attachments/pages/admin/manage_attachments.twig:17
-msgid "Last 25 Attachments"
-msgstr ""
-
-#: modules/attachments/pages/admin/manage_attachments.twig:21
+#: modules/attachments/pages/admin/manage_attachments.twig:10
 msgid "File"
 msgstr ""
 
-#: modules/attachments/pages/admin/manage_attachments.twig:22
+#: modules/attachments/pages/admin/manage_attachments.twig:11
 msgid "Size"
 msgstr ""
 
-#: modules/attachments/pages/admin/manage_attachments.twig:23
+#: modules/attachments/pages/admin/manage_attachments.twig:12
 msgid "Attached To"
 msgstr ""
 

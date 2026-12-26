@@ -4,7 +4,7 @@
         <textarea name="body" rows="8" cols="40" class="wide">
 <?php echo fix($comment->body, false, true); ?></textarea>
     </p>
-    <a id="more_options_link_<?php echo $comment->id; ?>" href="javascript:void(0)" class="more_options_link"><?php echo __("More Options &darr;"); ?></a>
+    <a id="more_options_link_<?php echo $comment->id; ?>" href="#" class="more_options_link"><?php echo __('More Options &darr;'); ?></a>
     <div id="more_options_<?php echo $comment->id; ?>" class="more_options" style="display: none">
         <p>
             <label for="author"><?php echo __("Author"); ?></label>
@@ -37,6 +37,6 @@
     <input type="hidden" name="ajax" value="true" id="ajax" />
     <div class="buttons">
         <button><?php echo __("Update"); ?></button> <?php echo __("or"); ?>
-        <a href="javascript:void(0)" id="comment_cancel_edit_<?php echo $comment->id; ?>" class="cancel"><?php echo __("Cancel"); ?></a>
+        <a href="#" id="comment_cancel_edit_<?php echo $comment->id; ?>" class="cancel"><?php echo __('Cancel'); ?></a>
     </div>
 </form>

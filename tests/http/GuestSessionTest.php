@@ -65,6 +65,14 @@ final class GuestSessionTest extends TestCase {
         $this->assertMatchesRegularExpression('/;\s*HttpOnly/i', $cookie, 'The session cookie can be read by scripts.');
     }
 
+    public function testCookieNoticeFollowsItsSetting(): void {
+        $settings = $this->page($this->admin(), '/admin/?action=general_settings')->body;
+        $this->assertSame(1, preg_match('~<input [^>]*name="cookies_notification"([^>]*)>~', $settings, $box));
+
+        $this->assertSame(str_contains($box[1], 'checked'), str_contains($this->page($this->guest(), '/')->body, 'agreeing to our use of cookies'),
+                          'The cookie notice and its setting differ.');
+    }
+
     public function testCookieNoticeShowsOnce(): void {
         $client = $this->guest();
         $first = $this->page($client, '/')->body;

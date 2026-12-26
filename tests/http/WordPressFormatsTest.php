@@ -104,7 +104,7 @@ final class WordPressFormatsTest extends TestCase {
             $this->assertSame(['link' => 'link', 'quote' => 'quote', 'video' => 'video', 'image' => 'text'], $this->importEachFormat());
 
             $line = trim(self::xpath($this->page($this->admin(), '/admin/?action=import'))
-                ->query('//form[@id="import_wordpress_form"]//p[@class="wordpress-formats"]')->item(0)?->textContent ?? '');
+                ->query('//form[@id="import_wordpress_form"]//p[@class="io-note"]')->item(0)?->textContent ?? '');
             $this->assertSame('Link, Quote, Video, and Photo posts keep their type; other posts become Text posts.', $line);
         });
     }
@@ -113,10 +113,9 @@ final class WordPressFormatsTest extends TestCase {
         $this->withFeathers(false, function () {
             $this->assertSame(['link' => 'text', 'quote' => 'text', 'video' => 'text', 'image' => 'text'], $this->importEachFormat());
 
-            $xpath = self::xpath($this->page($this->admin(), '/admin/?action=import'));
-            $form = $xpath->query('//form[@id="import_wordpress_form"]')->item(0);
-            $this->assertCount(0, $xpath->query('.//p[@class="wordpress-formats"]', $form));
-            $this->assertStringNotContainsString('make sure that the required feathers are enabled', $form->textContent);
+            $page = $this->page($this->admin(), '/admin/?action=import');
+            $this->assertCount(0, self::xpath($page)->query('//form[@id="import_wordpress_form"]//p[@class="io-note"]'));
+            $this->assertStringNotContainsString('make sure that the required feathers are enabled', $page->body);
         });
     }
 

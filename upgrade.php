@@ -1042,6 +1042,53 @@
     }
 
     /**
+     * Function: remove_old_scripts
+     * Deletes the scripts that PHP wrote before they became plain .js files,
+     * if they are as Chyrp shipped them. A changed one stays, with a note.
+     *
+     * Parameters:
+     *     $shipped - Paths from the site's folder, each with the SHA-256 of every copy Chyrp shipped.
+     */
+    function remove_old_scripts($shipped = null) {
+        if (!isset($shipped))
+            $shipped = array('admin/themes/default/javascript.php' => array('834eb487332ed1f40922f0e60ea6a6d139c84d6418f58bbcb84f93d832aa31c2',
+                                                                            '9776629b6cab3a3b5eed22a3328c14c8a3afb0eac7f0118b922f877eceb7ca2b',
+                                                                            'b8e26630a98257ed08bf8ff82382c5afeb31d34fa1e3d242efde7a72f7fe4c93',
+                                                                            'd9ccc4556b8f5a60ccf0e55d911f19ba6e3a079f55d4bda41cfbf850800d16f3',
+                                                                            'db4930aa2aa3daa51950a4d66a253015c0d90c36f77355b354bbcfe7bca4be51'),
+                             'modules/comments/javascript.php' => array('253613db396e1bbd289b3a21029c6ffc4aa814ede01c37cf560bd0cebe91f162',
+                                                                        '4d0cb96790bda10b7e8c19359f37b0714b01c1ff83cec273ee228920ae32b62f',
+                                                                        '531cb26cde03ae27bb468d96a77416e74c1aef0ef10c91714e2670cd9982bf93',
+                                                                        '58e758f3b1c0a7cdb09f0ae4597ab107d09073b8ca710d0d7945836b82ff0783',
+                                                                        '6baaddea88ab57ad83cec9317c62f0a720c310a070335e2280e32d14ffabb408',
+                                                                        '8e6c093260fadcc2806169a7966ff635d59ecd58cd0b50d439a7fb39f43d11ab',
+                                                                        '93b72ddb12e5a0a772b613e03f94de2e83145a169ca95c6a1b0887d531a09392',
+                                                                        'bc6002e008550ac3dbbbee47b8c7e87e9ecb5a53f74935a6cb366d7157731dee',
+                                                                        'cb33d889e750fa9e5987f2ed3cd3097f08a42057909a8cf86de2a36e9161c5cf',
+                                                                        'db0f18dc5a2d63890f49349456e755b5e173e2d0c1e0940303f94558943a037d'),
+                             'modules/likes/javascript.php' => array('123f112f2e11420feb5513c49b76ebd07a73522a77e2736af5ba6a28da36451d',
+                                                                     '46aac5b2b5e1e1ba83ffa417e129b4c5eb63f9f3cca277e0dab3200f9e158fa9',
+                                                                     'f625aa839144af84faf88b47511f71b62a5d00c66cd49572e68b861f94a1723e'),
+                             'themes/stardust/javascripts/theme.js.php' => array('155028e533964d7eab9e1082d8a0bbce590dcb51952d48d5e970801e6142acb4',
+                                                                                 '59184872a948c2da8582c5036e89c5f6147f1aafe1065fcfcc427fa94fba7a72',
+                                                                                 'b80a88829436b67caabc1353dd6f68aa6e83adcbae88eafbad4ae39bb7f3899e',
+                                                                                 'be7f1c2dde9573eb143db5f940c23a9cd752f262f22fb5b90e504d63e654d06e'));
+
+        foreach ($shipped as $file => $sums) {
+            if (!is_file(MAIN_DIR.'/'.$file))
+                continue;
+
+            if (in_array(hash_file('sha256', MAIN_DIR.'/'.$file), $sums, true))
+                echo _f('Deleting <code>%s</code>, which Chyrp no longer uses...', array($file)).
+                     test(@unlink(MAIN_DIR.'/'.$file));
+            elseif (str_ends_with($file, '.js.php'))
+                echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays, but its changes no longer run: move them into <code>%s</code>, then delete it.', array($file, substr($file, 0, -4)))."</span>\n";
+            else
+                echo '<span class="boo">'._f('<code>%s</code> has been changed, so it stays. Chyrp no longer uses it: keep what you need from it, then delete it.', array($file))."</span>\n";
+        }
+    }
+
+    /**
      * Function: update_user_password_column
      * Updates the @password@ column on the "users" table to have a length of 60.
      *
@@ -1548,6 +1595,38 @@
     }
 
     /**
+     * Function: clear_page_caches
+     * Removes the pages Cacher kept, so that none of them still links a script this version deleted.
+     *
+     * Parameters:
+     *     $caches - The folder Cacher keeps its pages in.
+     *     $memcached - Does Cacher keep its pages in Memcached?
+     */
+    function clear_page_caches($caches = null, $memcached = null) {
+        if (!isset($caches))
+            $caches = INCLUDES_DIR.'/caches';
+
+        if (!isset($memcached))
+            $memcached = (in_array('cacher', (array) Config::get('enabled_modules')) and
+                          !empty(array_filter((array) Config::get('cache_memcached_hosts'),
+                                              fn($host) => is_string($host) and trim($host) !== '')));
+
+        if ($memcached)
+            echo '<span class="boo">'.__('Cacher keeps its pages in Memcached: clear them with Clear Cache on its settings page.')."</span>\n";
+
+        if (!$pages = glob($caches.'/*/*.html'))
+            return;
+
+        $removed = true;
+
+        foreach ($pages as $page)
+            if (!@unlink($page))
+                $removed = false;
+
+        echo __('Clearing the page cache...').test($removed);
+    }
+
+    /**
      * Function: clear_template_caches
      * Removes compiled templates, so that they're compiled again by this version.
      */
@@ -1752,6 +1831,9 @@
         Config::fallback('enable_gravatar', true);
         Config::fallback('gravatar_default', 'mp');
 
+        # Added in 2.21
+        Config::fallback('admin_menu', 'row');
+
         Config::remove("rss_posts");
         Config::remove("time_offset");
 
@@ -1809,6 +1891,8 @@
 
             remove_old_files();
 
+            remove_old_scripts();
+
             update_user_password_column();
 
             add_user_approved_column();
@@ -1850,6 +1934,8 @@
             sqlite_wal_mode();
 
             clear_template_caches();
+
+            clear_page_caches();
 
             Config::fallback('locale', 'en_US');
             Config::fallback('theme', 'stardust');

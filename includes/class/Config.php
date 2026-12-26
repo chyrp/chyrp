@@ -1,6 +1,4 @@
 <?php
-    if (!defined("INCLUDES_DIR")) define("INCLUDES_DIR", __DIR__);
-
     /**
      * Class: Config
      * Holds all the configuration variables for the entire site, as well as Module settings.
@@ -56,7 +54,7 @@
             # Add the setting
             $this->yaml[$setting] = $this->$setting = $value;
 
-            if (class_exists("Trigger"))
+            if (class_exists('Trigger', false))
                 Trigger::current()->call("change_setting", $setting, $value, $overwrite);
 
             if (!$this->save($setting, $value)) {

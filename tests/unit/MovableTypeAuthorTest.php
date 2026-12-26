@@ -9,12 +9,12 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class MovableTypeAuthorTest extends UnitTestCase {
     private static function is_importer(array $author, array $visitor): bool {
-        self::load('controller/Admin.php');
+        self::load('controller/admin/Import.php');
 
         $author += array('author_name' => 'other', 'author_nickname' => '', 'author_url' => '', 'author_email' => '');
         $visitor += array('login' => 'admin', 'full_name' => '', 'website' => '', 'email' => '');
 
-        return (new \ReflectionMethod(\AdminController::class, 'is_importer'))->invoke(null, $author, (object) $visitor);
+        return (new \ReflectionMethod(\AdminImport::class, 'is_importer'))->invoke(null, $author, (object) $visitor);
     }
 
     public function testEmptyFieldsNeverMatch(): void {

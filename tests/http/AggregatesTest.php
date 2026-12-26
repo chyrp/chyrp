@@ -7,8 +7,9 @@ use Chyrp\Tests\TestCase;
 /**
  * Manage Aggregates is only for users who may manage aggregates, and is laid
  * out like the other Manage pages, with a search. Add and Edit refuse missing
- * fields and taken names with a warning and keep what was typed. The
- * Aggregator module is enabled for the test if it isn't.
+ * fields and taken names with a warning and keep what was typed. Its search
+ * takes name:value pairs (#838). The Aggregator module is enabled for the test
+ * if it isn't.
  */
 final class AggregatesTest extends TestCase {
     private bool $enabled_here = false;
@@ -51,9 +52,9 @@ final class AggregatesTest extends TestCase {
         try {
             $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates'));
             $this->assertCount(0, $xpath->query('//*[contains(@class, "table_head")]'));
-            $this->assertSame('Need more detail?', trim($xpath->query('//div[@id="content"]//h2')->item(0)->textContent));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//input[@name="action"][@value="manage_aggregates"]'));
-            $this->assertCount(1, $xpath->query('//form[@class="detail"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
+            $this->assertCount(0, $xpath->query('//div[@id="content"]//h2[.="Need more detail?"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//form//input[@name="action"][@value="manage_aggregates"]'));
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
             $this->assertCount(1, $xpath->query('//label[@for="query"]'));
             $this->assertCount(0, $xpath->query('//table//*[@border or @cellspacing or @cellpadding]'));
 
@@ -65,10 +66,43 @@ final class AggregatesTest extends TestCase {
             $none = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query=no-such-aggregate-'.self::token($name)));
             $this->assertCount(0, $none->query('//tbody/tr[contains(@class, "aggregate")]'));
             $empty = $none->query('//tbody/tr[@class="last"]/td')->item(0);
-            $this->assertSame('(none)', trim($empty->textContent));
+            $this->assertStringStartsWith('No aggregates match.', trim($empty->textContent));
             $this->assertSame('7', $empty->getAttribute('colspan'), "The empty row doesn't span every column.");
         } finally {
             $this->destroy($name);
+        }
+    }
+
+    public function testNameValuePairsFilterTheList(): void {
+        $token = bin2hex(random_bytes(4));
+        $draft = "Chyrp draft $token";
+        $private = "Chyrp private $token";
+        $this->assertSame(302, $this->save('new_aggregate', ['name' => $draft, 'url' => "http://localhost/$token-1.xml"])->status);
+        $this->assertSame(302, $this->save('new_aggregate', ['name' => $private, 'url' => "http://localhost/$token-2.xml", 'status' => 'private'])->status);
+        try {
+            $names = function(string $query): array {
+                $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates&query='.rawurlencode($query)));
+                return array_map(fn($cell) => trim($cell->firstChild->textContent), iterator_to_array($xpath->query('//tbody/tr[contains(@class, "aggregate")]/td[@class="main"]/div')));
+            };
+
+            $this->assertSame([$private], $names("$token status:private"));
+            $this->assertSame([$draft], $names("$token status:DRAFT"));
+            $this->assertEqualsCanonicalizing([$draft, $private], $names("$token feather:text"));
+            $this->assertSame([], $names("$token feather:video"));
+            $this->assertSame([$private], $names("name:\"$private\""));
+            $this->assertSame([$draft], $names("url:http://localhost/$token-1.xml"));
+            $this->assertSame([], $names("$token group:admin"));
+
+            $xpath = self::document($this->page($this->admin(), '/admin/?action=manage_aggregates'));
+            $tokens = array_map(fn($option) => $option->getAttribute('data-token'), iterator_to_array($xpath->query('//ul[@id="list-suggest"]/li')));
+            foreach (['feather:text', 'status:draft', 'status:private'] as $expected)
+                $this->assertContains($expected, $tokens);
+            $this->assertNotEmpty(array_filter($tokens, fn($token) => str_starts_with($token, 'author:')));
+            $this->assertCount(1, $xpath->query('//button[contains(@class, "list-help-button")]'));
+            $this->assertCount(0, $xpath->query('//div[@id="list-help"]//code[starts-with(., "year:") or starts-with(., "day:")]'));
+        } finally {
+            $this->destroy($draft);
+            $this->destroy($private);
         }
     }
 

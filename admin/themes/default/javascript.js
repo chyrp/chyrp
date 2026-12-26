@@ -1,11 +1,3 @@
-<?php
-    define('JAVASCRIPT', true);
-    require_once "../../../includes/common.php";
-    error_reporting(0);
-    header("Content-Type: application/x-javascript");
-    $route = Route::current(MainController::current());
-?>
-<!-- --><script>
 $(function(){
     Theme.init()
 
@@ -14,6 +6,9 @@ $(function(){
 
     if (Route.action == "manage_pages")
         Manage.pages.init()
+
+    if (Route.action == "export")
+        Manage.exporting.init()
 
     if (Route.action == "modules" || Route.action == "feathers")
         Extend.init()
@@ -148,8 +143,10 @@ var Write = {
     },
     sortable_feathers: function(){
         // Make the Feathers sortable
-        $("#sub-nav").sortable({
-            axis: "x",
+        var list = $("#sub-nav").length ? $("#sub-nav") : $(".menu-side ul[aria-labelledby='menu-group-posts']")
+
+        list.sortable({
+            axis: $("#sub-nav").length ? "x" : "y",
             placeholder: "feathers_sort",
             opacity: 0.8,
             delay: 1,
@@ -161,14 +158,43 @@ var Write = {
             },
             update: function(e, ui){
                 $(ui.item).find("a").unbind("click")
-                $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
-                       "action=reorder_feathers&"+ $("#sub-nav").sortable("serialize"))
+                $.post(Chyrp.data.chyrp_url + "/includes/ajax.php",
+                       "action=reorder_feathers&"+ list.sortable("serialize"))
             }
         })
     }
 }
 
 var Manage = {
+    exporting: {
+        init: function(){
+            var list = $("[data-io-summary]")
+            if (!list.length)
+                return
+
+            var form = list.closest("form")
+            form.on("change", "input[type='checkbox']", function(){
+                Manage.exporting.summarize(form, list)
+            })
+            Manage.exporting.summarize(form, list)
+        },
+        summarize: function(form, list){
+            list.empty()
+
+            form.find("input[type='checkbox']:checked").each(function(){
+                var label = form.find("label[for='" + this.id + "']")
+                var item = $("<li>").text(label.length ? label.first().text().trim() : this.name)
+
+                if ($(this).data("file"))
+                    item.append(" ", $("<span>", {"class": "sub"}).text($(this).data("file")))
+
+                list.append(item)
+            })
+
+            if (!list.children().length)
+                list.append($("<li>", {"class": "sub"}).text(list.data("empty")))
+        }
+    },
     pages: {
         init: function(){
             Manage.pages.prepare_reordering()
@@ -191,7 +217,7 @@ var Manage = {
                 hoverClass: "sort-hover",
                 done: function(){
                     $("#content > form > ul.sort_pages").loader()
-                    $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php",
+                    $.post(Chyrp.data.chyrp_url + "/includes/ajax.php",
                            "action=organize_pages&hash="+ encodeURIComponent($("meta[name=chyrp-hash]").attr("content")) +"&"+ $("ul.sort_pages").sortable("serialize") + Manage.pages.parent_hash(),
                            function(){ $("#content > form > ul.sort_pages").loader(true) })
                 }
@@ -235,7 +261,7 @@ var Extend = {
         })
     },
     prepare_draggables: function(){
-        $(".enable h2, .disable h2").append(" <span class=\"sub desktop\"><?php echo __("(drag)"); ?></span>")
+        $(".enable h2 > .sub, .disable h2 > .sub").removeAttr("hidden")
 
         $(".disable > ul > li:not(.missing_dependency), .enable > ul > li").draggable({
             zIndex: 100,
@@ -256,14 +282,12 @@ var Extend = {
         Extend.equalize_lists()
 
         if ($(".feather").length)
-            <?php $tip = _f("(tip: drag the tabs on the <a href=\\\"%s\\\">write</a> page to reorder them)",
-                            array(url("/admin/?action=write"))); ?>
-            $(document.createElement("small")).html("<?php echo $tip; ?>").css({
+            $(".tip_here > small").css({
                 position: "relative",
                 bottom: "-1em",
                 display: "block",
                 textAlign: "center"
-            }).appendTo(".tip_here")
+            }).removeAttr("hidden")
     },
     handle_drop: function(ev, ui) {
         var classes = $(this).parent().attr("class").split(" ")
@@ -280,7 +304,9 @@ var Extend = {
         if (Extend.Drop.previous == Extend.Drop.action)
             return
 
-        $.post("<?php echo $config->chyrp_url; ?>/includes/ajax.php", {
+        var origin = $("." + Extend.Drop.previous + " > ul.extend")
+
+        $.post(Chyrp.data.chyrp_url + "/includes/ajax.php", {
             action: "check_confirm",
             check: Extend.Drop.extension.name,
             type: Extend.Drop.extension.type
@@ -291,7 +317,7 @@ var Extend = {
             $.ajax({
                 type: "post",
                 dataType: "json",
-                url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
+                url: Chyrp.data.chyrp_url + "/includes/ajax.php",
                 data: {
                     action: Extend.Drop.action + "_" + Extend.Drop.extension.type,
                     hash: $("meta[name=chyrp-hash]").attr("content"),
@@ -302,13 +328,13 @@ var Extend = {
                 success: Extend.finish_drop,
                 error: function() {
                     if (Extend.Drop.action == "enable")
-                        alert("<?php echo __("There was an error enabling the extension."); ?>");
+                        alert($("ul.extend").attr("data-enable-error"));
                     else
-                        alert("<?php echo __("There was an error disabling the extension."); ?>");
+                        alert($("ul.extend").attr("data-disable-error"));
 
                     Extend.Drop.pane.loader(true)
 
-                    $(ui.draggable).css({ left: 0, right: 0, top: 0, bottom: 0 }).appendTo($(".disable ul"))
+                    $(ui.draggable).css({ left: 0, right: 0, top: 0, bottom: 0 }).appendTo(origin)
 
                     Extend.redraw()
                 }
@@ -363,6 +389,9 @@ var Extend = {
 
         Extend.redraw()
     },
+    side_by_side: function(){
+        return $(".disable").offset().left > $(".enable").offset().left
+    },
     equalize_lists: function(){
         $("ul.extend").height("auto")
         $("ul.extend").each(function(){
@@ -379,12 +408,12 @@ var Extend = {
         Extend.draw_dependencies()
     },
     draw_conflicts: function(){
-        if (!$.support.boxModel ||
-            Route.action != "modules" ||
-            (!$(".extend li.conflict").length))
-            return false
-
         $("#conflicts_canvas").remove()
+
+        if (Route.action != "modules" ||
+            (!$(".extend li.conflict").length) ||
+            !Extend.side_by_side())
+            return false
 
         $("#header, #welcome, #sub-nav, #content a.button, .extend li, #footer, h1, h2").css({
             position: "relative",
@@ -400,7 +429,8 @@ var Extend = {
             position: "absolute",
             top: 0,
             bottom: 0,
-            zIndex: 1
+            zIndex: 1,
+            pointerEvents: "none"
         }).attr({ width: $(document).width(), height: $(document).height() })
 
         var canvas = document.getElementById("conflicts_canvas").getContext("2d")
@@ -492,12 +522,12 @@ var Extend = {
         return true
     },
     draw_dependencies: function() {
-        if (!$.support.boxModel ||
-            Route.action != "modules" ||
-            (!$(".extend li.depends").length))
-            return false
-
         $("#depends_canvas").remove()
+
+        if (Route.action != "modules" ||
+            (!$(".extend li.depends").length) ||
+            !Extend.side_by_side())
+            return false
 
         $("#header, #welcome, #sub-nav, #content a.button, .extend li, #footer, h1, h2").css({
             position: "relative",
@@ -513,7 +543,8 @@ var Extend = {
             position: "absolute",
             top: 0,
             bottom: 0,
-            zIndex: 1
+            zIndex: 1,
+            pointerEvents: "none"
         }).attr({ width: $(document).width(), height: $(document).height() })
 
         var canvas = document.getElementById("depends_canvas").getContext("2d")
@@ -629,5 +660,3 @@ var Extend = {
         return true
     }
 }
-
-<!-- --></script>

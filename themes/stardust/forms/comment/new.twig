@@ -1,4 +1,4 @@
-<form id="add_comment" action="{% url "add_comment" %}" method="post" accept-charset="utf-8">
+<form id="add_comment" action="{% url "add_comment" %}" method="post" accept-charset="utf-8" data-replying="${ "Replying to" | translate("theme") | escape(true, false) }" data-cancel="${ "Cancel" | translate("theme") | escape(true, false) }">
 <input type="hidden" name="last_comment" value="$post.latest_comment" id="last_comment" />
     {% if visitor.logged_in %}
     <p>

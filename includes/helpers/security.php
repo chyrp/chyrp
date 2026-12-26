@@ -20,7 +20,7 @@
      * Returns whether or not they are logged in by returning the <Visitor.$id> (which defaults to 0).
      */
     function logged_in() {
-        return (class_exists("Visitor") and isset(Visitor::current()->id) and Visitor::current()->id != 0);
+        return (class_exists('Visitor', false) and isset(Visitor::current()->id) and Visitor::current()->id != 0);
     }
 
     /**

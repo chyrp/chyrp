@@ -38,6 +38,9 @@
                 if ($fields['body'] === '')
                     Flash::warning(__('Post body can\'t be empty!', 'submission'), '/');
 
+                if (empty($_POST['confirm_tos']))
+                    Flash::warning(__('You have to accept the Terms of Submission.', 'submission'), '/');
+
                 $this->add_draft($fields);
 
                 Flash::notice(__('Thank you for your submission.', 'submission'), '/');

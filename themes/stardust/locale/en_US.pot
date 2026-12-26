@@ -1,14 +1,14 @@
-# Chyrp v2.21 Translation File.
+# Chyrp v2.22 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.21 package.
+# This file is distributed under the same license as the Chyrp v2.22 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.21\n"
+"Project-Id-Version: Chyrp v2.22\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-25 19:54+0000\n"
+"POT-Creation-Date: 2026-12-26 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -61,7 +61,7 @@ msgid "!"
 msgstr ""
 
 #: themes/stardust/content/post.twig:13
-#: themes/stardust/layouts/default.twig:73
+#: themes/stardust/layouts/default.twig:74
 #: themes/stardust/pages/view.twig:24
 #, php-format
 msgid "Page %d of %d"
@@ -89,10 +89,15 @@ msgid "Tags"
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:5
-#: themes/stardust/pages/404.twig:8
+#: themes/stardust/pages/404.twig:10
 #: themes/stardust/pages/search.twig:5
 #: themes/stardust/pages/search.twig:13
 msgid "Search"
+msgstr ""
+
+#: themes/stardust/content/sidebar.twig:5
+#: themes/stardust/pages/404.twig:10
+msgid "Search..."
 msgstr ""
 
 #: themes/stardust/content/sidebar.twig:10
@@ -170,6 +175,15 @@ msgstr ""
 #: themes/stardust/feathers/file.twig:8
 #: themes/stardust/feathers/text.twig:8
 msgid "Permanent Link to"
+msgstr ""
+
+#: themes/stardust/forms/comment/new.twig:1
+msgid "Replying to"
+msgstr ""
+
+#: themes/stardust/forms/comment/new.twig:1
+#: themes/stardust/forms/post/edit.twig:102
+msgid "Cancel"
 msgstr ""
 
 #: themes/stardust/forms/comment/new.twig:6
@@ -262,11 +276,6 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#: themes/stardust/forms/post/edit.twig:102
-#: themes/stardust/javascripts/theme.js.php:67
-msgid "Cancel"
-msgstr ""
-
 #: themes/stardust/forms/user/controls.twig:7
 msgid "Full Name"
 msgstr ""
@@ -277,6 +286,7 @@ msgid "E-Mail"
 msgstr ""
 
 #: themes/stardust/forms/user/controls.twig:15
+#: themes/stardust/pages/author.twig:11
 msgid "Website"
 msgstr ""
 
@@ -337,90 +347,81 @@ msgstr ""
 msgid "Stardust+"
 msgstr ""
 
-#: themes/stardust/javascripts/theme.js.php:40
+#: themes/stardust/layouts/default.twig:26
 msgid "(click to hide)"
 msgstr ""
 
-#: themes/stardust/javascripts/theme.js.php:53
-#: themes/stardust/pages/404.twig:8
-msgid "Search..."
-msgstr ""
-
-#: themes/stardust/javascripts/theme.js.php:64
-msgid "Replying to"
-msgstr ""
-
-#: themes/stardust/layouts/default.twig:30
+#: themes/stardust/layouts/default.twig:31
 msgid "Write"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:32
+#: themes/stardust/layouts/default.twig:33
 msgid "Write Draft"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:35
+#: themes/stardust/layouts/default.twig:36
 msgid "Add Page"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:38
+#: themes/stardust/layouts/default.twig:39
 #: themes/stardust/pages/drafts.twig:5
 msgid "Your Drafts"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:41
+#: themes/stardust/layouts/default.twig:42
 msgid "Admin"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:43
+#: themes/stardust/layouts/default.twig:44
 msgid "Close"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:48
+#: themes/stardust/layouts/default.twig:49
 msgid "Dark mode"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:82
+#: themes/stardust/layouts/default.twig:83
 msgid "Stardust+ theme"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:87
+#: themes/stardust/layouts/default.twig:88
 msgid "Toggle"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:88
+#: themes/stardust/layouts/default.twig:89
 msgid "Stats"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:91
+#: themes/stardust/layouts/default.twig:92
 msgid "Queries:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:92
+#: themes/stardust/layouts/default.twig:93
 msgid "Load Time:"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:92
+#: themes/stardust/layouts/default.twig:93
 msgid "seconds"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:95
+#: themes/stardust/layouts/default.twig:96
 msgid "Queries"
 msgstr ""
 
-#: themes/stardust/layouts/default.twig:100
+#: themes/stardust/layouts/default.twig:101
 #, php-format
 msgid "Called from <strong>%s</strong> on line <strong>%d</strong> at %ss."
 msgstr ""
 
-#: themes/stardust/pages/404.twig:4
+#: themes/stardust/pages/404.twig:6
 msgid "Not Found"
 msgstr ""
 
-#: themes/stardust/pages/404.twig:5
+#: themes/stardust/pages/404.twig:7
 msgid "Sorry, but you are looking for something that isn't here."
 msgstr ""
 
-#: themes/stardust/pages/404.twig:10
+#: themes/stardust/pages/404.twig:12
 msgid "&larr; Back to the front page"
 msgstr ""
 
@@ -440,6 +441,7 @@ msgid "%d"
 msgstr ""
 
 #: themes/stardust/pages/archive.twig:39
+#: themes/stardust/pages/author.twig:21
 #: themes/stardust/pages/category.twig:10
 #: themes/stardust/pages/index.twig:7
 #: themes/stardust/pages/tag.twig:10
@@ -448,6 +450,18 @@ msgstr ""
 
 #: themes/stardust/pages/archive.twig:40
 msgid "There aren't any posts in the timeframe you specified."
+msgstr ""
+
+#: themes/stardust/pages/author.twig:16
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: themes/stardust/pages/author.twig:22
+#: themes/stardust/pages/index.twig:8
+msgid "Nothing here yet!"
 msgstr ""
 
 #: themes/stardust/pages/category.twig:5
@@ -468,10 +482,6 @@ msgstr ""
 
 #: themes/stardust/pages/drafts.twig:11
 msgid "You don't have any drafts."
-msgstr ""
-
-#: themes/stardust/pages/index.twig:8
-msgid "Nothing here yet!"
 msgstr ""
 
 #: themes/stardust/pages/search.twig:7

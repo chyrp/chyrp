@@ -87,39 +87,13 @@
                 return '';
 
             $key = htmlspecialchars(Config::current()->recaptcha_site_key, ENT_QUOTES, 'UTF-8');
-            $key_js = json_encode((string) Config::current()->recaptcha_site_key);
+            $script = htmlspecialchars(asset_url(Config::current()->chyrp_url.'/modules/recaptcha/recaptcha.js'), ENT_QUOTES, 'UTF-8');
             $action = self::ACTION;
 
             return <<<HTML
-<input type="hidden" name="g-recaptcha-response" class="chyrp-recaptcha" data-action="$action" value="" />
+<input type="hidden" name="g-recaptcha-response" class="chyrp-recaptcha" data-action="$action" data-sitekey="$key" value="" />
 <script src="https://www.google.com/recaptcha/api.js?render=$key" async defer></script>
-<script>
-(function () {
-    if (window.chyrpRecaptcha) return;
-    window.chyrpRecaptcha = true;
-    // Fetch a fresh token when the form is submitted (tokens expire after two minutes).
-    document.addEventListener("submit", function (event) {
-        var form = event.target, field = form.querySelector("input.chyrp-recaptcha");
-        if (!field || form.getAttribute("data-recaptcha-ready")) return;
-        event.preventDefault();
-        var submitter = event.submitter;
-        // Re-submit on the next tick: browsers ignore a submit requested while
-        // this submit event is still being dispatched.
-        var send = function (token) {
-            setTimeout(function () {
-                field.value = token || "";
-                form.setAttribute("data-recaptcha-ready", "1");
-                if (form.requestSubmit) form.requestSubmit(submitter); else form.submit();
-                form.removeAttribute("data-recaptcha-ready");
-            }, 0);
-        };
-        if (!window.grecaptcha) return send("");
-        grecaptcha.ready(function () {
-            grecaptcha.execute($key_js, { action: field.getAttribute("data-action") }).then(send, function () { send(""); });
-        });
-    }, true);
-})();
-</script>
+<script src="$script" defer></script>
 HTML;
         }
 

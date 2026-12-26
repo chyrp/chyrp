@@ -1,0 +1,42 @@
+{% if import_from == "textpattern" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_textpattern_form" class="io-form" action="{% admin "import_textpattern" %}" method="post" accept-charset="utf-8">
+                <fieldset class="io-fields io-two">
+                    <legend class="io-legend">${ "Textpattern's MySQL database" | translate }</legend>
+                    <div class="io-field">
+                        <label for="textpattern_host">${ "Host" | translate }</label>
+                        <input class="text" type="text" name="host" value="localhost" id="textpattern_host" required />
+                    </div>
+                    <div class="io-field">
+                        <label for="textpattern_database">${ "Database name" | translate }</label>
+                        <input class="text" type="text" name="database" value="" id="textpattern_database" required />
+                    </div>
+                    <div class="io-field">
+                        <label for="textpattern_username">${ "Username" | translate }</label>
+                        <input class="text" type="text" name="username" value="" id="textpattern_username" autocomplete="off" />
+                    </div>
+                    <div class="io-field">
+                        <label for="textpattern_password">${ "Password" | translate }</label>
+                        <input class="text" type="password" name="password" value="" id="textpattern_password" autocomplete="new-password" />
+                    </div>
+                    <div class="io-field">
+                        <label for="textpattern_prefix">${ "Table prefix" | translate } <span class="sub">${ "(if any)" | translate }</span></label>
+                        <input class="text" type="text" name="prefix" value="" id="textpattern_prefix" />
+                    </div>
+                    <div class="io-field io-wide">
+                        <label for="textpattern_media_url">${ "Old address of uploaded files" | translate } <span class="sub">${ "(optional)" | translate }</span></label>
+                        <input class="text" type="text" inputmode="url" name="media_url" value="" id="textpattern_media_url" aria-describedby="textpattern_media_url_hint" />
+                        <small id="textpattern_media_url_hint">${ "Files linked from this address are copied into your uploads. Usually something like <code>http://example.com/images/</code>." | translate }</small>
+                    </div>
+                </fieldset>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from Textpattern" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>

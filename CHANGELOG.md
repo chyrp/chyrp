@@ -1,5 +1,362 @@
 # Changelog
 
+## 2.22.0 — 2026-12-26
+
+### Features
+
+- The Import and Export pages are easier to read. Import lists the sources as
+  rows that open one at a time, and shows an import's error or success inside
+  its own row. Export groups what it can include, folds each filter away, and
+  lists the chosen files beside the button. The labels say plainly what each
+  field wants. Importing from Chyrp or WordPress without a file, or
+  exporting with nothing chosen, now says so instead of doing nothing. A
+  module's importer from `import_choose` shows once instead of twice
+  ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- Import → Chyrp takes the .zip that Export makes, as it is, as well as the
+  separate files. It reads groups, users, posts and pages from the .zip in
+  that order and skips a part the .zip doesn't hold; other files in it are
+  ignored. A .zip that is damaged or encrypted, that holds more than 1,000
+  files, or whose posts, pages, users or groups file is larger than the
+  upload limit is refused with a message, and so is a separate file larger
+  than the upload limit. The message after an import says how many groups,
+  users, posts and pages came in
+  ([#845](https://github.com/chyrp/chyrp/issues/845)).
+- Manage sorts its pages into groups: Content, People, Modules and Data. With
+  the tab row, Spam is a tab of Comments and Groups a tab of Users, and
+  Comments shows how much spam is waiting; the side column lists them on their
+  own. A new setting, Settings → General → Admin Menu, picks the layout.
+  **Tab row**, the default for new and updated sites, shows the groups as one
+  row of tabs above the page, which stays centered as before, while Write and
+  Extend keep their menus. **Side column** lists the groups in a column beside
+  the page on every section: Write's column lists the feathers, which can be
+  dragged into a new order there, and Page. Pages then start right at the
+  column, with form labels above the fields, and forms and text keep a
+  readable width, so writing a post puts the editor in the same place as
+  editing one. Import and Export are in Manage's Data group in both layouts,
+  so someone who may change settings but not manage content now finds them
+  under Manage ([#818](https://github.com/chyrp/chyrp/issues/818),
+  [#820](https://github.com/chyrp/chyrp/issues/820),
+  [#830](https://github.com/chyrp/chyrp/issues/830),
+  [#847](https://github.com/chyrp/chyrp/issues/847)).
+- The Manage lists sort by their column headers: click once to sort, again to
+  reverse. Sorting keeps the search, and works without JavaScript. Each list
+  starts with one row: the search, a "?" with the search syntax, "1–25 of 37"
+  and the main button. The same "1–25 of 37" with its arrows replaces the Next
+  and Previous buttons under a list. Clicking into the search lists the filters it takes, such
+  as `status:draft`, `group:Admin`, `author:june`, `feather:photo` or a month
+  as `year:2026 month:12`, and typing narrows them. What is active shows as
+  chips you can remove one by one or all at once. The month, author and type
+  fields are gone; the search does what they did. An empty list says whether there is nothing yet or
+  nothing matches, and offers to clear the search. Groups are a table with
+  their members and role. Each list starts in date order, the date's header
+  marked, so Manage → Posts no longer puts a pinned post first. This covers
+  Posts, Pages, Users, Groups, Comments, Spam, Tags, Categories, Attachments
+  and Aggregates. Manage → Spam's search stays on Spam instead of going to
+  Comments ([#827](https://github.com/chyrp/chyrp/issues/827)).
+- The searches of Manage → Categories and Manage → Aggregates take name:value
+  pairs too, with suggestions and the "?": `home:no` or `url:boats` for
+  categories, `feather:video`, `status:draft` or `author:june` for aggregates.
+  Categories show 25 a page. Post Tags under Manage → Tags is a table that
+  sorts by post and date, with Toggle All and bulk tagging as before, and a
+  tag in it searches for `tags:` and its name. All Tags above it is a plain
+  cloud in five sizes, in name order, with each tag's count; clicking a tag
+  lists its posts, and rename and delete appear over a tag when you point at
+  it, or beside it on touch screens. Spam suggests `day:today` and
+  the comment types. The "?" lists the date pairs only on lists with dates,
+  the placeholder names the list's own first filter, and the search field is
+  320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
+
+- Import → Ghost reads the JSON file that Ghost exports, from Ghost 0.x to
+  5.x. Posts become Text posts and Ghost's pages become pages, with their
+  titles, addresses, dates and status; featured posts are pinned. Posts for
+  members become posts for registered users, or drafts if they were
+  scheduled. Tags go to the Tags module, without Ghost's internal `#` tags.
+  Authors are matched to you or to a user with the same e-mail address, or
+  added as new users. A post's or page's feature image goes at the top, with
+  its alt text and caption, unless Ghost hid it. Ghost leaves its own address
+  out of exported posts, and Ghost 1 to 3 point to their images and files as
+  `/content/…`; the form asks for the old address and puts it back, so links
+  and images keep working. Other links starting with `/` stay as they are
+  ([#890](https://github.com/chyrp/chyrp/issues/890),
+  [#914](https://github.com/chyrp/chyrp/issues/914)).
+
+### Fixes
+
+- `/?action=random` works on SQLite and PostgreSQL, where it was a database
+  error, and goes to a random text post when no feather is given. It only
+  picks posts the visitor may view. A feather without such posts, or one
+  that isn't enabled, is a 404 page; before, it went to the site's address
+  with a doubled slash and showed PHP warnings
+  ([#894](https://github.com/chyrp/chyrp/issues/894)).
+- Stardust shows the label of the button that hides a message as text. A
+  translation with `<` or `&` in it became markup
+  ([#887](https://github.com/chyrp/chyrp/issues/887)).
+- With clean URLs, the IDs of comments in the comment feeds have a single slash
+  before the comment's part, not two. The IDs are new, so feed readers may show
+  existing comments as new once
+  ([#900](https://github.com/chyrp/chyrp/issues/900)).
+- Extend → Modules draws the lines between modules that conflict and between a
+  module and the ones it depends on again. They hadn't been drawn since 2.6.0,
+  which moved to jQuery 3. The side menu stays clickable under them, and on
+  narrow screens, where the two lists are stacked, they aren't drawn
+  ([#879](https://github.com/chyrp/chyrp/issues/879)).
+- `/?action=cookies_notification` is a 404 page like other unknown addresses.
+  It was an empty page, because the function that shows the cookie notice
+  could be called as an action
+  ([#893](https://github.com/chyrp/chyrp/issues/893)).
+- When enabling or disabling an extension by dragging it on Extend fails, it
+  goes back to the list it came from. Before, it always went to Disabled, even
+  when it was still enabled, and on Modules copies of it were left in the
+  other modules' hidden dependency lists
+  ([#880](https://github.com/chyrp/chyrp/issues/880)).
+- Submission refuses an article when the Terms of Submission weren't accepted.
+  Before, only the browser checked the box, so a script could leave it out. A
+  theme with its own `forms/post/submit` has to send `confirm_tos` too
+  ([#886](https://github.com/chyrp/chyrp/issues/886)).
+- Stardust's canonical link names the page's real address, which search
+  engines take as the one to show. With clean URLs, a post's link was its
+  bare slug and a page's its slug and a space, and every other page named
+  the home page. Now posts and pages name their own address with clean and
+  with dirty URLs, and other pages name their own clean address, always
+  ending in `/`. A page whose address isn't clear (one with a query string,
+  any list with dirty URLs, or a page that isn't found) has no canonical link
+  ([#905](https://github.com/chyrp/chyrp/issues/905)).
+- The Tags module's page of all tags says that there aren't any tags yet on a
+  site where nothing is tagged. Before, it was empty
+  ([#899](https://github.com/chyrp/chyrp/issues/899)).
+- Author pages (`/author/name/`) work on Stardust. They answered an error
+  page since Stardust became the default theme. They show the author's name,
+  bio and website, and their posts that the visitor may see, a page at a time.
+  Users who haven't been approved yet have no author page
+  ([#898](https://github.com/chyrp/chyrp/issues/898)).
+- Chyrp installs and runs on MySQL 8 without a table prefix. Every query quotes
+  the names of Chyrp's tables now, since MySQL 8 reserves the word `groups`
+  ([#752](https://github.com/chyrp/chyrp/issues/752)).
+- `/admin/?action=update_post` without a post's ID answers "No ID Specified",
+  like the other edit actions. Before, it logged a PHP warning and went to
+  Manage → Posts
+  ([#855](https://github.com/chyrp/chyrp/issues/855)).
+- With clean URLs, the links to other pages of a list end in `/`, like the
+  rest of Chyrp's addresses: `/page/2/`, `/tag/name/page/2/`,
+  `/search/word/page/2/` and `/author/name/page/2/`. They left it out before,
+  so each page had two addresses. The addresses without the `/` still work
+  ([#904](https://github.com/chyrp/chyrp/issues/904)).
+
+### Other changes
+
+- Posts and comments with many tags use far less memory when emoticons are
+  replaced, because `emote()` makes one pass over the text instead of building
+  an array of its pieces: a megabyte of tags needed about 45 MB and now needs
+  about 1.5 MB. Text without tags is unchanged. A single very long tag no
+  longer stops the page; that text is shown without emoji.
+- Marking up a comment, or a post by a guest or from a feed, uses at most a
+  fixed margin more memory than the request already uses: 16 MB, plus 32 bytes
+  for each byte of the text. Ordinary texts need far less and are shown as
+  before. A text that would need more is shown without markup, as when its
+  markup fails, and PHP's own memory limit is given back afterwards. A lower
+  limit set by the host is kept.
+- Buttons, text fields and menus in the admin are all the same height, 40 px,
+  with the same text size. Only the approve, deny, spam and delete buttons in
+  the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
+- The Back link on Chyrp's own error page still goes back in the browser's
+  history, so a refused comment keeps its text. Without scripts it links to the
+  page you came from, if that's on this site, or to the site
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- `upgrade.php` clears the pages Cacher kept, so that none of them still links
+  a script this version deleted. If Cacher keeps them in Memcached, it says to
+  use Clear Cache on Cacher's settings page
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Submission's form asks for the Terms of Submission box the way the browser
+  asks for any required field, instead of with an alert
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+
+### For authors of themes and modules
+
+- Stardust's canonical link is in a `canonical` block of
+  `layouts/default.twig`, so a page template can replace it or leave it out.
+  `pages/404.twig` leaves it out.
+- `Route` has the request's query string, without the `?`, in `$query`
+  (`route.query` in templates). `$request` drops it except on the home page.
+  Both are what the visitor sent, so escape them before printing them.
+- `pages/author` gets the author's posts as `posts`, a `Paginator` like the
+  index's, beside `author`. The page title is the author's full name, or the
+  login if that's empty.
+
+- Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
+  Ghost's post, which has its public tags' names in `tags`, the new post or
+  page, and the whole export.
+
+- Core has a class autoloader, `Autoloader` in `includes/class/Autoloader.php`,
+  registered right after the package autoloader. `Captcha`, `Feather`,
+  `Listing`, `Markup`, `Paginator`, `Sorting`, `Update`, `WordPressImport` and
+  `Zip` now load when first used, so a module no longer needs to require their
+  files; `require_once` still works, and `class_exists()` loads them
+  ([#851](https://github.com/chyrp/chyrp/issues/851)).
+- The admin's pages are no longer all in `AdminController`: their code is in
+  eight classes in `includes/controller/admin/` (`AdminPosts`, `AdminPages`,
+  `AdminUsers`, `AdminGroups`, `AdminImport`, `AdminExport`, `AdminSettings`
+  and `AdminExtend`), which the autoloader loads. Every action is still a
+  public method of `AdminController` with the same name, the `admin_…` and
+  `route_…` triggers still get `AdminController`, and
+  `AdminController::current()`, its `display()` and its `$context` work as
+  before, so modules that use them need no change
+  ([#851](https://github.com/chyrp/chyrp/issues/851)).
+- Core's own classes, such as `Config`, `SQL`, the models, `Theme`, `Trigger`,
+  `Route`, `MainController` and `AdminController`, are autoloaded too instead
+  of being required at startup, so `class_exists('Route')` now loads the class
+  instead of saying whether startup has reached it. A module that asks this to
+  find out how far startup has got should pass `false`:
+  `class_exists('Route', false)`
+  ([#889](https://github.com/chyrp/chyrp/issues/889)).
+- The `XMLRPC` class has moved from `includes/xmlrpc.php` to
+  `includes/class/XMLRPC.php` and is autoloaded. The address
+  `includes/xmlrpc.php` stays and answers as before, so blogging apps and
+  sites that send pingbacks need no change.
+- On the Import page, what `import_choose` returns goes into a "More sources"
+  row, so a module's import form posts to its own action instead of landing
+  inside Chyrp's, and `import_wordpress_enhancement` stays inside the
+  WordPress form. On
+  the Export page, what `export_choose` returns goes under "From your modules".
+  The field names and form addresses are unchanged. An admin theme of its own
+  can show an import's messages inside its source: the page gets `import_from`
+  (`chyrp`, `wordpress`, `tumblr`, `textpattern` or `movabletype`) and
+  `flash_inline`, and the layout leaves those messages out when `flash_inline`
+  is set ([#809](https://github.com/chyrp/chyrp/issues/809)).
+- The editor uploads images to `admin/?action=upload_image` and lists them
+  from `admin/?action=uploaded_images`, two new admin actions in `AdminPosts`
+  with the same checks and answers as before. `includes/uploader.php` and
+  `includes/uploaded.php` still answer for admin themes that use them, until
+  Chyrp 2.24.
+- Items from `manage_nav` and `settings_nav` may say which group they belong
+  to with `"group"`: `content`, `people`, `modules` or `data` in Manage, and
+  `site` or `modules` in Settings. Without one they go under Modules.
+  `"tab_of"` names the page an item is a tab of with the tab row; the
+  side column lists it as an item of its own. `"waiting"` is a number the
+  menu shows on the item, or on its parent page if it is a tab.
+  `manage_nav_groups` and `settings_nav_groups` filter the groups (name =>
+  title). Modules that add nothing keep working as before, and so do
+  `import_choose`, `export_choose` and the `export` filter
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- A module's admin pages should work in both layouts of Settings → General →
+  Admin Menu: centered in the full width with the tab row, and in the
+  narrower space beside the side column. The admin's `<body>` has the class
+  `layout-row` or `layout-side` for styles that differ, and the setting is
+  `Config::current()->admin_menu` (`row` or `side`)
+  ([#818](https://github.com/chyrp/chyrp/issues/818)).
+- **Admin list pages.** A module's list in Manage gets the same row as the
+  core lists from `Sorting` and `Listing`
+  ([#827](https://github.com/chyrp/chyrp/issues/827),
+  [#838](https://github.com/chyrp/chyrp/issues/838)):
+  - `new Sorting($columns, $default, $dir)` takes the columns that sort:
+    key => `array("sql" => ...)` for rows read from the database, then
+    `$sort->placeholders(array($rows, "Model"), "table")`, or
+    `array("value" => fn($item) => ...)` for a list in memory, then
+    `$sort->items($items)`. `"first" => "desc"` sorts a column in that
+    direction first. Only these keys are read from `sort=` and `dir=`.
+  - `keywords()` turns a search into SQL as before. For a list in memory,
+    `Listing::filter($items, $query, $fields, $text)` does the same:
+    `$fields` is name => a function returning the value, or values, a pair is
+    compared with, and `$text` returns the text words are found in. A name
+    the list doesn't have matches nothing.
+  - `Listing::build()` takes the action, the `Paginator`, the `Sorting`, a
+    title, the count, the search label, `help`, `dates`, `actions` (the main
+    button), `keywords` (the suggestions, each a token and a label) and
+    `empty`. The page gets its result as `listing` and the `Sorting` as `sort`.
+  - The template includes `partials/list_top.twig` before the table, uses
+    `${ sort.th("key", "Title") }` for each header that sorts, includes
+    `partials/list/empty.twig` in the empty row and `partials/list_bottom.twig`
+    after the table. The admin loads the suggestions' script by itself on a
+    page with `listing`.
+  - `list_keywords` (with the action) filters the suggestions of any list,
+    and `manage_posts_sorting` the columns of Manage → Posts. With
+    `keyword_search` they add a filter to a core list. `Post::sorting()`
+    returns Manage → Posts' columns for other lists of posts.
+  - On Chyrp 2.20 and earlier `class_exists("Listing")` is false: keep the
+    old page there.
+- Every public and admin page has a data block, `<script type="application/json"
+  id="chyrp-data">`, printed by `$theme.javascripts` and by the admin's layout
+  before the scripts. Scripts read it as `Chyrp.data`, from `plugins.js`: the
+  site's `chyrp_url` and `url`, and the page's `action`. Modules add their own
+  values with the `script_data` filter, which gets `"site"` or `"admin"` as its
+  second argument. Only put values there that are the same for every visitor,
+  because a cached page is sent to every guest
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Likes module's script is a plain file, `modules/likes/javascript.js`,
+  instead of `javascript.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The `likes_javascript` trigger still works but is deprecated: what
+  a module prints for it now comes from `includes/hooks.js.php`, which pages link
+  after the modules' scripts only while Likes is on and a module responds to it.
+  Add a script of your own with the `scripts` filter instead
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Stardust's script is a plain file, `themes/stardust/javascripts/theme.js`,
+  instead of `theme.js.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The texts it shows are attributes in the theme's templates:
+  `data-hide` on `<body>`, `data-replying` and `data-cancel` on the comment form,
+  and the search field's `placeholder`. A theme's `X.js.php` is no longer linked
+  when `X.js` is beside it, so a theme can make the same move without both
+  scripts running ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Comments module's script is a plain file, `modules/comments/javascript.js`,
+  instead of `javascript.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The settings and texts it uses are in the page's data block as
+  `Chyrp.data.comments`: `reload` (seconds, 0 when off), `nested`, `per_page`
+  and `strings`; whether AJAX is on is core's `Chyrp.data.ajax`. The
+  `comments_javascript` trigger still works but is deprecated, like
+  `likes_javascript`: what a module prints for it now comes from
+  `includes/hooks.js.php` ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Chyrp's own script on public pages is a plain file, `includes/javascript.js`,
+  which pages link without the page's address in its query string. It reads the
+  page's values from the data block: `ajax`, `load_more` and the texts it shows
+  as `strings`. The globals `Route`, `site_url`, `Post` and `LoadMore` stay.
+  `includes/javascript.php` still answers for pages that link it, until Chyrp
+  2.24. The `javascript` trigger still works but is deprecated. Code for the
+  `ajax_post_edit_form_javascript` trigger, also deprecated, now runs on the
+  `chyrp:post_edit_form` event, which `Post.edit` fires with the post's id once
+  its form is shown: listen for that event instead
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Tags module's script is a plain file, `modules/tags/tags.js`, loaded on
+  public pages and in the admin instead of being printed into both
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Chyrp's own admin script is a plain file, `includes/admin.js`, which the
+  admin layout links without the page's action in its query string. It reads
+  the page's values from the data block: `wysiwyg` and the texts it shows as
+  `strings`. The globals `Route`, `site_url`, `Admin` and `togglers` stay.
+  `includes/admin.js.php` still answers for admin themes that link it, until
+  Chyrp 2.24. The `admin_javascript` trigger still works but is deprecated: what
+  a module prints for it now comes from `includes/hooks.js.php?area=admin`,
+  linked after `admin.js` and before the admin theme's script
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The default admin theme's script is a plain file,
+  `admin/themes/default/javascript.js`, instead of `javascript.php`, which
+  `upgrade.php` deletes if it's as Chyrp shipped it. The texts it showed are in
+  the theme's templates: the "(drag)" hints and the feathers tip as hidden
+  elements it shows, and the error messages as `data-enable-error` and
+  `data-disable-error` on the Extend lists. The feathers tip can now be
+  translated ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Core's own pages have no inline scripts, `on…` attributes or `javascript:`
+  links left, so a Content-Security-Policy of `script-src 'self'` works on
+  them. The saved light or dark choice comes from
+  `admin/themes/default/color_scheme.js` in the admin and from the top of
+  Stardust's `javascripts/theme.js`. The bookmarklet page uses
+  `admin/themes/default/bookmarklet.js`, and the built-in error page uses
+  `includes/error.js`. Load More no longer runs the inline scripts of the page
+  it fetches; scripts inside the posts it adds run as before. A theme that
+  printed inline scripts for Load More to run should move them into its
+  scripts ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The bundled modules' pages have no inline scripts or `javascript:` links
+  left either. Tags' write-form links carry the tag in `data-tag` and Likes'
+  links the post in `data-post`, both with `href="#"`; reCAPTCHA's script is
+  `modules/recaptcha/recaptcha.js` and reads the site key from `data-sitekey`
+  on its field. A strict policy still has to allow Google's reCAPTCHA
+  addresses when that module is on, and the bookmarklet link stays a
+  `javascript:` address, since that's how a bookmarklet works
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+
+### Contributors
+
+Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #908, #909, #910,
+#911 and #912.
+Thanks to @Henry-lge for #913, their first contribution to Chyrp, and #920.
+
 ## 2.21.0 — 2026-12-25
 
 ### Fixes

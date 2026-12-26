@@ -1,0 +1,24 @@
+{% extends "layouts/default.twig" %}
+
+{% block content %}
+                    <h1>${ author.full_name | fallback(author.login) | escape }</h1>
+                    {% if author.bio or author.website %}
+                    <div class="author_info">
+                        {% if author.bio %}
+                        <p class="bio">${ author.bio | escape | linebreaks }</p>
+                        {% endif %}
+                        {% if author.website %}
+                        <p class="website">${ "Website" | translate }: <a href="${ author.website | escape(true, false) }" rel="me">${ author.website | escape }</a></p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if posts.paginated %}
+                    <p class="results">${ "%d post" | translate_plural("%d posts", posts.total) | format(posts.total) }</p>
+                    {% endif %}
+                    {% for post in posts.paginated %}
+{% include "feathers/" ~ post.feather ~ ".twig" %}
+                    {% else %}
+                    <h2>${ "No Posts" | translate }</h2>
+                    <p>${ "Nothing here yet!" | translate }</p>
+                    {% endfor %}
+{% endblock %}

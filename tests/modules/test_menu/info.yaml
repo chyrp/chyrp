@@ -1,0 +1,7 @@
+name: Test Menu
+url: https://chyrp.net/
+version: "1.0"
+description: "Admin menu items without a group, as a tab and with a count, for Chyrp's HTTP tests. tests/site.sh copies it to modules/ on the test site."
+author:
+  name: Chyrp
+  url: https://chyrp.net/

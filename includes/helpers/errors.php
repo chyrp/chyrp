@@ -74,7 +74,7 @@
             exit("ERROR: ".$body);
 
         # Display the error.
-        if (defined('THEME_DIR') and !ADMIN and class_exists('Theme') and Theme::current()->file_exists('pages/error'))
+        if (defined('THEME_DIR') and !ADMIN and class_exists('Theme', false) and Theme::current()->file_exists('pages/error'))
             MainController::current()->display("pages/error",
                                                array("title" => $title,
                                                      "body" => $body,

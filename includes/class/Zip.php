@@ -1,7 +1,7 @@
 <?php
     /**
      * Class: Zip
-     * Builds a zip file in memory. It doesn't need PHP's zip extension.
+     * Builds a zip file in memory and reads files from one. It doesn't need PHP's zip extension.
      *
      * See Also:
      *     <https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT>
@@ -14,6 +14,10 @@
         # Constant: ATTRIBUTES
         # External attributes on Unix: an ordinary file with the permissions 0644.
         const ATTRIBUTES = 0100644 << 16;
+
+        # Constant: MAX_ENTRIES
+        # The most files a zip file may hold to be read.
+        const MAX_ENTRIES = 1000;
 
         # Array: $parts
         # The headers and contents of the files, in order.
@@ -90,6 +94,117 @@
         }
 
         /**
+         * Function: read
+         * Returns files from the top folder of a zip file by name, in memory, without unpacking the zip file.
+         *
+         * Parameters:
+         *     $zip - The zip file's content.
+         *     $names - The names of the files to read. Other files, and symbolic links, are skipped.
+         *     $limit - The largest size in bytes that a file may have uncompressed.
+         *
+         * Returns:
+         *     The contents by name. A name that the zip file doesn't hold is left out.
+         *
+         * Throws:
+         *     A RuntimeException, with a message for the visitor, if the zip file can't be read.
+         */
+        public static function read($zip, $names, $limit) {
+            $zip = (string) $zip;
+            $length = strlen($zip);
+            $damaged = __('The .zip file is damaged, or it isn\'t a zip file.');
+
+            $tail = max(0, $length - 65557);
+            $end = strrpos(substr($zip, $tail), "PK\x05\x06");
+
+            if ($end === false)
+                throw new RuntimeException($damaged);
+
+            $end+= $tail;
+
+            if ($end + 22 > $length)
+                throw new RuntimeException($damaged);
+
+            $directory = unpack('vdisk/vstart/vhere/vtotal/Vsize/Voffset/vcomment', substr($zip, $end + 4, 18));
+
+            if ($directory['total'] == 0xFFFF or $directory['size'] == 0xFFFFFFFF or $directory['offset'] == 0xFFFFFFFF)
+                throw new RuntimeException(__('The .zip file is in the Zip64 format, which can\'t be imported.'));
+
+            if ($directory['disk'] != 0 or $directory['start'] != 0 or $directory['here'] != $directory['total'] or
+                $end + 22 + $directory['comment'] != $length or $directory['offset'] + $directory['size'] > $end)
+                throw new RuntimeException($damaged);
+
+            if ($directory['total'] > self::MAX_ENTRIES)
+                throw new RuntimeException(_f('The .zip file holds more than %d files.', array(self::MAX_ENTRIES)));
+
+            $stop = $directory['offset'] + $directory['size'];
+            $at = $directory['offset'];
+            $found = array();
+
+            for ($i = 0; $i < $directory['total']; $i++) {
+                if ($at + 46 > $stop or substr($zip, $at, 4) !== "PK\x01\x02")
+                    throw new RuntimeException($damaged);
+
+                $entry = unpack('vmade/vneeds/vflags/vmethod/Vtime/Vcrc/Vpacked/Vlength/vname/vextra/vcomment/vdisk/vinternal/Vattributes/Vlocal',
+                                substr($zip, $at + 4, 42));
+                $name = substr($zip, $at + 46, $entry['name']);
+                $at+= 46 + $entry['name'] + $entry['extra'] + $entry['comment'];
+
+                if ($at > $stop)
+                    throw new RuntimeException($damaged);
+
+                if ($entry['flags'] & 0x41)
+                    throw new RuntimeException(__('The .zip file is encrypted. Export the site again and import that file.'));
+
+                if (!in_array($name, $names, true) or ($entry['made'] >> 8 == 3 and ($entry['attributes'] >> 16 & 0170000) == 0120000))
+                    continue;
+
+                if (isset($found[$name]))
+                    throw new RuntimeException($damaged);
+
+                if ($entry['packed'] == 0xFFFFFFFF or $entry['length'] == 0xFFFFFFFF or $entry['local'] == 0xFFFFFFFF)
+                    throw new RuntimeException(__('The .zip file is in the Zip64 format, which can\'t be imported.'));
+
+                if ($entry['method'] != 0 and $entry['method'] != 8)
+                    throw new RuntimeException(_f('%s in the .zip file is compressed in a way that can\'t be read.', array($name)));
+
+                if ($entry['length'] > $limit)
+                    throw new RuntimeException(_f('%s in the .zip file is too large to import.', array($name)));
+
+                if ($entry['method'] == 0 and $entry['packed'] != $entry['length'])
+                    throw new RuntimeException($damaged);
+
+                $found[$name] = $entry;
+            }
+
+            $files = array();
+
+            foreach ($found as $name => $entry) {
+                $local = $entry['local'];
+
+                if ($local + 30 > $directory['offset'] or substr($zip, $local, 4) !== "PK\x03\x04")
+                    throw new RuntimeException($damaged);
+
+                $header = unpack('vname/vextra', substr($zip, $local + 26, 4));
+                $start = $local + 30 + $header['name'] + $header['extra'];
+
+                if (substr($zip, $local + 30, $header['name']) !== $name or $start + $entry['packed'] > $directory['offset'])
+                    throw new RuntimeException($damaged);
+
+                $content = substr($zip, $start, $entry['packed']);
+
+                if ($entry['method'] == 8)
+                    $content = self::inflate($content, $entry['length']);
+
+                if ($content === false or strlen($content) != $entry['length'] or crc32($content) != $entry['crc'])
+                    throw new RuntimeException($damaged);
+
+                $files[$name] = $content;
+            }
+
+            return $files;
+        }
+
+        /**
          * Function: clean
          * Makes a file name safe to unpack on any system.
          *
@@ -144,6 +259,45 @@
 
             $data.= deflate_add($deflate, '', ZLIB_FINISH);
             return $data;
+        }
+
+        /**
+         * Function: inflate
+         * Uncompresses a file's content in small steps, and stops once it grows beyond the size it should have.
+         *
+         * Parameters:
+         *     $data - The compressed content.
+         *     $length - The size the content should have.
+         *
+         * Returns:
+         *     The content, or false if it isn't valid or grows beyond $length.
+         *
+         * Throws:
+         *     A RuntimeException if PHP has no zlib.
+         */
+        private static function inflate($data, $length) {
+            if (!function_exists('inflate_init'))
+                throw new RuntimeException(__('This server can\'t read compressed .zip files. Choose the separate files instead.'));
+
+            $inflate = inflate_init(ZLIB_ENCODING_RAW);
+            $content = '';
+            $i = 0;
+
+            do {
+                $chunk = substr($data, $i, 4096);
+                $i+= 4096;
+                $added = @inflate_add($inflate, $chunk, ($i >= strlen($data)) ? ZLIB_FINISH : ZLIB_SYNC_FLUSH);
+
+                if ($added === false)
+                    return false;
+
+                $content.= $added;
+
+                if (strlen($content) > $length)
+                    return false;
+            } while ($i < strlen($data));
+
+            return $content;
         }
 
         /**

@@ -1,7 +1,1 @@
-        <script>
-            try {
-                var theme = localStorage.getItem("chyrp-admin-theme");
-                if (theme == "light" || theme == "dark")
-                    document.documentElement.setAttribute("data-theme", theme);
-            } catch (e) {}
-        </script>
+        <script src="${ (theme_url ~ '/color_scheme.js') | asset_url }" type="text/javascript" charset="utf-8"></script>

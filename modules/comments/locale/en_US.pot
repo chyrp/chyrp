@@ -1,14 +1,14 @@
-# Chyrp v2.21 Translation File.
+# Chyrp v2.22 Translation File.
 # Copyright (C) 2026 Arian Xhezairi and individual contributors
-# This file is distributed under the same license as the Chyrp v2.21 package.
+# This file is distributed under the same license as the Chyrp v2.22 package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Chyrp v2.21\n"
+"Project-Id-Version: Chyrp v2.22\n"
 "Report-Msgid-Bugs-To: email@chyrp.net\n"
-"POT-Creation-Date: 2026-12-25 19:54+0000\n"
+"POT-Creation-Date: 2026-12-26 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FIRST LAST <EMAIL@EXAMPLE.COM>\n"
 "Language-Team: LANGUAGE <EMAIL@EXAMPLE.COM>\n"
@@ -46,8 +46,8 @@ msgid "Can Use HTML In Comments"
 msgstr ""
 
 #: modules/comments/comments.php:76
-#: modules/comments/comments.php:273
-#: modules/comments/comments.php:301
+#: modules/comments/comments.php:323
+#: modules/comments/comments.php:351
 msgid "You cannot comment on this post."
 msgstr ""
 
@@ -72,12 +72,12 @@ msgstr ""
 #: modules/comments/comments.php:158
 #: modules/comments/comments.php:178
 #: modules/comments/comments.php:181
-#: modules/comments/comments.php:415
+#: modules/comments/comments.php:469
 msgid "Comment not found."
 msgstr ""
 
 #: modules/comments/comments.php:117
-#: modules/comments/comments.php:418
+#: modules/comments/comments.php:472
 msgid "You do not have sufficient privileges to edit this comment."
 msgstr ""
 
@@ -91,87 +91,155 @@ msgid "An ID is required to delete a comment."
 msgstr ""
 
 #: modules/comments/comments.php:201
-#: modules/comments/comments.php:425
+#: modules/comments/comments.php:479
 msgid "You do not have sufficient privileges to manage any comments."
 msgstr ""
 
-#: modules/comments/comments.php:234
-msgid "You do not have sufficient privileges to delete comments."
+#: modules/comments/comments.php:217
+#: modules/comments/edit_form.php:26
+msgid "Spam"
 msgstr ""
 
-#: modules/comments/comments.php:241
-msgid "All spam deleted."
+#: modules/comments/comments.php:218
+#: modules/comments/comments.php:505
+#, php-format
+msgid "%d comment"
+msgid_plural "%d comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#: modules/comments/comments.php:219
+msgid "Search spam"
 msgstr ""
 
-#: modules/comments/comments.php:249
-msgid "Comment Status"
+#: modules/comments/comments.php:223
+#, php-format
+msgid "Delete All (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:251
-msgid "Open"
+#: modules/comments/comments.php:225
+msgid "There is no spam."
 msgstr ""
 
-#: modules/comments/comments.php:254
-msgid "Closed"
+#: modules/comments/comments.php:226
+msgid "No spam matches."
 msgstr ""
 
-#: modules/comments/comments.php:257
-msgid "Private"
-msgstr ""
-
-#: modules/comments/comments.php:260
-msgid "Registered Only"
-msgstr ""
-
-#: modules/comments/comments.php:277
-msgid "The trackback needs the address of the page that links here."
-msgstr ""
-
-#: modules/comments/comments.php:287
-#: modules/comments/comments.php:315
-msgid "A ping from that URL is already registered."
-msgstr ""
-
-#: modules/comments/comments.php:372
-#: modules/comments/comments.php:560
+#: modules/comments/comments.php:242
+#: modules/comments/comments.php:422
+#: modules/comments/comments.php:504
+#: modules/comments/comments.php:631
 msgid "Comments"
 msgstr ""
 
-#: modules/comments/comments.php:384
+#: modules/comments/comments.php:243
+msgid "Trackbacks"
+msgstr ""
+
+#: modules/comments/comments.php:244
+msgid "Pingbacks"
+msgstr ""
+
+#: modules/comments/comments.php:284
+msgid "You do not have sufficient privileges to delete comments."
+msgstr ""
+
+#: modules/comments/comments.php:291
+msgid "All spam deleted."
+msgstr ""
+
+#: modules/comments/comments.php:299
+msgid "Comment Status"
+msgstr ""
+
+#: modules/comments/comments.php:301
+msgid "Open"
+msgstr ""
+
+#: modules/comments/comments.php:304
+msgid "Closed"
+msgstr ""
+
+#: modules/comments/comments.php:307
+msgid "Private"
+msgstr ""
+
+#: modules/comments/comments.php:310
+msgid "Registered Only"
+msgstr ""
+
+#: modules/comments/comments.php:327
+msgid "The trackback needs the address of the page that links here."
+msgstr ""
+
+#: modules/comments/comments.php:337
+#: modules/comments/comments.php:365
+msgid "A ping from that URL is already registered."
+msgstr ""
+
+#: modules/comments/comments.php:434
 #, php-format
 msgid "Comments (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:388
+#: modules/comments/comments.php:439
 #, php-format
 msgid "Spam (%d)"
 msgstr ""
 
-#: modules/comments/comments.php:410
+#: modules/comments/comments.php:464
 msgid "An ID is required to edit a comment."
 msgstr ""
 
-#: modules/comments/comments.php:455
+#: modules/comments/comments.php:495
+#: modules/comments/edit_form.php:25
+#: modules/comments/pages/admin/comment_settings.twig:26
+msgid "Denied"
+msgstr ""
+
+#: modules/comments/comments.php:496
+#: modules/comments/edit_form.php:24
+#: modules/comments/pages/admin/comment_settings.twig:25
+msgid "Approved"
+msgstr ""
+
+#: modules/comments/comments.php:506
+msgid "Search comments"
+msgstr ""
+
+#: modules/comments/comments.php:509
+msgid "There are no comments yet."
+msgstr ""
+
+#: modules/comments/comments.php:510
+msgid "No comments match."
+msgstr ""
+
+#: modules/comments/comments.php:526
 msgid "You do not have sufficient privileges to moderate comments."
 msgstr ""
 
-#: modules/comments/comments.php:466
+#: modules/comments/comments.php:537
 msgid "Selected comments deleted."
 msgstr ""
 
-#: modules/comments/comments.php:486
+#: modules/comments/comments.php:557
 msgid "Selected comments denied."
 msgstr ""
 
-#: modules/comments/comments.php:502
+#: modules/comments/comments.php:573
 msgid "Selected comments approved."
 msgstr ""
 
-#: modules/comments/comments.php:516
+#: modules/comments/comments.php:587
 msgid "Selected comments marked as spam."
 msgstr ""
 
-#: modules/comments/comments.php:762
+#: modules/comments/comments.php:649
+msgid "Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this."
+msgstr ""
+
+#: modules/comments/comments.php:850
 #, php-format
 msgid "Comments on &#8220;%s&#8221;"
 msgstr ""
@@ -188,20 +256,6 @@ msgstr ""
 msgid "Author E-Mail"
 msgstr ""
 
-#: modules/comments/edit_form.php:24
-#: modules/comments/pages/admin/comment_settings.twig:25
-msgid "Approved"
-msgstr ""
-
-#: modules/comments/edit_form.php:25
-#: modules/comments/pages/admin/comment_settings.twig:26
-msgid "Denied"
-msgstr ""
-
-#: modules/comments/edit_form.php:26
-msgid "Spam"
-msgstr ""
-
 #: modules/comments/info.yaml:1
 msgid "Comment System"
 msgstr ""
@@ -216,10 +270,6 @@ msgstr ""
 
 #: modules/comments/info.yaml:8
 msgid "Do you want to remove the Comments from the database?"
-msgstr ""
-
-#: modules/comments/javascript.php:59
-msgid "Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this."
 msgstr ""
 
 #: modules/comments/model.Comment.php:147
@@ -312,14 +362,14 @@ msgid "Are you sure you want to delete this comment?"
 msgstr ""
 
 #: modules/comments/pages/admin/edit_comment.twig:26
-#: modules/comments/pages/admin/manage_comments.twig:48
-#: modules/comments/pages/admin/manage_spam.twig:44
+#: modules/comments/pages/admin/manage_comments.twig:32
+#: modules/comments/pages/admin/manage_spam.twig:27
 msgid "Trackback"
 msgstr ""
 
 #: modules/comments/pages/admin/edit_comment.twig:26
-#: modules/comments/pages/admin/manage_comments.twig:48
-#: modules/comments/pages/admin/manage_spam.twig:44
+#: modules/comments/pages/admin/manage_comments.twig:32
+#: modules/comments/pages/admin/manage_spam.twig:27
 msgid "Pingback"
 msgstr ""
 
@@ -331,64 +381,51 @@ msgstr ""
 msgid "Manage Comments"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:24
-msgid "Last 25 Comments"
-msgstr ""
-
-#: modules/comments/pages/admin/manage_comments.twig:29
-#: modules/comments/pages/admin/manage_spam.twig:30
+#: modules/comments/pages/admin/manage_comments.twig:13
+#: modules/comments/pages/admin/manage_spam.twig:13
 msgid "Post"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:30
-#: modules/comments/pages/admin/manage_spam.twig:31
+#: modules/comments/pages/admin/manage_comments.twig:14
+#: modules/comments/pages/admin/manage_spam.twig:14
 msgid "Author"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:31
-#: modules/comments/pages/admin/manage_spam.twig:32
+#: modules/comments/pages/admin/manage_comments.twig:15
+#: modules/comments/pages/admin/manage_spam.twig:15
 msgid "Added"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:32
+#: modules/comments/pages/admin/manage_comments.twig:16
 msgid "Status"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:73
-#: modules/comments/pages/admin/manage_spam.twig:67
+#: modules/comments/pages/admin/manage_comments.twig:57
+#: modules/comments/pages/admin/manage_spam.twig:50
 msgid "With selected:"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:76
-#: modules/comments/pages/admin/manage_spam.twig:70
+#: modules/comments/pages/admin/manage_comments.twig:60
+#: modules/comments/pages/admin/manage_spam.twig:53
 msgid "deny"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:79
-#: modules/comments/pages/admin/manage_spam.twig:73
+#: modules/comments/pages/admin/manage_comments.twig:63
+#: modules/comments/pages/admin/manage_spam.twig:56
 msgid "approve"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:82
+#: modules/comments/pages/admin/manage_comments.twig:66
 msgid "mark as spam"
 msgstr ""
 
-#: modules/comments/pages/admin/manage_comments.twig:86
-#: modules/comments/pages/admin/manage_spam.twig:77
+#: modules/comments/pages/admin/manage_comments.twig:70
+#: modules/comments/pages/admin/manage_spam.twig:60
 msgid "delete"
 msgstr ""
 
 #: modules/comments/pages/admin/manage_spam.twig:3
 msgid "Manage Spam"
-msgstr ""
-
-#: modules/comments/pages/admin/manage_spam.twig:9
-#, php-format
-msgid "Delete All (%d)"
-msgstr ""
-
-#: modules/comments/pages/admin/manage_spam.twig:25
-msgid "Last 25 Spam"
 msgstr ""
 
 #: modules/comments/upgrades.php:4

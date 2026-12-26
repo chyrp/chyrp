@@ -4,6 +4,7 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\Client;
 use Chyrp\Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The comment feeds, of the whole site and of one post, only list comments on posts the visitor may see.
@@ -11,6 +12,8 @@ use Chyrp\Tests\TestCase;
  * The Comments module is enabled for the test if it isn't.
  */
 final class CommentsFeedTest extends TestCase {
+    private const ROUTES = '/admin/?action=route_settings';
+
     private bool $enabled_here = false;
 
     protected function setUp(): void {
@@ -59,6 +62,55 @@ final class CommentsFeedTest extends TestCase {
         $body = $this->page($client, '/?action=comments_feed')->body;
         $this->assertNotFalse(@simplexml_load_string($body), 'The comments feed is not well-formed XML.');
         return $body;
+    }
+
+    /** Turns clean URLs on or off, and returns a function that changes it back. */
+    private function setCleanUrls(bool $clean): \Closure {
+        $form = $this->page($this->admin(), self::ROUTES);
+        $before = (bool) preg_match('~<input[^>]* name="clean_urls"[^>]* checked~', $form->body);
+        $fields = ['post_url' => $form->inputValue('post_url'), 'hash' => $this->hash()];
+        $set = fn(bool $on) => $this->assertSame(302, $this->admin()->post(self::ROUTES, $fields + ($on ? ['clean_urls' => 'on'] : []))->status);
+
+        $set($clean);
+        return fn() => $set($before);
+    }
+
+    /** @return list<string> The IDs of a feed's comments. */
+    private function ids(string $address): array {
+        $feed = simplexml_load_string($this->page($this->guest(), $address)->body);
+        $this->assertNotFalse($feed, "$address is not well-formed XML.");
+        return array_map(fn($entry) => (string) $entry->id, iterator_to_array($feed->entry, false));
+    }
+
+    /** @return array<string, array{bool, string}> */
+    public static function urlModes(): array {
+        return ['clean URLs' => [true, '/id/%d/comment_'], 'dirty URLs' => [false, '/?action=view&id=%d/comment_']];
+    }
+
+    #[DataProvider('urlModes')]
+    public function testEachCommentHasItsOwnId(bool $clean, string $path): void {
+        $token = bin2hex(random_bytes(6));
+        $post = $this->commentedPost('public', $token);
+        $restore = $this->setCleanUrls($clean);
+
+        try {
+            $response = $this->admin()->post('/?action=add_comment', [
+                'post_id' => (string) $post, 'body' => "Another comment $token", 'author' => "Author $token",
+                'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true',
+            ]);
+            $comment = json_decode($response->body, true)['comment_id'];
+            $path = sprintf($path, $post);
+
+            $address = "/?action=view&url=chyrp-test-$token&feed";
+            $ids = $this->ids($address);
+            $this->assertCount(2, array_unique($ids));
+            $this->assertMatchesRegularExpression('~'.preg_quote($path, '~').'\d+$~', $ids[0]);
+            $this->assertStringEndsWith($path.$comment, $ids[1]);
+            $this->assertSame($ids, $this->ids($address), 'The IDs changed between two requests.');
+        } finally {
+            $restore();
+            $this->deletePost($post);
+        }
     }
 
     public function testTheFeedOfAMissingPostIsNotFound(): void {

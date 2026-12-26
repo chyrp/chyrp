@@ -3,31 +3,15 @@
 {% block title %}${ "Manage Aggregates" | translate("aggregator") }{% endblock %}
 
 {% block content %}
-            <h2>${ "Need more detail?" | translate }</h2>
-            <form class="detail" action="index.php" method="get" accept-charset="utf-8">
-                <fieldset>
-                    <input type="hidden" name="action" value="manage_aggregates" />
-                    {% if visitor.group.can("add_aggregate") %}
-                    <a href="{% admin "new_aggregate" %}" class="button yay right">
-                        <span class="icon icon-add" aria-hidden="true"></span>${ "Add Aggregate" | translate("aggregator") }
-                    </a>
-                    {% endif %}
-                    <div class="pad">
-                        <h3><label for="query">${ "Search&hellip;" | translate }</label></h3>
-                        <input class="text" type="text" name="query" value="${ GET.query | escape(true, false) }" id="query" /> <button type="submit" class="inline">${ "Search &rarr;" | translate }</button>
-                    </div>
-                </fieldset>
-            </form>
-            <br />
-            <h2>${ "Aggregates" | translate("aggregator") }</h2>
-            <table class="wide">
+{% include "partials/list_top.twig" %}
+            <table class="wide list-table">
                 <thead>
                     <tr class="head">
-                        <th>${ "Name" | translate("aggregator") }</th>
-                        <th>${ "Feather" | translate("aggregator") }</th>
-                        <th>${ "Default Status" | translate("aggregator") }</th>
-                        <th>${ "Author" | translate("aggregator") }</th>
-                        <th>${ "Last Update" | translate("aggregator") }</th>
+                        ${ sort.th("name", "Name" | translate("aggregator")) }
+                        ${ sort.th("feather", "Feather" | translate("aggregator")) }
+                        ${ sort.th("status", "Default Status" | translate("aggregator")) }
+                        ${ sort.th("author", "Author" | translate("aggregator")) }
+                        ${ sort.th("updated", "Last Update" | translate("aggregator")) }
                         $column_headers
                         <th colspan="2">${ "Controls" | translate }</th>
                     </tr>
@@ -55,17 +39,10 @@
                     </tr>
                 {% else %}
                     <tr class="last">
-                        <td colspan="$columns" class="center"><span class="sub">${ "(none)" | translate }</span></td>
+                        <td colspan="$columns" class="list-empty-cell">{% include "partials/list/empty.twig" %}</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
-            {% if aggregates.paginated and aggregates.pages > 1 %}
-            <br />
-            <div class="pagination">
-                $aggregates.next_link
-                $aggregates.prev_link
-                <span class="pages">${ "Page %d of %d" | translate | format(aggregates.page, aggregates.pages) }</span>
-            </div>
-            {% endif %}
+{% include "partials/list_bottom.twig" %}
 {% endblock %}

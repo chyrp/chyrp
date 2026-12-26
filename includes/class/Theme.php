@@ -5,6 +5,15 @@
      */
     #[\AllowDynamicProperties]
     class Theme {
+        # Array: SCRIPT_TRIGGERS
+        # Deprecated triggers that print JavaScript, by area, each with the module whose script it extends.
+        # <includes/hooks.js.php> prints what they print.
+        const SCRIPT_TRIGGERS = array('site'  => array('javascript'                     => null,
+                                                       'ajax_post_edit_form_javascript' => null,
+                                                       'likes_javascript'               => 'likes',
+                                                       'comments_javascript'            => 'comments'),
+                                      'admin' => array('admin_javascript' => null));
+
         # String: $title
         # The title for the current page.
         public $title = "";
@@ -256,25 +265,28 @@
         /**
          * Function: javascripts
          * Outputs the default JavaScript script references.
+         * A theme's X.js.php is left out when X.js is beside it.
          */
         public function javascripts() {
             $config = Config::current();
             $route = Route::current();
 
-            $query = array('action' => $route->action);
-            foreach ($_GET as $key => $val)
-                if (!empty($val) and $val != $route->action)
-                    $query[$key] = $val;
-
             $javascripts = array($config->chyrp_url."/includes/lib/gz.php?file=jquery.js",
                                  $config->chyrp_url."/includes/lib/gz.php?file=plugins.js",
-                                 $config->chyrp_url.'/includes/javascript.php?'.fix(http_build_query($query), true));
+                                 $config->chyrp_url.'/includes/javascript.js');
             Trigger::current()->filter($javascripts, "scripts");
-            $javascripts = array_map('asset_url', (array) $javascripts);
+            $javascripts = (array) $javascripts;
+
+            if (self::hooked_scripts('site'))
+                $javascripts[] = $config->chyrp_url.'/includes/hooks.js.php?area=site';
+
+            $javascripts = array_map('asset_url', $javascripts);
 
             $javascripts = '<script src="'.
                            implode('" type="text/javascript" charset="utf-8"></script>'."\n\t".'<script src="', $javascripts).
                            '" type="text/javascript" charset="utf-8"></script>';
+
+            $javascripts = $this->script_data_block()."\n\t".$javascripts;
 
             if (logged_in())
                 $javascripts = '<meta name="chyrp-hash" content="'.fix($config->secure_hashkey, true).'" />'."\n\t".$javascripts;
@@ -290,11 +302,129 @@
                 $long  = (array) glob(THEME_DIR."/javascripts/*.php");
                 $short = (array) glob(THEME_DIR."/js/*.php");
                 foreach(array_merge($long, $short) as $file)
-                    if ($file)
+                    if ($file and !(str_ends_with($file, '.js.php') and file_exists(substr($file, 0, -4))))
                         $javascripts.= "\n\t".'<script src="'.asset_url($config->chyrp_url.preg_replace('/(.+)\/themes\/(.+)/', '/themes/\\2', $file)).'" type="text/javascript" charset="utf-8"></script>';
             }
 
             return $javascripts;
+        }
+
+        /**
+         * Function: hooked_scripts
+         * Returns the triggers of <Theme::SCRIPT_TRIGGERS> for an area that a module responds to,
+         * leaving out those whose own module is off.
+         *
+         * Parameters:
+         *     $area - "site" or "admin".
+         */
+        public static function hooked_scripts($area) {
+            $hooked = array();
+
+            foreach (self::SCRIPT_TRIGGERS[$area] ?? array() as $name => $module)
+                if ((!isset($module) or module_enabled($module)) and Trigger::current()->exists($name))
+                    $hooked[] = $name;
+
+            return $hooked;
+        }
+
+        /**
+         * Function: print_hooked_scripts
+         * Prints what modules print for the given triggers of <Theme::SCRIPT_TRIGGERS>.
+         * What they print for ajax_post_edit_form_javascript runs on the chyrp:post_edit_form event, with the post's id.
+         *
+         * Parameters:
+         *     $names - The triggers, as <Theme::hooked_scripts> returns them.
+         */
+        public static function print_hooked_scripts($names) {
+            foreach ($names as $name) {
+                echo "\n";
+
+                if ($name == 'javascript') {
+                    Trigger::current()->call('javascript');
+                } elseif ($name == 'admin_javascript') {
+                    Trigger::current()->call('admin_javascript');
+                } elseif ($name == 'ajax_post_edit_form_javascript') {
+                    echo '$(document).on("chyrp:post_edit_form", function(event, id) {'."\n";
+                    Trigger::current()->call('ajax_post_edit_form_javascript');
+                    echo "\n})\n";
+                } else {
+                    Trigger::current()->call($name);
+                }
+            }
+        }
+
+        /**
+         * Function: script_data
+         * Returns the values that scripts read as Chyrp.data. Modules add theirs with the script_data filter,
+         * which gets "site" or "admin" as its second argument. Only values that are the same for every visitor
+         * belong here, because a cached page is sent to every guest.
+         *
+         * Parameters:
+         *     $action - The page's action, if not the current route's.
+         *     $area - "site" or "admin", if not the current page's.
+         */
+        public function script_data($action = null, $area = null) {
+            $config = Config::current();
+
+            if (!isset($area))
+                $area = ADMIN ? 'admin' : 'site' ;
+
+            if (!isset($action)) {
+                $route = Route::current();
+                $action = isset($route) ? (string) $route->action : '' ;
+            }
+
+            $data = array('chyrp_url' => (string) $config->chyrp_url,
+                          'url'       => (string) $config->url,
+                          'action'    => (string) $action);
+
+            if ($area == 'admin') {
+                $data['wysiwyg'] = (bool) $config->enable_wysiwyg;
+                $data['strings'] = array('confirm_delete_group'      => __('You are a member of this group. Are you sure you want to delete it?'),
+                                         'toggle_all'                => __('Toggle All'),
+                                         'bookmarklet'               => __('Chyrp!'),
+                                         'preview'                   => __('Preview &rarr;'),
+                                         'fewer_options'             => __('&uarr; Fewer Options'),
+                                         'more_options'              => __('More Options &darr;'),
+                                         'confirm_group_permissions' => __('You are a member of this group. Are you sure the permissions are as you want them?'));
+            } else {
+                $more = (in_array($config->load_more, array('click', 'scroll'), true) and
+                         in_array($action, array('index', 'archive', 'search', 'tag', 'category', 'alphabetical'), true));
+                $delete = __('Are you sure you want to delete this post?\\n\\nIt cannot be restored if you do this. If you wish to hide it, save it as a draft.');
+
+                $data['ajax'] = (!isset($config->enable_ajax) or $config->enable_ajax);
+                $data['load_more'] = $more ? $config->load_more : null ;
+                $data['strings'] = array('fewer_options'       => __('&uarr; Fewer Options'),
+                                         'more_options'        => __('More Options &darr;'),
+                                         'saved_as_draft'      => __('Post has been saved as a draft.'),
+                                         'published'           => __('Post has been published.'),
+                                         'confirm_delete_post' => str_replace('\n', "\n", $delete));
+            }
+
+            Trigger::current()->filter($data, 'script_data', $area);
+            return $data;
+        }
+
+        /**
+         * Function: script_json
+         * Returns $data as a JSON object that can't end the <script> element it's printed in.
+         *
+         * Parameters:
+         *     $data - An array of values.
+         */
+        public static function script_json($data) {
+            $json = json_encode((object) $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT |
+                                                JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+
+            return ($json === false) ? '{}' : $json ;
+        }
+
+        /**
+         * Function: script_data_block
+         * Returns the <script type="application/json" id="chyrp-data"> element with <Theme.script_data>.
+         */
+        public function script_data_block() {
+            return '<script type="application/json" id="chyrp-data">'.self::script_json($this->script_data()).'</script>';
         }
 
         /**

@@ -1,0 +1,12 @@
+{% if listing %}
+            <div class="list-top">
+                <form class="list-row list-search-row" action="index.php" method="get" accept-charset="utf-8" aria-label="${ listing.title | escape(true, false) }">
+{% include "partials/list/hidden.twig" %}
+{% include "partials/list/search.twig" %}
+{% include "partials/list/help.twig" %}
+{% include "partials/list/pager.twig" %}
+{% include "partials/list/actions.twig" %}
+                </form>
+{% include "partials/list/chips.twig" %}
+            </div>
+{% endif %}

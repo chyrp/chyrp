@@ -26,6 +26,6 @@ final class AttributeNameTest extends UnitTestCase {
 
     public function testExportsSkipOtherNames(): void {
         $this->assertStringContainsString("if (\$key != 'pending_trackbacks' and Post::is_attribute_name(\$key))",
-                                          file_get_contents(self::ROOT.'/includes/controller/Admin.php'));
+                                          file_get_contents(self::ROOT.'/includes/controller/admin/Export.php'));
     }
 }

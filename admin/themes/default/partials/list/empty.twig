@@ -1,0 +1,1 @@
+<span class="list-empty">$listing.empty {% if listing.filtered %}<a href="${ listing.clear_url | escape(true, false) }">${ "Clear the search and filters" | translate }</a>{% elseif listing.empty_url %}<a href="${ listing.empty_url | escape(true, false) }">$listing.empty_link</a>{% endif %}</span>

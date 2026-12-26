@@ -205,12 +205,62 @@
 
             $where["status"] = "spam";
 
-            $admin->display("manage_spam",
-                            array("comments" => new Paginator(Comment::find(array("placeholders" => true,
-                                                                                  'select' => self::list_columns(),
-                                                                                  "where" => $where,
-                                                                                  "params" => $params)),
-                                                              25)));
+            $rows = Comment::find(array('placeholders' => true, 'select' => self::list_columns(), 'where' => $where, 'params' => $params))[0];
+            $sort = new Sorting(self::sorting(), 'added', 'desc');
+            $comments = new Paginator($sort->placeholders(array($rows, 'Comment'), 'comments'), 25);
+
+            $visitor = Visitor::current();
+            $keywords = array_merge(array(array('token' => 'day:today', 'label' => __('Added today'))), self::type_keywords($rows));
+            $listing = Listing::build(array('action'       => 'manage_spam',
+                                            'paginator'    => $comments,
+                                            'sort'         => $sort,
+                                            'title'        => __('Spam', 'comments'),
+                                            'count'        => sprintf(_p('%d comment', '%d comments', $comments->total, 'comments'), $comments->total),
+                                            'search_label' => __('Search spam', 'comments'),
+                                            'help'         => true,
+                                            'keywords'     => $keywords,
+                                            'actions'      => ($visitor->group->can('delete_comment') and $comments->total) ?
+                                                                  array(array('url' => '?action=purge_spam&hash='.Config::current()->secure_hashkey, 'title' => _f('Delete All (%d)', array($comments->total), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
+                                                                  array(),
+                                            'empty'        => array('none' => __('There is no spam.', 'comments'),
+                                                                    'filtered' => __('No spam matches.', 'comments'))));
+
+            $admin->display('manage_spam', array('comments' => $comments, 'listing' => $listing, 'sort' => $sort));
+        }
+
+        /**
+         * Function: type_keywords
+         * Returns the type: suggestions for a list of comments, when it has trackbacks or pingbacks.
+         */
+        private static function type_keywords($rows) {
+            $types = array('comment' => 0, 'trackback' => 0, 'pingback' => 0);
+            foreach ($rows as $row)
+                $types[isset($types[$row['type']]) ? $row['type'] : 'comment']++;
+
+            $keywords = array();
+            if ($types['trackback'] or $types['pingback'])
+                foreach (array('comment'   => __('Comments', 'comments'),
+                               'trackback' => __('Trackbacks', 'comments'),
+                               'pingback'  => __('Pingbacks', 'comments')) as $name => $title)
+                    if ($types[$name] > 0)
+                        $keywords[] = array('token' => 'type:'.$name, 'label' => _f('%s (%d)', array($title, $types[$name])));
+
+            return $keywords;
+        }
+
+        /**
+         * Function: sorting
+         * The columns Manage Comments and Manage Spam sort by.
+         */
+        private static function sorting() {
+            $title = array();
+            foreach (array('title', 'name', 'quote', 'caption', 'description') as $attribute)
+                $title[] = "(SELECT MIN(value) FROM __post_attributes WHERE __post_attributes.post_id = __comments.post_id AND __post_attributes.name = '".$attribute."')";
+
+            return array('post'   => array('sql' => 'LOWER(COALESCE('.implode(', ', $title).", ''))"),
+                         'author' => array('sql' => "LOWER(COALESCE((SELECT CASE WHEN __users.full_name IS NULL OR __users.full_name = '' THEN __users.login ELSE __users.full_name END FROM __users WHERE __users.id = __comments.user_id), __comments.author, ''))"),
+                         'added'  => array('sql' => '__comments.created_at', 'first' => 'desc'),
+                         'status' => array('sql' => '__comments.status'));
         }
 
         /**
@@ -382,10 +432,14 @@
             $comment_count = $sql->count("comments", array("status not" => "spam"));
             $spam_count = $sql->count("comments", array("status" => "spam"));
             $navs["manage_comments"] = array("title" => _f("Comments (%d)", $comment_count, "comments"),
+                                             'group' => 'content',
                                              "selected" => array("edit_comment", "delete_comment"));
 
             if (Visitor::current()->group->can("edit_comment", "delete_comment"))
-                $navs["manage_spam"]     = array("title" => _f("Spam (%d)", $spam_count, "comments"));
+                $navs['manage_spam']     = array('title' => _f('Spam (%d)', $spam_count, 'comments'),
+                                                 'group' => 'content',
+                                                 'tab_of' => 'manage_comments',
+                                                 'waiting' => $spam_count);
 
             return $navs;
         }
@@ -433,12 +487,29 @@
             if (!$visitor->group->can("edit_comment", "delete_comment", true))
                 $where["user_id"] = $visitor->id;
 
-            $admin->display("manage_comments",
-                            array("comments" => new Paginator(Comment::find(array("placeholders" => true,
-                                                                                  'select' => self::list_columns(),
-                                                                                  "where" => $where,
-                                                                                  "params" => $params)),
-                                                              25)));
+            $rows = Comment::find(array('placeholders' => true, 'select' => self::list_columns(), 'where' => $where, 'params' => $params))[0];
+
+            $sort = new Sorting(self::sorting(), 'added', 'desc');
+            $comments = new Paginator($sort->placeholders(array(array_values($rows), 'Comment'), 'comments'), 25);
+
+            $keywords = array(array('token' => 'status:denied', 'label' => __('Denied', 'comments')),
+                              array('token' => 'status:approved', 'label' => __('Approved', 'comments')),
+                              array('token' => 'author:me', 'label' => __('Written by you')),
+                              array('token' => 'day:today', 'label' => __('Added today')));
+            $keywords = array_merge($keywords, self::type_keywords($rows));
+
+            $listing = Listing::build(array('action'       => 'manage_comments',
+                                            'paginator'    => $comments,
+                                            'sort'         => $sort,
+                                            'title'        => __('Comments', 'comments'),
+                                            'count'        => sprintf(_p('%d comment', '%d comments', $comments->total, 'comments'), $comments->total),
+                                            'search_label' => __('Search comments', 'comments'),
+                                            'help'         => true,
+                                            'keywords'     => $keywords,
+                                            'empty'        => array('none' => __('There are no comments yet.', 'comments'),
+                                                                    'filtered' => __('No comments match.', 'comments'))));
+
+            $admin->display('manage_comments', array('comments' => $comments, 'listing' => $listing, 'sort' => $sort));
         }
 
         static function admin_bulk_comments() {
@@ -565,8 +636,25 @@
         }
 
         static function scripts($scripts) {
-            $scripts[] = Config::current()->chyrp_url."/modules/comments/javascript.php";
+            $scripts[] = Config::current()->chyrp_url.'/modules/comments/javascript.js';
             return $scripts;
+        }
+
+        static function script_data($data, $area) {
+            if ($area != 'site')
+                return $data;
+
+            $config = Config::current();
+            $reload = ($config->auto_reload_comments and $config->enable_reload_comments);
+            $confirm = __('Are you sure you want to delete this comment?\\n\\nIt cannot be restored if you do this.', 'comments');
+
+            $data['comments'] = array('reload'   => $reload ? (float) $config->auto_reload_comments : 0.0,
+                                      'nested'   => (bool) $config->allow_nested_comments,
+                                      'per_page' => (int) $config->comments_per_page,
+                                      'strings'  => array('confirm_delete' => str_replace('\n', "\n", $confirm),
+                                                          'fewer_options'  => __('&uarr; Fewer Options'),
+                                                          'more_options'   => __('More Options &darr;')));
+            return $data;
         }
 
         static function ajax() {

@@ -1,0 +1,29 @@
+{% if import_from == "ghost" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_ghost_form" class="io-form" action="{% admin "import_ghost" %}" method="post" accept-charset="utf-8" enctype="multipart/form-data">
+{% if not feathers.text %}
+                <p class="message boo">${ "Importing from Ghost needs the Text feather. Turn it on under Extend → Feathers." | translate }</p>
+{% endif %}
+                <div class="io-fields">
+                    <div class="io-field">
+                        <label for="json_file">${ "Ghost export file" | translate } <span class="sub">.json</span></label>
+                        <input type="file" name="json_file" id="json_file" accept=".json" required aria-describedby="json_file_hint" />
+                        <small id="json_file_hint">${ "In Ghost, export your content from Import/Export in the settings. Posts become Text posts." | translate }</small>
+                    </div>
+                    <div class="io-field io-wide">
+                        <label for="ghost_url">${ "Old address" | translate }</label>
+                        <input class="text" type="text" inputmode="url" name="ghost_url" value="" id="ghost_url" placeholder="https://example.com" aria-describedby="ghost_url_hint" />
+                        <small id="ghost_url_hint">${ "Ghost leaves its own address out of exported posts. Links and images need it back." | translate }</small>
+                    </div>
+                </div>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from Ghost" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>

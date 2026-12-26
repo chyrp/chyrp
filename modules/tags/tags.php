@@ -2,7 +2,6 @@
     class Tags extends Modules {
         public function __init() {
             $this->addAlias("metaWeblog_newPost_preQuery", "metaWeblog_editPost_preQuery");
-            $this->addAlias("javascript", "tagsJS");
         }
 
         static function __install() {
@@ -27,10 +26,13 @@
             $config = Config::current();
 ?>
         <link rel="stylesheet" href="<?php echo asset_url($config->chyrp_url.'/modules/tags/admin.css'); ?>" type="text/css" media="screen" />
-        <script type="text/javascript">
-        <?php $this->tagsJS(); ?>
-        </script>
+        <script src="<?php echo asset_url($config->chyrp_url.'/modules/tags/tags.js'); ?>" type="text/javascript" charset="utf-8"></script>
 <?php
+        }
+
+        static function scripts($scripts) {
+            $scripts[] = Config::current()->chyrp_url.'/modules/tags/tags.js';
+            return $scripts;
         }
 
         public function post_options($fields, $post = null) {
@@ -43,7 +45,7 @@
                 $selected = ($post and isset($post->tags[$tag["name"]])) ?
                                 ' class="tag_added"' :
                                 "" ;
-                $selector.= "\t\t\t\t\t\t\t\t".'<a href="javascript:add_tag('.rawurlencode(json_encode($tag['name'])).')"'.$selected.'>'.fix($tag['name']).'</a>'."\n";
+                $selector.= "\t\t\t\t\t\t\t\t".'<a href="#" data-tag="'.fix($tag['name'], true, true).'"'.$selected.'>'.fix($tag['name']).'</a>'."\n";
             }
 
             $selector.= "\t\t\t\t\t\t\t</span><br /><br />";
@@ -147,6 +149,7 @@
                 return $navs;
 
             $navs["manage_tags"] = array("title" => __("Tags", "tags"),
+                                         'group' => 'content',
                                          "selected" => array("rename_tag", "delete_tag", "edit_tags"));
 
             return $navs;
@@ -200,11 +203,14 @@
 
                 foreach ($popularity as $tag => $count)
                     $cloud[] = array("size" => (100 + (($count - $min_qty) * $step)),
+                                     'step' => 1 + (int) round(($count - $min_qty) / $spread * 4),
                                      "popularity" => $count,
                                      "name" => $tag,
                                      'title' => sprintf(_p('%s post tagged with &quot;%s&quot;', '%s posts tagged with &quot;%s&quot;', $count, 'tags'), $count, fix($tag, true)),
                                      "clean" => $tags[$tag],
                                      'url' => url('tag/'.urlencode($tags[$tag]), MainController::current()));
+
+                usort($cloud, fn($a, $b) => strnatcasecmp($a['name'], $b['name']));
             }
 
             fallback($_GET['query'], "");
@@ -221,16 +227,31 @@
             foreach ($results[0] as $result)
                 $ids[] = $result["id"];
 
-            if (!empty($ids))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "drafts" => true,
-                                                        "where" => array("id" => $ids))),
-                                       25);
-            else
-                $posts = new Paginator(array());
+            $sort = new Sorting(array_intersect_key(Post::sorting(), array('title' => true, 'posted' => true)), 'posted', 'desc');
+            $rows = empty($ids) ? array() : Post::find(array('placeholders' => true,
+                                                             'drafts' => true,
+                                                             'where' => array('id' => $ids)))[0];
+            $posts = new Paginator($sort->placeholders(array($rows, 'Post'), 'posts'), 25);
+
+            $keywords = array(array('token' => 'status:draft', 'label' => __('Drafts')),
+                              array('token' => 'author:me', 'label' => __('Written by you')),
+                              array('token' => 'year:'.date('Y'), 'label' => __('This year')));
+
+            $listing = Listing::build(array('action'       => 'manage_tags',
+                                            'paginator'    => $posts,
+                                            'sort'         => $sort,
+                                            'title'        => __('Post Tags', 'tags'),
+                                            'count'        => sprintf(_p('%d post', '%d posts', $posts->total), $posts->total),
+                                            'search_label' => __('Search posts or tags', 'tags'),
+                                            'help'         => true,
+                                            'keywords'     => $keywords,
+                                            'empty'        => array('none' => __('There are no posts yet.'),
+                                                                    'filtered' => __('No posts match.'))));
 
             $admin->display("manage_tags", array("tag_cloud" => $cloud,
-                                                 "posts" => $posts));
+                                                 'posts' => $posts,
+                                                 'listing' => $listing,
+                                                 'sort' => $sort));
         }
 
         public function admin_rename_tag($admin) {
@@ -501,7 +522,8 @@
                                        'url' => url('tag/'.urlencode($tags[$tag]), $main));
 
                 $main->display("pages/tags", array("tag_cloud" => $context), __("Tags", "tags"));
-            }
+            } else
+                return $main->resort('pages/tags', array('tag_cloud' => array()), __('No Tags', 'tags'));
         }
 
         public function import_wordpress_post($item, $post) {
@@ -517,6 +539,22 @@
                                        array("name" => "tags",
                                              "value" => YAML::dump($tags),
                                              "post_id" => $post->id));
+        }
+
+        public function import_ghost_post($item, $post) {
+            $tags = array();
+            foreach ((array) ($item['tags'] ?? array()) as $name) {
+                $name = self::clean_name($name);
+
+                if ($name !== '')
+                    $tags[$name] = sanitize($name);
+            }
+
+            if (!empty($tags))
+                SQL::current()->insert('post_attributes',
+                                       array('name' => 'tags',
+                                             'value' => YAML::dump($tags),
+                                             'post_id' => $post->id));
         }
 
         public function import_movabletype_post($array, $post, $link) {
@@ -715,98 +753,6 @@
                 return array($match);
 
             return array($match, '%: '.$name."\n%");
-        }
-
-        public function tagsJS() {
-            $config = Config::current();
-?>//<script>
-            $(function(){
-                function scanTags(){
-                    var tags = $("#tags").val()
-                    $(".tags_select a").each(function(){
-                        if (tags && tag_pattern($(this).text()).test(tags))
-                            $(this).addClass("tag_added")
-                        else
-                            $(this).removeClass("tag_added")
-                    })
-                }
-
-                scanTags()
-
-                $("#tags").on("keyup", scanTags)
-
-                $(".tag_cloud > span").on("mouseover", function(){
-                    $(this).find(".controls").css("opacity", 1)
-                }).on("mouseout", function(){
-                    $(this).find(".controls").css("opacity", 0)
-                })
-
-                $(".tag_cloud span a").draggable({
-                    zIndex: 100,
-                    revert: true
-                });
-
-                $(".post_tags li:not(.toggler)").droppable({
-                    accept: ".tag_cloud span a",
-                    tolerance: "pointer",
-                    activeClass: "active",
-                    hoverClass: "hover",
-                    drop: function(ev, ui) {
-                        var post_id = $(this).attr("id").replace(/post-/, "");
-                        var self = this;
-
-                        $.ajax({
-                            type: "post",
-                            dataType: "json",
-                            url: "<?php echo $config->chyrp_url; ?>/includes/ajax.php",
-                            data: {
-                                action: "tag_post",
-                                hash: $("meta[name=chyrp-hash]").attr("content"),
-                                post: post_id,
-                                name: $(ui.draggable).text()
-                            },
-                            beforeSend: function(){
-                                $(self).loader()
-                            },
-                            success: function(json){
-                                $(self).loader(true)
-                                $(document.createElement("a")).attr("href", json.url).addClass("tag dropped").text(json.tag).insertBefore($(self).find(".edit_tag"))
-                            }
-                        });
-                    }
-                });
-            })
-
-            function tag_pattern(name) {
-                return new RegExp("(, ?|^)"+ name.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&") +"(, ?|$)")
-            }
-
-            function add_tag(name) {
-                if (tag_pattern(name).test($("#tags").val())) {
-                    $("#tags").val($("#tags").val().replace(tag_pattern(name), function(match, before, after){
-                        if (before && after)
-                            return ", "
-                        else
-                            return ""
-                    }))
-
-                    $(".tags_select a").each(function(){
-                        if ($(this).text() == name)
-                            $(this).removeClass("tag_added")
-                    })
-                } else {
-                    if ($("#tags").val() == "")
-                        $("#tags").val(name)
-                    else
-                        $("#tags").val($("#tags").val().replace(/(, ?)?$/, "") +", "+ name)
-
-                    $(".tags_select a").each(function(){
-                        if ($(this).text() == name)
-                            $(this).addClass("tag_added")
-                    })
-                }
-            }
-<?php
         }
 
         public function ajax_tag_post() {

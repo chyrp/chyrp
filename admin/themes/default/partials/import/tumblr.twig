@@ -1,0 +1,24 @@
+{% if import_from == "tumblr" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_tumblr_form" class="io-form" action="{% admin "import_tumblr" %}" method="post" accept-charset="utf-8">
+{% if not feathers.text or not feathers.video or not feathers.audio or not feathers.chat or not feathers.photo or not feathers.quote or not feathers.link %}
+                <p class="message boo">${ "Importing from Tumblr needs the Text, Video, Audio, Chat, Photo, Quote and Link feathers. Turn them on under Extend → Feathers." | translate }</p>
+{% endif %}
+                <div class="io-fields">
+                    <div class="io-field">
+                        <label for="tumblr_url">${ "Tumblr address" | translate }</label>
+                        <input class="text" type="text" inputmode="url" name="tumblr_url" value="" id="tumblr_url" required placeholder="example.tumblr.com" aria-describedby="tumblr_url_hint" />
+                        <small id="tumblr_url_hint">${ "Audio posts can't be imported." | translate }</small>
+                    </div>
+                </div>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from Tumblr" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>

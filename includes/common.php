@@ -6,7 +6,7 @@
 
     # Constant: CHYRP_VERSION
     # Chyrp's version number.
-    define('CHYRP_VERSION', '2.21.0');
+    define('CHYRP_VERSION', '2.22.0');
 
     # Constant: DEBUG
     # Should Chyrp use debugging processes? Off unless defined before this file
@@ -107,131 +107,24 @@
     # Third-party PHP packages, copied from Composer by `composer run build` (see tools/composer.json).
     require_once INCLUDES_DIR.'/lib/packages/autoload.php';
 
+    # File: Autoloader
+    # See Also:
+    #     <Autoloader>
+    require_once INCLUDES_DIR.'/class/Autoloader.php';
+    spl_autoload_register(array('Autoloader', 'load'));
+
     # File: Helpers
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
 
-    # File: Translation
+    # Chyrp's own classes, such as Config, SQL, the models, Theme, Route and the controllers,
+    # load when they're first used.
     # See Also:
-    #     <Translation>
-    require_once INCLUDES_DIR.'/class/Translation.php';
-
-    # File: YAML
-    # Horde YAML parsing library.
-    require_once INCLUDES_DIR."/lib/YAML.php";
-
-    # File: PasswordHash
-    # Secure hashing of user passwords
-    require_once INCLUDES_DIR."/lib/PasswordHash.php";
-
-    # File: Config
-    # See Also:
-    #     <Config>
-    require_once INCLUDES_DIR."/class/Config.php";
-
-    # File: SQL
-    # See Also:
-    #     <SQL>
-    require_once INCLUDES_DIR."/class/SQL.php";
-
-    # File: Model
-    # See Also:
-    #     <Model>
-    require_once INCLUDES_DIR."/class/Model.php";
-
-    # File: User
-    # See Also:
-    #     <User>
-    require_once INCLUDES_DIR."/model/User.php";
-
-    # File: Visitor
-    # See Also:
-    #     <Visitor>
-    require_once INCLUDES_DIR."/model/Visitor.php";
-
-    # File: Post
-    # See Also:
-    #     <Post>
-    require_once INCLUDES_DIR."/model/Post.php";
-
-    # File: Page
-    # See Also:
-    #     <Page>
-    require_once INCLUDES_DIR."/model/Page.php";
-
-    # File: Group
-    # See Also:
-    #     <Group>
-    require_once INCLUDES_DIR."/model/Group.php";
-
-    # File: Session
-    # See Also:
-    #     <Session>
-    require_once INCLUDES_DIR."/class/Session.php";
-
-    # File: Flash
-    # See Also:
-    #     <Flash>
-    require_once INCLUDES_DIR."/class/Flash.php";
-
-    # File: Theme
-    # See Also:
-    #     <Theme>
-    require_once INCLUDES_DIR."/class/Theme.php";
-
-    # File: Trigger
-    # See Also:
-    #     <Trigger>
-    require_once INCLUDES_DIR."/class/Trigger.php";
-
-    # File: Module
-    # See Also:
-    #     <Module>
-    require_once INCLUDES_DIR."/class/Modules.php";
-
-    # File: Feathers
-    # See Also:
-    #     <Feathers>
-    require_once INCLUDES_DIR."/class/Feathers.php";
-
-    # File: Markup
-    # See Also:
-    #     <Markup>
-    require_once INCLUDES_DIR.'/class/Markup.php';
-
-    # File: Paginator
-    # See Also:
-    #     <Paginator>
-    require_once INCLUDES_DIR."/class/Paginator.php";
+    #     <Autoloader>
 
     # File: Twig
     # Chyrp's templating engine.
     require_once INCLUDES_DIR.'/lib/twig/Twig.php';
-
-    # File: Route
-    # See Also:
-    #     <Route>
-    require_once INCLUDES_DIR."/class/Route.php";
-
-    # File: Update
-    # See Also:
-    #     <Update>
-    require_once INCLUDES_DIR."/class/Update.php";
-
-    # File: Main
-    # See Also:
-    #     <Main Controller>
-    require_once INCLUDES_DIR."/controller/Main.php";
-
-    # File: Admin
-    # See Also:
-    #     <Admin Controller>
-    require_once INCLUDES_DIR."/controller/Admin.php";
-
-    # File: Feather
-    # See Also:
-    #     <Feather>
-    require_once INCLUDES_DIR.'/class/Feather.php';
 
     # Set the error handler to exit on error if this is being run from the tester.
     if (TESTER)

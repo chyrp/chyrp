@@ -1,0 +1,38 @@
+{% if import_from == "movabletype" %}
+                {% for warning in flash.warnings %}
+                <p class="message boo" role="alert">$warning</p>
+                {% endfor %}
+                {% for notice in flash.notices %}
+                <p class="message yay" role="status">$notice</p>
+                {% endfor %}
+{% endif %}
+            <form id="import_movabletype_form" class="io-form" action="{% admin "import_movabletype" %}" method="post" accept-charset="utf-8">
+                <fieldset class="io-fields io-two">
+                    <legend class="io-legend">${ "Movable Type's MySQL database" | translate }</legend>
+                    <div class="io-field">
+                        <label for="movabletype_host">${ "Host" | translate }</label>
+                        <input class="text" type="text" name="host" value="localhost" id="movabletype_host" required />
+                    </div>
+                    <div class="io-field">
+                        <label for="movabletype_database">${ "Database name" | translate }</label>
+                        <input class="text" type="text" name="database" value="" id="movabletype_database" required />
+                    </div>
+                    <div class="io-field">
+                        <label for="movabletype_username">${ "Username" | translate }</label>
+                        <input class="text" type="text" name="username" value="" id="movabletype_username" autocomplete="off" />
+                    </div>
+                    <div class="io-field">
+                        <label for="movabletype_password">${ "Password" | translate }</label>
+                        <input class="text" type="password" name="password" value="" id="movabletype_password" autocomplete="new-password" />
+                    </div>
+                    <div class="io-field io-wide">
+                        <label for="movabletype_media_url">${ "Old address of uploaded files" | translate } <span class="sub">${ "(optional)" | translate }</span></label>
+                        <input class="text" type="text" inputmode="url" name="media_url" value="" id="movabletype_media_url" aria-describedby="movabletype_media_url_hint" />
+                        <small id="movabletype_media_url_hint">${ "Files linked from this address are copied into your uploads. Usually something like <code>http://example.com/images/</code>." | translate }</small>
+                    </div>
+                </fieldset>
+                <p class="buttons">
+                    <button type="submit" class="yay"><span class="icon icon-success" aria-hidden="true"></span>${ "Import from Movable Type" | translate }</button>
+                </p>
+                <input type="hidden" name="hash" value="$site.secure_hashkey" />
+            </form>

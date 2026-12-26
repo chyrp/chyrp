@@ -96,7 +96,8 @@ final class CommentLengthTest extends TestCase {
 
         $refused = $this->add($limit('First', 'a').'a');
         $this->assertStringContainsString("Message can't be longer than 64 KB. This one has 64.1 KB.", $refused);
-        $this->assertStringContainsString('history.back()', $refused);
+        $this->assertStringContainsString('class="big back" href="', $refused);
+        $this->assertStringContainsString('/includes/error.js"', $refused);
         $this->assertSame("Message can't be longer than 64 KB. This one has 64.1 KB.".self::ERROR, $this->add($limit('First', 'a').'a', ['ajax' => 'true']));
         $this->assertSame("Message can't be longer than 64 KB. This one has 128 KB.".self::ERROR, $this->add(str_repeat('é', 65536), ['ajax' => 'true']));
         $this->assertNull($this->listed("First $this->token"));

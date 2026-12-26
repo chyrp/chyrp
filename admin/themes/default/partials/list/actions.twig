@@ -1,0 +1,7 @@
+{% if listing.actions %}
+                <div class="list-actions">
+                    {% for action in listing.actions %}
+                    <a href="${ action.url | escape(true, false) }" class="button ${ action.class | escape(true, false) }"><span class="icon icon-${ action.icon | escape(true, false) }" aria-hidden="true"></span>$action.title</a>
+                    {% endfor %}
+                </div>
+{% endif %}

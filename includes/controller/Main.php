@@ -31,6 +31,10 @@
         # Is the visitor requesting a feed?
         public $feed = false;
 
+        # Array: $parts
+        # The parts of the main controller that are loaded, by name.
+        private $parts = array();
+
         /**
          * Function: __construct
          * Loads the Twig parser into <Theme>, and sets up the theme l10n domain.
@@ -65,7 +69,7 @@
                 return $route->action = "index";
 
             # Protect non-responder functions.
-            if (in_array($route->arg[0], array("__construct", "parse", "post_from_url", "display", "current")))
+            if (in_array($route->arg[0], array('__construct', 'parse', 'part', 'post_from_url', 'display', 'current')))
                 show_404();
 
             if ($route->arg[0] == 'feed' and !preg_match('/^\/feed(\/[^\/]+)?\/?$/', $route->request))
@@ -236,256 +240,58 @@
 
         /**
          * Function: index
-         * Grabs the posts for the main page.
+         * See <MainBrowse.index>.
          */
         public function index() {
-            $this->display("pages/index",
-                           array("posts" => new Paginator(Post::find(array("placeholders" => true)),
-                                                          $this->post_limit)));
+            return $this->part('Browse')->index();
         }
 
         /**
          * Function: archive
-         * Grabs the posts for the Archive page when viewing a year or a month.
+         * See <MainBrowse.archive>.
          */
         public function archive() {
-            fallback($_GET['year']);
-            fallback($_GET['month']);
-            fallback($_GET['day']);
-
-            if (isset($_GET['year']) and isset($_GET['month']) and isset($_GET['day']))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "where" => array("YEAR(created_at)" => $_GET['year'],
-                                                                         "MONTH(created_at)" => $_GET['month'],
-                                                                         "DAY(created_at)" => $_GET['day'],
-                                                                         "status" => "public"))),
-                                       $this->post_limit);
-            elseif (isset($_GET['year']) and isset($_GET['month']))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "where" => array("YEAR(created_at)" => $_GET['year'],
-                                                                         "MONTH(created_at)" => $_GET['month'],
-                                                                         "status" => "public"))),
-                                       $this->post_limit);
-
-            $sql = SQL::current();
-
-            if (empty($_GET['year']) or empty($_GET['month'])) {
-                if (!empty($_GET['year']))
-                    $timestamps = $sql->select("posts",
-                                               array('YEAR(created_at) AS year',
-                                                     'MONTH(created_at) AS month',
-                                                     'MAX(created_at) AS created_at'),
-                                               array("YEAR(created_at)" => $_GET['year'], "status" => "public"),
-                                               array('YEAR(created_at) DESC', 'MONTH(created_at) DESC'),
-                                               array(),
-                                               null,
-                                               null,
-                                               array("YEAR(created_at)", "MONTH(created_at)"));
-                else
-                    $timestamps = $sql->select("posts",
-                                               array('YEAR(created_at) AS year',
-                                                     'MONTH(created_at) AS month',
-                                                     'MAX(created_at) AS created_at'),
-                                               array("status" => "public"),
-                                               array('YEAR(created_at) DESC', 'MONTH(created_at) DESC'),
-                                               array(),
-                                               null,
-                                               null,
-                                               array("YEAR(created_at)", "MONTH(created_at)"));
-
-                $archives = array();
-                $archive_hierarchy = array();
-                while ($time = $timestamps->fetchObject()) {
-                    $year = mktime(0, 0, 0, 1, 0, $time->year);
-                    $month = mktime(0, 0, 0, $time->month + 1, 0, $time->year);
-
-                    $posts = Post::find(array("where" => array("YEAR(created_at)" => when("Y", $time->created_at),
-                                                               "MONTH(created_at)" => when("m", $time->created_at),
-                                                               "status" => "public")));
-
-                    $archives[$month] = array("posts" => $posts,
-                                              "year" => $time->year,
-                                              'month' => strftime_format('%B', $month),
-                                              "timestamp" => $month,
-                                              "url" => url("archive/".when("Y/m/", $time->created_at)));
-
-                    $archive_hierarchy[$year][$month] = $posts;
-                }
-
-                $this->display("pages/archive",
-                               array("archives" => $archives,
-                                     "archive_hierarchy" => $archive_hierarchy),
-                               __("Archive"));
-            } else {
-                if (!is_numeric($_GET['year']) or !is_numeric($_GET['month']))
-                    error(__('Error'), __('Please enter a valid year and month.'), array(), 400);
-
-                $timestamp = mktime(0, 0, 0, $_GET['month'], oneof(@$_GET['day'], 1), $_GET['year']);
-                $depth = isset($_GET['day']) ? "day" : (isset($_GET['month']) ? "month" : (isset($_GET['year']) ? "year" : ""));
-
-                $this->display("pages/archive",
-                               array("posts" => $posts,
-                                     "archive" => array("year" => $_GET['year'],
-                                                        'month' => strftime_format('%B', $timestamp),
-                                                        'day' => strftime_format('%d', $timestamp),
-                                                        "timestamp" => $timestamp,
-                                                        "depth" => $depth)),
-                               _f('Archive of %s', array(strftime_format('%B %Y', $timestamp))));
-            }
+            return $this->part('Browse')->archive();
         }
 
         /**
          * Function: search
-         * Grabs the posts for a search query.
+         * See <MainBrowse.search>.
          */
         public function search() {
-            fallback($_GET['query'], "");
-            $config = Config::current();
-            $_GET['query'] = is_string($_GET['query']) ? strip_tags($_GET['query']) : '' ;
-
-            if ($config->clean_urls and
-                substr_count($_SERVER['REQUEST_URI'], "?") and
-                !substr_count($_SERVER['REQUEST_URI'], '%2F') and # Searches with / and clean URLs = server 404
-                !in_array($_GET['query'], array('.', '..')))
-                redirect("search/".urlencode($_GET['query'])."/");
-
-            if (empty($_GET['query']))
-                Flash::warning(__("Please enter a search term."));
-
-            list($where, $params) = keywords($_GET['query'], "post_attributes.value LIKE :query OR url LIKE :query", "posts");
-
-            $results = Post::find(array("placeholders" => true,
-                                        "where" => $where,
-                                        "params" => $params));
-
-            $ids = array();
-            foreach ($results[0] as $result)
-                $ids[] = $result["id"];
-
-            if (!empty($ids))
-                $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                        "where" => array("id" => $ids))),
-                                       $this->post_limit);
-            else
-                $posts = new Paginator(array());
-
-            $this->display(array("pages/search", "pages/index"),
-                           array("posts" => $posts,
-                                 "search" => $_GET['query']),
-                           fix(_f("Search results for \"%s\"", array($_GET['query']))));
+            return $this->part('Browse')->search();
         }
 
         /**
          * Function: drafts
-         * Grabs the posts for viewing the Drafts lists.
+         * See <MainBrowse.drafts>.
          */
         public function drafts() {
-            $visitor = Visitor::current();
-
-            if (!$visitor->group->can("view_own_draft", "view_draft"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to view drafts."));
-
-            $posts = new Paginator(Post::find(array("placeholders" => true,
-                                                    "where" => array("status" => "draft",
-                                                                     'user_id' => $visitor->id,
-                                                                     Post::visible(true)))),
-                                   $this->post_limit);
-
-            $this->display(array("pages/drafts", "pages/index"),
-                           array("posts" => $posts),
-                           __("Drafts"));
+            return $this->part('Browse')->drafts();
         }
 
         /**
          * Function: view
-         * Views a post.
-         *
-         * Parameters:
-         *     $attrs - The values of the attributes in the post URL setting, by name.
-         *              If not specified, the post is found by @$_GET['url']@.
-         *     $rest - What follows the post's URL in the request.
+         * See <MainBrowse.view>.
          */
         public function view($attrs = null, $rest = '') {
-            if (isset($attrs))
-                $post = Post::from_url($attrs, array("drafts" => true));
-            else
-                $post = new Post(array("url" => @$_GET['url']), array("drafts" => true));
-
-            if ($post->no_results)
-                return false;
-
-            $parts = trim($rest, '/');
-            if ($parts !== '' and !preg_match('/^(?:(?:[^_\/]+_)?page\/[^\/]+\/)*(?:feed\/(?:[^\/]+\/)?)?$/', $parts.'/'))
-                return false;
-
-            if (oneof(@$attrs['url'], @$attrs['clean']) == 'feed' and !preg_match('/^\/?feed(\/|$)/', $rest))
-                $this->feed = false;
-
-            if (!$post->theme_exists())
-                error(__("Error"), __("The feather theme file for this post does not exist. The post cannot be displayed."));
-
-            if ($post->status == "draft")
-                Flash::message(__("This post is a draft."));
-
-            if ($post->status == "scheduled")
-                Flash::message(_f("This post is scheduled to be published ".relative_time($post->created_at)));
-
-            if ($post->groups() and !substr_count($post->status, "{".Visitor::current()->group->id."}"))
-                Flash::message(_f("This post is only visible by the following groups: %s.", $post->groups()));
-
-            $this->display(array("pages/view", "pages/index"),
-                           array("post" => $post, "posts" => array($post)),
-                           $post->title());
+            return $this->part('Browse')->view($attrs, $rest);
         }
 
         /**
          * Function: page
-         * Handles page viewing.
-         *
-         * Parameters:
-         *     $urls - The unique URLs of the page's parents and of the page itself, in order.
-         *             If not specified, the page is found by @$_GET['url']@.
+         * See <MainBrowse.page>.
          */
         public function page($urls = null) {
-            if (isset($urls)) { # Viewing with clean URLs, e.g. /parent/child/child-of-child/
-                $valids = Page::find(array("where" => array("url" => $urls)));
-
-                if (count($valids) == count($urls)) { # Make sure all page slugs are valid.
-                    foreach ($valids as $page)
-                        if ($page->url == end($urls)) # Loop until we reach the last one.
-                            break;
-                } else
-                    return false; # A "link in the chain" is broken
-            } else
-                $page = new Page(array('url' => @$_GET['url']));
-
-            if ($page->no_results)
-                return false; # Page not found; the 404 handling is handled externally.
-
-            $visitor = Visitor::current();
-
-            if (!$page->public and !$visitor->group->can("view_page"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to view this page."));
-
-            $templates = array('pages/page');
-            if (preg_match('/^[^\/\\\\\0]+$/', $page->url))
-                $templates[] = 'pages/'.$page->url;
-
-            $this->display($templates, array('page' => $page), $page->title);
+            return $this->part('Browse')->page($urls);
         }
 
         /**
          * Function: author
-         * Handles author viewing.
+         * See <MainBrowse.author>.
          */
         public function author() {
-            $login = (isset($_GET['login']) and is_string($_GET['login'])) ? $_GET['login'] : '' ;
-            $author = User::named($login);
-
-            if (!$author)
-                Flash::notice(_f("We're sorry, but there was no <strong>\"%s\"</strong> author found.", strip_tags($login)), '/');
-
-            $this->display(array("pages/author"), array("author" => $author), $author->login);
+            return $this->part('Browse')->author();
         }
 
         /**
@@ -499,15 +305,10 @@
 
         /**
          * Function: id
-         * Views a post by its static ID.
+         * See <MainBrowse.id>.
          */
         public function id() {
-            $post = new Post($_GET['id'] ?? 0);
-
-            if ($post->no_results)
-                show_404();
-
-            redirect($post->url());
+            return $this->part('Browse')->id();
         }
 
         /**
@@ -527,7 +328,7 @@
          * Function: cookies_notification
          * Deliver a notification to comply with EU Directive 2002/58 on Privacy and Electronic Communications.
          */
-        public function cookies_notification() {
+        private function cookies_notification() {
             if (empty($_COOKIE['ChyrpCookiesNotified']) and Config::current()->cookies_notification) {
                 Flash::notice(__("By browsing this website you are agreeing to our use of cookies."));
                 setcookie('ChyrpCookiesNotified', '1', time() + 60 * 60 * 24 * 365, '/');
@@ -536,315 +337,66 @@
 
         /**
          * Function: register
-         * Process registration. If registration is disabled or if the user is already logged in, it will error.
+         * See <MainAccount.register>.
          */
         public function register() {
-            $config = Config::current();
-            if (!$config->can_register)
-                error(__('Registration Disabled'), __("I'm sorry, but this site is not allowing registration."), array(), 403);
-
-            if (logged_in())
-                error(__('Error'), __("You're already logged in."), array(), 403);
-
-            if (!empty($_POST)) {
-                if (empty($_POST['login']))
-                    Flash::warning(__("Please enter a username for your account."));
-                elseif (User::login_used($_POST['login']) or User::email_used($_POST['login']))
-                    Flash::warning(__("That username is already in use."));
-
-                if (empty($_POST['password1']))
-                    Flash::warning(__("Password cannot be blank."));
-                elseif ($_POST['password1'] != $_POST['password2'])
-                    Flash::warning(__("Passwords do not match."));
-
-                if (empty($_POST['email']))
-                    Flash::warning(__("E-mail address cannot be blank."));
-                elseif (!valid_email($_POST['email']))
-                    Flash::warning(__("Invalid e-mail address."));
-                elseif (User::email_used($_POST['email']))
-                    Flash::warning(__('That e-mail address is already in use.'));
-
-                if ($config->enable_recaptcha and !check_captcha())
-                    Flash::warning(__("Incorrect captcha code. Please try again."));
-
-                if (!Flash::exists("warning")) {
-                    if ($config->email_activation) {
-                        $token   = bin2hex(random_bytes(20));
-                        $to      = $_POST['email'];
-                        $subject = _f($config->name." Registration Pending");
-                        $message = _f("Hello, %s.\n\nYou are receiving this message because you recently registered at %s\nTo complete your registration, go to %s",
-                                      array(fix($_POST['login']),
-                                            $config->chyrp_url,
-                                            $config->chyrp_url.'/?action=validate&login='.urlencode($_POST['login']).'&token='.$token));
-                        $headers = "From:".$config->email."\r\n" .
-                                   "Reply-To:".$config->email. "\r\n" .
-                                   "X-Mailer: PHP/".phpversion() ;
-
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email'], '', '', '', null, false, $config->guest_group);
-                        SQL::current()->update('users', array('id' => $user->id), array('token' => $token));
-                        $sent = email($to, $subject, $message, $headers);
-
-                        if ($sent)
-                            Flash::notice(__("The email address you provided has been sent details to confirm registration."), "/");
-                        else
-                            Flash::notice(__("There was an error emailing the activation link to your email address."), "/");
-                    } else {
-                        $user = User::add($_POST['login'], $_POST['password1'], $_POST['email']);
-
-                        Trigger::current()->call("user_registered", $user);
-
-                        session_regenerate_id(true);
-                        $_SESSION['user_id'] = $user->id;
-
-                        Flash::notice(__("Registration successful."), "/");
-                    }
-                }
-            }
-
-            $this->display("forms/user/register", array(), __("Register"));
+            return $this->part('Account')->register();
         }
 
         /**
          * Function: validate
-         * Approves a user registration for a given email.
+         * See <MainAccount.validate>.
          */
         public function validate() {
-            if (logged_in())
-                error(__('Error'), __("You're already logged in."), array(), 403);
-
-            if (empty($_GET['token']))
-                error(__('Error'), __('No token found.'), array(), 400);
-
-            $user = new User(array("login" => strip_tags($_GET['login'])));
-
-            if ($user->no_results)
-                Flash::warning(__("A user with that email doesn't seem to exist in our database."), "/");
-
-            if ($user->approved)
-                Flash::notice(__('Your account has already been activated.'), '/');
-
-            if (empty($user->token) or strpos($user->token, 'reset-') === 0 or !hash_equals($user->token, (string) $_GET['token']))
-                error(__('Error'), __('Invalid token.'), array(), 403);
-
-            $config = Config::current();
-            SQL::current()->update('users',
-                                   array('id' => $user->id),
-                                   array('approved' => true,
-                                         'token' => null,
-                                         'group_id' => ($user->group_id == $config->guest_group) ?
-                                                           $config->default_group :
-                                                           $user->group_id));
-
-            Flash::notice(__('Your account is now active. Welcome aboard!'), '/?action=login');
+            return $this->part('Account')->validate();
         }
 
         /**
          * Function: login
-         * Process logging in. If the username and password are incorrect or if the user is already logged in, it will error.
+         * See <MainAccount.login>.
          */
         public function login() {
-            if (logged_in())
-                error(__('Error'), __("You're already logged in."), array(), 403);
-
-            if (empty($_POST)) {
-                $config = Config::current();
-                $referer = (string) @$_SERVER['HTTP_REFERER'];
-                $local = (url_is_under($referer, $config->url) or url_is_under($referer, $config->chyrp_url));
-
-                foreach (array('login', 'logout', 'register', 'lost_password', 'reset_password') as $action)
-                    if (strpos($referer, url($action, $this)) === 0)
-                        $local = false;
-
-                if ($local)
-                    $_SESSION['redirect_to'] = $referer;
-                elseif (strpos($referer, url('login', $this)) !== 0)
-                    unset($_SESSION['redirect_to']);
-            }
-
-            if (!empty($_POST)) {
-                fallback($_POST['login']);
-                fallback($_POST['password']);
-
-                $trigger = Trigger::current();
-
-                if ($trigger->exists("authenticate"))
-                    return $trigger->call("authenticate");
-
-                $user = User::check($_POST['login'], $_POST['password']);
-
-                if (!$user)
-                    Flash::warning(__('Incorrect username and/or password, please try again.'));
-                elseif (!$user->approved)
-                    Flash::warning(__("Your account isn't active yet."));
-
-                if (!Flash::exists("warning")) {
-                    session_regenerate_id(true);
-                    $_SESSION['user_id'] = $user->id;
-
-                    if (!isset($redirect)) {
-                        $redirect = oneof(@$_SESSION['redirect_to'], "/");
-                        unset($_SESSION['redirect_to']);
-                    }
-
-                    Flash::notice(__("Logged in."), $redirect);
-                }
-            }
-
-            $this->display("forms/user/login", array(), __("Log In"));
+            return $this->part('Account')->login();
         }
 
         /**
          * Function: logout
-         * Logs the current user out. If they are not logged in, it will error.
+         * See <MainAccount.logout>.
          */
         public function logout() {
-            if (!logged_in())
-                error(__('Error'), __("You aren't logged in."), array(), 403);
-
-            session_destroy();
-
-            session();
-
-            Flash::notice(__("Logged out."), "/");
+            return $this->part('Account')->logout();
         }
 
         /**
          * Function: controls
-         * Updates the current user when the form is submitted. Shows an error if they aren't logged in.
+         * See <MainAccount.controls>.
          */
         public function controls() {
-            if (!logged_in())
-                error(__('Error'), __('You must be logged in to access this area.'), array(), 403);
-
-            if (!empty($_POST)) {
-                $visitor = Visitor::current();
-
-                if (!empty($_POST['new_password1']) and $_POST['new_password1'] != $_POST['new_password2'])
-                    Flash::warning(__("Passwords do not match."));
-
-                if (empty($_POST['email']))
-                    Flash::warning(__("E-mail address cannot be blank."));
-                elseif (!valid_email($_POST['email']))
-                    Flash::warning(__("Invalid e-mail address."));
-                elseif (User::email_used($_POST['email'], $visitor->id))
-                    Flash::warning(__('That e-mail address is already in use.'));
-
-                if (!Flash::exists("warning")) {
-                    $password = (!empty($_POST['new_password1']) and $_POST['new_password1'] == $_POST['new_password2']) ?
-                                    User::hashPassword($_POST['new_password1']) :
-                                    $visitor->password ;
-
-                    if (!empty($_FILES['avatar']['size']))
-                        $avatar = upload($_FILES['avatar'], array('jpg', 'png', 'jpeg', 'gif'));
-                    elseif (!empty($_POST['remove_avatar']))
-                        $avatar = '';
-                    else
-                        $avatar = null;
-
-                    $visitor->update($visitor->login,
-                                     $password,
-                                     $_POST['email'],
-                                     $_POST['full_name'] ?? null,
-                                     $_POST['bio'] ?? null,
-                                     $_POST['website'] ?? null,
-                                     $avatar,
-                                     $visitor->approved,
-                                     $visitor->group->id);
-
-                    Flash::notice(__("Your profile has been updated."), "/");
-                }
-            }
-
-            $this->display("forms/user/controls", array(), __("Controls"));
+            return $this->part('Account')->controls();
         }
 
         /**
          * Function: lost_password
-         * E-mails a user a link that sends them a new password.
+         * See <MainAccount.lost_password>.
          */
         public function lost_password() {
-            if (!empty($_POST)) {
-                $user = User::identify((string) $_POST['login']);
-                if (!$user or !$user->approved) {
-                    Flash::warning(__("Invalid user specified."));
-                    return $this->display("forms/user/lost_password", array(), __("Lost Password"));
-                }
-
-                $config = Config::current();
-                $token = time().'-'.bin2hex(random_bytes(16));
-                $sql = SQL::current();
-                $sql->update('users', array('id' => $user->id), array('token' => User::reset_token_hash($token)));
-
-                $sent = email($user->email,
-                              __("Lost Password Request"),
-                              _f("%s,\n\nWe have received a request for a new password for your account at %s.\n\nTo have a new password sent to you, go to %s\n\nThe link works once, for a day. If you didn't ask for a new password, ignore this e-mail; your password hasn't changed.",
-                                 array($user->login,
-                                       $config->name,
-                                       $config->chyrp_url.'/?action=reset_password&login='.urlencode($user->login).'&token='.$token)),
-                              'From:'.$config->email."\r\n".
-                              'Reply-To:'.$config->email."\r\n".
-                              'X-Mailer: PHP/'.phpversion());
-
-                if ($sent) {
-                    Flash::notice(__('An e-mail has been sent to your e-mail address with a link that sends you a new password.'));
-                } else {
-                    $sql->update('users', array('id' => $user->id), array('token' => null));
-
-                    Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."));
-                }
-            }
-
-            $this->display("forms/user/lost_password", array(), __("Lost Password"));
+            return $this->part('Account')->lost_password();
         }
 
         /**
          * Function: reset_password
-         * E-mails a user a new password, if the link from <lost_password> is valid.
+         * See <MainAccount.reset_password>.
          */
         public function reset_password() {
-            if (logged_in())
-                error(__('Error'), __("You're already logged in."), array(), 403);
-
-            $user = new User(array('login' => (string) @$_GET['login']));
-
-            if (!User::reset_token_valid($user->no_results ? null : $user->token, (string) @$_GET['token'], time()) or !$user->approved)
-                error(__('Error'), __('This link is invalid or has expired.'), array(), 403);
-
-            $config = Config::current();
-            $new_password = random(16);
-
-            $sent = email($user->email,
-                          __('Lost Password Request'),
-                          _f("%s,\n\nHere is the new password for your account at %s:\n\t%s\n\nYou can change it at User Controls once you've logged in.",
-                             array($user->login, $config->name, $new_password)),
-                          'From:'.$config->email."\r\n".
-                          'Reply-To:'.$config->email."\r\n".
-                          'X-Mailer: PHP/'.phpversion());
-
-            if (!$sent)
-                Flash::warning(__("E-Mail could not be sent. Your password hasn't changed."), '/?action=lost_password');
-
-            $user->update(null, User::hashPassword($new_password));
-            SQL::current()->update('users', array('id' => $user->id), array('token' => null));
-
-            Flash::notice(_f('An e-mail has been sent to your e-mail address that contains a new password. Once you have logged in, you can change it at <a href="%s">User Controls</a>.', array(url('controls'))), '/?action=login');
+            return $this->part('Account')->reset_password();
         }
 
         /**
          * Function: random
-         * Grabs a random post and redirects to it.
+         * See <MainBrowse.random>.
          */
         public function random() {
-            $param = preg_replace('|[^a-z]|i', '', $_GET['feather']);
-            $feather = isset($param) ? $param : 'text';
-            $random = SQL::current()->select("posts",
-                                             "posts.url",
-                                       array("posts.feather" => $feather,
-                                             "posts.status" => "public"),
-                                       array("ORDER BY" => "RAND()"),
-                                       array("LIMIT" => 1))->fetchObject();
-            $post = new Post(array("url" => $random->url));
-            redirect($post->url());
+            return $this->part('Browse')->random();
         }
 
         /**
@@ -990,6 +542,18 @@
         public function resort($file, $context, $title = null) {
             $this->fallback = array($file, $context, $title);
             return false;
+        }
+
+        /**
+         * Function: part
+         * Returns a part of the main controller, e.g. <MainAccount> for "Account", made once for the request.
+         *
+         * Parameters:
+         *     $name - The part's name.
+         */
+        private function part($name) {
+            $class = 'Main'.$name;
+            return $this->parts[$name] ??= new $class($this);
         }
 
         /**

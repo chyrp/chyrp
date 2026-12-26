@@ -2,7 +2,7 @@
                 <form action="$site.url" method="get" accept-charset="utf-8">
                     <fieldset>
                         <input type="hidden" name="action" value="search" id="action" />
-                        <input type="search" id="search" name="query" aria-label="${ "Search" | translate }" value="${ GET.query | escape }" />
+                        <input type="search" id="search" name="query" aria-label="${ "Search" | translate }" placeholder="${ "Search..." | translate("theme") | escape(true, false) }" value="${ GET.query | escape }" />
                     </fieldset>
                 </form>
 
