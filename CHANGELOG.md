@@ -25,6 +25,12 @@
   header('HTTP/...') has no effect" on PHP 8.6 when the theme has no 404 page.
   Chyrp's core leaves the status line, with its protocol, to the web server
   ([#814](https://github.com/chyrp/chyrp/issues/814)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
 
 ## 2.22.0 — 2026-12-26
 
