@@ -1,14 +1,14 @@
 <?php
     /**
      * Class: Autoloader
-     * Loads Chyrp's own classes that nothing needs before they're used, when they're first used.
-     * Classes that are checked for with class_exists() before they may be loaded, or whose files
-     * do more than declare a class, are required by common.php instead.
+     * Loads Chyrp's own classes when they're first used. Code that asks whether a class has been
+     * used yet passes false to class_exists(), so that asking doesn't load it.
      */
     class Autoloader {
         # Array: $classes
         # Class name => its file, relative to includes/.
-        static $classes = array('AdminExport'     => 'controller/admin/Export.php',
+        static $classes = array('AdminController' => 'controller/Admin.php',
+                                'AdminExport'     => 'controller/admin/Export.php',
                                 'AdminExtend'     => 'controller/admin/Extend.php',
                                 'AdminGroups'     => 'controller/admin/Groups.php',
                                 'AdminImport'     => 'controller/admin/Import.php',
@@ -17,13 +17,32 @@
                                 'AdminSettings'   => 'controller/admin/Settings.php',
                                 'AdminUsers'      => 'controller/admin/Users.php',
                                 'Captcha'         => 'class/Captcha.php',
+                                'Config'          => 'class/Config.php',
                                 'Feather'         => 'class/Feather.php',
+                                'Feathers'        => 'class/Feathers.php',
+                                'Flash'           => 'class/Flash.php',
+                                'Group'           => 'model/Group.php',
                                 'Listing'         => 'class/Listing.php',
+                                'MainController'  => 'controller/Main.php',
                                 'Markup'          => 'class/Markup.php',
+                                'Model'           => 'class/Model.php',
+                                'Modules'         => 'class/Modules.php',
+                                'Page'            => 'model/Page.php',
                                 'Paginator'       => 'class/Paginator.php',
+                                'PasswordHash'    => 'lib/PasswordHash.php',
+                                'Post'            => 'model/Post.php',
+                                'Route'           => 'class/Route.php',
+                                'Session'         => 'class/Session.php',
                                 'Sorting'         => 'class/Sorting.php',
+                                'SQL'             => 'class/SQL.php',
+                                'Theme'           => 'class/Theme.php',
+                                'Translation'     => 'class/Translation.php',
+                                'Trigger'         => 'class/Trigger.php',
                                 'Update'          => 'class/Update.php',
+                                'User'            => 'model/User.php',
+                                'Visitor'         => 'model/Visitor.php',
                                 'WordPressImport' => 'class/WordPressImport.php',
+                                'YAML'            => 'lib/YAML.php',
                                 'Zip'             => 'class/Zip.php');
 
         /**
