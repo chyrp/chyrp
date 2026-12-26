@@ -114,6 +114,7 @@ var Comment = {
                     $.post(Chyrp.data.chyrp_url + "/includes/ajax.php", { action: "show_comment", comment_id: id }, function(data){
                         $("#comment_"+id).loader(true).replaceWith(data)
                     })
+                    return false
                 })
                 $("#comment_edit_"+id).ajaxForm({ data: { hash: $("meta[name=chyrp-hash]").attr("content") }, beforeSubmit: function(){
                     $("#comment_"+id).loader()

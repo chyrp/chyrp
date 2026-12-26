@@ -92,6 +92,9 @@
   a script this version deleted. If Cacher keeps them in Memcached, it says to
   use Clear Cache on Cacher's settings page
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Submission's form asks for the Terms of Submission box the way the browser
+  asks for any required field, instead of with an alert
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ### For authors of themes and modules
 
@@ -235,6 +238,14 @@
   it fetches; scripts inside the posts it adds run as before. A theme that
   printed inline scripts for Load More to run should move them into its
   scripts ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The bundled modules' pages have no inline scripts or `javascript:` links
+  left either. Tags' write-form links carry the tag in `data-tag` and Likes'
+  links the post in `data-post`, both with `href="#"`; reCAPTCHA's script is
+  `modules/recaptcha/recaptcha.js` and reads the site key from `data-sitekey`
+  on its field. A strict policy still has to allow Google's reCAPTCHA
+  addresses when that module is on, and the bookmarklet link stays a
+  `javascript:` address, since that's how a bookmarklet works
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
