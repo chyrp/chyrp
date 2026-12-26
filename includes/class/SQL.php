@@ -258,7 +258,7 @@
                 if (!strpos($query, $name))
                     unset($params[$name]);
 
-            $query = str_replace("__", $this->prefix ?? '', $query);
+            $query = $this->name_tables($query);
 
             if ($this->adapter == 'mysql')
                 $query = preg_replace('/DEFAULT CHARSET=utf8(?!mb)/i', 'DEFAULT CHARSET=utf8mb4', $query);
@@ -286,6 +286,36 @@
             $query = new Query($this, $query, $params, $throw_exceptions);
 
             return (!$query->query and UPGRADING) ? false : $query ;
+        }
+
+        /**
+         * Function: name_tables
+         * Puts the table prefix in place of each "__" in a query and quotes the table names, so that a name the
+         * database reserves works too, such as "groups" on MySQL 8. Text in single quotes gets the prefix only.
+         *
+         * Parameters:
+         *     $query - The query.
+         */
+        private function name_tables($query) {
+            $prefix = $this->prefix ?? '';
+            $quote = ($this->adapter == 'mysql') ? '`' : '"' ;
+
+            # Only MySQL reads a backslash in a text as an escape.
+            $text = ($this->adapter == 'mysql') ? "'(?:[^'\\\\]++|\\\\.)*+'" : "'[^']*+'" ;
+
+            return preg_replace_callback('/'.$text.'|(?<![\w:`"])__(\w+)|__/s', function($match) use ($prefix, $quote) {
+                if (!isset($match[1]))
+                    return str_replace('__', $prefix, $match[0]);
+
+                $name = $prefix.$match[1];
+
+                # PostgreSQL stores a name that was created without quotes in lower case.
+                if ($this->adapter == 'pgsql')
+                    $name = strtolower($name);
+
+                # The prefix can name another database or schema: "blog.chyrp_".
+                return $quote.str_replace('.', $quote.'.'.$quote, $name).$quote;
+            }, $query);
         }
 
         /**
