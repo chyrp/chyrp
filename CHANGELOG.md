@@ -76,7 +76,7 @@
 ### Contributors
 
 Thanks to [Shivansh Gautam](https://github.com/lucifer-135) for #924, #926, #928,
-#933 and #934.
+#933, #934 and #941.
 
 ## 2.22.0 — 2026-12-26
 
