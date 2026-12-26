@@ -8,7 +8,8 @@
         # Array: SCRIPT_TRIGGERS
         # Deprecated triggers that print JavaScript, by area, each with the module whose script it extends.
         # <includes/hooks.js.php> prints what they print.
-        const SCRIPT_TRIGGERS = array('site'  => array('likes_javascript' => 'likes'),
+        const SCRIPT_TRIGGERS = array('site'  => array('likes_javascript'    => 'likes',
+                                                   'comments_javascript' => 'comments'),
                                       'admin' => array());
 
         # String: $title

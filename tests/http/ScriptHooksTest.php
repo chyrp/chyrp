@@ -44,26 +44,27 @@ final class ScriptHooksTest extends TestCase {
     }
 
     public function testAHookedTriggerIsPrintedAfterItsModulesScript(): void {
-        $this->modules(['likes' => true, 'test_scripts' => true]);
+        $this->modules(['likes' => true, 'comments' => true, 'test_scripts' => true]);
         $body = $this->page($this->guest(), '/')->body;
         $this->assertSame(1, preg_match(self::HOOKS, $body, $hooks), "The page doesn't link hooks.js.php.");
         $this->assertLessThan(strpos($body, 'includes/hooks.js.php'), strpos($body, 'modules/likes/javascript.js'));
+        $this->assertLessThan(strpos($body, 'includes/hooks.js.php'), strpos($body, 'modules/comments/javascript.js'));
         $this->assertMatchesRegularExpression('~[?&]v=\d+$~', html_entity_decode($hooks[1]));
 
         $script = $this->guest()->get(html_entity_decode($hooks[1]));
         $this->assertSame(200, $script->status);
         $this->assertStringContainsString('javascript', (string) $script->header('content-type'));
-        $this->assertSame('likes.test_scripts = "likes_javascript";', trim($script->body));
+        $this->assertSame("likes.test_scripts = \"likes_javascript\";\nComment.test_scripts = \"comments_javascript\";", trim($script->body));
     }
 
     public function testNothingLinksTheHooksWithoutAModuleThatHooksThem(): void {
-        $this->modules(['likes' => true, 'test_scripts' => false]);
+        $this->modules(['likes' => true, 'comments' => true, 'test_scripts' => false]);
         $this->assertSame(0, preg_match(self::HOOKS, $this->page($this->guest(), '/')->body));
         $this->assertSame('', trim($this->guest()->get('/includes/hooks.js.php?area=site')->body));
     }
 
     public function testATriggerOfAModuleThatIsOffIsLeftOut(): void {
-        $this->modules(['likes' => false, 'test_scripts' => true]);
+        $this->modules(['likes' => false, 'comments' => false, 'test_scripts' => true]);
         $this->assertSame(0, preg_match(self::HOOKS, $this->page($this->guest(), '/')->body));
         $this->assertSame('', trim($this->guest()->get('/includes/hooks.js.php?area=site')->body));
     }

@@ -8,4 +8,8 @@
         static function likes_javascript() {
             echo 'likes.test_scripts = "likes_javascript";';
         }
+
+        static function comments_javascript() {
+            echo 'Comment.test_scripts = "comments_javascript";';
+        }
     }
