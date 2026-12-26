@@ -88,7 +88,9 @@ final class CommentScriptTest extends TestCase {
     public function testTheValuesFollowTheSettings(): void {
         $this->changeSettings(['comments_per_page' => '7', 'auto_reload_comments' => '12',
                                'enable_reload_comments' => 'on', 'allow_nested_comments' => 'on']);
-        $comments = $this->data($this->page($this->guest(), '/')->body)['comments'];
+        $data = $this->data($this->page($this->guest(), '/')->body);
+        $this->assertTrue($data['ajax'], 'The script reads core\'s ajax value.');
+        $comments = $data['comments'];
         $this->assertSame(['reload', 'nested', 'per_page', 'strings'], array_keys($comments));
         $this->assertEquals(12, $comments['reload']);
         $this->assertTrue($comments['nested']);
