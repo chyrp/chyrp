@@ -126,6 +126,7 @@
   `pages/404.twig` leaves it out.
 - `Route` has the request's query string, without the `?`, in `$query`
   (`route.query` in templates). `$request` drops it except on the home page.
+  Both are what the visitor sent, so escape them before printing them.
 
 - Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
   Ghost's post, which has its public tags' names in `tags`, the new post or
