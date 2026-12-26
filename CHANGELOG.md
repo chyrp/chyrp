@@ -66,6 +66,16 @@
   the placeholder names the list's own first filter, and the search field is
   320 px wide on every list ([#838](https://github.com/chyrp/chyrp/issues/838)).
 
+- Import → Ghost reads the JSON file that Ghost exports, from Ghost 0.x to
+  5.x. Posts become Text posts and Ghost's pages become pages, with their
+  titles, addresses, dates and status; featured posts are pinned. Posts for
+  members become posts for registered users, or drafts if they were
+  scheduled. Tags go to the Tags module, without Ghost's internal `#` tags.
+  Authors are matched to you or to a user with the same e-mail address, or
+  added as new users. Ghost leaves its own address out of exported posts;
+  the form asks for it and puts it back, so links and images keep working
+  ([#890](https://github.com/chyrp/chyrp/issues/890)).
+
 ### Fixes
 
 - Extend → Modules draws the lines between modules that conflict and between a
@@ -102,6 +112,10 @@
   ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ### For authors of themes and modules
+
+- Importing from Ghost calls `import_ghost_post` and `import_ghost_page` with
+  Ghost's post, which has its public tags' names in `tags`, the new post or
+  page, and the whole export.
 
 - Core has a class autoloader, `Autoloader` in `includes/class/Autoloader.php`,
   registered right after the package autoloader. `Captcha`, `Feather`,
