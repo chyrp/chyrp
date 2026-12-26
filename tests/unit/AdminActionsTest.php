@@ -17,7 +17,7 @@ final class AdminActionsTest extends UnitTestCase {
     }
 
     public function testEveryActionIsAResponder(): void {
-        $this->assertCount(52, AdminActions::answers());
+        $this->assertCount(54, AdminActions::answers());
 
         foreach (array_keys(AdminActions::answers()) as $action) {
             $this->assertTrue(method_exists(\AdminController::class, $action), $action);
