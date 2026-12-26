@@ -3,22 +3,6 @@ set -Eeuo pipefail
 
 source=/usr/src/chyrp
 
-# usage: file_env VAR
-#    ie: file_env 'CHYRP_DB_PASSWORD'
-# Reads VAR from the file named in VAR_FILE, for Docker secrets.
-file_env() {
-	local var="$1"
-	local file_var="${var}_FILE"
-	if [ -n "${!var:-}" ] && [ -n "${!file_var:-}" ]; then
-		printf >&2 'error: both %s and %s are set, but only one of them may be\n' "$var" "$file_var"
-		exit 1
-	fi
-	if [ -n "${!file_var:-}" ]; then
-		export "$var"="$(< "${!file_var}")"
-	fi
-	unset "$file_var"
-}
-
 # usage: chyrp_version DIR
 chyrp_version() {
 	sed -n "s/.*define(.CHYRP_VERSION., *[\"']\([^\"']*\)[\"']).*/\1/p" "$1/includes/common.php"
@@ -52,15 +36,6 @@ if [[ "$1" == apache2* ]] || [[ "$1" == php-fpm* ]]; then
 		user="$uid"
 		group="$gid"
 	fi
-
-	# Runs a command as the user that owns the site's files.
-	as_owner() {
-		if [ "$uid" = '0' ]; then
-			setpriv --reuid="$user" --regid="$group" --clear-groups -- "$@"
-		else
-			"$@"
-		fi
-	}
 
 	copy_source() {
 		local source_args=(--create --file - --directory "$source" --one-file-system)
@@ -110,10 +85,7 @@ if [[ "$1" == apache2* ]] || [[ "$1" == php-fpm* ]]; then
 		esac
 	fi
 
-	file_env 'CHYRP_DB_PASSWORD'
-	file_env 'CHYRP_ADMIN_PASSWORD'
-
-	if [ "${CHYRP_DB_TYPE:-}" = 'sqlite' ] && [ "$uid" = '0' ]; then
+	if [ "$(tr '[:upper:]' '[:lower:]' <<< "${CHYRP_DB_ADAPTER:-}")" = 'sqlite' ] && [ "$uid" = '0' ]; then
 		sqlite_dir="$(dirname "${CHYRP_DB_NAME:-/var/www/db/chyrp.db}")"
 		mkdir -p "$sqlite_dir"
 		chown "$user:$group" "$sqlite_dir"
@@ -121,18 +93,24 @@ if [[ "$1" == apache2* ]] || [[ "$1" == php-fpm* ]]; then
 
 	if [ ! -e includes/config.yaml.php ]; then
 		rm -f .chyrp-upgrade
-		if [ -n "${CHYRP_DB_TYPE:-}" ]; then
-			as_owner chyrp-install
+		if [ -n "${CHYRP_DB_ADAPTER:-}" ]; then
+			status=0
+			chyrp-install || status=$?
+			case "$status" in
+				0) ;;
+				3) echo >&2 'Chyrp is installed already.' ;;
+				*) exit "$status" ;;
+			esac
 		else
-			echo >&2 "Chyrp isn't installed yet: open /install.php in your browser, or set CHYRP_DB_TYPE and the other CHYRP_ variables to install it on start."
+			echo >&2 "Chyrp isn't installed yet: open /install.php in your browser, or set CHYRP_DB_ADAPTER and the other CHYRP_ variables to install it on start."
 		fi
 	elif [ -e .chyrp-upgrade ]; then
 		case "${CHYRP_AUTO_UPGRADE:-true}" in
 			false|no|0)
-				echo >&2 "The files are new, but the upgrader hasn't run. Run it with: docker exec -u $user <container> chyrp-upgrade"
+				echo >&2 "The files are new, but the upgrader hasn't run. Run it with: docker exec <container> chyrp-upgrade"
 				;;
 			*)
-				as_owner chyrp-upgrade
+				chyrp-upgrade
 				;;
 		esac
 	fi

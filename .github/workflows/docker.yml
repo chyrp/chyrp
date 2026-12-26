@@ -1,6 +1,8 @@
-# Builds the Docker image in docker/ and smoke-tests it with each example:
-# the site installs itself, the home page and the admin load, and a post is written.
-# The upgrade jobs install the previous release first and switch to the new image.
+# Builds the Docker image in docker/ from this checkout and smoke-tests it with
+# each example: the site installs itself with `php install.php`, the home page
+# and the admin load, and a post is written. The upgrade jobs install the
+# release before the checkout's version in the browser first, then switch to
+# the new image, which upgrades the site with `php upgrade.php`.
 
 name: Docker
 
@@ -8,11 +10,15 @@ on:
   pull_request:
     paths:
       - docker/**
+      - install.php
+      - upgrade.php
       - .github/workflows/docker.yml
   push:
     branches: [develop, main]
     paths:
       - docker/**
+      - install.php
+      - upgrade.php
       - .github/workflows/docker.yml
   workflow_dispatch:
 
@@ -41,7 +47,7 @@ jobs:
           fi
 
       - name: Shell scripts
-        run: shellcheck docker/shared/docker-entrypoint.sh docker/update.sh docker/test.sh
+        run: shellcheck docker/shared/docker-entrypoint.sh docker/shared/chyrp-install docker/shared/chyrp-upgrade docker/build.sh docker/update.sh docker/test.sh
 
   smoke:
     name: Docker (${{ matrix.example }}${{ matrix.upgrade && ', upgrade' || '' }})
@@ -58,30 +64,32 @@ jobs:
           - example: fpm-nginx
           - example: mariadb
             upgrade: true
+          - example: mysql
+            upgrade: true
           - example: postgres
             upgrade: true
           - example: sqlite
             upgrade: true
+          - example: fpm-nginx
+            upgrade: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Build
-        run: |
-          docker build --pull -t chyrp docker/apache
-          docker build --pull -t chyrp:fpm docker/fpm
+      - name: Build from the checkout
+        run: docker/build.sh --checkout
 
       - name: Build the previous release
         if: matrix.upgrade
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          current="$(sed -n 's/^ARG CHYRP_VERSION=//p' docker/apache/Dockerfile)"
+          current="$(sed -n "s/.*define('CHYRP_VERSION', '\(.*\)').*/\1/p" includes/common.php)"
           previous="$( { gh release list -R chyrp/chyrp --exclude-drafts --exclude-pre-releases --limit 50 --json tagName --jq '.[].tagName' | sed 's/^v//'; echo "$current"; } \
             | sort -V -u | grep -B1 -x "$current" | head -1)"
           [ "$previous" != "$current" ] || { echo "::error::No release before $current."; exit 1; }
-          sha256="$(curl -fsSL "https://github.com/chyrp/chyrp/releases/download/v$previous/chyrp-$previous.tar.gz.sha256" | cut -d' ' -f1)"
           echo "Previous release: $previous"
-          docker build -t chyrp:previous --build-arg "CHYRP_VERSION=$previous" --build-arg "CHYRP_SHA256=$sha256" docker/apache
+          docker/build.sh --release "$previous" --tag-suffix previous
 
       - name: Smoke test
-        run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && '--upgrade-from chyrp:previous' || '' }}
+        run: docker/test.sh ${{ matrix.example }} ${{ matrix.upgrade && (matrix.example == 'fpm-nginx' && '--upgrade-from chyrp:fpm-previous' || '--upgrade-from chyrp:previous') || '' }}
+

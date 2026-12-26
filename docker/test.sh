@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Smoke-tests the image with one of the examples: starts it, waits for the site
-# to install itself, loads the home page and the admin, and writes a post.
-# The images must be built and tagged first: chyrp (apache) and chyrp:fpm.
+# to install itself with chyrp-install, loads the home page and the admin, and
+# writes a post. The images must be built first, with docker/build.sh.
 #
 # Usage: docker/test.sh EXAMPLE [--upgrade-from IMAGE]
 #
 #   EXAMPLE         A folder in docker/examples: mariadb, mysql, postgres, sqlite or fpm-nginx.
-#   --upgrade-from  Installs the site with IMAGE first, an image of an older
-#                   Chyrp, then switches to chyrp and checks that it upgrades
-#                   the site and keeps its post.
+#   --upgrade-from  Installs the site through install.php in the browser with
+#                   IMAGE first, an image of an older Chyrp of the example's
+#                   variant, then switches back and checks that chyrp-upgrade
+#                   upgrades the site and keeps its post.
 
 set -euo pipefail
 
@@ -39,6 +40,23 @@ compose() {
 	docker compose --project-name "$project" --project-directory "$work" -f "$work/compose.yaml" "$@"
 }
 
+# The image the example's chyrp service runs: chyrp or chyrp:fpm.
+image="$(grep -m1 '^chyrp' <<< "$(compose config --images)")"
+
+# usage: in_chyrp COMMAND
+in_chyrp() {
+	compose exec -T chyrp sh -c "$1"
+}
+
+# usage: container_env NAME
+container_env() {
+	compose exec -T chyrp printenv "$1" || true
+}
+
+site_version() {
+	in_chyrp "sed -n \"s/.*define('CHYRP_VERSION', '\\(.*\\)').*/\\1/p\" includes/common.php"
+}
+
 new_image=''
 cleanup() {
 	status=$?
@@ -47,7 +65,7 @@ cleanup() {
 	fi
 	compose down --volumes --remove-orphans > /dev/null 2>&1 || true
 	if [ -n "$new_image" ]; then
-		docker tag "$new_image" chyrp
+		docker tag "$new_image" "$image"
 	fi
 	rm -rf "$work"
 	exit $status
@@ -59,14 +77,34 @@ fail() {
 	exit 1
 }
 
+# usage: wait_for_site [PATH]
 wait_for_site() {
 	for _ in $(seq 1 120); do
-		if [ "$(curl -s -o /dev/null -w '%{http_code}' "$url/")" = '200' ]; then
+		if [ "$(curl -s -o /dev/null -w '%{http_code}' "$url${1:-/}")" = '200' ]; then
 			return 0
 		fi
 		sleep 1
 	done
-	fail "the site didn't answer with 200 in 120 seconds."
+	fail "${1:-/} didn't answer with 200 in 120 seconds."
+}
+
+# Installs the site through install.php's form, with the values the container
+# would have installed it with, and a table prefix.
+install_in_browser() {
+	local adapter password page field fields=()
+	adapter="$(sed -n 's/^ *CHYRP_DB_ADAPTER: *//p' <<< "$(compose config)" | tr -d '"')"
+	# shellcheck disable=SC2016
+	password="$(in_chyrp 'if [ -n "${CHYRP_DB_PASSWORD_FILE:-}" ]; then cat "$CHYRP_DB_PASSWORD_FILE"; else printf %s "${CHYRP_DB_PASSWORD:-}"; fi')"
+	wait_for_site /install.php
+	for field in "adapter=${adapter/mariadb/mysql}" "host=$(container_env CHYRP_DB_HOST)" \
+	             "username=$(container_env CHYRP_DB_USER)" "password=$password" \
+	             "database=$(container_env CHYRP_DB_NAME)" prefix=chyrp_ \
+	             "name=$(container_env CHYRP_SITE_NAME)" description= timezone=UTC login=admin \
+	             "password_1=$CHYRP_ADMIN_PASSWORD" "password_2=$CHYRP_ADMIN_PASSWORD" email=admin@example.com; do
+		fields+=(--data-urlencode "$field")
+	done
+	page="$(curl -sf "$url/install.php" "${fields[@]}")" || fail "install.php didn't answer the form."
+	grep -q 'successfully installed' <<< "$page" || fail "install.php in the browser didn't finish."
 }
 
 # usage: check_page PATH TEXT
@@ -108,31 +146,40 @@ check_site() {
 	check_page /admin/ 'write_post'
 	write_post "$1"
 	check_page / "$1"
-	if compose exec -T chyrp test -e install.php; then
-		fail "install.php is still there after installing."
-	fi
 }
 
 if [ -n "$old_image" ]; then
-	new_image="$(docker image inspect --format '{{.Id}}' chyrp)"
-	docker tag "$old_image" chyrp
-	compose up -d --quiet-pull
+	# The older Chyrp may not install from the command line: install it in the browser.
+	new_image="$(docker image inspect --format '{{.Id}}' "$image")"
+	docker tag "$old_image" "$image"
+	printf 'services:\n  chyrp:\n    environment:\n      CHYRP_DB_ADAPTER: ""\n' > "$work/browser.yaml"
+	compose -f "$work/browser.yaml" up -d --quiet-pull
+	install_in_browser
 	check_site 'Before the upgrade'
-	old_version="$(compose exec -T chyrp printenv CHYRP_VERSION)"
-	docker tag "$new_image" chyrp
+	old_version="$(site_version)"
+	docker tag "$new_image" "$image"
 	new_image=''
 	compose up -d
 	check_site 'After the upgrade'
 	check_page / 'Before the upgrade'
-	grep -qF "Updating the files of Chyrp $old_version" <<< "$(compose logs chyrp)" || fail "the files weren't updated."
-	compose exec -T chyrp test ! -e .chyrp-upgrade || fail "the upgrader didn't finish."
-	echo "$example: upgraded from Chyrp $old_version to $(compose exec -T chyrp printenv CHYRP_VERSION)"
+	logs="$(compose logs chyrp)"
+	grep -qF "Updating the files of Chyrp $old_version" <<< "$logs" || fail "the files weren't updated."
+	grep -q '| Done!$' <<< "$logs" || fail "chyrp-upgrade didn't finish."
+	in_chyrp 'test ! -e .chyrp-upgrade' || fail "the upgrader didn't finish."
+	[ "$(site_version)" != "$old_version" ] || fail "the site still runs Chyrp $old_version."
+	echo "$example: upgraded from Chyrp $old_version to $(site_version)"
 else
 	compose up -d --quiet-pull
 	check_site 'Hello from Docker'
+	grep -qF "Chyrp is installed at $url." <<< "$(compose logs chyrp)" || fail "chyrp-install didn't say it installed Chyrp."
 	compose restart chyrp > /dev/null
 	wait_for_site
 	check_page / 'Hello from Docker'
+	status=0
+	in_chyrp chyrp-install > /dev/null 2>&1 || status=$?
+	[ "$status" = '3' ] || fail "chyrp-install on an installed site exited with $status instead of 3."
 fi
+
+in_chyrp 'test ! -e install.php' || fail "install.php is still there after installing."
 
 echo "$example: OK"

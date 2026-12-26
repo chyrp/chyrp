@@ -14,6 +14,8 @@ variants=(apache fpm)
 if [ $# -gt 0 ]; then
 	version="$1"
 	[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "usage: docker/update.sh [X.Y.Z]" >&2; exit 1; }
+	# chyrp-install and chyrp-upgrade need the command line installer and upgrader of 2.23.
+	[ "$(printf '%s\n' 2.23.0 "$version" | sort -V | head -1)" = 2.23.0 ] || { echo "The image needs Chyrp 2.23.0 or newer." >&2; exit 1; }
 	sha256="$(curl -fsSL "https://github.com/chyrp/chyrp/releases/download/v$version/chyrp-$version.tar.gz.sha256" | cut -d' ' -f1)"
 	[[ "$sha256" =~ ^[0-9a-f]{64}$ ]] || { echo "No checksum for Chyrp $version." >&2; exit 1; }
 	for variant in "${variants[@]}"; do

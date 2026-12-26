@@ -10,14 +10,14 @@ services:
     ports:
       - 8080:80
     environment:
-      CHYRP_URL: http://localhost:8080
-      CHYRP_DB_TYPE: pgsql
+      CHYRP_SITE_URL: http://localhost:8080
+      CHYRP_DB_ADAPTER: pgsql
       CHYRP_DB_HOST: db
       CHYRP_DB_NAME: chyrp
       CHYRP_DB_USER: chyrp
       CHYRP_DB_PASSWORD_FILE: /run/secrets/db_password
       CHYRP_SITE_NAME: My Chyrp site
-      CHYRP_ADMIN_USER: admin
+      CHYRP_ADMIN_LOGIN: admin
       CHYRP_ADMIN_EMAIL: admin@example.com
       CHYRP_ADMIN_PASSWORD_FILE: /run/secrets/admin_password
     secrets:
