@@ -31,9 +31,12 @@ final class SecurityKeyTest extends TestCase {
 
     public function testScriptsDontContainTheKey(): void {
         $key = $this->hash();
-        foreach (['/includes/javascript.php', '/modules/comments/javascript.php',
-                  '/admin/themes/default/javascript.php?action=manage_pages', '/includes/admin.js.php?action=manage_pages'] as $path)
-            $this->assertStringNotContainsString($key, $this->admin()->get($path)->body, "$path contains the security key.");
+        foreach (['/includes/javascript.php', '/modules/comments/javascript.js', '/includes/hooks.js.php?area=site',
+                  '/admin/themes/default/javascript.php?action=manage_pages', '/includes/admin.js.php?action=manage_pages'] as $path) {
+            $response = $this->admin()->get($path);
+            $this->assertSame(200, $response->status, "$path isn't there.");
+            $this->assertStringNotContainsString($key, $response->body, "$path contains the security key.");
+        }
     }
 
     public function testPagesCarryTheKeyForLoggedInUsersOnly(): void {

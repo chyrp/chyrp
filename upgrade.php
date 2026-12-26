@@ -1051,7 +1051,17 @@
      */
     function remove_old_scripts($shipped = null) {
         if (!isset($shipped))
-            $shipped = array('modules/likes/javascript.php' => array('123f112f2e11420feb5513c49b76ebd07a73522a77e2736af5ba6a28da36451d',
+            $shipped = array('modules/comments/javascript.php' => array('253613db396e1bbd289b3a21029c6ffc4aa814ede01c37cf560bd0cebe91f162',
+                                                                        '4d0cb96790bda10b7e8c19359f37b0714b01c1ff83cec273ee228920ae32b62f',
+                                                                        '531cb26cde03ae27bb468d96a77416e74c1aef0ef10c91714e2670cd9982bf93',
+                                                                        '58e758f3b1c0a7cdb09f0ae4597ab107d09073b8ca710d0d7945836b82ff0783',
+                                                                        '6baaddea88ab57ad83cec9317c62f0a720c310a070335e2280e32d14ffabb408',
+                                                                        '8e6c093260fadcc2806169a7966ff635d59ecd58cd0b50d439a7fb39f43d11ab',
+                                                                        '93b72ddb12e5a0a772b613e03f94de2e83145a169ca95c6a1b0887d531a09392',
+                                                                        'bc6002e008550ac3dbbbee47b8c7e87e9ecb5a53f74935a6cb366d7157731dee',
+                                                                        'cb33d889e750fa9e5987f2ed3cd3097f08a42057909a8cf86de2a36e9161c5cf',
+                                                                        'db0f18dc5a2d63890f49349456e755b5e173e2d0c1e0940303f94558943a037d'),
+                             'modules/likes/javascript.php' => array('123f112f2e11420feb5513c49b76ebd07a73522a77e2736af5ba6a28da36451d',
                                                                      '46aac5b2b5e1e1ba83ffa417e129b4c5eb63f9f3cca277e0dab3200f9e158fa9',
                                                                      'f625aa839144af84faf88b47511f71b62a5d00c66cd49572e68b861f94a1723e'),
                              'themes/stardust/javascripts/theme.js.php' => array('155028e533964d7eab9e1082d8a0bbce590dcb51952d48d5e970801e6142acb4',

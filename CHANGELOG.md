@@ -167,6 +167,12 @@
   and the search field's `placeholder`. A theme's `X.js.php` is no longer linked
   when `X.js` is beside it, so a theme can make the same move without both
   scripts running ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- The Comments module's script is a plain file, `modules/comments/javascript.js`,
+  instead of `javascript.php`, which `upgrade.php` deletes if it's as Chyrp
+  shipped it. The settings and texts it uses are in the page's data block as
+  `Chyrp.data.comments`. The `comments_javascript` trigger still works but is
+  deprecated, like `likes_javascript`: what a module prints for it now comes from
+  `includes/hooks.js.php` ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
