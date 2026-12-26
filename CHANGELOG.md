@@ -84,6 +84,14 @@
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).
+- The Back link on Chyrp's own error page still goes back in the browser's
+  history, so a refused comment keeps its text. Without scripts it links to the
+  page you came from, if that's on this site, or to the site
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- `upgrade.php` clears the pages Cacher kept, so that none of them still links
+  a script this version deleted. If Cacher keeps them in Memcached, it says to
+  use Clear Cache on Cacher's settings page
+  ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ### For authors of themes and modules
 
@@ -217,6 +225,16 @@
   elements it shows, and the error messages as `data-enable-error` and
   `data-disable-error` on the Extend lists. The feathers tip can now be
   translated ([#865](https://github.com/chyrp/chyrp/issues/865)).
+- Core's own pages have no inline scripts, `on…` attributes or `javascript:`
+  links left, so a Content-Security-Policy of `script-src 'self'` works on
+  them. The saved light or dark choice comes from
+  `admin/themes/default/color_scheme.js` in the admin and from the top of
+  Stardust's `javascripts/theme.js`. The bookmarklet page uses
+  `admin/themes/default/bookmarklet.js`, and the built-in error page uses
+  `includes/error.js`. Load More no longer runs the inline scripts of the page
+  it fetches; scripts inside the posts it adds run as before. A theme that
+  printed inline scripts for Load More to run should move them into its
+  scripts ([#865](https://github.com/chyrp/chyrp/issues/865)).
 
 ## 2.21.0 — 2026-12-25
 
