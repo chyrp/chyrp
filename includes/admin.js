@@ -189,7 +189,7 @@ var Admin = {
 
             $(document.createElement("a")).attr({
                 id: "more_options_link",
-                href: "javascript:void(0)"
+                href: "#"
             }).addClass("more_options_link").append(more_options_text).insertBefore(".buttons")
             $("#more_options").clone().insertAfter("#more_options_link").removeClass("js_disabled")
 
@@ -207,6 +207,7 @@ var Admin = {
                     Cookie.destroy("show_more_options")
                 }
                 $("#more_options").parent().slideToggle()
+                return false
             })
         }
     },

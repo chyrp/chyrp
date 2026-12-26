@@ -8,7 +8,7 @@
                 <ul class="extend" data-enable-error="${ "There was an error enabling the extension." | translate | escape(true, false) }" data-disable-error="${ "There was an error disabling the extension." | translate | escape(true, false) }">
                     {% for safename, feather in enabled_feathers | items %}
                     <li class="$safename">
-                        <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
+                        <a class="$safename info_link" href="#"><span class="icon icon-info" role="img" aria-label="details"></span></a>
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
@@ -28,7 +28,7 @@
                 <ul class="extend" data-enable-error="${ "There was an error enabling the extension." | translate | escape(true, false) }" data-disable-error="${ "There was an error disabling the extension." | translate | escape(true, false) }">
                     {% for safename, feather in disabled_feathers | items %}
                     <li class="$safename">
-                        <a class="$safename info_link" href="javascript:void(0)"><span class="icon icon-info" role="img" aria-label="details"></span></a>
+                        <a class="$safename info_link" href="#"><span class="icon icon-info" role="img" aria-label="details"></span></a>
                         {% if feather.help %}
                         <a href="{% admin "help&id="~feather.help %}" class="help emblem"><span class="icon icon-help" role="img" aria-label="help"></span></a>
                         {% endif %}
