@@ -69,8 +69,8 @@
 ### Fixes
 
 - Extend → Modules draws the lines between modules that conflict and between a
-  module and the ones it depends on again. They hadn't been drawn since jQuery
-  1.9. The side menu stays clickable under them
+  module and the ones it depends on again. They hadn't been drawn since 2.6.0,
+  which moved to jQuery 3. The side menu stays clickable under them
   ([#879](https://github.com/chyrp/chyrp/issues/879)).
 
 ### Other changes
