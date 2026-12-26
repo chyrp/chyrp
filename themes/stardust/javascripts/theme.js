@@ -36,7 +36,7 @@ $(function(){
     });
 
     $(".notice, .warning, .message").
-        append("<button type=\"button\" class=\"sub\">" + $("body").attr("data-hide") + "</button>").
+        append($("<button type=\"button\" class=\"sub\"></button>").text($("body").attr("data-hide"))).
         click(function(){
             $(this).fadeOut("fast");
         })

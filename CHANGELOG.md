@@ -78,6 +78,9 @@
 
 ### Fixes
 
+- Stardust shows the label of the button that hides a message as text. A
+  translation with `<` or `&` in it became markup
+  ([#887](https://github.com/chyrp/chyrp/issues/887)).
 - Extend → Modules draws the lines between modules that conflict and between a
   module and the ones it depends on again. They hadn't been drawn since 2.6.0,
   which moved to jQuery 3. The side menu stays clickable under them, and on
