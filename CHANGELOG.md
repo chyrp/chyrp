@@ -88,6 +88,14 @@
   when it was still enabled, and on Modules copies of it were left in the
   other modules' hidden dependency lists
   ([#880](https://github.com/chyrp/chyrp/issues/880)).
+- Stardust's canonical link names the page's real address, which search
+  engines take as the one to show. With clean URLs, a post's link was its
+  bare slug and a page's its slug and a space, and every other page named
+  the home page. Now posts and pages name their own address with clean and
+  with dirty URLs, and other pages name their own clean address, always
+  ending in `/`. A page whose address isn't clear (one with a query string,
+  any list with dirty URLs, or a page that isn't found) has no canonical link
+  ([#905](https://github.com/chyrp/chyrp/issues/905)).
 - Author pages (`/author/name/`) work on Stardust. They answered an error
   page since Stardust became the default theme. They show the author's name,
   bio and website, and their posts that the visitor may see, a page at a time.
@@ -118,6 +126,11 @@
 
 ### For authors of themes and modules
 
+- Stardust's canonical link is in a `canonical` block of
+  `layouts/default.twig`, so a page template can replace it or leave it out.
+  `pages/404.twig` leaves it out.
+- `Route` has the request's query string, without the `?`, in `$query`
+  (`route.query` in templates). `$request` drops it except on the home page.
 - `pages/author` gets the author's posts as `posts`, a `Paginator` like the
   index's, beside `author`. The page title is the author's full name, or the
   login if that's empty.

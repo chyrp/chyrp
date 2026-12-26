@@ -25,6 +25,10 @@
         # The Route's Controller.
         public $controller;
 
+        # String: $query
+        # The request's query string, without the "?".
+        public $query = '';
+
         # Variable: $instance
         # The current Route, available as soon as it starts parsing the URL.
         private static $instance = null;
@@ -94,6 +98,8 @@
             $this->request = $parse["path"] == "/" ?
                                  $_SERVER['REQUEST_URI'] :
                                  preg_replace("/{$this->safe_path}?/", "", $_SERVER['REQUEST_URI'], 1) ;
+
+            $this->query = explode('?', $_SERVER['REQUEST_URI'], 2)[1] ?? '';
 
             $path = explode('?', $this->request, 2)[0];
             if (!in_array(trim($path, '/'), array('', 'index.php')) or $this->request === $path.'?')
