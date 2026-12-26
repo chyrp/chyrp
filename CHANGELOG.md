@@ -81,6 +81,11 @@
 
 ### Other changes
 
+- Posts and comments with many tags use far less memory when emoticons are
+  replaced, because `emote()` makes one pass over the text instead of building
+  an array of its pieces: a megabyte of tags needed about 45 MB and now needs
+  about 1.5 MB. Text without tags is unchanged. A single very long tag no
+  longer stops the page; that text is shown without emoji.
 - Buttons, text fields and menus in the admin are all the same height, 40 px,
   with the same text size. Only the approve, deny, spam and delete buttons in
   the comment list are smaller ([#834](https://github.com/chyrp/chyrp/issues/834)).

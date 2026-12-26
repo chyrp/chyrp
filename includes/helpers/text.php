@@ -70,32 +70,24 @@
                                preg_quote($key, '/').
                                (ctype_alnum(substr($key, -1)) ? '(?![A-Za-z0-9])' : '');
 
-            $pattern = '/(?i:\\b[a-z][a-z0-9+.-]*:\/\/|\\bwww\.|\\bmailto:)[^\\s<>"]*|'.
+            $pattern = '/((?is:<!--.*?-->|<[a-z\/!?](?:"[^"]*"|\'[^\']*\'|[^"\'>])*>))|'.
+                       '(?i:\\b[a-z][a-z0-9+.-]*:\/\/|\\bwww\.|\\bmailto:)[^\\s<>"]*|'.
                        implode('|', $emoticons).'|&#?[A-Za-z0-9]+;/';
         }
 
         return Markup::once('emoji', $text, function($text) use ($emoji, $pattern) {
-            $parts = preg_split('/(<!--.*?-->|<[a-z\/!?](?:"[^"]*"|\'[^\']*\'|[^"\'>])*>)/is',
-                                $text,
-                                -1,
-                                PREG_SPLIT_DELIM_CAPTURE);
             $inside = 0;
 
-            foreach ($parts as $index => $part) {
-                if ($index % 2) {
-                    if (preg_match('/^<(\/?)(code|pre|kbd|samp|script|style|textarea)\b/i', $part, $tag))
+            return preg_replace_callback($pattern, function($match) use ($emoji, &$inside) {
+                if (isset($match[1])) {
+                    if (preg_match('/^<(\/?)(code|pre|kbd|samp|script|style|textarea)\b/i', $match[1], $tag))
                         $inside = max(0, $inside + ($tag[1] ? -1 : 1));
 
-                    continue;
+                    return $match[1];
                 }
 
-                if (!$inside)
-                    $parts[$index] = preg_replace_callback($pattern, function($match) use ($emoji) {
-                        return isset($emoji[$match[0]]) ? '<span class="emoji">'.$emoji[$match[0]].'</span>' : $match[0] ;
-                    }, $part);
-            }
-
-            return implode('', $parts);
+                return (!$inside and isset($emoji[$match[0]])) ? '<span class="emoji">'.$emoji[$match[0]].'</span>' : $match[0] ;
+            }, $text);
         }, $post) ?? $text;
     }
 
