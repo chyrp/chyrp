@@ -130,6 +130,12 @@
   like the other edit actions. Before, it logged a PHP warning and went to
   Manage → Posts
   ([#855](https://github.com/chyrp/chyrp/issues/855)).
+- A module or feather with an unquoted colon in its `info.yaml`, as in
+  `description: Two parts: one, two`, no longer makes the Extend pages log
+  "Array to string conversion". A name, version, address, description or help
+  that isn't plain text is left out, and an extension without a name is listed
+  under its folder's name
+  ([#811](https://github.com/chyrp/chyrp/issues/811)).
 
 ### Other changes
 
