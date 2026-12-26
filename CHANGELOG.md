@@ -31,6 +31,9 @@
   that isn't plain text is left out, and an extension without a name is listed
   under its folder's name
   ([#811](https://github.com/chyrp/chyrp/issues/811)).
+- Updating a File post with a form that leaves out the caption keeps the
+  caption. Before, it was cleared, and PHP logged a warning
+  ([#850](https://github.com/chyrp/chyrp/issues/850)).
 
 ## 2.22.0 — 2026-12-26
 
