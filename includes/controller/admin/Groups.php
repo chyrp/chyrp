@@ -157,7 +157,7 @@
                     if (!$visitor->group->can('change_settings'))
                         show_403(__('Access Denied'), __('You do not have sufficient privileges to change settings.'));
 
-                    $settings[$setting] = $replacement($setting)->id;
+                    $settings[$setting] = (int) $replacement($setting)->id;
                 }
 
             $users = $group->users;

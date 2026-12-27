@@ -37,6 +37,9 @@ class Horde_Yaml_Dumper
      *       number of spaces to indent children (default 2)
      *    `wordwrap`:
      *       wordwrap column number (default 40)
+     *    `types`:
+     *       write empty texts, texts of digits and floats so that they are
+     *       read back with their types (default false)
      *
      * @param array|Traversable $array  PHP array or traversable object.
      * @param integer $options          Options for dumping.
@@ -51,7 +54,7 @@ class Horde_Yaml_Dumper
         }
 
         $this->_options = array_merge(
-            array('indent' => 2, 'wordwrap' => 40),
+            array('indent' => 2, 'wordwrap' => 40, 'types' => false),
             $options
         );
 
@@ -162,6 +165,8 @@ class Horde_Yaml_Dumper
                 $value = '.INF';
             } elseif ($value === -INF) {
                 $value = '-.INF';
+            } elseif ($this->_options['types']) {
+                $value = var_export($value, true);
             }
         } elseif (is_string($value)) {
             $literal = false;
@@ -200,7 +205,8 @@ class Horde_Yaml_Dumper
 
     /**
      * Is a text read back as it is, or as the same whole number, when it's
-     * written without a type? Empty texts are read as null.
+     * written without a type? Empty texts are read as null. With the option
+     * `types`, only a text that is read back as it is survives.
      *
      * @param string $key        The name of the key.
      * @param string $value      The text.
@@ -211,7 +217,7 @@ class Horde_Yaml_Dumper
     protected function _survives($key, $value, $sequence)
     {
         if ($value === '') {
-            return true;
+            return !$this->_options['types'];
         }
 
         if (strpos($value, '<?') !== false || strpos($value, '?>') !== false || strpos($value, "\r") !== false) {
@@ -230,7 +236,7 @@ class Horde_Yaml_Dumper
         }
 
         $read = reset($read);
-        return $read === $value || (is_int($read) && (string)$read === $value);
+        return $read === $value || (!$this->_options['types'] && is_int($read) && (string)$read === $value);
     }
 
     /**

@@ -77,6 +77,41 @@ final class ConfigFileTest extends UnitTestCase {
         file_put_contents($this->path(), self::PROTECTION.\YAML::dump(['url' => 'https://example.test', 'chyrp_url' => 'https://example.test'] + $settings));
     }
 
+    public function testSettingsComeBackWithTheirTypes(): void {
+        $values = ['empty' => '', 'zero_text' => '0', 'zero' => 0, 'off' => false, 'none' => null, 'version' => '2.10',
+                   'colon' => 'a: b', 'float' => 2.0, 'nested' => ['', '0', 0, ['a' => '', 'b' => '5', 'c' => null]]];
+        $this->write(['name' => 'Site']);
+        $config = self::read();
+        foreach ($values as $name => $value)
+            $this->assertTrue($config->set($name, $value));
+
+        foreach ([1, 2] as $round) {
+            $config = self::read();
+            foreach ($values as $name => $value)
+                $this->assertSame($value, $config->$name, $name);
+            $config->set('name', 'Round '.$round);
+        }
+    }
+
+    public function testAnOldFileIsReadAsBefore(): void {
+        $old = "---\nurl: https://example.test\nchyrp_url: https://example.test\nname: Site\nfeed_url:\nposts_per_page: 5\n".
+               "default_group: 2\ncomments_per_page: 0\nversion: !!str \"2.10\"\nzip: !!str \"007\"\nscore: 1\nlist:\n  - a\n  -\n".
+               "exact_settings: true\n";
+        $expected = ['feed_url' => null, 'posts_per_page' => 5, 'default_group' => 2, 'comments_per_page' => 0,
+                     'version' => '2.10', 'zip' => '007', 'score' => 1, 'list' => ['a']];
+        file_put_contents($this->path(), self::PROTECTION.$old);
+
+        $config = self::read();
+        foreach ($expected as $name => $value)
+            $this->assertSame($value, $config->$name, $name);
+
+        $config->set('name', 'New');
+        $config = self::read();
+        $this->assertSame('New', $config->name);
+        foreach ($expected as $name => $value)
+            $this->assertSame($value, $config->$name, "$name, after saving");
+    }
+
     public function testSavingKeepsWhatAnotherRequestSaved(): void {
         $this->write(['name' => 'Old', 'theme' => 'a', 'gone' => 'x']);
         $slow = self::read();

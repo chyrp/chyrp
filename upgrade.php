@@ -197,7 +197,7 @@
 
             $protection = "<?php header(\"Status: 403\"); exit(\"Access denied.\"); ?>\n";
 
-            $dump = $protection.YAML::dump(Config::$yaml["config"]);
+            $dump = $protection.YAML::dump(Config::$yaml['config'], array('types' => true));
 
             echo $message.test(@file_put_contents(INCLUDES_DIR."/config.yaml.php", $dump));
         }
@@ -244,7 +244,7 @@
 
             $protection = "<?php header(\"Status: 403\"); exit(\"Access denied.\"); ?>\n";
 
-            $dump = $protection.YAML::dump(Config::$yaml["config"]);
+            $dump = $protection.YAML::dump(Config::$yaml['config'], array('types' => true));
 
             echo _f("Removing %s setting...", array($setting)).
                  test(@file_put_contents(INCLUDES_DIR."/config.yaml.php", $dump));

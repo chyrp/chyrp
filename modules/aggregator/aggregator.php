@@ -358,7 +358,7 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
-            $set = array($config->set("aggregate_every", $_POST['aggregate_every']),
+            $set = array($config->set('aggregate_every', form_number($_POST['aggregate_every'])),
                          $config->set("disable_aggregation", !empty($_POST['disable_aggregation'])));
 
             if (!in_array(false, $set))
