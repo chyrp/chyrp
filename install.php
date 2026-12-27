@@ -428,8 +428,8 @@
                                     'group_id' => $group_id[$name]));
         }
 
-        $config->set('default_group', $group_id['member']);
-        $config->set('guest_group', $group_id['guest']);
+        $config->set('default_group', (int) $group_id['member']);
+        $config->set('guest_group', (int) $group_id['guest']);
 
         if (!$sql->select('users', 'id', array('login' => $answers['login']))->fetchColumn())
             $sql->insert('users',

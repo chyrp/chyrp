@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- A setting saved as an empty text or as a text of digits, such as `''`, `'0'`
+  or `'5'`, comes back as that text. Before, `''` came back as `null` and
+  `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
+  as the number 2. Settings saved before the update read as they did
+  ([#736](https://github.com/chyrp/chyrp/issues/736)).
+
+### For authors of themes and modules
+
+- `Config::set()` keeps the type of the value it's given, so a number typed
+  into a settings form is saved as text unless it's converted first.
+  `form_number()` turns `'5'` into 5 and an empty field into `null`, as the
+  settings file did before; the number fields of core and the bundled modules
+  use it. `YAML::dump()` writes values with their types when it's given the
+  option `types`, and as before without it
+  ([#736](https://github.com/chyrp/chyrp/issues/736)).
+
 ## 2.23.0 — 2026-12-26
 
 ### Features

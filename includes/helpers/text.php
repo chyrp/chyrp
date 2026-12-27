@@ -526,6 +526,24 @@
     }
 
     /**
+     * Function: form_number
+     * Returns a whole number typed into a form as an integer, or @null@ if nothing was typed.
+     * Anything else is returned as it is.
+     *
+     * Parameters:
+     *     $value - The value sent.
+     */
+    function form_number($value) {
+        if (!is_string($value))
+            return $value;
+
+        if ($value === '')
+            return null;
+
+        return ctype_digit($value) ? (int) $value : $value;
+    }
+
+    /**
      * Function: oneof
      * Returns the first argument that is set and non-empty.
      *

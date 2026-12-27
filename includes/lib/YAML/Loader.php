@@ -230,7 +230,7 @@ class Horde_Yaml_Loader
                 $parent->children = true;
                 if (is_array($parent->data)) {
                     $key = key($parent->data);
-                    if (isset($parent->data[$key])) {
+                    if ($key !== null && isset($parent->data[$key])) {
                         $chk = $parent->data[$key];
                         if (!is_array($chk) &&
                             preg_match('/^(>|\|)([-+\d]*)/', $chk, $match)) {

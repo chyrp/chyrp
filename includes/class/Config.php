@@ -142,7 +142,7 @@
 
             $this->yaml['exact_settings'] = true;
 
-            $contents = self::PROTECTION.YAML::dump($this->yaml);
+            $contents = self::PROTECTION.YAML::dump($this->yaml, array('types' => true));
 
             if (!$file)
                 return (bool) @file_put_contents($path, $contents);

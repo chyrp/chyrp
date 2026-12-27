@@ -45,7 +45,7 @@
     
             $config = Config::current();
             $set = array($config->set("emailblog_address", $_POST['email']),
-                         $config->set("emailblog_minutes", $_POST['minutes']),
+                         $config->set('emailblog_minutes', form_number($_POST['minutes'])),
                          $config->set("emailblog_subjpass", $_POST['subjpass']),
                          $config->set("emailblog_server", $_POST['server']));
 
