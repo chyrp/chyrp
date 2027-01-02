@@ -278,19 +278,20 @@ class ChyrpEditor {
         const parts = [];
 
         if (this.options.uploadUrl) {
-            const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/gif", "aria-label": "Upload image" });
+            const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp", "aria-label": "Upload image" });
             file.addEventListener("change", async () => {
                 if (!file.files.length) return;
                 status.textContent = "Uploading…";
+                let data = null;
                 try {
                     const body = new FormData();
                     body.append("file", file.files[0]);
                     const response = await fetch(this.options.uploadUrl, { method: "POST", body, credentials: "same-origin" });
-                    const data = JSON.parse(await response.text());
+                    data = JSON.parse(await response.text());
                     if (!data || !data.filelink) throw new Error("no file link");
                     insert(data.filelink);
                 } catch (error) {
-                    status.textContent = "Upload failed. Only PNG, JPEG and GIF images are accepted.";
+                    status.textContent = `Upload failed. ${(data && data.error) || ""}`;
                 }
             });
             parts.push(el("label", {}, ["Upload ", file]));
