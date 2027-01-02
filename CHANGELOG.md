@@ -9,6 +9,11 @@
   `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
   as the number 2. Settings saved before the update read as they did
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- On the Extend pages, dragging a second module or feather before the first
+  one's request has answered no longer mixes the two up. The first answer
+  could show the other's error message, leave its own list greyed out or
+  update the wrong module's requirements
+  ([#883](https://github.com/chyrp/chyrp/issues/883)).
 
 ### For authors of themes and modules
 
