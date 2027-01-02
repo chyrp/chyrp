@@ -31,6 +31,18 @@
   of one of Chyrp's folders, such as `admin` or `themes`, gets a number after
   it, because the web server answers for the folder at that address
   ([#733](https://github.com/chyrp/chyrp/issues/733)).
+- Route Settings refuses a Post View URL whose posts could have the address of
+  one of Chyrp's folders, such as `admin/(url)/`. A saved one stays as it is
+  ([#733](https://github.com/chyrp/chyrp/issues/733)).
+- The installer and the upgrader no longer advise CHMOD 777. They say to make
+  the folder writable by the web server's user and link to the documentation
+  ([#746](https://github.com/chyrp/chyrp/issues/746)).
+- The installer has a field for the database's port
+  ([#749](https://github.com/chyrp/chyrp/issues/749)).
+- An exception that nothing catches, such as from a module's own database
+  code, shows Chyrp's error page with status 500, without the details unless
+  debugging is on. They're in the server's error log
+  ([#794](https://github.com/chyrp/chyrp/issues/794)).
 
 ### For authors of themes and modules
 
