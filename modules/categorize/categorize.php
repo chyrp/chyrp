@@ -347,14 +347,37 @@
         }
 
         public function admin_delete_category($admin) {
-            if (!Visitor::current()->group->can("manage_categorize"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to manage categories.", "categorize"));
+            $category = self::category_to_delete($_GET['id'] ?? null);
+            $count = SQL::current()->count('post_attributes', array('name' => 'category_id', 'value' => (string) $category->id));
 
-            if (!valid_key($_GET))
+            $admin->display('delete_category',
+                            array('category' => $category,
+                                  'posts' => $count ? sprintf(_p('%d post will have no category.', '%d posts will have no category.', $count, 'categorize'), $count) : ''));
+        }
+
+        public function admin_destroy_category() {
+            if (($_POST['destroy'] ?? '') == 'bollocks')
+                redirect('/admin/?action=manage_category');
+
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
-            Category::deleteCategory($_REQUEST['id']);
+            Category::deleteCategory(self::category_to_delete($_POST['id'] ?? null)->id);
             Flash::notice(__("Category deleted.", "categorize"), "/admin/?action=manage_category");
+        }
+
+        private static function category_to_delete($id) {
+            if (!Visitor::current()->group->can('manage_categorize'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to manage categories.', 'categorize'));
+
+            if (empty($id))
+                error(__('No ID Specified'), __('An ID is required to delete a category.', 'categorize'), array(), 400);
+
+            $category = is_numeric($id) ? Category::getCategory((int) $id) : false;
+            if (!$category)
+                Flash::warning(__('Category not found.', 'categorize'), '/admin/?action=manage_category');
+
+            return $category;
         }
 
         /* Import Hooks */

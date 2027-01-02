@@ -28,7 +28,7 @@ final class RenameTagTest extends TestCase {
 
     private function storedTags(int $post): array {
         $value = (string) $this->page($this->admin(), "/admin/?action=edit_tags&id=$post")->inputValue('tags');
-        return explode(', ', html_entity_decode($value, ENT_QUOTES));
+        return explode(', ', $value);
     }
 
     private function rename(string $original, string $name): string {
@@ -73,5 +73,40 @@ final class RenameTagTest extends TestCase {
         $this->assertStringNotContainsString('Tag renamed.', $page);
         $this->assertStringContainsString('No posts have that tag.', $page);
         $this->assertStringNotContainsString("new$token", $page);
+    }
+
+    /** Deleting a tag asks first (#726). */
+    public function testDeletingAsksFirst(): void {
+        $token = bin2hex(random_bytes(4));
+        $name = "R&amp;D $token";
+        $both = $this->createPost(self::marker('delete tag'), 'A post.', 'public', ['tags' => "$name, kept$token"]);
+        $only = $this->createPost(self::marker('delete tag'), 'A post.', 'public', ['tags' => $name]);
+        try {
+            $this->assertSame(1, preg_match('~href="[^"]*(\?action=delete_tag&amp;name=[^"]*'.$token.'[^"]*)" title="Delete"[^/]*/span><span class="menu-hidden">Delete R&amp;~',
+                                            $this->page($this->admin(), '/admin/?action=manage_tags')->body, $link));
+            $address = '/admin/'.html_entity_decode($link[1]);
+            $this->assertStringNotContainsString('hash', $address);
+
+            foreach ([$address, $address.'&hash='.$this->hash()] as $get) {
+                $question = $this->page($this->admin(), $get);
+                $this->assertStringContainsString('Are you sure you want to delete the tag', $question->body);
+                $this->assertStringContainsString('2 posts will lose this tag.', $question->body);
+                $this->assertSame($name, $question->inputValue('name'));
+                $this->assertSame([$name], $this->storedTags($only), 'Opening an address deleted the tag.');
+            }
+
+            $fields = ['name' => $question->inputValue('name'), 'clean' => $question->inputValue('clean')];
+            $destroy = '/admin/?action=destroy_tag';
+            $this->assertSame(302, $this->admin()->post($destroy, $fields + ['hash' => $this->hash(), 'destroy' => 'bollocks'])->status);
+            $this->assertSame(403, $this->admin()->post($destroy, $fields + ['destroy' => 'indubitably'])->status);
+            $this->assertSame([$name], $this->storedTags($only));
+
+            $this->assertSame(302, $this->admin()->post($destroy, $fields + ['hash' => $this->hash(), 'destroy' => 'indubitably'])->status);
+            $this->assertSame([''], $this->storedTags($only));
+            $this->assertSame(["kept$token"], $this->storedTags($both));
+        } finally {
+            $this->deletePost($both);
+            $this->deletePost($only);
+        }
     }
 }

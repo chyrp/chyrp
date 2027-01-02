@@ -53,6 +53,10 @@ final class CategorizeTest extends TestCase {
                                     ['hash' => $this->hash(), 'update' => '1', 'id' => (string) $id, 'name' => $name, 'clean' => $clean]);
     }
 
+    private function remove(int|string $id): void {
+        $this->admin()->post('/admin/?action=destroy_category', ['hash' => $this->hash(), 'id' => (string) $id, 'destroy' => 'indubitably']);
+    }
+
     private static function document(\Chyrp\Tests\Response $response): \DOMXPath {
         $document = new \DOMDocument();
         @$document->loadHTML('<?xml encoding="utf-8">'.$response->body);
@@ -90,8 +94,46 @@ final class CategorizeTest extends TestCase {
         } finally {
             $restore();
             foreach ($this->ids($token) as $id)
-                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+                $this->remove($id);
         }
+    }
+
+    public function testDeletingAsksFirst(): void {
+        $token = bin2hex(random_bytes(4));
+        $this->assertSame(302, $this->add("Tom &amp; <b>Jerry</b> $token", "chyrp-test-$token")->status);
+        $id = (int) $this->findCategory("chyrp-test-$token");
+        $post = $this->createPost(self::marker('categorized'), 'A post.', 'public', ['option[category_id]' => (string) $id]);
+        try {
+            $link = self::document($this->page($this->admin(), '/admin/?action=manage_category&query='.$token))->query("//tr[@id='category_$id']//a[@class='delete_link']")->item(0);
+            $this->assertStringNotContainsString('hash', $link->getAttribute('href'));
+
+            foreach ([$link->getAttribute('href'), "/admin/?action=delete_category&id=$id&hash=".$this->hash()] as $address) {
+                $question = $this->page($this->admin(), strstr($address, '/admin/'));
+                $xpath = self::document($question);
+                $this->assertStringContainsString("Are you sure you want to delete the category “Tom & <b>Jerry</b> {$token}”?", $xpath->evaluate('string(//h1[contains(., "sure")])'));
+                $this->assertStringContainsString('1 post will have no category.', $xpath->evaluate('string(//form[@method="post"])'));
+                $this->assertSame((string) $id, $question->inputValue('id'));
+                $this->assertSame($id, $this->findCategory("chyrp-test-$token"), 'Opening an address deleted the category.');
+            }
+
+            $destroy = '/admin/?action=destroy_category';
+            $this->assertSame(302, $this->admin()->post($destroy, ['id' => (string) $id, 'hash' => $this->hash(), 'destroy' => 'bollocks'])->status);
+            $this->assertSame(403, $this->admin()->post($destroy, ['id' => (string) $id, 'destroy' => 'indubitably'])->status);
+            $this->assertSame(403, $this->admin()->get("$destroy&id=$id&hash=".$this->hash())->status);
+            $this->assertSame($id, $this->findCategory("chyrp-test-$token"));
+
+            $this->assertSame(302, $this->admin()->post($destroy, ['id' => (string) $id, 'hash' => $question->inputValue('hash'), 'destroy' => 'indubitably'])->status);
+            $this->assertNull($this->findCategory("chyrp-test-$token"));
+            $this->assertStringContainsString('Category not found.', $this->page($this->admin(), (string) strstr($this->admin()->get("/admin/?action=delete_category&id=$id")->header('location'), '/admin/'))->body);
+        } finally {
+            $this->deletePost($post);
+            $this->remove($id);
+        }
+    }
+
+    private function findCategory(string $clean): ?int {
+        $body = $this->page($this->admin(), '/admin/?action=manage_category&query='.rawurlencode("url:$clean"))->body;
+        return preg_match('~<tr id="category_(\d+)"~', $body, $m) ? (int) $m[1] : null;
     }
 
     public function testAnEmptyNameIsRefused(): void {
@@ -121,7 +163,7 @@ final class CategorizeTest extends TestCase {
             $this->assertCount(1, $form->query('//form[@id="edit_category"]//p[@class="buttons"]/button'));
         } finally {
             foreach ($this->ids($token) as $id)
-                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+                $this->remove($id);
         }
     }
 
@@ -150,7 +192,7 @@ final class CategorizeTest extends TestCase {
                               "Saving a category with its own URL didn't work.");
         } finally {
             foreach ($this->ids($token) as $id)
-                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+                $this->remove($id);
         }
     }
 
@@ -168,7 +210,7 @@ final class CategorizeTest extends TestCase {
             }
         } finally {
             $this->deletePost($id);
-            $this->admin()->get("/admin/?action=delete_category&id=$category[1]&hash=".$this->hash());
+            $this->remove($category[1]);
         }
     }
 
@@ -195,7 +237,7 @@ final class CategorizeTest extends TestCase {
             } finally {
                 $this->deletePost($post);
                 foreach ($ids as $category)
-                    $this->admin()->get("/admin/?action=delete_category&id=$category&hash=".$this->hash());
+                    $this->remove($category);
             }
         }
     }
@@ -219,7 +261,7 @@ final class CategorizeTest extends TestCase {
             $this->assertStringNotContainsString('Invalid Category', $page);
         } finally {
             array_map($this->deletePost(...), $posts);
-            $this->admin()->post('/admin/?action=delete_category', ['hash' => $this->hash(), 'id' => (string) $category, 'delete' => '1']);
+            $this->remove($category);
         }
     }
 
@@ -249,7 +291,7 @@ final class CategorizeTest extends TestCase {
                                'The help offers dates on a list that has none.');
         } finally {
             foreach ($this->ids($token) as $id)
-                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+                $this->remove($id);
         }
     }
 
@@ -268,7 +310,7 @@ final class CategorizeTest extends TestCase {
             $this->assertCount(1, $second->query('//tbody/tr[starts-with(@id, "category_")]'));
         } finally {
             foreach ($this->ids($token) as $id)
-                $this->admin()->get("/admin/?action=delete_category&id=$id&hash=".$this->hash());
+                $this->remove($id);
         }
     }
 }

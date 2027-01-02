@@ -1,0 +1,25 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Delete Category &#8220;%s&#8221;?" | translate("categorize") | format(category.name | escape) }{% endblock %}
+
+{% block content %}
+            <h1>${ "Are you sure you want to delete the category &#8220;%s&#8221;?" | translate("categorize") | format(category.name | escape) }</h1>
+            <form class="split delete" action="{% admin "destroy_category" %}" method="post" accept-charset="utf-8">
+                <fieldset>
+                    {% if posts %}
+                    <div class="field">
+                        <span class="label">${ "Posts" | translate }</span>
+                        $posts
+                    </div>
+                    {% endif %}
+
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
+
+                    <input type="hidden" name="id" value="$category.id" id="id" />
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}

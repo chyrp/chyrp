@@ -350,31 +350,65 @@
         }
 
         public function admin_delete_tag($admin) {
-            if (!Visitor::current()->group->can("edit_post"))
-                show_403(__("Access Denied"), __("You do not have sufficient privileges to delete tags.", "tags"));
+            $count = count(self::posts_to_untag($_GET));
 
-            if (!valid_key($_GET))
+            $admin->display('delete_tag',
+                            array('tag' => array('name' => $_GET['name'], 'clean' => $_GET['clean']),
+                                  'posts' => sprintf(_p('%d post will lose this tag.', '%d posts will lose this tag.', $count, 'tags'), $count)));
+        }
+
+        public function admin_destroy_tag() {
+            if (($_POST['destroy'] ?? '') == 'bollocks')
+                redirect('/admin/?action=manage_tags');
+
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             $sql = SQL::current();
 
-            foreach($sql->select("post_attributes",
-                                 "*",
-                                 array("name" => "tags",
-                                       'value like' => self::yaml_matches($_GET['clean'])))->fetchAll() as $tag)  {
-                $tags = self::load_tags($tag['value']);
-                unset($tags[$_GET['name']]);
+            foreach (self::posts_to_untag($_POST) as $post_id => $tags) {
+                unset($tags[$_POST['name']]);
 
                 if (empty($tags))
-                    $sql->delete("post_attributes", array("name" => "tags", "post_id" => $tag["post_id"]));
+                    $sql->delete('post_attributes', array('name' => 'tags', 'post_id' => $post_id));
                 else
-                    $sql->update("post_attributes",
-                                 array("name" => "tags",
-                                       "post_id" => $tag["post_id"]),
-                                 array("value" => YAML::dump($tags)));
+                    $sql->update('post_attributes',
+                                 array('name' => 'tags',
+                                       'post_id' => $post_id),
+                                 array('value' => YAML::dump($tags)));
             }
 
             Flash::notice(__("Tag deleted.", "tags"), "/admin/?action=manage_tags");
+        }
+
+        /**
+         * Function: posts_to_untag
+         * Returns the tags of each post that has the tag to delete, by the post's ID.
+         *
+         * Parameters:
+         *     $request - The request, with the tag's "name" and "clean" name.
+         */
+        private static function posts_to_untag($request) {
+            if (!Visitor::current()->group->can('edit_post'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to delete tags.', 'tags'));
+
+            $name = is_string($request['name'] ?? null) ? $request['name'] : '';
+            $clean = is_string($request['clean'] ?? null) ? $request['clean'] : '';
+            $posts = array();
+
+            foreach (SQL::current()->select('post_attributes',
+                                            '*',
+                                            array('name' => 'tags',
+                                                  'value like' => self::yaml_matches($clean)))->fetchAll() as $row) {
+                $tags = self::load_tags($row['value']);
+                if (isset($tags[$name]))
+                    $posts[$row['post_id']] = $tags;
+            }
+
+            if (empty($posts))
+                Flash::warning(__('No posts have that tag.', 'tags'), '/admin/?action=manage_tags');
+
+            return $posts;
         }
 
         public function admin_bulk_tag($admin) {
