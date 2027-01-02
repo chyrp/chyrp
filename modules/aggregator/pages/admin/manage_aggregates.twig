@@ -13,7 +13,9 @@
                         ${ sort.th("author", "Author" | translate("aggregator")) }
                         ${ sort.th("updated", "Last Update" | translate("aggregator")) }
                         $column_headers
+                        {% if visitor.group.can("edit_aggregate", "delete_aggregate") %}
                         <th colspan="2">${ "Controls" | translate }</th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>

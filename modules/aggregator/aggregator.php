@@ -208,11 +208,11 @@
                                   'sort' => $sort,
                                   'groups' => Group::find(array('order' => 'id ASC')),
                                   'column_headers' => $headers,
-                                  'columns' => 7 + substr_count($headers, '<th')));
+                                  'columns' => ($visitor->group->can('edit_aggregate', 'delete_aggregate') ? 7 : 5) + substr_count($headers, '<th')));
         }
 
         public function manage_nav($navs) {
-            if (!Visitor::current()->group->can("edit_aggregate", "delete_aggregate"))
+            if (!Visitor::current()->group->can('add_aggregate', 'edit_aggregate', 'delete_aggregate'))
                 return $navs;
 
             $navs["manage_aggregates"] = array("title" => __("Aggregates", "aggregator"),
@@ -228,7 +228,7 @@
         }
 
         public function manage_nav_show($possibilities) {
-            $possibilities[] = Visitor::current()->group->can("edit_aggregate", "delete_aggregate");
+            $possibilities[] = Visitor::current()->group->can('add_aggregate', 'edit_aggregate', 'delete_aggregate');
             return $possibilities;
         }
 

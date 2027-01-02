@@ -173,6 +173,45 @@ final class AggregatesTest extends TestCase {
         }
     }
 
+    public function testAGroupThatMayOnlyAddReachesThePageAndAdds(): void {
+        $token = bin2hex(random_bytes(4));
+        $existing = self::marker('aggregate');
+        $added = self::marker('aggregate');
+        $this->assertSame(302, $this->save('new_aggregate', ['name' => $existing])->status);
+        $group = $this->createGroup("Chyrp test adders $token", ['view_site', 'add_aggregate']);
+        $password = bin2hex(random_bytes(8));
+        $user = $this->createUser("chyrp-test-$token", "Chyrp test adders $token", true, $password);
+        try {
+            $client = $this->login("chyrp-test-$token", $password);
+            $manage = $this->page($client, '/admin/?action=manage_aggregates');
+            $xpath = self::document($manage);
+            $this->assertNotCount(0, $xpath->query('//nav//a[contains(@href, "action=manage_aggregates")]'), "The menu doesn't show Aggregates.");
+            $this->assertCount(1, $xpath->query('//div[@class="list-top"]//a[contains(@class, "button")][contains(@href, "new_aggregate")]'));
+            $this->assertCount(0, $xpath->query('//a[contains(@href, "edit_aggregate") or contains(@href, "delete_aggregate")] | //th[.="Controls"]'));
+            $none = self::document($this->page($client, "/admin/?action=manage_aggregates&query=none-$token"));
+            $this->assertSame((string) $none->query('//thead//th')->length, $none->query('//td[contains(@class, "list-empty-cell")]')->item(0)->getAttribute('colspan'));
+
+            $fields = ['name' => $added, 'url' => 'http://localhost/', 'feather' => 'text', 'author' => (string) $user, 'status' => 'draft',
+                       'data' => 'title: title', 'hash' => $this->hash($client, '/admin/?action=new_aggregate')];
+            $this->assertSame(302, $client->post('/admin/?action=new_aggregate', $fields)->status);
+            $this->assertStringContainsString($added, $this->page($client, '/admin/?action=manage_aggregates')->body);
+
+            $id = rawurlencode($existing);
+            foreach ([$client->get("/admin/?action=edit_aggregate&id=$id"), $client->post("/admin/?action=edit_aggregate&id=$id", $fields),
+                      $client->get("/admin/?action=delete_aggregate&id=$id"),
+                      $client->post('/admin/?action=destroy_aggregate', ['id' => $existing, 'destroy' => 'indubitably', 'hash' => $fields['hash']]),
+                      $client->get('/admin/?action=aggregation_settings')] as $response)
+                $this->assertSame(403, $response->status, $response->url);
+
+            $this->assertStringContainsString($existing, $this->page($this->admin(), '/admin/?action=manage_aggregates')->body);
+        } finally {
+            $this->destroy($existing);
+            $this->destroy($added);
+            $this->deleteUser($user);
+            $this->deleteGroup($group);
+        }
+    }
+
     public function testFunctionsThatCannotBeCalledAreShown(): void {
         $add = fn(string $name, string $data) => $this->admin()->post('/admin/?action=new_aggregate', [
             'name' => $name, 'url' => 'http://localhost/', 'feather' => 'text', 'author' => '1', 'status' => 'draft',
