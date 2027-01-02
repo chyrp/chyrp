@@ -156,6 +156,44 @@ final class CommentModerationTest extends TestCase {
         }
     }
 
+    /** Delete All on Manage → Spam asks first, and names all the spam it deletes, also after a search (#740). */
+    public function testDeletingAllSpamAsksFirst(): void {
+        $token = bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('delete spam'), 'A post with comments.', 'public', ['option[comment_status]' => 'open']);
+        try {
+            $comments = [];
+            foreach (['one', 'two'] as $text)
+                $comments[] = $this->comment($this->admin(), $id, "Spam $text $token");
+            $kept = $this->comment($this->admin(), $id, "Kept $token");
+            foreach ($comments as $comment)
+                $this->assertSame(302, $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment]" => 'on', 'spam' => ''])->status);
+
+            $found = $this->page($this->admin(), "/admin/?action=manage_spam&query=one+$token")->body;
+            $this->assertSame(1, substr_count($found, '<tr id="comment_'));
+            $this->assertSame(1, preg_match('~href="\?action=delete_spam" class="button boo">.*?Delete All \((\d+)\)</a>~', $found, $button));
+            $this->assertGreaterThanOrEqual(2, (int) $button[1]);
+
+            $question = $this->page($this->admin(), '/admin/?action=delete_spam');
+            $this->assertStringContainsString("Are you sure you want to delete all $button[1] spam comments?", $question->body);
+            $this->assertStringContainsString('name="destroy" value="bollocks"', $question->body);
+            $spam = fn() => substr_count($this->page($this->admin(), "/admin/?action=manage_spam&query=$token")->body, '<tr id="comment_');
+
+            $destroy = '/admin/?action=destroy_spam';
+            $this->assertSame(302, $this->admin()->post($destroy, ['hash' => $this->hash(), 'destroy' => 'bollocks'])->status);
+            $this->assertSame(403, $this->admin()->post($destroy, ['destroy' => 'indubitably'])->status);
+            $this->assertSame(403, $this->admin()->get($destroy.'&hash='.$this->hash())->status);
+            $this->admin()->get('/admin/?action=purge_spam&hash='.$this->hash());
+            $this->assertSame(2, $spam(), 'Spam was deleted without an answer.');
+
+            $this->assertSame(302, $this->admin()->post($destroy, ['hash' => $question->inputValue('hash'), 'destroy' => 'indubitably'])->status);
+            $this->assertSame(0, $spam());
+            $this->commentStatus($kept);
+            $this->assertSame(302, $this->admin()->get('/admin/?action=delete_spam')->status);
+        } finally {
+            $this->deletePost($id);
+        }
+    }
+
     public function testAHeldCommentIsNotCachedForOthers(): void {
         $this->enable('cacher');
         $token = bin2hex(random_bytes(4));

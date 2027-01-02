@@ -216,6 +216,7 @@
             $comments = new Paginator($sort->placeholders(array($rows, 'Comment'), 'comments'), 25);
 
             $visitor = Visitor::current();
+            $spam = SQL::current()->count('comments', array('status' => 'spam'));
             $keywords = array_merge(array(array('token' => 'day:today', 'label' => __('Added today'))), self::type_keywords($rows));
             $listing = Listing::build(array('action'       => 'manage_spam',
                                             'paginator'    => $comments,
@@ -225,8 +226,8 @@
                                             'search_label' => __('Search spam', 'comments'),
                                             'help'         => true,
                                             'keywords'     => $keywords,
-                                            'actions'      => ($visitor->group->can('delete_comment') and $comments->total) ?
-                                                                  array(array('url' => '?action=purge_spam&hash='.Config::current()->secure_hashkey, 'title' => _f('Delete All (%d)', array($comments->total), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
+                                            'actions'      => ($visitor->group->can('delete_comment') and $spam) ?
+                                                                  array(array('url' => '?action=delete_spam', 'title' => _f('Delete All (%d)', array($spam), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
                                                                   array(),
                                             'empty'        => array('none' => __('There is no spam.', 'comments'),
                                                                     'filtered' => __('No spam matches.', 'comments'))));
@@ -285,11 +286,26 @@
             return $columns;
         }
 
-        static function admin_purge_spam() {
+        static function admin_delete_spam($admin) {
+            if (!Visitor::current()->group->can('delete_comment'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to delete comments.', 'comments'));
+
+            $count = SQL::current()->count('comments', array('status' => 'spam'));
+            if (!$count)
+                Flash::warning(__('There is no spam.', 'comments'), '/admin/?action=manage_spam');
+
+            $admin->display('delete_spam',
+                            array('question' => sprintf(_p('Are you sure you want to delete %d spam comment?', 'Are you sure you want to delete all %d spam comments?', $count, 'comments'), $count)));
+        }
+
+        static function admin_destroy_spam() {
             if (!Visitor::current()->group->can("delete_comment"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete comments.", "comments"));
 
-            if (!valid_key($_GET))
+            if (($_POST['destroy'] ?? '') == 'bollocks')
+                redirect('/admin/?action=manage_spam');
+
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             SQL::current()->delete("comments", "status = 'spam'");
@@ -448,13 +464,14 @@
                 $navs['manage_spam']     = array('title' => _f('Spam (%d)', $spam_count, 'comments'),
                                                  'group' => 'content',
                                                  'tab_of' => 'manage_comments',
+                                                 'selected' => array('delete_spam'),
                                                  'waiting' => $spam_count);
 
             return $navs;
         }
 
         static function manage_nav_pages($pages) {
-            array_push($pages, "manage_comments", "manage_spam", "edit_comment", "delete_comment");
+            array_push($pages, 'manage_comments', 'manage_spam', 'edit_comment', 'delete_comment', 'delete_spam');
             return $pages;
         }
 
