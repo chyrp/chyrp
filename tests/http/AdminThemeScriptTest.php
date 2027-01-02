@@ -35,9 +35,17 @@ final class AdminThemeScriptTest extends TestCase {
     public function testAFailedDropPutsTheExtensionBackWhereItWas(): void {
         $script = $this->admin()->get('/admin/themes/default/javascript.js');
         $this->assertSame(200, $script->status);
-        $this->assertStringContainsString('var origin = $("." + Extend.Drop.previous + " > ul.extend")', $script->body);
+        $this->assertStringContainsString('var origin = $("." + drop.previous + " > ul.extend")', $script->body);
         $this->assertStringContainsString('.appendTo(origin)', $script->body);
         $this->assertStringNotContainsString('appendTo($(".disable ul"))', $script->body, 'That also matched every hidden dependency list and always sent the item to Disabled (#880).');
+    }
+
+    public function testEachDropKeepsItsOwnState(): void {
+        $script = $this->admin()->get('/admin/themes/default/javascript.js');
+        $this->assertSame(200, $script->status);
+        $this->assertStringNotContainsString('Extend.Drop', $script->body, 'A second drop changed what the first one\'s answer read (#883).');
+        $this->assertStringContainsString('success: function(json){ Extend.finish_drop(json, drop) }', $script->body);
+        $this->assertStringContainsString('finish_drop: function(json, drop){', $script->body);
     }
 
     public function testExtendPagesCarryTheTextsTheScriptShows(): void {
