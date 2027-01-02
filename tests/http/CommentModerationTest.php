@@ -194,6 +194,28 @@ final class CommentModerationTest extends TestCase {
         }
     }
 
+    /** The theme's comment form has the box for e-mails about new comments, and it's stored (#723). */
+    public function testTheCommentFormOffersNotices(): void {
+        $slug = 'chyrp-test-'.bin2hex(random_bytes(4));
+        $id = $this->createPost(self::marker('notice box'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open', 'slug' => $slug]);
+        $guests = $this->changeGuests(['add_comment']);
+        try {
+            foreach ([$this->admin(), $this->guest()] as $client)
+                $this->assertMatchesRegularExpression('~<input type="checkbox" name="notify" value="1" id="notify" />\s*<label for="notify">~',
+                                                      $this->page($client, "/?action=view&url=$slug")->body);
+
+            foreach ([['notify' => '1'], []] as $box) {
+                $response = $this->guest()->post('/?action=add_comment', $box + [
+                    'post_id' => (string) $id, 'body' => 'A comment.', 'author' => 'Chyrp test', 'email' => 'chyrp-test@example.test', 'url' => '', 'ajax' => 'true']);
+                $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m));
+                $this->assertSame((bool) $box, str_contains($this->page($this->admin(), "/admin/?action=edit_comment&id=$m[1]")->body, 'value="1" id="notify" checked="checked"'));
+            }
+        } finally {
+            $guests();
+            $this->deletePost($id);
+        }
+    }
+
     public function testAHeldCommentIsNotCachedForOthers(): void {
         $this->enable('cacher');
         $token = bin2hex(random_bytes(4));

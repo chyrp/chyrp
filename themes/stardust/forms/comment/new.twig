@@ -25,6 +25,10 @@
         <label for="comment_body">${ "Your Comment" | translate }</label>
         <textarea name="body" id="comment_body" rows="8" cols="40" class="wide"></textarea>
     </p>
+    <p class="notify">
+        <input type="checkbox" name="notify" value="1" id="notify" />
+        <label for="notify">${ "E-mail me about new comments on this post" | translate("theme") }</label>
+    </p>
 
     <p>
         {% if visitor.logged_in %}
