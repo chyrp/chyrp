@@ -37,7 +37,7 @@ final class MainActionsTest extends UnitTestCase {
             return $list;
         };
 
-        $this->assertSame(['attrs' => null, 'rest' => ''], $parameters('view'));
+        $this->assertSame(['attrs' => null, 'rest' => '', 'add_slash' => false], $parameters('view'));
         $this->assertSame(['urls' => null], $parameters('page'));
         $this->assertSame(['posts' => null], $parameters('feed'));
     }
