@@ -100,7 +100,7 @@
             $errors[] = _f("STOP! Before you go any further, you must create a .htaccess file in Chyrp's install directory and put this in it:\n<pre>%s</pre>", array(fix($htaccess)));
 
         if (!is_writable(INCLUDES_DIR))
-            $errors[] = __("Chyrp's includes directory is not writable by the server. In order for the installer to generate your configuration files, please CHMOD or CHOWN it so that Chyrp can write to it.");
+            $errors[] = __("Chyrp's includes directory is not writable by the server. In order for the installer to generate your configuration files, make it writable by the web server's user.").' '.writable_docs();
 
         return $errors;
     }
@@ -1016,7 +1016,7 @@ HELP;
             <ol>
                 <li><?php echo __("<strong>Delete install.php</strong>, you won't need it anymore."); ?></li>
             <?php if (!is_writable(INCLUDES_DIR."/caches")): ?>
-                <li><?php echo __("CHMOD <code>/includes/caches</code> to 777."); ?></li>
+                <li><?php echo __("Make the folder <code>/includes/caches</code> writable by the web server's user.").' '.writable_docs(); ?></li>
             <?php endif; ?>
                 <li><a href="https://chyrp.net/extend/type/translation"><?php echo __('Look for a translation for your language.'); ?></a></li>
                 <li><a href="https://chyrp.net/extend/type/module"><?php echo __('Install some Modules.'); ?></a></li>

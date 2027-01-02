@@ -377,10 +377,10 @@
 
         if (!file_exists(MAIN_DIR."/.htaccess"))
             echo __("Generating .htaccess file...").
-                 test(@file_put_contents(MAIN_DIR."/.htaccess", $htaccess), __("Try creating the file and/or CHMODding it to 777 temporarily."));
+                 test(@file_put_contents(MAIN_DIR.'/.htaccess', $htaccess), __("Make Chyrp's folder and the <code>.htaccess</code> file in it writable by the web server's user, then run the upgrader again.")."\n".writable_docs());
         else
             echo __("Appending to .htaccess file...").
-                 test(@file_put_contents(MAIN_DIR."/.htaccess", "\n\n".$htaccess, FILE_APPEND), __("Try creating the file and/or CHMODding it to 777 temporarily."));
+                 test(@file_put_contents(MAIN_DIR.'/.htaccess', "\n\n".$htaccess, FILE_APPEND), __("Make Chyrp's folder and the <code>.htaccess</code> file in it writable by the web server's user, then run the upgrader again.")."\n".writable_docs());
     }
 
     /**
@@ -468,7 +468,7 @@
     function move_yml_yaml() {
         if (file_exists(INCLUDES_DIR."/config.yml.php"))
             echo __("Moving /includes/config.yml.php to /includes/config.yaml.php...").
-                 test(@rename(INCLUDES_DIR."/config.yml.php", INCLUDES_DIR."/config.yaml.php"), __("Try CHMODding the file to 777."));
+                 test(@rename(INCLUDES_DIR.'/config.yml.php', INCLUDES_DIR.'/config.yaml.php'), __("Make the <code>includes</code> folder and the settings file in it writable by the web server's user, then run the upgrader again.")."\n".writable_docs());
     }
 
     /**
@@ -487,7 +487,7 @@
                                   $contents);
 
         echo __("Updating protection code in config.yaml.php...").
-             test(@file_put_contents(INCLUDES_DIR."/config.yaml.php", $new_error), __("Try CHMODding the file to 777."));
+             test(@file_put_contents(INCLUDES_DIR.'/config.yaml.php', $new_error), __("Make the <code>includes</code> folder and the settings file in it writable by the web server's user, then run the upgrader again.")."\n".writable_docs());
     }
 
     /**
@@ -530,7 +530,7 @@
      */
     function move_upload() {
         if (file_exists(MAIN_DIR."/upload") and !file_exists(MAIN_DIR."/uploads"))
-            echo __("Renaming /upload directory to /uploads...").test(@rename(MAIN_DIR."/upload", MAIN_DIR."/uploads"), __("Try CHMODding the directory to 777."));
+            echo __('Renaming /upload directory to /uploads...').test(@rename(MAIN_DIR.'/upload', MAIN_DIR.'/uploads'), __("Make Chyrp's folder writable by the web server's user, then run the upgrader again.")."\n".writable_docs());
     }
 
     /**

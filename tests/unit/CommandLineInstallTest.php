@@ -75,6 +75,21 @@ final class CommandLineInstallTest extends UnitTestCase {
         return array_map(fn($name, $value) => "--$name=$value", array_keys($extra + $options), $extra + $options);
     }
 
+    /** The answers to the browser's form. */
+    private function answers(string $site, array $change = []): array {
+        return $change + ['adapter' => 'sqlite', 'host' => '', 'username' => '', 'password' => '', 'database' => $site.'/chyrp.db',
+                          'prefix' => '', 'name' => 'Command Line Journal', 'description' => 'Notes', 'timezone' => 'Europe/Tirane',
+                          'login' => 'owner', 'password_1' => self::PASSWORD, 'password_2' => self::PASSWORD, 'email' => 'owner@example.test'];
+    }
+
+    /** Requests install.php as a browser would, with these answers, and returns the page. */
+    private function browser(string $site, array $post): string {
+        $code = '$_SERVER["HTTP_HOST"] = "blog.example.test"; $_SERVER["REQUEST_URI"] = "/journal/install.php";'.
+                '$_SERVER["SERVER_PORT"] = 80; $_SERVER["REQUEST_METHOD"] = "POST"; $_POST = json_decode($argv[2], true);'.
+                'require $argv[1];';
+        return $this->php([PHP_BINARY, '-r', $code, $site.'/install.php', json_encode($post)], [], $site)[1];
+    }
+
     private function state(string $site, bool $exact = false): string {
         exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(self::ROOT.'/tests/site-state.php').' '.escapeshellarg($site).($exact ? ' --exact' : ''),
              $output, $status);
@@ -109,13 +124,7 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame('', $err);
 
         $browser = $this->folder();
-        $post = ['adapter' => 'sqlite', 'host' => '', 'username' => '', 'password' => '', 'database' => $browser.'/chyrp.db',
-                 'prefix' => '', 'name' => 'Command Line Journal', 'description' => 'Notes', 'timezone' => 'Europe/Tirane',
-                 'login' => 'owner', 'password_1' => self::PASSWORD, 'password_2' => self::PASSWORD, 'email' => 'owner@example.test'];
-        $code = '$_SERVER["HTTP_HOST"] = "blog.example.test"; $_SERVER["REQUEST_URI"] = "/journal/install.php";'.
-                '$_SERVER["SERVER_PORT"] = 80; $_SERVER["REQUEST_METHOD"] = "POST"; $_POST = json_decode($argv[2], true);'.
-                'require $argv[1];';
-        [$status, $page] = $this->php([PHP_BINARY, '-r', $code, $browser.'/install.php', json_encode($post)], [], $browser);
+        $page = $this->browser($browser, $this->answers($browser));
         $this->assertStringContainsString('Chyrp has been successfully installed.', $page);
 
         $this->assertSame($this->state($browser), $this->state($this->site));
@@ -232,6 +241,35 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame('', $out);
         $this->assertStringContainsString("Chyrp's includes directory is not writable by the server.", $err);
         $this->assertNotInstalled();
+    }
+
+    public function testFoldersThatCantBeWrittenToAreExplained(): void {
+        if (function_exists('posix_geteuid') and posix_geteuid() === 0)
+            $this->markTestSkipped('Root can write to any folder.');
+
+        $docs = 'https://chyrp.net/docs/hosting/writable-folders/';
+        chmod($this->site.'/includes', 0555);
+        $err = $this->install($this->options())[2];
+        $page = $this->browser($this->site, []);
+        chmod($this->site.'/includes', 0755);
+        $this->assertStringContainsString("make it writable by the web server's user. How to do that: $docs", $err);
+        $this->assertStringContainsString("<a href=\"$docs\">", $page);
+
+        chmod($this->site.'/includes/caches', 0555);
+        $page = $this->browser($this->site, $this->answers($this->site));
+        chmod($this->site.'/includes/caches', 0755);
+        $this->assertStringContainsString('Chyrp has been successfully installed.', $page);
+        $this->assertStringContainsString("Make the folder <code>/includes/caches</code> writable by the web server's user. How to do that: <a href=\"$docs\">", $page);
+
+        unlink($this->site.'/.htaccess');
+        chmod($this->site, 0555);
+        [$status, $out] = $this->php([PHP_BINARY, 'upgrade.php']);
+        chmod($this->site, 0755);
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString("writable by the web server's user, then run the upgrader again.\nHow to do that: $docs", $out);
+
+        foreach (['install.php', 'upgrade.php', 'includes/helpers/schema.php'] as $file)
+            $this->assertDoesNotMatchRegularExpression('/CHMOD|\b777\b(?!;)/', file_get_contents(self::ROOT.'/'.$file), $file);
     }
 
     public function testTheUpgradeRunsWithoutTheKeyAndTwice(): void {
