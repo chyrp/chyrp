@@ -75,6 +75,33 @@ final class PostAddressTest extends TestCase {
         }
     }
 
+    public function testPatternsThatClashWithChyrpsFoldersAreRefused(): void {
+        $set = fn(string $post_url) => $this->admin()->follow($this->admin()->post(self::ROUTES, ['post_url' => $post_url, 'hash' => $this->hash()]));
+        $restore = $this->setPostUrl('(year)/(url)/');
+        try {
+            foreach (['admin/(url)/' => 'begin with <code>admin</code>', '/includes/(year)/(url)' => 'begin with <code>includes</code>',
+                      '(clean)/' => 'Use <code>(url)</code> instead'] as $post_url => $reason) {
+                $page = $set($post_url);
+                $this->assertStringContainsString($reason, $page->body);
+                $this->assertSame('(year)/(url)/', $page->inputValue('post_url'));
+            }
+
+            $id = $this->createPost(self::marker('folder'), 'Words.', 'public', ['slug' => 'themes']);
+            $page = $set('(url)/');
+            $this->assertStringContainsString('the post with the slug <code>themes</code>', $page->body);
+            $this->assertSame('(year)/(url)/', $page->inputValue('post_url'));
+            $this->deletePost($id);
+
+            foreach (['(url)/', 'blog/(url)/', '(author)/(url)/', '(year)/(clean)/'] as $post_url) {
+                $page = $set($post_url);
+                $this->assertStringContainsString('Settings updated.', $page->body);
+                $this->assertSame($post_url, $page->inputValue('post_url'));
+            }
+        } finally {
+            $restore();
+        }
+    }
+
     public function testASlugKeepsOffChyrpsFolders(): void {
         $restore = $this->setPostUrl('(url)/');
         try {
