@@ -11,6 +11,7 @@ if (!defined('AJAX'))
 class Config {
     public $url = 'http://localhost';
     public $clean_urls = true;
+    public $post_url = '(url)/';
 
     public static function & current() {
         static $instance = null;
@@ -48,6 +49,7 @@ class Theme {
 
 class RouteTestController {
     public $called = array();
+    public $urls = array();
 
     public function index() {
         $this->called[] = 'index';

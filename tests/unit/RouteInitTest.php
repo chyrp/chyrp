@@ -102,6 +102,16 @@ final class RouteInitTest extends UnitTestCase {
             $this->assertFalse(\Route::is_core_trigger($name));
     }
 
+    public function testTheLoginAddressNeedsNoRewriting(): void {
+        $site = new \RouteTestController();
+        $route = $this->route($site, 'index');
+
+        foreach (array('login', 'login/') as $login)
+            $this->assertSame('http://localhost/?action=login', $route->url($login));
+        $this->assertSame('http://localhost/controls/', $route->url('controls'));
+        $this->assertSame('http://localhost/forum/login/', $route->url('login', new \RouteTestBaseController()));
+    }
+
     public function testControllerWithABase(): void {
         foreach (array('secret', 'helper', 'display') as $action) {
             $route = $this->route(new \RouteTestBaseController(), $action);

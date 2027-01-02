@@ -140,9 +140,11 @@
                     if (strpos($referer, url($action, $this->main)) === 0)
                         $local = false;
 
-                if ($local)
+                $at_login = (strpos($referer, url('login', $this->main)) === 0 or url_is_under($referer, $config->url.'/login'));
+
+                if ($local and !$at_login)
                     $_SESSION['redirect_to'] = $referer;
-                elseif (strpos($referer, url('login', $this->main)) !== 0)
+                elseif (!$at_login)
                     unset($_SESSION['redirect_to']);
             }
 

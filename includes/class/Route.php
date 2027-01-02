@@ -248,6 +248,10 @@
 
             $base = !empty($controller->base) ? $config->url."/".$controller->base : $config->url ;
 
+            # Logging in works on servers without URL rewriting too, so that clean URLs can be turned off again.
+            if ($url == 'login/' and empty($controller->base))
+                return $base.'/?action=login';
+
             if ($config->clean_urls) { # If their post URL doesn't have a trailing slash, remove it from these as well.
                 if (substr($url, 0, 5) == "page/") # Different URL for viewing a page
                     $url = substr($url, 5);
