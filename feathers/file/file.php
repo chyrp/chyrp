@@ -73,10 +73,6 @@
                                "label" => __("From URL?", "file"),
                                "type" => "text");
 
-            $options[] = array("attr" => "mime_type",
-                                "label" => __("Mime type","file"),
-                                "type" => "text");
-
             return $options;
         }
 
