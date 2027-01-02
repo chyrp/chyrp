@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Features
+
+- Stardust+'s comment form has a box for e-mails about new comments on the post
+  ([#723](https://github.com/chyrp/chyrp/issues/723)).
+
 ### Fixes
 
 - A setting saved as an empty text or as a text of digits, such as `''`, `'0'`
@@ -25,6 +30,14 @@
   actions ([#723](https://github.com/chyrp/chyrp/issues/723)).
 - Groups with only Add Aggregate have Aggregates in the Manage menu, and can add
   feeds there ([#748](https://github.com/chyrp/chyrp/issues/748)).
+- Aggregator, Cacher, EmailBlog, reCAPTCHA and Submission ask whether to keep
+  or delete their data when they are disabled, as the other modules with data
+  do ([#725](https://github.com/chyrp/chyrp/issues/725)).
+- Deleting a category or a tag asks first and says how many posts are affected
+  ([#726](https://github.com/chyrp/chyrp/issues/726)).
+- "Delete All" on Manage → Spam asks first, and shows after a search too how
+  many comments it deletes
+  ([#740](https://github.com/chyrp/chyrp/issues/740)).
 
 ### For authors of themes and modules
 
