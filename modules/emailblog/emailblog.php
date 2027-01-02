@@ -13,16 +13,23 @@
 
         static function __install() {
                 $config = Config::current();
-                $config->set("emailblog_server", "imap.gmail.com:993/ssl/novalidate-cert");
-                $config->set("emailblog_address", "example@gmail.com");
-                $config->set("emailblog_pass", "password");
-                $config->set("emailblog_subjpass", "BlogPost");
-                $config->set("emailblog_mail_checked", time());
-                $config->set("emailblog_minutes", 60);
-                $config->set('emailblog_drafts', true);
+                $defaults = array('emailblog_server' => 'imap.gmail.com:993/ssl/novalidate-cert',
+                                  'emailblog_address' => 'example@gmail.com',
+                                  'emailblog_pass' => 'password',
+                                  'emailblog_subjpass' => 'BlogPost',
+                                  'emailblog_mail_checked' => time(),
+                                  'emailblog_minutes' => 60,
+                                  'emailblog_drafts' => true);
+
+                foreach ($defaults as $setting => $value)
+                    if (!isset($config->$setting))
+                        $config->set($setting, $value);
             }
 
         static function __uninstall($confirm) {
+            if (!$confirm)
+                return;
+
             $config = Config::current();
             $config->remove("emailblog_address");
             $config->remove("emailblog_pass");

@@ -17,12 +17,19 @@
 
         static function __install() {
             $config = Config::current();
-            $config->set('recaptcha_site_key', '');
-            $config->set('recaptcha_secret_key', '');
-            $config->set('recaptcha_min_score', 0.5);
+            $defaults = array('recaptcha_site_key' => '',
+                              'recaptcha_secret_key' => '',
+                              'recaptcha_min_score' => 0.5);
+
+            foreach ($defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
         }
 
         static function __uninstall($confirm) {
+            if (!$confirm)
+                return;
+
             $config = Config::current();
             $config->remove('recaptcha_site_key');
             $config->remove('recaptcha_secret_key');

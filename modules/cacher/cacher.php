@@ -20,12 +20,19 @@
 
         static function __install() {
             $config = Config::current();
-            $config->set("cache_expire", 1800);
-            $config->set("cache_exclude", array());
-            $config->set("cache_memcached_hosts", array());
+            $defaults = array('cache_expire' => 1800,
+                              'cache_exclude' => array(),
+                              'cache_memcached_hosts' => array());
+
+            foreach ($defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
         }
 
-        static function __uninstall() {
+        static function __uninstall($confirm) {
+            if (!$confirm)
+                return;
+
             $config = Config::current();
             $config->remove("cache_expire");
             $config->remove("cache_exclude");

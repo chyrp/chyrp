@@ -8,7 +8,7 @@
             <ul class="tag-cloud">
                 {% for tag in tag_cloud %}
                 <li class="step-$tag.step">
-                    <a class="tag-cloud-name" href="?action=manage_tags&amp;query=${ ("tags:" ~ tag.clean) | urlencode }" title="$tag.title" data-name="${ tag.name | escape(true, false) }">${ tag.name | escape }<sup>$tag.popularity</sup></a>
+                    <a class="tag-cloud-name" href="?action=manage_tags&amp;query=${ ("tags:" ~ tag.clean) | urlencode }" title="$tag.title" data-name="${ tag.name | escape(true, false, true) }">${ tag.name | escape }<sup>$tag.popularity</sup></a>
                     <span class="tag-cloud-controls">
                         <a href="{% admin "rename_tag&name="~ (tag.clean | urlencode) %}" title="${ "Rename" | translate("tags") }"><span class="icon icon-edit" aria-hidden="true"></span><span class="menu-hidden">${ "Rename" | translate("tags") } ${ tag.name | escape }</span></a>
                         <a href="{% admin "delete_tag&name="~ (tag.name | urlencode) ~"&clean="~ (tag.clean | urlencode) ~"&hash="~ site.secure_hashkey %}" title="${ "Delete" | translate("tags") }"><span class="icon icon-delete" aria-hidden="true"></span><span class="menu-hidden">${ "Delete" | translate("tags") } ${ tag.name | escape }</span></a>

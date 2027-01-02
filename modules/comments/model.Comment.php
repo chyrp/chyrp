@@ -599,7 +599,7 @@
 
             $config = Config::current();
 
-            $subject = $config->name.__("New Comment");
+            $subject = $config->name.': '.__('New Comment');
             $message = __('There is a new comment at ').htmlspecialchars_decode($post->url())."\n Poster: ".fix($author)."\n Message: ".fix($body);
             $headers = "From:".$config->email."\r\n" .
                                    "Reply-To:".$config->email."\r\n".
