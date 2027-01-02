@@ -5,7 +5,7 @@
         private static $extensions = array('css', 'js', 'php', 'pot', 'twig', 'yaml');
 
         public function extend_nav($navs) {
-            if (Visitor::current()->group->can("toggle_extensions"))
+            if (Visitor::current()->group->can('change_settings'))
                 $navs["theme_editor"] = array("title" => __("Theme Editor", "theme_editor"));
 
             return $navs;
