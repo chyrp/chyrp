@@ -4,5 +4,7 @@
                         <blockquote>
                             ${ post.quote | read_more }
                         </blockquote>
+{% if post.source_unfiltered | strip %}
                         <div class="source">${ ("&mdash; " ~ post.source_unfiltered) | markup_post_text(post) | markup_text(post) | read_more }</div>
+{% endif %}
 {% endblock %}
