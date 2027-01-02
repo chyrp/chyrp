@@ -418,7 +418,7 @@
         foreach ($groups as $name => $permissions) {
             $sql->replace('groups', 'name', array('name' => ucfirst($name)));
 
-            $group_id[$name] = $sql->latest('groups');
+            $group_id[$name] = (int) $sql->select('groups', 'id', array('name' => ucfirst($name)))->fetchColumn();
 
             foreach ($permissions as $permission)
                 $sql->replace("permissions",
@@ -428,8 +428,8 @@
                                     'group_id' => $group_id[$name]));
         }
 
-        $config->set('default_group', (int) $group_id['member']);
-        $config->set('guest_group', (int) $group_id['guest']);
+        $config->set('default_group', $group_id['member']);
+        $config->set('guest_group', $group_id['guest']);
 
         if (!$sql->select('users', 'id', array('login' => $answers['login']))->fetchColumn())
             $sql->insert('users',

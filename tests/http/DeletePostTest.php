@@ -74,6 +74,16 @@ final class DeletePostTest extends TestCase {
         $this->assertCommentGoesWithItsPost('public');
     }
 
+    public function testTheFormsButtonCanBeMissing(): void {
+        $post = $this->createPost(self::marker('button'), 'A post to delete.');
+        $page = $this->createPage(self::marker('button'), 'A page to delete.');
+        $group = $this->createGroup($name = self::marker('button'), ['view_site']);
+        $user = $this->createUser('chyrp-test-'.bin2hex(random_bytes(4)), $name, true);
+
+        foreach (['post' => $post, 'page' => $page, 'user' => $user, 'group' => $group] as $type => $id)
+            $this->assertCleanResponse($this->admin()->post("/admin/?action=destroy_$type", ['id' => (string) $id, 'hash' => $this->hash()]), 302);
+    }
+
     public function testDeletingFromThePageNeedsTheSecurityKey(): void {
         $id = $this->createPost(self::marker('delete key'), 'A post to delete.');
         foreach ([[], ['hash' => 'wrong']] as $hash)

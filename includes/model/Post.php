@@ -588,7 +588,30 @@
          *     The unique version of the passed clean URL. If it's not used, it's the same as $clean. If it is, a number is appended.
          */
         static function check_url($clean, $id = 0) {
-            return unused_url('posts', $clean, $id);
+            $url = unused_url('posts', $clean, $id);
+
+            for ($number = 2; self::is_folder($url); $number++)
+                $url = unused_url('posts', $clean.'-'.$number, $id);
+
+            return $url;
+        }
+
+        /**
+         * Function: is_folder
+         * Would a post with this URL have the address of a folder of this Chyrp, which the web server doesn't pass on?
+         *
+         * Parameters:
+         *     $url - The URL of the post, as in <check_url>.
+         */
+        static function is_folder($url) {
+            $config = Config::current();
+            $post_url = trim((string) $config->post_url, '/');
+
+            if ((string) $url === '' or strpos($post_url, '(url)') === false or $config->url !== $config->chyrp_url)
+                return false;
+
+            $path = str_replace('(url)', $url, $post_url);
+            return (strpos($path, '(') === false and is_dir(MAIN_DIR.'/'.$path));
         }
 
         /**

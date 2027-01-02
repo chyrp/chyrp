@@ -190,6 +190,27 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame($config, file_get_contents($this->site.'/includes/config.yaml.php'));
     }
 
+    public function testInstallingAgainOverTheDatabaseKeepsTheGroups(): void {
+        $settings = function(): array {
+            $config = \YAML::loadString(preg_replace('/^<\?php.+?\?>\n/', '', file_get_contents($this->site.'/includes/config.yaml.php')));
+            return [$config['default_group'], $config['guest_group']];
+        };
+        $database = fn(string $query) => (new \PDO('sqlite:'.$this->site.'/chyrp.db'))->query($query)->fetchAll(\PDO::FETCH_NUM);
+
+        $this->assertSame(0, $this->install($this->options())[0]);
+        $first = $settings();
+        $permissions = $database('SELECT id, group_id FROM permissions ORDER BY group_id, id');
+        unlink($this->site.'/includes/config.yaml.php');
+
+        [$status, $out, $err] = $this->install($this->options());
+        $this->assertSame(0, $status, $err);
+        $this->assertSame($first, $settings());
+        $this->assertSame([['Member'], ['Guest']],
+                          [...$database('SELECT name FROM groups WHERE id = '.$first[0]), ...$database('SELECT name FROM groups WHERE id = '.$first[1])]);
+        $this->assertSame($permissions, $database('SELECT id, group_id FROM permissions ORDER BY group_id, id'));
+        $this->assertSame([['owner']], $database('SELECT login FROM users'));
+    }
+
     public function testADatabaseThatCantBeReachedIsReported(): void {
         [$status, $out, $err] = $this->install($this->options(['db-name' => '/nonexistent/folder/chyrp.db']));
 

@@ -210,7 +210,14 @@
                 } else
                     $url_regex .= preg_quote($part, "/");
 
-            if (preg_match("/^$url_regex/", ltrim($request, "/"), $matches)) {
+            $request = ltrim($request, '/');
+            $add_slash = (!$return_post and substr($config->post_url, -1) == '/' and substr($request, -1) != '/' and
+                          !preg_match("/^$url_regex/", $request));
+
+            if ($add_slash)
+                $request.= '/';
+
+            if (preg_match("/^$url_regex/", $request, $matches)) {
                 $post_url_attrs = array();
                 for ($i = 0, $max = count($url_parameters); $i < $max; $i++)
                     $post_url_attrs[$url_parameters[$i]] = urldecode($matches[$i + 1]);
@@ -218,7 +225,7 @@
                 if ($return_post)
                     return Post::from_url($post_url_attrs);
                 else
-                    $route->try['view'] = array($post_url_attrs, substr(ltrim($request, '/'), strlen($matches[0])));
+                    $route->try['view'] = array($post_url_attrs, substr($request, strlen($matches[0])), $add_slash);
             }
         }
 
@@ -273,8 +280,8 @@
          * Function: view
          * See <MainBrowse.view>.
          */
-        public function view($attrs = null, $rest = '') {
-            return $this->part('Browse')->view($attrs, $rest);
+        public function view($attrs = null, $rest = '', $add_slash = false) {
+            return $this->part('Browse')->view($attrs, $rest, $add_slash);
         }
 
         /**

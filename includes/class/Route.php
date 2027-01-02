@@ -5,6 +5,22 @@
      */
     #[\AllowDynamicProperties]
     class Route {
+        # Array: CORE_TRIGGERS
+        # The triggers Chyrp calls itself that are named like those of pages: no address leads to them.
+        # A name ending in "_" stands for every trigger that begins with it.
+        const CORE_TRIGGERS = array('route_init',
+                                    'route_done',
+                                    'main_context',
+                                    'main_context_',
+                                    'admin_context',
+                                    'admin_context_',
+                                    'admin_determine_action',
+                                    'admin_head',
+                                    'admin_javascript',
+                                    'admin_notices',
+                                    'admin_subnav',
+                                    'admin_write_nav');
+
         # String: $action
         # The current action.
         public $action = "";
@@ -134,10 +150,11 @@
                 $this->action = $method;
 
                 $name = strtolower(str_replace("Controller", "", get_class($this->controller)));
-                if ($trigger->exists($name."_".$method) or $trigger->exists("route_".$method))
-                    $call = $trigger->call(array($name."_".$method, "route_".$method), $this->controller);
-                else
-                    $call = false;
+                $call = false;
+
+                foreach (array($name.'_'.$method, 'route_'.$method) as $page)
+                    if (!self::is_core_trigger($page) and $trigger->exists($page))
+                        $call = $trigger->call($page, $this->controller);
 
                 if ($call !== true and self::is_responder($this->controller, $method, $args))
                     $response = call_user_func_array(array($this->controller, $method), $args);
@@ -156,6 +173,23 @@
             $trigger->call("route_done", $this);
 
             return true;
+        }
+
+        /**
+         * Function: is_core_trigger
+         * Is this one of the triggers in <CORE_TRIGGERS>, in any letter case?
+         *
+         * Parameters:
+         *     $name - The name of the trigger.
+         */
+        public static function is_core_trigger($name) {
+            $name = strtolower($name);
+
+            foreach (self::CORE_TRIGGERS as $trigger)
+                if ($name == $trigger or (substr($trigger, -1) == '_' and strpos($name, $trigger) === 0))
+                    return true;
+
+            return false;
         }
 
         /**
@@ -213,6 +247,10 @@
             fallback($controller, $this->controller);
 
             $base = !empty($controller->base) ? $config->url."/".$controller->base : $config->url ;
+
+            # Logging in works on servers without URL rewriting too, so that clean URLs can be turned off again.
+            if ($url == 'login/' and empty($controller->base))
+                return $base.'/?action=login';
 
             if ($config->clean_urls) { # If their post URL doesn't have a trailing slash, remove it from these as well.
                 if (substr($url, 0, 5) == "page/") # Different URL for viewing a page

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Stand-ins for running Route::init() in unit tests: a Trigger with nothing
- * registered, and controllers with public, protected and private methods.
+ * Stand-ins for running Route::init() in unit tests: a Trigger that answers
+ * the names in $answers, and controllers with public, protected and private methods.
  */
 
 if (!defined('AJAX'))
@@ -11,6 +11,7 @@ if (!defined('AJAX'))
 class Config {
     public $url = 'http://localhost';
     public $clean_urls = true;
+    public $post_url = '(url)/';
 
     public static function & current() {
         static $instance = null;
@@ -20,6 +21,9 @@ class Config {
 }
 
 class Trigger {
+    public $answers = array();
+    public $called = array();
+
     public static function & current() {
         static $instance = null;
         $instance = (empty($instance)) ? new self() : $instance ;
@@ -27,11 +31,12 @@ class Trigger {
     }
 
     public function exists($name) {
-        return false;
+        return in_array($name, $this->answers);
     }
 
     public function call($name) {
-        return false;
+        $this->called[] = $name;
+        return $this->exists($name);
     }
 }
 
@@ -44,6 +49,7 @@ class Theme {
 
 class RouteTestController {
     public $called = array();
+    public $urls = array();
 
     public function index() {
         $this->called[] = 'index';
