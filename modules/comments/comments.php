@@ -409,14 +409,17 @@
             if (isset($_POST['hold_pings']))
                 $set[] = $config->set('hold_pings', !empty($_POST['hold_pings']));
 
-            if (!empty($_POST['akismet_api_key'])) {
-                $_POST['akismet_api_key'] = trim($_POST['akismet_api_key']);
-                $akismet = new Akismet($config->url, $_POST['akismet_api_key']);
+            $key = isset($_POST['akismet_api_key']) ? trim($_POST['akismet_api_key']) : null;
+
+            if ($key === '')
+                $set[] = $config->set('akismet_api_key', null);
+            elseif (isset($key)) {
+                $akismet = new Akismet($config->url, $key);
                 if (!$akismet->isKeyValid()) {
                     Flash::warning(__("Invalid Akismet API key."), "/admin/?action=comment_settings");
                     $set[] = false;
                 } else
-                    $set[] = $config->set("akismet_api_key", $_POST['akismet_api_key']);
+                    $set[] = $config->set('akismet_api_key', $key);
             }
 
             if (!in_array(false, $set))
