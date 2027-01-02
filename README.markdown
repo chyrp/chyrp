@@ -112,7 +112,7 @@ Modules add extra features.
 1. Download and unzip the module, and upload it to the `modules/` folder.
 2. In the administration panel, go to *Extend* and drag it from the Disabled pane to the Enabled pane.
 
-Some modules conflict with each other because they do similar things; the Modules page marks them with red lines between them.
+Some modules conflict with each other because they do similar things; the Modules page marks them with red lines between them, and doesn't enable a module while one it conflicts with is on.
 
 ### Sitemap
 

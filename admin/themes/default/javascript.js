@@ -318,8 +318,10 @@ var Extend = {
                 },
                 beforeSend: function(){ drop.pane.loader() },
                 success: function(json){ Extend.finish_drop(json, drop) },
-                error: function() {
-                    if (drop.action == "enable")
+                error: function(xhr) {
+                    if (xhr.responseJSON && xhr.responseJSON.notifications)
+                        alert(xhr.responseJSON.notifications.join("\n"));
+                    else if (drop.action == "enable")
                         alert($("ul.extend").attr("data-enable-error"));
                     else
                         alert($("ul.extend").attr("data-disable-error"));

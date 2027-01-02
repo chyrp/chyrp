@@ -343,6 +343,15 @@
             $enabled_array = ($type == "module") ? "enabled_modules" : "enabled_feathers" ;
             $folder        = ($type == "module") ? MODULES_DIR : FEATHERS_DIR ;
 
+            if ($type == 'module' and $conflicts = module_conflicts($_GET[$type])) {
+                if (file_exists($folder.'/'.$_GET[$type].'/locale/'.$config->locale.'.mo'))
+                    load_translator($_GET[$type], $folder.'/'.$_GET[$type].'/locale/'.$config->locale.'.mo');
+
+                $info = extension_info($folder.'/'.$_GET[$type]);
+                Flash::warning(_f('%s wasn\'t enabled, because it conflicts with %s.', array(__($info['name'], $_GET[$type]), implode(', ', $conflicts))),
+                               '/admin/?action=modules');
+            }
+
             require $folder."/".$_GET[$type]."/".$_GET[$type].".php";
 
             $class_name = camelize($_GET[$type]);

@@ -167,6 +167,13 @@
             if (file_exists($folder."/".$_POST["extension"]."/locale/".$config->locale.".mo"))
                 load_translator($_POST["extension"], $folder."/".$_POST["extension"]."/locale/".$config->locale.".mo");
 
+            if ($type == 'module' and $conflicts = module_conflicts($_POST['extension'])) {
+                $info = extension_info($folder.'/'.$_POST['extension']);
+                $message = _f('%s wasn\'t enabled, because it conflicts with %s.', array(__($info['name'], $_POST['extension']), implode(', ', $conflicts)));
+                http_response_code(409);
+                exit(json_encode(array('notifications' => array($message))));
+            }
+
             $info = YAML::load($folder."/".$_POST["extension"]."/info.yaml");
             fallback($info["uploader"], false);
             fallback($info["notifications"], array());
