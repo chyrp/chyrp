@@ -82,6 +82,31 @@ final class CommentModerationTest extends TestCase {
         }
     }
 
+    /** The notice about a new comment names the site and the comment in its subject (#723). */
+    public function testTheNoticesSubjectSeparatesTheSiteAndTheText(): void {
+        $token = bin2hex(random_bytes(4));
+        $restore = $this->setModule('test_mail', true);
+        $id = $this->createPost(self::marker('comment notice'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open']);
+        $guests = $this->changeGuests(['add_comment']);
+        try {
+            $response = $this->guest()->post('/?action=add_comment', [
+                'post_id' => (string) $id, 'body' => 'First.', 'author' => 'Chyrp test', 'email' => "subscriber-$token@example.test",
+                'url' => '', 'notify' => '1', 'ajax' => 'true',
+            ]);
+            $this->assertSame(1, preg_match('~"comment_id": "(\d+)"~', $response->body, $m));
+            $this->assertSame(302, $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$m[1]]" => 'on', 'approve' => ''])->status);
+            $this->comment($this->admin(), $id, "Second $token.");
+
+            $site = $this->page($this->admin(), '/admin/?action=general_settings')->inputValue('name');
+            $sent = array_filter(json_decode($this->admin()->get('/?action=test_mail')->body, true), fn($mail) => $mail['to'] == "subscriber-$token@example.test");
+            $this->assertSame(["$site: New Comment"], array_column($sent, 'subject'));
+        } finally {
+            $guests();
+            $this->deletePost($id);
+            $restore();
+        }
+    }
+
     public function testAHeldCommentIsNotCachedForOthers(): void {
         $this->enable('cacher');
         $token = bin2hex(random_bytes(4));
