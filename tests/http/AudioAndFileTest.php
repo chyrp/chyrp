@@ -5,7 +5,7 @@ namespace Chyrp\Tests\Http;
 use Chyrp\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/** The Audio and File feathers: addresses from titles (#754; needs admin credentials). */
+/** The Audio and File feathers: addresses from titles and the labels under More Options (#754; needs admin credentials). */
 final class AudioAndFileTest extends TestCase {
     /** @var string[] The feathers this test turned on. */
     private array $enabled_here = [];
@@ -61,6 +61,31 @@ final class AudioAndFileTest extends TestCase {
             $this->assertStringContainsString("$feather.$ids[2]", $address);
         } finally {
             array_map($this->deletePost(...), $ids);
+        }
+    }
+
+    #[DataProvider('feathers')]
+    public function testEveryLabelUnderMoreOptionsHasItsField(string $feather, string $field, string $extension, string $text): void {
+        [$id] = $this->add($feather, $field, $extension, $text, 'Labels');
+        try {
+            $forms = [
+                'write' => $this->page($this->admin(), "/admin/?action=write_post&feather=$feather"),
+                'edit'  => $this->page($this->admin(), "/admin/?action=edit_post&id=$id"),
+                'theme' => $this->admin()->post('/includes/ajax.php', ['action' => 'edit_post', 'id' => (string) $id]),
+            ];
+            foreach ($forms as $form => $response) {
+                $this->assertCleanResponse($response);
+                $document = new \DOMDocument();
+                @$document->loadHTML('<?xml encoding="utf-8">'.$response->body);
+                $xpath = new \DOMXPath($document);
+                $labels = $xpath->query('//*[starts-with(@id, "more_options")]//label');
+                $this->assertGreaterThan(3, $labels->length);
+                foreach ($labels as $label)
+                    $this->assertSame(1, $xpath->query('//*[@id="'.$label->getAttribute('for').'"]')->length,
+                                      'The label "'.trim($label->textContent)."\" in the $form form has no field.");
+            }
+        } finally {
+            $this->deletePost($id);
         }
     }
 }
