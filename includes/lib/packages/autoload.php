@@ -6,7 +6,7 @@
  * Packages:
  *   michelf/php-markdown 2.0.0 (BSD-3-Clause)
  *   michelf/php-smartypants 1.8.1 (BSD-3-Clause)
- *   netcarver/textile v4.1.13 (BSD-3-Clause)
+ *   netcarver/textile v4.1.19 (BSD-3-Clause)
  */
 
 spl_autoload_register(function ($class) {
