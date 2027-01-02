@@ -15,11 +15,13 @@
         }
 
         static function __uninstall($confirm) {
-            if ($confirm)
-                Category::uninstallCategorize();
-
-            Group::remove_permission('manage_categorize');
             Route::current()->remove("category/(name)/");
+
+            if (!$confirm)
+                return;
+
+            Category::uninstallCategorize();
+            Group::remove_permission('manage_categorize');
         }
 
         public function feed_item($post) {

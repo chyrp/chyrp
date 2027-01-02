@@ -6,9 +6,11 @@
             Route::current()->add("submit/", "submit");
         }
     
-        static function __uninstall() {
-            Group::remove_permission("submit_article");
+        static function __uninstall($confirm) {
             Route::current()->remove("submit/");
+
+            if ($confirm)
+                Group::remove_permission('submit_article');
         }
     
         public function parse_urls($urls) {

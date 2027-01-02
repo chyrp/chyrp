@@ -44,7 +44,16 @@ final class UpgradeSettingsTest extends UnitTestCase {
             $source = ($start === false) ? '' : substr($source, $start, ($end === false) ? null : $end - $start);
         }
 
-        return array_diff_key(self::settings($source, '$config->set'), array_flip(self::SITE_SPECIFIC));
+        return array_diff_key(self::settings($source, '$config->set') + self::defaults($source), array_flip(self::SITE_SPECIFIC));
+    }
+
+    /** The settings in $source's $defaults array, as setting => default (source text). */
+    private static function defaults(string $source): array {
+        if (!preg_match('/\$defaults = array\((.+?)\);\n/s', $source, $array))
+            return [];
+
+        preg_match_all('/^\s*\'(\w+)\' => (.+?),?$/m', $array[1], $matches);
+        return array_combine($matches[1], $matches[2]);
     }
 
     private static function fallbacks(string $upgrader): array {
@@ -81,6 +90,8 @@ final class UpgradeSettingsTest extends UnitTestCase {
         $this->assertArrayHasKey('cookies_notification', self::installed('install.php', null));
         $this->assertArrayHasKey('check_updates_last', self::installed('install.php', null));
         $this->assertArrayHasKey('allow_nested_comments', self::installed('modules/comments/comments.php', '__install'));
+        $this->assertSame('null', self::installed('modules/comments/comments.php', '__install')['akismet_api_key']);
+        $this->assertCount(7, self::installed('modules/emailblog/emailblog.php', '__install'));
         $this->assertArrayHasKey('recaptcha_min_score', self::installed('modules/recaptcha/recaptcha.php', '__install'));
         $this->assertArrayNotHasKey('name', self::installed('install.php', null));
     }

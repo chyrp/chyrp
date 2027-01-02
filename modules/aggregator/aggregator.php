@@ -9,17 +9,24 @@
 
         static function __install() {
             $config = Config::current();
-            $config->set("last_aggregation", 0);
-            $config->set("aggregate_every", 30);
-            $config->set("disable_aggregation", false);
-            $config->set("aggregates", array());
+            $defaults = array('last_aggregation' => 0,
+                              'aggregate_every' => 30,
+                              'disable_aggregation' => false,
+                              'aggregates' => array());
+
+            foreach ($defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
 
             Group::add_permission("add_aggregate", "Add Aggregate");
             Group::add_permission("edit_aggregate", "Edit Aggregate");
             Group::add_permission("delete_aggregate", "Delete Aggregate");
         }
 
-        static function __uninstall() {
+        static function __uninstall($confirm) {
+            if (!$confirm)
+                return;
+
             $config = Config::current();
             $config->remove("last_aggregation");
             $config->remove("aggregate_every");

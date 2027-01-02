@@ -29,14 +29,18 @@
                          ) DEFAULT CHARSET=utf8");
 
             $config = Config::current();
-            $config->set("default_comment_status", "denied");
-            $config->set('hold_pings', true);
-            $config->set("allowed_comment_html", array("strong", "em", "blockquote", "code", "pre", "a"));
-            $config->set("comments_per_page", 25);
-            $config->set("akismet_api_key", null);
-            $config->set("auto_reload_comments", 30);
-            $config->set("enable_reload_comments", false);
-            $config->set("allow_nested_comments", false);
+            $defaults = array('default_comment_status' => 'denied',
+                              'hold_pings' => true,
+                              'allowed_comment_html' => array('strong', 'em', 'blockquote', 'code', 'pre', 'a'),
+                              'comments_per_page' => 25,
+                              'akismet_api_key' => null,
+                              'auto_reload_comments' => 30,
+                              'enable_reload_comments' => false,
+                              'allow_nested_comments' => false);
+
+            foreach ($defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
 
             Group::add_permission("add_comment", "Add Comments");
             Group::add_permission("add_comment_private", "Add Comments to Private Posts");
@@ -48,8 +52,10 @@
         }
 
         static function __uninstall($confirm) {
-            if ($confirm)
-                SQL::current()->query("DROP TABLE __comments");
+            if (!$confirm)
+                return;
+
+            SQL::current()->query('DROP TABLE __comments');
 
             $config = Config::current();
             $config->remove("default_comment_status");
