@@ -14,6 +14,23 @@
   could show the other's error message, leave its own list greyed out or
   update the wrong module's requirements
   ([#883](https://github.com/chyrp/chyrp/issues/883)).
+- Extend → Themes and the Theme Editor are in the menu for groups that can
+  change settings, which both pages need. Before, their links needed Toggle
+  Extensions, so some people saw links that didn't open
+  ([#724](https://github.com/chyrp/chyrp/issues/724)).
+- A module that conflicts with one already on, such as Textilize with Markdown,
+  isn't enabled, and a message names the other module. Sites that have both on
+  keep them
+  ([#727](https://github.com/chyrp/chyrp/issues/727)).
+- The permissions that a module adds are shown in the module's translation on
+  the group pages
+  ([#735](https://github.com/chyrp/chyrp/issues/735)).
+- The modules, feathers and themes on the Extend pages, and the uploaded images
+  in the editor, are sorted by name. Their order used to depend on the server
+  ([#795](https://github.com/chyrp/chyrp/issues/795)).
+- The headings of New User, New Group and other admin pages are easier to read
+  in light mode
+  ([#813](https://github.com/chyrp/chyrp/issues/813)).
 
 ### For authors of themes and modules
 
@@ -24,6 +41,13 @@
   use it. `YAML::dump()` writes values with their types when it's given the
   option `types`, and as before without it
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- `Group::permission_sections()` gives each permission a `domain`, the
+  translation domain of its name: `permission.name | translate(permission.domain)`
+  ([#735](https://github.com/chyrp/chyrp/issues/735)).
+- `module_conflicts()` returns the enabled modules that a module conflicts with.
+  It's enough if one of the two lists the other under `conflicts` in its
+  `info.yaml`. Dragging a module that's refused answers with the status 409
+  ([#727](https://github.com/chyrp/chyrp/issues/727)).
 
 ## 2.23.0 — 2026-12-26
 
