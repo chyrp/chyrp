@@ -7,3 +7,4 @@ author:
   url: https://chyrp.net/
 notifications:
   - Please make sure that /includes/caches is writable by the server. If you are not certain whether it is or not, CHMOD it to 777.
+confirm: Do you want to delete the Cacher settings?

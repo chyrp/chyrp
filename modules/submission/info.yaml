@@ -8,5 +8,6 @@ author:
 conflicts:
 notifications:
   - Please remember to update the permission settings for each group.
+confirm: Do you want to take the Submit Articles permission from every group?
 
 * 1.0.0: Initial release

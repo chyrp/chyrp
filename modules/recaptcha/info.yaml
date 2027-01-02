@@ -5,3 +5,4 @@ description: Protect registration with Google reCAPTCHA v3 (invisible, score bas
 author:
   name: Chyrp
   url: https://chyrp.net/
+confirm: Do you want to delete the keys and the other reCAPTCHA settings?
