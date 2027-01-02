@@ -110,7 +110,7 @@
                         </p>
                         {% for field in options %}
                         <p>
-                            <label for="${ field.attr | replace("[", "_") | replace("]", "") }">
+                            <label for="$field.attr{% if field.type == "checkbox" %}_field{% endif %}">
                                 $field.label
                                 {% if field.help %}
                                 <span class="sub">

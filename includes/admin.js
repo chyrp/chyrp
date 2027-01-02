@@ -29,7 +29,7 @@ $(function(){
             imagesUrl: site_url + "/admin/?action=uploaded_images"
         })
 
-        ChyrpEditor.attach("#quote_field, #description_field, #caption_field, #dialogue_field", {
+        ChyrpEditor.attach("#quote_field, #description_field, #caption_field", {
             toolbar: "mini"
         })
     }

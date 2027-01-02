@@ -47,6 +47,8 @@
             else
                 error(__('Error'), __("Couldn't upload audio file.", 'audio'));
 
+            fallback($_POST['slug'], sanitize($_POST['title']));
+
             return Post::add(array("title" => $_POST['title'],
                                    "filename" => $filename,
                                    "description" => $_POST['description']),
@@ -124,8 +126,8 @@
 
         /**
          * Function: audio_player
-         * Returns the browser's own audio player for an uploaded file, with a
-         * download link for browsers that can't play its format.
+         * Returns the browser's own audio player for an uploaded file. Browsers
+         * without the audio element show a download link in its place.
          *
          * Parameters:
          *     $filename - The uploaded file.

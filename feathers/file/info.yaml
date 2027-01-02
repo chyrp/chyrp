@@ -1,7 +1,7 @@
 name: File
 url: http://github.com/etherald/chyrp-file
 version: "1.1"
-description: A file download feather, allowing you to upload files of any type to your Chyrp site.
+description: A file download feather for documents, archives, pictures, sound, video and other common types of files.
 author:
   name: Chyrp
   url: https://chyrp.net/

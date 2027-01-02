@@ -9,6 +9,28 @@
   `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
   as the number 2. Settings saved before the update read as they did
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- New Audio and File posts get their address from their title, as other posts
+  do, instead of `audio.42`. Posts you already have keep their addresses
+  ([#754](https://github.com/chyrp/chyrp/issues/754)).
+- Clicking a label under More Options, such as File's Source, goes to its
+  field, and screen readers read the two together
+  ([#754](https://github.com/chyrp/chyrp/issues/754)).
+- A Link post without a title shows its address as the link in Stardust, and a
+  quote without a source no longer ends in a dash
+  ([#722](https://github.com/chyrp/chyrp/issues/722)).
+- The Chat feather's dialogue field is plain text, without the visual editor,
+  which turned the conversation into one line of HTML code. Chats saved that
+  way show as conversations again. A name ends at the first colon, so "Teo:
+  Meet at 10:30" is said by Teo. Names written as `<Name>` show, as do
+  lines without a name, which were left out. An untitled chat is named after
+  its first line without the time, and Preview works
+  ([#753](https://github.com/chyrp/chyrp/issues/753)).
+- The visual editor uploads WebP images too, and when an upload fails it says
+  why, for example that the file is larger than the server accepts
+  ([#741](https://github.com/chyrp/chyrp/issues/741)).
+- The File feather no longer has a Mime type field, which was never saved, and
+  the descriptions of Audio and File say what they do
+  ([#754](https://github.com/chyrp/chyrp/issues/754)).
 
 ### For authors of themes and modules
 
@@ -19,6 +41,10 @@
   use it. `YAML::dump()` writes values with their types when it's given the
   option `types`, and as before without it
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- The editor's upload, `admin/?action=upload_image`, also takes WebP, and
+  checks that a file really is a PNG, JPEG, GIF or WebP image. When it refuses
+  a file it answers with status 400 and the reason as JSON, `{"error": "…"}`,
+  instead of an empty page ([#741](https://github.com/chyrp/chyrp/issues/741)).
 
 ## 2.23.0 — 2026-12-26
 
