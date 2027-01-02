@@ -408,6 +408,10 @@
                 }
             }
 
+            usort($files, function ($a, $b) {
+                return strnatcasecmp($a['image'], $b['image']) ?: strcmp($a['image'], $b['image']);
+            });
+
             echo stripslashes(json_encode($files));
         }
     }
