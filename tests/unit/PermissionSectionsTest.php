@@ -22,6 +22,9 @@ final class PermissionSectionsTest extends UnitTestCase {
         self::load('class/SQL.php');
         error_reporting($level);
 
+        \Config::current()->enabled_modules = ['plain', 'first', 'second'];
+        \Config::current()->enabled_feathers = ['drawing'];
+
         $sql = \SQL::current();
         $sql->connect();
         $sql->query('CREATE TABLE permissions (id VARCHAR(100), name VARCHAR(100), group_id INTEGER, PRIMARY KEY (id, group_id))');
@@ -60,5 +63,35 @@ final class PermissionSectionsTest extends UnitTestCase {
         $expected = self::PERMISSIONS;
         sort($expected);
         $this->assertSame($expected, $listed);
+    }
+
+    /** A catalogue with these translations, as load_translator() keeps it. */
+    private static function catalogue(array $texts): object {
+        return new class($texts) {
+            public function __construct(private array $texts) {}
+
+            public function text(string $text): string {
+                return $this->texts[$text] ?? $text;
+            }
+        };
+    }
+
+    public function testAModulesPermissionsAreTranslatedByTheModule(): void {
+        $GLOBALS['l10n'] = ['chyrp' => self::catalogue(['edit_post' => 'Core', 'like_post' => 'Core', 'add_comment' => 'Core']),
+                            'plain' => self::catalogue([]),
+                            'first' => self::catalogue(['like_post' => 'First', 'edit_post' => 'First']),
+                            'second' => self::catalogue(['add_comment' => 'Second']),
+                            'drawing' => self::catalogue(['add_aggregate' => 'Drawing']),
+                            'disabled' => self::catalogue(['manage_attachments' => 'Disabled'])];
+
+        $domains = [];
+        foreach (\Group::permission_sections() as $section)
+            foreach ([...array_values($section['actions']), $section['others']] as $permissions)
+                $domains += array_column($permissions, 'domain', 'id');
+
+        unset($GLOBALS['l10n']);
+        $this->assertSame(['like_post' => 'first', 'add_comment' => 'second', 'add_aggregate' => 'drawing'],
+                          array_filter($domains, fn($domain) => $domain != 'chyrp'));
+        $this->assertCount(count(self::PERMISSIONS), $domains);
     }
 }
