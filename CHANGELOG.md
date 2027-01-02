@@ -15,6 +15,22 @@
 - Clicking a label under More Options, such as File's Source, goes to its
   field, and screen readers read the two together
   ([#754](https://github.com/chyrp/chyrp/issues/754)).
+- A Link post without a title shows its address as the link in Stardust, and a
+  quote without a source no longer ends in a dash
+  ([#722](https://github.com/chyrp/chyrp/issues/722)).
+- The Chat feather's dialogue field is plain text, without the visual editor,
+  which turned the conversation into one line of HTML code. Chats saved that
+  way show as conversations again. A name ends at the first colon, so "Teo:
+  Meet at 10:30" is said by Teo. Names written as `<Name>` show, as do
+  lines without a name, which were left out. An untitled chat is named after
+  its first line without the time, and Preview works
+  ([#753](https://github.com/chyrp/chyrp/issues/753)).
+- The visual editor uploads WebP images too, and when an upload fails it says
+  why, for example that the file is larger than the server accepts
+  ([#741](https://github.com/chyrp/chyrp/issues/741)).
+- The File feather no longer has a Mime type field, which was never saved, and
+  the descriptions of Audio and File say what they do
+  ([#754](https://github.com/chyrp/chyrp/issues/754)).
 
 ### For authors of themes and modules
 
