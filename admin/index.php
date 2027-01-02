@@ -3,6 +3,8 @@
 
     require_once "../includes/common.php";
 
+    refuse_frames();
+
     # Prepare the controller.
     $admin = AdminController::current();
 
