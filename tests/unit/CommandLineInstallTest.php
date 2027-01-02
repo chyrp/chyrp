@@ -77,7 +77,7 @@ final class CommandLineInstallTest extends UnitTestCase {
 
     /** The answers to the browser's form. */
     private function answers(string $site, array $change = []): array {
-        return $change + ['adapter' => 'sqlite', 'host' => '', 'username' => '', 'password' => '', 'database' => $site.'/chyrp.db',
+        return $change + ['adapter' => 'sqlite', 'host' => '', 'port' => '', 'username' => '', 'password' => '', 'database' => $site.'/chyrp.db',
                           'prefix' => '', 'name' => 'Command Line Journal', 'description' => 'Notes', 'timezone' => 'Europe/Tirane',
                           'login' => 'owner', 'password_1' => self::PASSWORD, 'password_2' => self::PASSWORD, 'email' => 'owner@example.test'];
     }
@@ -270,6 +270,25 @@ final class CommandLineInstallTest extends UnitTestCase {
 
         foreach (['install.php', 'upgrade.php', 'includes/helpers/schema.php'] as $file)
             $this->assertDoesNotMatchRegularExpression('/CHMOD|\b777\b(?!;)/', file_get_contents(self::ROOT.'/'.$file), $file);
+    }
+
+    public function testTheBrowserTakesAPort(): void {
+        $page = $this->browser($this->site, []);
+        $this->assertStringContainsString('name="port" value=""', $page);
+
+        $server = $this->answers($this->site, ['adapter' => 'pgsql', 'host' => '127.0.0.1', 'username' => 'chyrp', 'database' => 'chyrp']);
+        foreach (['70000', 'x<b>', '-1'] as $port) {
+            $page = $this->browser($this->site, ['port' => $port] + $server);
+            $this->assertStringContainsString('The database port must be a number: '.htmlspecialchars($port), $page);
+            $this->assertStringContainsString('name="port" value="'.htmlspecialchars($port).'"', $page);
+        }
+
+        if (in_array('pgsql', \PDO::getAvailableDrivers()))
+            foreach ([['port' => '1'], ['host' => '127.0.0.1;port=1', 'port' => '']] as $change)
+                $this->assertMatchesRegularExpression('/Could not connect to the specified database:\s.+\bport 1\b/s', $this->browser($this->site, $change + $server));
+
+        $this->assertNotInstalled();
+        $this->assertStringContainsString('successfully installed', $this->browser($this->site, $this->answers($this->site, ['port' => 'ignored'])));
     }
 
     public function testTheUpgradeRunsWithoutTheKeyAndTwice(): void {

@@ -18,7 +18,6 @@
 #   SITE_ADAPTER         mysql, pgsql or sqlite (install).
 #   SITE_HOST, SITE_PORT, SITE_USERNAME, SITE_PASSWORD, SITE_DATABASE
 #                        The database; for sqlite only SITE_DATABASE, the path of its file (install).
-#                        The browser's installer has no port: SITE_PORT is for install-cli.
 #   SITE_TEMP            A folder for the server's log (server.log) and process ID (server.pid).
 
 set -euo pipefail
@@ -58,7 +57,7 @@ case "${1:-}" in
         cp -R tests/feathers/. feathers/
 
         fields=()
-        for field in "adapter=$SITE_ADAPTER" "host=${SITE_HOST:-}" "username=${SITE_USERNAME:-}" "password=${SITE_PASSWORD:-}" \
+        for field in "adapter=$SITE_ADAPTER" "host=${SITE_HOST:-}" "port=${SITE_PORT:-}" "username=${SITE_USERNAME:-}" "password=${SITE_PASSWORD:-}" \
                      "database=$SITE_DATABASE" prefix= "name=Chyrp tests" description=Tests timezone=UTC \
                      "login=$CHYRP_TEST_LOGIN" "password_1=$CHYRP_TEST_PASSWORD" "password_2=$CHYRP_TEST_PASSWORD" \
                      email=admin@example.test; do

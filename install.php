@@ -106,6 +106,17 @@
     }
 
     /**
+     * Function: install_port
+     * Is this the number of a port?
+     *
+     * Parameters:
+     *     $port - The text entered as the database's port.
+     */
+    function install_port($port) {
+        return (preg_match('/^[1-9][0-9]{0,4}$/D', $port) and (int) $port <= 65535);
+    }
+
+    /**
      * Function: install_connect
      * Connects to the database in the answers and prepares it for Chyrp.
      *
@@ -615,7 +626,7 @@ HELP;
         if (!preg_match('~^https?://[^/?#\s]+(/[^?#\s]*)?$~i', $url))
             return install_stop(2, _f("The site's address must begin with http:// or https://: %s", array($value['site-url'])));
 
-        if (isset($value['db-port']) and (!preg_match('/^[1-9][0-9]{0,4}$/', $value['db-port']) or (int) $value['db-port'] > 65535))
+        if (isset($value['db-port']) and !install_port($value['db-port']))
             return install_stop(2, _f('The database port must be a number: %s', array($value['db-port'])));
 
         $timezone = oneof($value['timezone'], $timezone);
@@ -710,10 +721,22 @@ HELP;
     $errors = install_requirements($htaccess, $htaccess_has_chyrp);
 
     if (!empty($_POST)) {
-        $errors = array_merge($errors, install_connect($_POST, $sql), install_check($_POST));
+        $answers = $_POST;
+        $port = trim((string) @$_POST['port']);
+        unset($answers['port']);
+
+        if ($port !== '' and $answers['adapter'] != 'sqlite')
+            $answers['port'] = (int) $port;
+
+        if (isset($answers['port']) and !install_port($port))
+            $errors[] = _f('The database port must be a number: %s', array(fix($port)));
+        else
+            $errors = array_merge($errors, install_connect($answers, $sql));
+
+        $errors = array_merge($errors, install_check($answers));
 
         if (empty($errors)) {
-            $errors = install_site($sql, $_POST, $url, $htaccess, $htaccess_has_chyrp);
+            $errors = install_site($sql, $answers, $url, $htaccess, $htaccess_has_chyrp);
             $installed = true;
         }
     }
@@ -892,7 +915,7 @@ HELP;
                             .appendTo("#database_field label")
                             .animate({ opacity: "show" })
 
-                        $("#host_field, #username_field, #password_field, #prefix_field")
+                        $("#host_field, #port_field, #username_field, #password_field, #prefix_field")
                             .children()
                                 .val("")
                                     .closest("div")
@@ -902,7 +925,7 @@ HELP;
                             .animate({ opacity: "hide" },
                                 function(){ $(this).remove() })
 
-                        $("#host_field, #username_field, #password_field, #prefix_field")
+                        $("#host_field, #port_field, #username_field, #password_field, #prefix_field")
                             .parent()
                                 .animate({ height: "show", opacity: "show" })
                     }
@@ -937,6 +960,12 @@ HELP;
                     <p id="host_field">
                         <label for="host"><?php echo __("Host"); ?> <span class="sub"><?php echo __("(usually ok as \"localhost\")"); ?></span></label>
                         <input type="text" name="host" value="<?php value_fallback("host", ((isset($_ENV['DATABASE_SERVER'])) ? $_ENV['DATABASE_SERVER'] : "localhost")); ?>" id="host" />
+                    </p>
+                </div>
+                <div<?php echo (isset($_POST['adapter']) and $_POST['adapter'] == 'sqlite') ? ' style="display: none"' : '' ; ?>>
+                    <p id="port_field">
+                        <label for="port"><?php echo __('Port'); ?> <span class="sub"><?php echo __('(optional)'); ?></span></label>
+                        <input type="text" name="port" value="<?php value_fallback('port'); ?>" id="port" inputmode="numeric" />
                     </p>
                 </div>
                 <div<?php echo (isset($_POST['adapter']) and $_POST['adapter'] == "sqlite") ? ' style="display: none"' : "" ; ?>>
