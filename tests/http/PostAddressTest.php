@@ -4,7 +4,7 @@ namespace Chyrp\Tests\Http;
 
 use Chyrp\Tests\TestCase;
 
-/** Clean addresses of posts: without their last slash (#733). */
+/** Clean addresses of posts: without their last slash, and with the name of one of Chyrp's folders (#733). */
 final class PostAddressTest extends TestCase {
     private const ROUTES = '/admin/?action=route_settings';
 
@@ -73,5 +73,22 @@ final class PostAddressTest extends TestCase {
         } finally {
             $restore();
         }
+    }
+
+    public function testASlugKeepsOffChyrpsFolders(): void {
+        $restore = $this->setPostUrl('(url)/');
+        try {
+            foreach (['themes', 'includes'] as $folder) {
+                $id = $this->createPost(self::marker($folder), 'Words.', 'public', ['slug' => $folder]);
+                $this->assertMatchesRegularExpression("~^/$folder-\\d+/$~", $this->address($id));
+                $this->page($this->guest(), $this->address($id));
+            }
+        } finally {
+            $restore();
+        }
+
+        $id = $this->createPost(self::marker('themes'), 'Words.', 'public', ['slug' => 'modules']);
+        $this->assertSame('modules', $this->page($this->admin(), "/admin/?action=edit_post&id=$id")->inputValue('slug'),
+                          'The slug changed although the address is not that of a folder.');
     }
 }
