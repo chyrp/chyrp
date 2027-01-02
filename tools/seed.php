@@ -8,6 +8,11 @@
  *   php tools/seed.php            Refuses if the site already has posts.
  *   php tools/seed.php --fresh    Deletes all posts, pages, comments, likes,
  *                                 categories, attachments and sample users first.
+ *   php tools/seed.php --date=2026-12-01
+ *                                 Dates everything as if that day were today, so that every
+ *                                 run with the same date writes the same dates and times.
+ *                                 Scheduled posts get the day and time they would have then,
+ *                                 but in the year 2999, so they're still ahead of the clock.
  *
  * With DDEV: ddev exec php tools/seed.php --fresh
  * The sample users (mara, teo, june, pieter) log in with SEED_PASSWORD.
@@ -30,6 +35,7 @@ if (PHP_SAPI != 'cli')
 
 $fresh = in_array('--fresh', $argv);
 $content_phase = in_array('--content', $argv);
+$date = date_option($argv);
 
 $_SERVER += array('REQUEST_URI' => '/',
                   'SCRIPT_NAME' => '/tools/seed.php',
@@ -51,6 +57,30 @@ function say($message) {
 function fail($message) {
     fwrite(STDERR, 'seed: '.$message."\n");
     exit(1);
+}
+
+function date_option($arguments) {
+    $date = null;
+
+    foreach (array_slice($arguments, 1) as $argument)
+        if (strpos($argument, '--date') === 0) {
+            if (!preg_match('/^--date=(([0-9]{4})-([0-9]{2})-([0-9]{2}))$/D', $argument, $match) or
+                !checkdate((int) $match[3], (int) $match[4], (int) $match[2]))
+                fail('give the date as --date=YYYY-MM-DD, such as --date=2026-12-01.');
+
+            $date = $match[1];
+        }
+
+    return $date;
+}
+
+function seed_time($when, $year = null) {
+    global $date;
+
+    if (!isset($date))
+        return strtotime($when);
+
+    return strtotime($when, strtotime((isset($year) ? $year.substr($date, 4) : $date).' 12:00'));
 }
 
 function table_exists($table) {
@@ -175,7 +205,7 @@ function seed_users($users) {
         $admin = $sql->select('users', 'id', array('group_id' => $groups['Admin']), 'id')->fetchColumn();
 
     $result = array('admin' => new User($admin));
-    $joined = datetime(strtotime('-200 days'));
+    $joined = datetime(seed_time('-200 days'));
 
     foreach ($users as $login => $user) {
         $added = User::add($login, SEED_PASSWORD, $user['email'], $user['full_name'], $user['bio'], $user['website']);
@@ -199,7 +229,7 @@ function seed_categories($categories) {
 
 function seed_pages($pages, $users) {
     $created = array();
-    $when = datetime(strtotime('-195 days 10:00'));
+    $when = datetime(seed_time('-195 days 10:00'));
 
     foreach ($pages as $page) {
         $parent = isset($page['parent']) ? $created[$page['parent']]->id : 0;
@@ -471,8 +501,8 @@ function seed_posts($posts, $users, $categories) {
 
     foreach ($posts as $index => $post) {
         $when = isset($post['scheduled_for']) ?
-                    strtotime($post['scheduled_for']) :
-                    strtotime('-'.$post['days_ago'].' days '.(7 + $index % 12).':'.sprintf('%02d', ($index * 13) % 60));
+                    seed_time($post['scheduled_for'], 2998) :
+                    seed_time('-'.$post['days_ago'].' days '.(7 + $index % 12).':'.sprintf('%02d', ($index * 13) % 60));
 
         $options = array('category_id' => $categories[$post['category']]);
         if ($post['feather'] == 'photo')
@@ -500,10 +530,13 @@ function seed_posts($posts, $users, $categories) {
 }
 
 function seed_comments($comments, $post, $when, $users, $parent) {
+    global $date;
+    static $first = null;
     $count = 0;
+    $minutes = ($parent and isset($date)) ? $parent - $first + 1 : $parent ;
 
     foreach ($comments as $index => $comment) {
-        $at = datetime($when + $comment['days_after'] * 86400 + (3 + $index * 2) * 3600 + $parent * 60);
+        $at = datetime($when + $comment['days_after'] * 86400 + (3 + $index * 2) * 3600 + $minutes * 60);
 
         if (isset($comment['user'])) {
             $user = $users[$comment['user']];
@@ -521,6 +554,7 @@ function seed_comments($comments, $post, $when, $users, $parent) {
         $added = Comment::add($comment['body'], $author, $url, $email, '127.0.0.1', 'Mozilla/5.0 (Chyrp seed)',
                               isset($comment['status']) ? $comment['status'] : 'approved',
                               $post->id, $user_id, $parent, 0, $at, $at);
+        fallback($first, $added->id);
         $count++;
 
         if (!empty($comment['replies']))
@@ -570,7 +604,7 @@ function resolve_links($pages, $posts) {
 
 if (!$content_phase) {
     setup($fresh);
-    passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' --content', $status);
+    passthru(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' --content'.(isset($date) ? ' --date='.$date : ''), $status);
     exit($status);
 }
 

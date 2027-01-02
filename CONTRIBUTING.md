@@ -4,7 +4,7 @@ Chyrp is developed using a community approach and we encourage participation. If
 contributing please take a second to read our [Coding Style](STYLE). Any contributions that do not meet these guidelines will not be accepted. Otherwise:
 fork, commit &amp; make pull-request. If you don't know how, see GitHub's guide to [forking a repository](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo).
 
-To set up a local copy, run the tests and use the other developer tools, see the [Development section of the README](README.markdown#development).
+To set up a local copy, run the tests and use the other developer tools, see the [Development section of the README](README.markdown#development). `php tools/seed.php --fresh` fills a development site with sample content; add `--date=2026-12-01` to date it as if that day were today, so that two runs on different days give the same dates.
 
 ### Find something to work on
 
