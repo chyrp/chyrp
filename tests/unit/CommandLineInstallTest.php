@@ -266,7 +266,7 @@ final class CommandLineInstallTest extends UnitTestCase {
         [$status, $out] = $this->php([PHP_BINARY, 'upgrade.php']);
         chmod($this->site, 0755);
         $this->assertSame(1, $status);
-        $this->assertStringContainsString("writable by the web server's user, then run the upgrader again.\nHow to do that: $docs", $out);
+        $this->assertStringContainsString("writable by the web server's user, then run the upgrader again.\nHow to do that: $docs\n", $out);
 
         foreach (['install.php', 'upgrade.php', 'includes/helpers/schema.php'] as $file)
             $this->assertDoesNotMatchRegularExpression('/CHMOD|\b777\b(?!;)/', file_get_contents(self::ROOT.'/'.$file), $file);
