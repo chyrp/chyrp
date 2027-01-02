@@ -20,7 +20,7 @@ final class HelpersTest extends UnitTestCase {
         'generate_captcha', 'get_gravatar', 'get_public_remote', 'get_remote', 'get_timezone', 'grab_urls',
         'harmless_html', 'harmless_tags', 'init_extensions', 'ip_in_range',
         'is_executable_extension', 'is_https', 'is_public_ip', 'is_upload_name', 'keywords', 'lang_code', 'list_notate',
-        'load_translator', 'logged_in', 'match_it', 'module_enabled', 'normalize', 'now', 'oneof',
+        'load_translator', 'logged_in', 'match_it', 'module_conflicts', 'module_enabled', 'normalize', 'now', 'oneof',
         'pingback_source', 'pingback_url', 'plain_html', 'plain_text', 'pluralize', 'public_address', 'raise_memory_limit', 'random', 'redirect', 'relative_time',
         'safe_html', 'same_origin', 'sanitize', 'sanitize_html', 'selected', 'self_url',
         'send_pingbacks', 'session', 'set_locale', 'set_timezone', 'show_403', 'show_404', 'store_file', 'strftime_format',

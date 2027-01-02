@@ -104,8 +104,12 @@
                     return 'manage_groups';
             } elseif ($tab == 'settings' and $group->can('change_settings'))
                 return 'general_settings';
-            elseif ($tab == 'extend' and $group->can('toggle_extensions'))
-                return 'modules';
+            elseif ($tab == 'extend') {
+                if ($group->can('toggle_extensions'))
+                    return 'modules';
+                if ($group->can('change_settings'))
+                    return 'themes';
+            }
 
             $trigger = Trigger::current();
             $action = $tab;
@@ -699,7 +703,7 @@
                                                           'selected' => isset($_GET['module']) ? array() : array('disable')),
                                       "themes"   => array("title" => __("Themes"),
                                                           'group' => 'extensions',
-                                                          "show" => $visitor->group->can("toggle_extensions")));
+                                                          'show' => $visitor->group->can('change_settings')));
             $trigger->filter($subnav["extend"], "extend_nav");
             $pages['extend'] = array_merge(array('disable'), array_keys($subnav['extend']));
 

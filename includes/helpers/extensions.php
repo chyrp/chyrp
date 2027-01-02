@@ -79,6 +79,30 @@
     }
 
     /**
+     * Function: module_conflicts
+     * Finds the enabled modules that conflict with another one. It's enough if one of the two lists the other.
+     *
+     * Parameters:
+     *     $name - The folder name of the module.
+     *
+     * Returns:
+     *     The names of the enabled modules it conflicts with, by their folder.
+     */
+    function module_conflicts($name) {
+        $info = extension_info(MODULES_DIR.'/'.$name);
+        $listed = (array) ($info['conflicts'] ?? array());
+
+        $conflicts = array();
+        foreach (Config::current()->enabled_modules as $module) {
+            $info = extension_info(MODULES_DIR.'/'.$module);
+            if (in_array($module, $listed, true) or in_array($name, (array) ($info['conflicts'] ?? array()), true))
+                $conflicts[$module] = __($info['name'], $module);
+        }
+
+        return $conflicts;
+    }
+
+    /**
      * Function: init_extensions
      * Initialize all Modules and Feathers.
      */

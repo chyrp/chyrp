@@ -242,17 +242,6 @@ var Extend = {
             Extend.draw_dependencies()
         })
     },
-    Drop: {
-        extension: {
-            classes: [],
-            name: null,
-            type: null
-        },
-        action: null,
-        previous: null,
-        pane: null,
-        confirmed: null
-    },
     prepare_info: function(){
         $(".description:not(.expanded)").wrap("<div></div>").parent().hide()
         $(".info_link").click(function(){
@@ -291,48 +280,53 @@ var Extend = {
     },
     handle_drop: function(ev, ui) {
         var classes = $(this).parent().attr("class").split(" ")
+        var extension_classes = $(ui.draggable).attr("class").split(" ")
+        var drop = {
+            extension: {
+                classes: extension_classes,
+                name: extension_classes[0],
+                type: classes[1]
+            },
+            action: classes[0],
+            previous: $(ui.draggable).parent().parent().attr("class").split(" ")[0],
+            pane: $(this),
+            confirmed: false
+        }
 
-        Extend.Drop.pane = $(this)
-        Extend.Drop.action = classes[0]
-        Extend.Drop.previous = $(ui.draggable).parent().parent().attr("class").split(" ")[0]
-        Extend.Drop.extension.classes = $(ui.draggable).attr("class").split(" ")
-        Extend.Drop.extension.name = Extend.Drop.extension.classes[0]
-        Extend.Drop.extension.type = classes[1]
-
-        Extend.Drop.confirmed = false
-
-        if (Extend.Drop.previous == Extend.Drop.action)
+        if (drop.previous == drop.action)
             return
 
-        var origin = $("." + Extend.Drop.previous + " > ul.extend")
+        var origin = $("." + drop.previous + " > ul.extend")
 
         $.post(Chyrp.data.chyrp_url + "/includes/ajax.php", {
             action: "check_confirm",
-            check: Extend.Drop.extension.name,
-            type: Extend.Drop.extension.type
+            check: drop.extension.name,
+            type: drop.extension.type
         }, function(data){
-            if (data != "" && Extend.Drop.action == "disable")
-                Extend.Drop.confirmed = (confirm(data)) ? 1 : 0
+            if (data != "" && drop.action == "disable")
+                drop.confirmed = (confirm(data)) ? 1 : 0
 
             $.ajax({
                 type: "post",
                 dataType: "json",
                 url: Chyrp.data.chyrp_url + "/includes/ajax.php",
                 data: {
-                    action: Extend.Drop.action + "_" + Extend.Drop.extension.type,
+                    action: drop.action + "_" + drop.extension.type,
                     hash: $("meta[name=chyrp-hash]").attr("content"),
-                    extension: Extend.Drop.extension.name,
-                    confirm: Extend.Drop.confirmed
+                    extension: drop.extension.name,
+                    confirm: drop.confirmed
                 },
-                beforeSend: function(){ Extend.Drop.pane.loader() },
-                success: Extend.finish_drop,
-                error: function() {
-                    if (Extend.Drop.action == "enable")
+                beforeSend: function(){ drop.pane.loader() },
+                success: function(json){ Extend.finish_drop(json, drop) },
+                error: function(xhr) {
+                    if (xhr.responseJSON && xhr.responseJSON.notifications)
+                        alert(xhr.responseJSON.notifications.join("\n"));
+                    else if (drop.action == "enable")
                         alert($("ul.extend").attr("data-enable-error"));
                     else
                         alert($("ul.extend").attr("data-disable-error"));
 
-                    Extend.Drop.pane.loader(true)
+                    drop.pane.loader(true)
 
                     $(ui.draggable).css({ left: 0, right: 0, top: 0, bottom: 0 }).appendTo(origin)
 
@@ -347,17 +341,17 @@ var Extend = {
 
         return true
     },
-    finish_drop: function(json){
-        if (Extend.Drop.action == "enable") {
-            var dependees = Extend.Drop.extension.classes.matching(/depended_by_(.+)/)
+    finish_drop: function(json, drop){
+        if (drop.action == "enable") {
+            var dependees = drop.extension.classes.matching(/depended_by_(.+)/)
             for (i = 0; i < dependees.length; i++) {
                 var dependee = dependees[i].replace("depended_by", "module")
 
                 // The module depending on this one no longer "needs" it
-                $("#"+ dependee).removeClass("needs_"+ Extend.Drop.extension.name)
+                $("#"+ dependee).removeClass("needs_"+ drop.extension.name)
 
                 // Remove from the dependee's dependency list
-                $("#"+ dependee +" .dependencies_list ."+ Extend.Drop.extension.name).hide()
+                $("#"+ dependee +" .dependencies_list ."+ drop.extension.name).hide()
 
                 if ($("#"+ dependee).attr("class").split(" ").matching(/needs_(.+)/).length == 0)
                     $("#"+ dependee).find(".description").parent().hide().end().end()
@@ -368,20 +362,20 @@ var Extend = {
                                     })
                                     .css("cursor", "move")
             }
-        } else if ($(".depends_"+ Extend.Drop.extension.name).length) {
-            $(".depends_"+ Extend.Drop.extension.name).find(".description").parent().show()
-            $(".depends_"+ Extend.Drop.extension.name)
+        } else if ($(".depends_"+ drop.extension.name).length) {
+            $(".depends_"+ drop.extension.name).find(".description").parent().show()
+            $(".depends_"+ drop.extension.name)
                 .find(".dependencies_list")
-                .append($(document.createElement("li")).text(Extend.Drop.extension.name).addClass(Extend.Drop.extension.name))
+                .append($(document.createElement("li")).text(drop.extension.name).addClass(drop.extension.name))
                 .show()
                 .end()
                 .find(".dependencies_message")
                 .show()
                 .end()
-                .addClass("needs_"+ Extend.Drop.extension.name)
+                .addClass("needs_"+ drop.extension.name)
         }
 
-        Extend.Drop.pane.loader(true)
+        drop.pane.loader(true)
         $(json.notifications).each(function(){
             if (this == "") return
             alert(this.replace(/<([^>]+)>\n?/gm, ""))

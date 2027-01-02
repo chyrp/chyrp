@@ -20,6 +20,26 @@
         }
 
         /**
+         * Function: sort_by_name
+         * Sorts extensions by the name they're shown with. Folders that share a name are sorted by their own.
+         *
+         * Parameters:
+         *     $list - The extensions: modules and feathers by their folder, or themes with their folder as "name".
+         */
+        private static function sort_by_name(&$list) {
+            $names = array();
+            foreach ($list as $key => $item) {
+                $folder = isset($item['info']) ? $item['name'] : $key;
+                $name = $item['info']['name'] ?? $item['name'];
+                $names[$key] = array(is_scalar($name) ? mb_strtolower(__((string) $name, $folder)) : '', (string) $folder);
+            }
+
+            uksort($list, function ($a, $b) use ($names) {
+                return strnatcasecmp($names[$a][0], $names[$b][0]) ?: strcmp($names[$a][1], $names[$b][1]);
+            });
+        }
+
+        /**
          * Function: modules
          * Module enabling/disabling.
          */
@@ -122,6 +142,9 @@
             foreach ($this->admin->context['disabled_modules'] as $module => &$attrs)
                 $attrs["classes"] = $classes[$module];
 
+            self::sort_by_name($this->admin->context['enabled_modules']);
+            self::sort_by_name($this->admin->context['disabled_modules']);
+
             $this->admin->display('modules');
         }
 
@@ -181,6 +204,9 @@
                                                            'help' => $info['help'],
                                                            'confirm' => !empty($info['confirm']));
             }
+
+            self::sort_by_name($this->admin->context['enabled_feathers']);
+            self::sort_by_name($this->admin->context['disabled_feathers']);
 
             $this->admin->display('feathers');
         }
@@ -280,6 +306,9 @@
 
             closedir($open);
 
+            self::sort_by_name($this->admin->context['themes']);
+            self::sort_by_name($this->admin->context['admin_themes']);
+
             $this->admin->display('themes');
         }
 
@@ -313,6 +342,15 @@
 
             $enabled_array = ($type == "module") ? "enabled_modules" : "enabled_feathers" ;
             $folder        = ($type == "module") ? MODULES_DIR : FEATHERS_DIR ;
+
+            if ($type == 'module' and $conflicts = module_conflicts($_GET[$type])) {
+                if (file_exists($folder.'/'.$_GET[$type].'/locale/'.$config->locale.'.mo'))
+                    load_translator($_GET[$type], $folder.'/'.$_GET[$type].'/locale/'.$config->locale.'.mo');
+
+                $info = extension_info($folder.'/'.$_GET[$type]);
+                Flash::warning(_f('%s wasn\'t enabled, because it conflicts with %s.', array(__($info['name'], $_GET[$type]), implode(', ', $conflicts))),
+                               '/admin/?action=modules');
+            }
 
             require $folder."/".$_GET[$type]."/".$_GET[$type].".php";
 

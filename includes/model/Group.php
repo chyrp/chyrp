@@ -219,7 +219,8 @@
          *
          * Returns:
          *     An array of sections, each with an "id", a "name", its "actions" (the permissions to view, add, edit
-         *     and delete, in this order) and "others" (the rest of its permissions).
+         *     and delete, in this order) and "others" (the rest of its permissions). Each permission has the
+         *     "domain" that translates its name.
          */
         static function permission_sections() {
             $sections = array('site' => array(__('Site'), '/^(view_site|change_settings|toggle_extensions)$/'),
@@ -243,7 +244,9 @@
                 return array(strpos($a['id'], '_own_'), $a['id'] != 'view_site') <=> array(strpos($b['id'], '_own_'), $b['id'] != 'view_site');
             });
 
-            foreach ($permissions as $permission)
+            foreach ($permissions as $permission) {
+                $permission['domain'] = self::permission_domain($permission);
+
                 foreach ($sections as $id => $section)
                     if (preg_match($section[1], $permission['id'])) {
                         $action = strtok($permission['id'], '_');
@@ -254,6 +257,7 @@
 
                         break;
                     }
+            }
 
             foreach ($return as $id => $section)
                 if (!array_filter($section['actions'])) {
@@ -263,6 +267,26 @@
                 }
 
             return array_values($return);
+        }
+
+        /**
+         * Function: permission_domain
+         * Returns the translation domain of a permission's name: the enabled module or feather that translates it, or
+         * "chyrp" for core's own permissions and names without such a translation.
+         *
+         * Parameters:
+         *     $permission - The permission's row, with its "id" and "name".
+         */
+        private static function permission_domain($permission) {
+            if (preg_match('/^(change_settings|toggle_extensions|view_(site|private|scheduled)|(view|add|edit|delete)(_own)?_(post|draft|page|user|group))$/', $permission['id']))
+                return 'chyrp';
+
+            $config = Config::current();
+            foreach (array_merge($config->enabled_modules, $config->enabled_feathers) as $extension)
+                if (__($permission['name'], $extension) !== $permission['name'])
+                    return $extension;
+
+            return 'chyrp';
         }
 
         /**
