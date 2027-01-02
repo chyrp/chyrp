@@ -1,5 +1,10 @@
 <?php
     class Chat extends Feathers implements Feather {
+        # String: TAG
+        # A pattern for the HTML tags that a line can have. Anything else in angle brackets is text.
+        const TAG = '<\/?(?:a|abbr|audio|b|bdi|bdo|big|br|cite|code|data|del|dfn|em|embed|font|i|iframe|img|ins|kbd|mark|object|param|picture|'.
+                    'q|rp|rt|ruby|s|samp|small|source|span|strike|strong|sub|sup|time|tt|u|var|video|wbr)(?=[\s\/>])(?:"[^"]*"|\'[^\']*\'|[^"\'>])*+>';
+
         public function __init() {
             $this->setField(array("attr" => "title",
                                   "type" => "text",
@@ -43,13 +48,13 @@
         }
 
         public function title($post) {
-            $dialogue = oneof($post->dialogue_unformatted, $post->dialogue);
+            if (trim((string) $post->title) !== '')
+                return $post->title;
 
-            $dialogue = explode("\n", $dialogue);
-            $line = preg_replace("/^\s*[\[\(]?[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?\s*(pm|am)?[\]|\)]?\s*/i", "", $dialogue[0]);
-            $first_line = preg_replace("/([<]?)([^:|>]+)( \(me\)?)(:|>) (.+)/i", "\\1\\2\\4 \\5", $dialogue[0]);
+            foreach (self::lines(oneof($post->dialogue_unformatted, $post->dialogue)) as $line)
+                return trim(fix($line['open'].$line['name'].$line['close']).' '.strip_tags(self::escape($line['text'])));
 
-            return oneof($post->title, $first_line);
+            return '';
         }
 
         public function excerpt($post) {
@@ -60,52 +65,107 @@
             return $post->dialogue;
         }
 
-        public function format_dialogue($text, $post = null) {
-            if (isset($post))
-                $post->dialogue_unformatted = $text;
-                    
-            $split = explode("\n", $text);
-            $return = '<ul class="dialogue">';
-            $count = 0;
-            $my_name = "";
-            $links = array();
-            foreach ($split as $line) {
-                # Remove the timstamps
-                $line = preg_replace("/^\s*[\[\(]?[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?\s*(pm|am)?[\]|\)]?\s*/i", "", $line);
+        /**
+         * Function: lines
+         * Splits a dialogue into its lines, without the times in front of them.
+         *
+         * Parameters:
+         *     $text - The dialogue, as plain text or as the paragraphs the visual editor made of it.
+         *
+         * Returns:
+         *     An array with the name, what's before and after it ("<" and ">", or ":"), the address in
+         *     parentheses behind it, whether it's "(me)", and the text of each line. A line without a
+         *     name has an empty one.
+         */
+        private static function lines($text) {
+            $lines = array();
 
-                preg_match("/(<?)(.+)(:|>)\s*(.+)/i", $line, $matches);
+            $html = (bool) preg_match('/^\s*<(p|div|h[1-6]|ul|ol|blockquote|pre)\b[^>]*>/i', $text);
+            if ($html)
+                $text = preg_replace('/<br\s*\/?>|<\/?(p|div|h[1-6]|ul|ol|li|blockquote|pre|hr)\b[^>]*>/i', "\n", $text);
 
-                if (empty($matches))
+            foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
+                $line = trim(preg_replace('/^\s*[\[\(]?[0-9]{1,2}:[0-9]{2}(:[0-9]{2})?\s*(pm|am)?[\]|\)]?\s*/i', '', $line));
+                if ($line === '' or preg_match('/^(<|&lt;)!--.*--(>|&gt;)$/', $line))
                     continue;
 
-                if (preg_match("/\s*\(([^\)]+)\)$/", $matches[2], $attribution))
-                    if ($attribution[1] == "me") {
-                        $my_name = $matches[2] = str_replace($attribution[0], "", $matches[2]);
-                    } else {
-                        $matches[2] = str_replace($attribution[0], "", $matches[2]);
-                        $links[$matches[2]] = $attribution[1];
+                $found = array('open' => '', 'name' => '', 'close' => '', 'address' => '', 'me' => false, 'text' => $line);
+
+                if (preg_match('/^(<|&lt;)((?:(?!&gt;)[^<>])+)(>|&gt;)\s*(.*)$/', $line, $match) and
+                    !($match[1] === '<' and ($html or preg_match('/^(br|hr|img|wbr)\b|=["\']/i', $match[2]) or stripos($line, '</'.$match[2].'>') !== false)))
+                    list(, $found['open'], $found['name'], $found['close'], $found['text']) = $match;
+                elseif (preg_match('/^((?>'.self::TAG.'|\([^)]*\)|[^:])+?):(?!\/\/)(?!(?<=[0-9]:)[0-9])\s*(.*)$/i', $line, $match)) {
+                    list(, $found['name'], $found['text']) = $match;
+                    $found['close'] = ':';
+
+                    if ($tags = preg_match_all('/'.self::TAG.'/i', $found['name'])) {
+                        $found['name'] = preg_replace('/'.self::TAG.'/i', '', $found['name']);
+                        if ($tags != 2 * substr_count($match[1], '</'))
+                            $found['text'] = ltrim(preg_replace('/'.self::TAG.'/i', '', $found['text']));
                     }
+                }
 
-                $link = oneof(@$links[$matches[2]], "");
+                if (preg_match('/\s*\(([^\)]+)\)$/', $found['name'], $attribution)) {
+                    $found['name'] = str_replace($attribution[0], '', $found['name']);
+                    if ($attribution[1] == 'me')
+                        $found['me'] = true;
+                    else
+                        $found['address'] = $attribution[1];
+                }
 
-                $me = ($my_name == $matches[2] ? " me" : "");
-
-                $username = $matches[1].$matches[2].$matches[3];
-                $class = ($count % 2 ? "even" : "odd");
-                $return.= '<li class="'.$class.$me.'">';
-
-                if (!empty($link))
-                    $return.= '<span class="label">'.$matches[1].safe_html('<a href="'.fix($link, true).'">').fix($matches[2], false).'</a>'.$matches[3].'</span> '.$matches[4]."\n";
-                else
-                    $return.= '<span class="label">'.fix($username, false).'</span> '.$matches[4]."\n";
-
-                $return.= '</li>';
-                $count++;
+                $lines[] = $found;
             }
-            $return.= "</ul>";
+
+            return $lines;
+        }
+
+        /**
+         * Function: escape
+         * Escapes text once: entities and HTML tags in it stay what they are.
+         *
+         * Parameters:
+         *     $text - The text.
+         */
+        private static function escape($text) {
+            $parts = preg_split('/('.self::TAG.'|<!--.*?-->)/i', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+            foreach ($parts as $index => $part)
+                if ($index % 2 == 0)
+                    $parts[$index] = fix($part);
+
+            return implode('', $parts);
+        }
+
+        public function format_dialogue($text, $post = null) {
+            if ($post instanceof Post)
+                $post->dialogue_unformatted = $text;
+
+            $return = '<ul class="dialogue">';
+            $my_name = null;
+            $links = array();
+
+            foreach (self::lines($text) as $count => $line) {
+                $name = $line['name'];
+                if ($line['me'])
+                    $my_name = $name;
+                elseif ($line['address'] !== '')
+                    $links[$name] = $line['address'];
+
+                $return.= '<li class="'.($count % 2 ? 'even' : 'odd').(($name !== '' and $name === $my_name) ? ' me' : '').'">';
+
+                if ($name !== '') {
+                    $label = fix($name);
+                    if (!empty($links[$name]))
+                        $label = safe_html('<a href="'.fix($links[$name], true).'">').$label.'</a>';
+
+                    $return.= '<span class="label">'.fix($line['open']).$label.fix($line['close']).'</span> ';
+                }
+
+                $return.= self::escape($line['text'])."\n</li>";
+            }
+            $return.= '</ul>';
 
             # If they're previewing.
-            if (!isset($post))
+            if (!$post instanceof Post)
                 $return = preg_replace("/(<li class=\"(even|odd) me\"><span class=\"label\">)(.+)(<\/span> (.+)\n<\/li>)/", "\\1<strong>\\3</strong>\\4", $return);
 
             return $return;
