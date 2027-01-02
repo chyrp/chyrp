@@ -154,7 +154,7 @@ To fill the site with sample content for development, run:
 
     ddev exec php tools/seed.php --fresh
 
-This enables every feather and the modules that work without outside services, and adds a small group blog: posts of every type, pages and sub-pages, drafts, private, members-only and scheduled posts, several authors, categories, tags, threaded comments and likes. `--fresh` deletes all posts, pages, comments and likes first; without it the seed refuses to run on a site that already has posts. The sample users' password is in `tools/seed.php`.
+This enables every feather and the modules that work without outside services, and adds a small group blog: posts of every type, pages and sub-pages, drafts, private, members-only and scheduled posts, several authors, categories, tags, threaded comments and likes. `--fresh` deletes all posts, pages, comments and likes first; without it the seed refuses to run on a site that already has posts. The sample users' password is in `tools/seed.php`. `--date=2026-12-01` dates everything as if that day were today, so that two runs on different days give the same dates, for example to compare screenshots.
 
 DDEV also runs PostgreSQL 19 (host `postgres`, user, password and database `db`) and keeps a SQLite database outside the web root. To switch the site to another database:
 

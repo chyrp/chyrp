@@ -19,6 +19,7 @@
 #   SITE_HOST, SITE_PORT, SITE_USERNAME, SITE_PASSWORD, SITE_DATABASE
 #                        The database; for sqlite only SITE_DATABASE, the path of its file (install).
 #                        The browser's installer has no port: SITE_PORT is for install-cli.
+#   SITE_PREFIX          What the names of the tables start with, e.g. chyrp_; nothing if it's not set (install).
 #   SITE_TEMP            A folder for the server's log (server.log) and process ID (server.pid).
 
 set -euo pipefail
@@ -59,7 +60,7 @@ case "${1:-}" in
 
         fields=()
         for field in "adapter=$SITE_ADAPTER" "host=${SITE_HOST:-}" "username=${SITE_USERNAME:-}" "password=${SITE_PASSWORD:-}" \
-                     "database=$SITE_DATABASE" prefix= "name=Chyrp tests" description=Tests timezone=UTC \
+                     "database=$SITE_DATABASE" "prefix=${SITE_PREFIX:-}" "name=Chyrp tests" description=Tests timezone=UTC \
                      "login=$CHYRP_TEST_LOGIN" "password_1=$CHYRP_TEST_PASSWORD" "password_2=$CHYRP_TEST_PASSWORD" \
                      email=admin@example.test; do
             fields+=(--data-urlencode "$field")
@@ -84,7 +85,7 @@ case "${1:-}" in
         CHYRP_DB_ADAPTER="$SITE_ADAPTER" CHYRP_DB_HOST="${SITE_HOST:-}" CHYRP_DB_PASSWORD_FILE="$SITE_TEMP/db-password" \
         CHYRP_SITE_NAME="Chyrp tests" CHYRP_ADMIN_PASSWORD_FILE="$SITE_TEMP/admin-password" \
             php install.php --db-name="$SITE_DATABASE" ${SITE_USERNAME:+--db-user="$SITE_USERNAME"} ${SITE_PORT:+--db-port="$SITE_PORT"} \
-                --db-prefix= --site-url="$CHYRP_TEST_URL" --site-description=Tests --timezone=UTC \
+                --db-prefix="${SITE_PREFIX:-}" --site-url="$CHYRP_TEST_URL" --site-description=Tests --timezone=UTC \
                 --admin-login="$CHYRP_TEST_LOGIN" --admin-email=admin@example.test \
                 > "$SITE_TEMP/install.out" 2> "$SITE_TEMP/install.err"
         status=$?

@@ -322,6 +322,51 @@ final class XmlRpcTest extends TestCase {
         return $this->guest()->postRaw('/includes/xmlrpc.php', $xml.'</params></methodCall>', 'text/xml')->body;
     }
 
+    public function testAsManyRecentPostsAsAskedFor(): void {
+        $token = bin2hex(random_bytes(4));
+        $posts = [];
+        try {
+            foreach ([3 => 'public', 1 => 'draft', 4 => 'public', 2 => 'private'] as $day => $status)
+                $posts["Recent $token$day"] = $this->createPost("Recent $token$day", "Words of $token $day.", $status,
+                                                                  ['created_at' => "2034-01-0$day 12:00:00", 'original_time' => '']);
+
+            foreach (['metaWeblog.getRecentPosts', 'mt.getRecentPostTitles'] as $method)
+                foreach ([1, 2, 3, 4] as $number) {
+                    $answer = simplexml_load_string($this->request($method, ['1', getenv('CHYRP_TEST_LOGIN'), getenv('CHYRP_TEST_PASSWORD'), (string) $number]));
+                    $read = fn(string $name): array => array_map(fn($value) => trim((string) $value->children()[0]), $answer->xpath("//member[name='$name']/value"));
+                    $days = array_slice([4, 3, 2, 1], 0, $number);
+
+                    $this->assertSame(array_map(fn($day) => "Recent $token$day", $days), $read('title'), "$method with $number");
+                    $this->assertSame(array_map(fn($day) => (string) $posts["Recent $token$day"], $days), $read('postid'), "$method with $number");
+                    if ($method == 'metaWeblog.getRecentPosts')
+                        $this->assertSame(array_map(fn($day) => "Words of $token $day.", $days), $read('description'), "$method with $number");
+                }
+        } finally {
+            array_map($this->deletePost(...), $posts);
+        }
+
+        $this->writer(['add_post', 'edit_own_post'], function(string $login, string $password) use ($token): void {
+            $own = [];
+            $others = [];
+            try {
+                foreach ([1, 2, 3] as $number) {
+                    $answer = $this->request('metaWeblog.newPost', ['1', $login, $password, ['title' => "Own own$token$number", 'description' => 'Own words.'], '1']);
+                    $this->assertSame(1, preg_match('~<(?:int|string)>(\d+)</~', $answer, $m), "The post wasn't saved: $answer");
+                    $own[] = (int) $m[1];
+                    $others[] = $this->createPost("Other other$token$number", 'Other words.', 'public', ['created_at' => "2034-01-0$number 12:00:00", 'original_time' => '']);
+                }
+
+                foreach (['metaWeblog.getRecentPosts', 'mt.getRecentPostTitles'] as $method) {
+                    $answer = $this->request($method, ['1', $login, $password, '2']);
+                    $this->assertSame(2, substr_count($answer, "Own own$token"), "$method returned the wrong number of the author's posts.");
+                    $this->assertStringNotContainsString("Other other$token", $answer);
+                }
+            } finally {
+                array_map($this->deletePost(...), array_merge($own, $others));
+            }
+        });
+    }
+
     public function testTheNumberOfPostsIsOnlyANumber(): void {
         $token = bin2hex(random_bytes(4));
         $password = bin2hex(random_bytes(8));
