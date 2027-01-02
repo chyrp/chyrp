@@ -110,7 +110,7 @@ final class FeedEntitiesTest extends TestCase {
             if ($id !== null)
                 $this->deletePost($id);
             if ($category !== null)
-                $this->admin()->get("/admin/?action=delete_category&id=$category&hash=".$this->hash());
+                $this->admin()->post('/admin/?action=destroy_category', ['id' => (string) $category, 'hash' => $this->hash(), 'destroy' => 'indubitably']);
         }
     }
 }

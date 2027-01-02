@@ -1,0 +1,17 @@
+{% extends "layout.twig" %}
+
+{% block title %}${ "Delete Spam" | translate("comments") }{% endblock %}
+
+{% block content %}
+            <h1>$question</h1>
+            <form class="split delete" action="{% admin "destroy_spam" %}" method="post" accept-charset="utf-8">
+                <fieldset>
+                    <p class="buttons">
+                        <button name="destroy" value="indubitably" type="submit" class="boo">${ "DESTROY!" | translate }</button>
+                        <button name="destroy" value="bollocks" type="submit" class="yay" formnovalidate="formnovalidate">${ "Cancel" | translate }</button>
+                    </p>
+
+                    <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
+                </fieldset>
+            </form>
+{% endblock %}

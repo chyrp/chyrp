@@ -174,21 +174,22 @@
             Group::add_permission("like_post", "Like Posts");
             Group::add_permission("unlike_post", "Unlike Posts");
 
-            $likeText = array(0 => "You like this.",
-                              1 => "You and 1 other like this.",
-                              2 => "You and %NUM% other like this.",
-                              3 => "Be the first to like.",
-                              4 => "1 person likes this.",
-                              5 => "%NUM% people like this.",
-                              6 => "Like",
-                              7 => "Unlike");
+            $texts = array(0 => 'You like this.',
+                           1 => 'You and 1 other like this.',
+                           2 => 'You and %NUM% other like this.',
+                           3 => 'Be the first to like.',
+                           4 => '1 person likes this.',
+                           5 => '%NUM% people like this.',
+                           6 => 'Like',
+                           7 => 'Unlike');
 
             $config = Config::current();
-            $set = array($config->set("module_like",
-                                array("showOnFront" => true,
-                                      "likeWithText" => false,
-                                      "likeImage" => $config->chyrp_url."/modules/likes/images/like.png",
-                                      "likeText" => $likeText)));
+            if (!isset($config->module_like))
+                $config->set('module_like',
+                             array('showOnFront' => true,
+                                   'likeWithText' => false,
+                                   'likeImage' => $config->chyrp_url.'/modules/likes/images/like.png',
+                                   'likeText' => $texts));
         }
 
         static function uninstall() {

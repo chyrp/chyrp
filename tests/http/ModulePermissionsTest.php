@@ -7,13 +7,20 @@ use Chyrp\Tests\TestCase;
 /**
  * Enabling a module gives the permissions it adds to the groups that can
  * enable extensions and edit groups. Uses the Aggregator module, and skips if it's already
- * enabled, since disabling it would remove its permissions from every group.
+ * enabled, since the test deletes its settings and permissions.
  */
 final class ModulePermissionsTest extends TestCase {
+    private function setAggregator(string $action): void {
+        $this->admin()->post('/includes/ajax.php', ['action' => $action.'_module', 'extension' => 'aggregator', 'confirm' => '1', 'hash' => $this->hash()]);
+    }
+
     public function testEnablingAModuleGivesItsPermissionsToGroupsThatManageExtensionsAndGroups(): void {
         $admin = $this->admin();
         if (str_contains($this->page($admin, '/admin/?action=modules')->body, 'action=disable&amp;module=aggregator&amp;'))
             $this->markTestSkipped('The Aggregator module is already enabled.');
+
+        $this->setAggregator('enable');
+        $this->setAggregator('disable');
 
         $token = bin2hex(random_bytes(4));
         $managers = $this->createGroup("Chyrp test managers $token", ['view_site', 'toggle_extensions', 'edit_group']);
@@ -29,8 +36,7 @@ final class ModulePermissionsTest extends TestCase {
             $this->assertDoesNotMatchRegularExpression($checked, $this->page($admin, "/admin/?action=edit_group&id=$togglers")->body,
                                                        "A group that can enable extensions but not edit groups got the module's permissions.");
         } finally {
-            $this->assertSame(302, $admin->get('/admin/?action=disable&module=aggregator&hash='.$this->hash())->status,
-                              "The Aggregator module couldn't be disabled again.");
+            $this->setAggregator('disable');
             $this->deleteGroup($managers);
             $this->deleteGroup($togglers);
         }

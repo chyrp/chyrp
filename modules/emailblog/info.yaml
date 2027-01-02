@@ -6,3 +6,4 @@ author:
   name: Chyrp
   url: https://chyrp.net
 conflicts:
+confirm: Do you want to delete the mailbox settings and the password?

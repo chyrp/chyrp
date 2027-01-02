@@ -316,7 +316,10 @@ final class AttachmentTest extends UnitTestCase {
         $this->assertSame([0, 1], $groups(), 'Installing again added the permission twice.');
 
         \Attachments::__uninstall(false);
-        $this->assertSame([], $groups(), "Uninstalling didn't remove the permission.");
+        $this->assertSame([0, 1], $groups(), 'Keeping the data removed the permission.');
+
+        \Attachments::__uninstall(true);
+        $this->assertSame([], $groups(), "Deleting the data didn't remove the permission.");
     }
 
     public function testManagersCanDeleteAttachmentsOfMissingEntities(): void {

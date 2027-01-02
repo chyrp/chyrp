@@ -10,15 +10,15 @@
                     <h2>${ "Information" | translate }</h2>
                     <p>
                         <label for="full_name">${ "Full Name" | translate }</label>
-                        <input class="text" type="text" name="full_name" value="${ user.full_name | escape }" id="full_name" />
+                        <input class="text" type="text" name="full_name" value="${ user.full_name | escape(true, false, true) }" id="full_name" />
                     </p>
                     <p>
                         <label for="email">${ "E-Mail" | translate }</label>
-                        <input class="text" type="text" name="email" value="${ user.email | escape }" id="email" />
+                        <input class="text" type="text" name="email" value="${ user.email | escape(true, false, true) }" id="email" />
                     </p>
                     <p>
                         <label for="website">${ "Website" | translate }</label>
-                        <input class="text" type="text" name="website" value="${ user.website | escape }" id="website" />
+                        <input class="text" type="text" name="website" value="${ user.website | escape(true, false, true) }" id="website" />
                     </p>
                     <p>
                         <label for="bio">${ "Bio" | translate }</label>
@@ -33,7 +33,7 @@ ${ user.bio | escape(false, false, true) }</textarea>
                     <h2>${ "Settings" | translate }</h2>
                     <p>
                         <label for="login">${ "Login" | translate }</label>
-                        <input class="text" type="text" name="login" value="${ user.login | escape }" id="login" />
+                        <input class="text" type="text" name="login" value="${ user.login | escape(true, false, true) }" id="login" />
                     </p>
                     <p>
                         <label for="group">${ "Group" | translate }</label>

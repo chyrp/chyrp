@@ -29,14 +29,18 @@
                          ) DEFAULT CHARSET=utf8");
 
             $config = Config::current();
-            $config->set("default_comment_status", "denied");
-            $config->set('hold_pings', true);
-            $config->set("allowed_comment_html", array("strong", "em", "blockquote", "code", "pre", "a"));
-            $config->set("comments_per_page", 25);
-            $config->set("akismet_api_key", null);
-            $config->set("auto_reload_comments", 30);
-            $config->set("enable_reload_comments", false);
-            $config->set("allow_nested_comments", false);
+            $defaults = array('default_comment_status' => 'denied',
+                              'hold_pings' => true,
+                              'allowed_comment_html' => array('strong', 'em', 'blockquote', 'code', 'pre', 'a'),
+                              'comments_per_page' => 25,
+                              'akismet_api_key' => null,
+                              'auto_reload_comments' => 30,
+                              'enable_reload_comments' => false,
+                              'allow_nested_comments' => false);
+
+            foreach ($defaults as $setting => $value)
+                if (!isset($config->$setting))
+                    $config->set($setting, $value);
 
             Group::add_permission("add_comment", "Add Comments");
             Group::add_permission("add_comment_private", "Add Comments to Private Posts");
@@ -48,8 +52,10 @@
         }
 
         static function __uninstall($confirm) {
-            if ($confirm)
-                SQL::current()->query("DROP TABLE __comments");
+            if (!$confirm)
+                return;
+
+            SQL::current()->query('DROP TABLE __comments');
 
             $config = Config::current();
             $config->remove("default_comment_status");
@@ -197,7 +203,7 @@
         }
 
         static function admin_manage_spam($admin) {
-            if (!Visitor::current()->group->can("edit_comment", "delete_comment", true))
+            if (!Visitor::current()->group->can('edit_comment', 'delete_comment'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage any comments.", "comments"));
 
             fallback($_GET['query'], "");
@@ -210,6 +216,7 @@
             $comments = new Paginator($sort->placeholders(array($rows, 'Comment'), 'comments'), 25);
 
             $visitor = Visitor::current();
+            $spam = SQL::current()->count('comments', array('status' => 'spam'));
             $keywords = array_merge(array(array('token' => 'day:today', 'label' => __('Added today'))), self::type_keywords($rows));
             $listing = Listing::build(array('action'       => 'manage_spam',
                                             'paginator'    => $comments,
@@ -219,8 +226,8 @@
                                             'search_label' => __('Search spam', 'comments'),
                                             'help'         => true,
                                             'keywords'     => $keywords,
-                                            'actions'      => ($visitor->group->can('delete_comment') and $comments->total) ?
-                                                                  array(array('url' => '?action=purge_spam&hash='.Config::current()->secure_hashkey, 'title' => _f('Delete All (%d)', array($comments->total), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
+                                            'actions'      => ($visitor->group->can('delete_comment') and $spam) ?
+                                                                  array(array('url' => '?action=delete_spam', 'title' => _f('Delete All (%d)', array($spam), 'comments'), 'icon' => 'deny', 'class' => 'boo')) :
                                                                   array(),
                                             'empty'        => array('none' => __('There is no spam.', 'comments'),
                                                                     'filtered' => __('No spam matches.', 'comments'))));
@@ -279,11 +286,26 @@
             return $columns;
         }
 
-        static function admin_purge_spam() {
+        static function admin_delete_spam($admin) {
+            if (!Visitor::current()->group->can('delete_comment'))
+                show_403(__('Access Denied'), __('You do not have sufficient privileges to delete comments.', 'comments'));
+
+            $count = SQL::current()->count('comments', array('status' => 'spam'));
+            if (!$count)
+                Flash::warning(__('There is no spam.', 'comments'), '/admin/?action=manage_spam');
+
+            $admin->display('delete_spam',
+                            array('question' => sprintf(_p('Are you sure you want to delete %d spam comment?', 'Are you sure you want to delete all %d spam comments?', $count, 'comments'), $count)));
+        }
+
+        static function admin_destroy_spam() {
             if (!Visitor::current()->group->can("delete_comment"))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to delete comments.", "comments"));
 
-            if (!valid_key($_GET))
+            if (($_POST['destroy'] ?? '') == 'bollocks')
+                redirect('/admin/?action=manage_spam');
+
+            if (!valid_key($_POST))
                 show_403(__('Access Denied'), __('Invalid security key.'));
 
             SQL::current()->delete("comments", "status = 'spam'");
@@ -403,14 +425,17 @@
             if (isset($_POST['hold_pings']))
                 $set[] = $config->set('hold_pings', !empty($_POST['hold_pings']));
 
-            if (!empty($_POST['akismet_api_key'])) {
-                $_POST['akismet_api_key'] = trim($_POST['akismet_api_key']);
-                $akismet = new Akismet($config->url, $_POST['akismet_api_key']);
+            $key = isset($_POST['akismet_api_key']) ? trim($_POST['akismet_api_key']) : null;
+
+            if ($key === '')
+                $set[] = $config->set('akismet_api_key', null);
+            elseif (isset($key)) {
+                $akismet = new Akismet($config->url, $key);
                 if (!$akismet->isKeyValid()) {
                     Flash::warning(__("Invalid Akismet API key."), "/admin/?action=comment_settings");
                     $set[] = false;
                 } else
-                    $set[] = $config->set("akismet_api_key", $_POST['akismet_api_key']);
+                    $set[] = $config->set('akismet_api_key', $key);
             }
 
             if (!in_array(false, $set))
@@ -439,13 +464,14 @@
                 $navs['manage_spam']     = array('title' => _f('Spam (%d)', $spam_count, 'comments'),
                                                  'group' => 'content',
                                                  'tab_of' => 'manage_comments',
+                                                 'selected' => array('delete_spam'),
                                                  'waiting' => $spam_count);
 
             return $navs;
         }
 
         static function manage_nav_pages($pages) {
-            array_push($pages, "manage_comments", "manage_spam", "edit_comment", "delete_comment");
+            array_push($pages, 'manage_comments', 'manage_spam', 'edit_comment', 'delete_comment', 'delete_spam');
             return $pages;
         }
 

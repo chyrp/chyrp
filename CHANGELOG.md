@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Features
+
+- Stardust+'s comment form has a box for e-mails about new comments on the post
+  ([#723](https://github.com/chyrp/chyrp/issues/723)).
+
 ### Fixes
 
 - A setting saved as an empty text or as a text of digits, such as `''`, `'0'`
@@ -9,6 +14,30 @@
   `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
   as the number 2. Settings saved before the update read as they did
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- "Disable and Keep Data" keeps a module's settings and the permissions groups
+  have from it, and enabling the module again leaves them as they were. Before,
+  Comments, Categorize, Attachments, Aggregator, Cacher, EmailBlog, reCAPTCHA
+  and Submission removed them, and Likes went back to its first settings
+  ([#725](https://github.com/chyrp/chyrp/issues/725)).
+- Names, e-mail addresses, websites and tags with an entity in them, such as
+  `R&amp;D`, stay as they are when Edit User, User Controls, the comment form
+  or the forms for tags are saved, and a tag with such a name can be renamed
+  ([#573](https://github.com/chyrp/chyrp/issues/573)).
+- The e-mail about a new comment has the site's name and "New Comment" apart
+  in its subject, an empty Akismet API key in Settings → Comments removes the
+  saved key, and Manage → Spam opens for every group that has it in the menu:
+  Edit Comments or Delete Comments is enough, and each only allows its own
+  actions ([#723](https://github.com/chyrp/chyrp/issues/723)).
+- Groups with only Add Aggregate have Aggregates in the Manage menu, and can add
+  feeds there ([#748](https://github.com/chyrp/chyrp/issues/748)).
+- Aggregator, Cacher, EmailBlog, reCAPTCHA and Submission ask whether to keep
+  or delete their data when they are disabled, as the other modules with data
+  do ([#725](https://github.com/chyrp/chyrp/issues/725)).
+- Deleting a category or a tag asks first and says how many posts are affected
+  ([#726](https://github.com/chyrp/chyrp/issues/726)).
+- "Delete All" on Manage → Spam asks first, and shows after a search too how
+  many comments it deletes
+  ([#740](https://github.com/chyrp/chyrp/issues/740)).
 
 ### For authors of themes and modules
 

@@ -8,14 +8,14 @@
                 <form action="{% admin "update_tag" %}" method="post" accept-charset="utf-8">
                     <fieldset>
                         <p>
-                            <input type="text" name="name" value="${ tag.name | escape }" id="name" class="big" size="${ tag.name | length + 10 }" />
+                            <input type="text" name="name" value="${ tag.name | escape(true, false, true) }" id="name" class="big" size="${ tag.name | length + 10 }" />
                         </p>
                         <p class="buttons">
                             <button class="yay" name="delete">
                                 <span class="icon icon-success" aria-hidden="true"></span>${ "Rename" | translate("tags") }
                             </button>
                             <input type="hidden" name="hash" value="$site.secure_hashkey" id="hash" />
-                            <input type="hidden" name="original" value="${ tag.name | escape }" id="clean" />
+                            <input type="hidden" name="original" value="${ tag.name | escape(true, false, true) }" id="clean" />
                         </p>
                     </fieldset>
                 </form>

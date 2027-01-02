@@ -24,7 +24,7 @@
                         <td class="center">{% if category.show_on_home %}<span class="icon icon-success" role="img" aria-label="${ "Yes" | translate("categorize") }"></span>{% else %}<span class="sub">${ "No" | translate("categorize") }</span>{% endif %}</td>
                         ${ trigger.call("manage_categories_column", category) }
                         <td class="controls"><a href="{% admin "edit_category&id="~ category.id %}" class="edit_link"><span class="icon icon-edit" aria-hidden="true"></span>${ "edit" | translate }</a></td>
-                        <td class="controls"><a href="{% admin "delete_category&id="~ category.id ~"&hash="~ site.secure_hashkey %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
+                        <td class="controls"><a href="{% admin "delete_category&id="~ category.id %}" class="delete_link"><span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate }</a></td>
                     </tr>
                 {% else %}
                     <tr class="last">

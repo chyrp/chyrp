@@ -85,13 +85,14 @@
         }
 
         static function __uninstall($confirm) {
-            if ($confirm) {
-                foreach (Attachment::find() as $attachment)
-                    if ($file = Attachment::file($attachment->path))
-                        @unlink($file);
+            if (!$confirm)
+                return;
 
-                SQL::current()->query('DROP TABLE __attachments');
-            }
+            foreach (Attachment::find() as $attachment)
+                if ($file = Attachment::file($attachment->path))
+                    @unlink($file);
+
+            SQL::current()->query('DROP TABLE __attachments');
 
             foreach (array_keys(self::$defaults) as $setting)
                 Config::current()->remove($setting);

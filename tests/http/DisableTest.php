@@ -122,6 +122,54 @@ final class DisableTest extends TestCase {
         }
     }
 
+    public static function bundled(): array {
+        return ['aggregator' => ['aggregator', 'aggregation_settings', 'aggregate_every', '47'],
+                'cacher' => ['cacher', 'cache_settings', 'cache_expire', '4700'],
+                'recaptcha' => ['recaptcha', 'recaptcha_settings', 'recaptcha_min_score', '0.7'],
+                'emailblog' => ['emailblog', 'emailblog_settings', 'minutes', '47'],
+                'comments' => ['comments', 'comment_settings', 'comments_per_page', '47']];
+    }
+
+    /** Bundled modules keep or delete their settings as the owner answers (#725). */
+    #[DataProvider('bundled')]
+    public function testBundledModulesAskAboutTheirSettings(string $module, string $page, string $field, string $chosen): void {
+        $setting = fn() => $this->page($this->admin(), "/admin/?action=$page")->inputValue($field);
+        $enable = fn() => $this->assertSame(302, $this->admin()->get("/admin/?action=enable&module=$module&hash=".$this->hash())->status);
+        $answer = function(string $label) use ($module) {
+            $link = $this->link('module', $module);
+            $this->assertStringContainsString('confirm', $link);
+            $this->assertStringContainsString(">$label</button>", $this->page($this->admin(), $link)->body);
+            $this->assertSame(302, $this->admin()->post("/admin/?action=disable&module=$module", ['confirm' => str_contains($label, 'Delete') ? '1' : '0', 'hash' => $this->hash()])->status);
+        };
+
+        if (str_contains($this->page($this->admin(), '/admin/?action=modules')->body, "action=disable&amp;module=$module&amp;"))
+            $this->markTestSkipped("$module is in use on this site.");
+
+        $enable();
+        $answer('Disable and Delete Data');
+        $enable();
+        $first = $setting();
+        $fields = ['hash' => $this->hash(), $field => $chosen];
+        $fields += match ($module) {
+            'cacher' => ['cache_exclude' => '', 'cache_memcached_hosts' => ''],
+            'recaptcha' => ['recaptcha_site_key' => '', 'recaptcha_secret_key' => ''],
+            'emailblog' => ['server' => 'mail.example.test', 'email' => 'example@gmail.com', 'subjpass' => 'BlogPost'],
+            'comments' => ['allowed_comment_html' => 'em', 'default_comment_status' => 'denied', 'auto_reload_comments' => '30'],
+            default => [],
+        };
+        $this->assertSame(302, $this->admin()->post("/admin/?action=$page", $fields)->status);
+        $this->assertSame($chosen, $setting());
+
+        $answer('Disable and Keep Data');
+        $enable();
+        $this->assertSame($chosen, $setting(), 'The settings were deleted.');
+
+        $answer('Disable and Delete Data');
+        $enable();
+        $this->assertSame($first, $setting(), 'The settings were kept.');
+        $answer('Disable and Delete Data');
+    }
+
     public function testModulesWithoutAQuestionAreDisabledInOneStep(): void {
         $undo = $this->setModule('sitemap', true);
         try {

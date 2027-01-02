@@ -7,3 +7,4 @@ author:
   url: https://chyrp.net/
 notifications:
   - Please remember to update the permission settings for your group in order to add aggregates.
+confirm: Do you want to delete the list of feeds and the other Aggregator settings?
