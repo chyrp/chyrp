@@ -85,7 +85,8 @@
             exit("ERROR: ".$body);
 
         # Display the error.
-        if (defined('THEME_DIR') and !ADMIN and class_exists('Theme', false) and Theme::current()->file_exists('pages/error'))
+        if (defined('THEME_DIR') and !ADMIN and class_exists('Theme', false) and class_exists('Route', false) and
+            Theme::current()->file_exists('pages/error'))
             MainController::current()->display("pages/error",
                                                array("title" => $title,
                                                      "body" => $body,
@@ -121,6 +122,38 @@
 
         $shown = true;
         error(__('Database Error'), (defined('DEBUG') and DEBUG) ? $message.$details : $text);
+    }
+
+    /**
+     * Function: uncaught_exception
+     * Logs an exception that nothing caught and shows an error page, with its details only when debugging is on.
+     * If the error page causes another one, it's replaced by a line of text.
+     *
+     * Parameters:
+     *     $exception - The exception.
+     */
+    function uncaught_exception($exception) {
+        static $shown = false;
+
+        $text = __('Chyrp couldn\'t answer this request. The details are in the server\'s error log.');
+        $details = get_class($exception).': '.$exception->getMessage();
+        error_log('Chyrp uncaught exception: '.
+                  preg_replace('/[\s[:cntrl:]]+/', ' ', $details.' in '.$exception->getFile().' on line '.$exception->getLine().
+                                                       ' ('.($_SERVER['REQUEST_URI'] ?? '').')'));
+
+        if (!$shown)
+            try {
+                $shown = true;
+                error(__('Error'),
+                      (defined('DEBUG') and DEBUG) ? fix($details) : $text,
+                      (defined('DEBUG') and DEBUG) ? array_merge(array(exception_origin($exception)), $exception->getTrace()) : array(),
+                      500);
+            } catch (Throwable $another) {
+                return uncaught_exception($another);
+            }
+
+        clear_output();
+        exit($text);
     }
 
     /**

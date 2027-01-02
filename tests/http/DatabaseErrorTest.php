@@ -23,6 +23,36 @@ final class DatabaseErrorTest extends TestCase {
         }
     }
 
+    public function testAnUncaughtExceptionShowsTheErrorPageWithoutDetails(): void {
+        $restore = $this->setModule('test_database', true);
+        try {
+            foreach ([[$this->guest(), '/'], [$this->admin(), '/'], [$this->admin(), '/admin/']] as [$client, $path]) {
+                $response = $client->get($path.'?action=test_database_exception');
+                $this->assertSame(500, $response->status);
+                $this->assertSame([], $response->phpErrors());
+                $this->assertStringContainsString('</html>', $response->body);
+                $this->assertStringContainsString("Chyrp couldn't answer this request.", html_entity_decode($response->body, ENT_QUOTES));
+                foreach (['chyrp_test_secret', 'PDOException', 'TypeError', 'SELECT', '.php'] as $detail)
+                    $this->assertStringNotContainsString($detail, $response->body, "The error page shows \"$detail\".");
+            }
+        } finally {
+            $restore();
+        }
+    }
+
+    public function testXmlRpcAnswersAnUncaughtExceptionItself(): void {
+        $this->setXmlRpc(true);
+        $restore = $this->setModule('test_database', true);
+        try {
+            $response = $this->guest()->postRaw('/includes/xmlrpc.php', '<?xml version="1.0"?><methodCall><methodName>mt.supportedMethods</methodName></methodCall>', 'text/xml');
+            $answer = @simplexml_load_string($response->body);
+            $this->assertNotFalse($answer, 'Not an XML-RPC response: '.substr($response->body, 0, 200));
+            $this->assertSame('The request failed because of an error on the server.', (string) $answer->xpath("//member[name='faultString']/value/string")[0]);
+        } finally {
+            $restore();
+        }
+    }
+
     public function testAUserAgentDoesntTurnOnTheTester(): void {
         $restore = $this->setModule('test_database', true);
         try {
