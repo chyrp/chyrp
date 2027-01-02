@@ -215,6 +215,20 @@
     }
 
     /**
+     * Function: refuse_frames
+     * Sends the headers that keep other sites from showing this page in a frame. The @frame_headers@ filter can change
+     * them or take them out.
+     */
+    function refuse_frames() {
+        $headers = array('X-Frame-Options'         => 'SAMEORIGIN',
+                         'Content-Security-Policy' => "frame-ancestors 'self'");
+        Trigger::current()->filter($headers, 'frame_headers');
+
+        foreach ($headers as $name => $value)
+            header($name.': '.$value, false);
+    }
+
+    /**
      * Function: url
      * Mask for Route->url().
      *

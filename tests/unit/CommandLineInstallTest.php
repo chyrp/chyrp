@@ -75,6 +75,21 @@ final class CommandLineInstallTest extends UnitTestCase {
         return array_map(fn($name, $value) => "--$name=$value", array_keys($extra + $options), $extra + $options);
     }
 
+    /** The answers to the browser's form. */
+    private function answers(string $site, array $change = []): array {
+        return $change + ['adapter' => 'sqlite', 'host' => '', 'port' => '', 'username' => '', 'password' => '', 'database' => $site.'/chyrp.db',
+                          'prefix' => '', 'name' => 'Command Line Journal', 'description' => 'Notes', 'timezone' => 'Europe/Tirane',
+                          'login' => 'owner', 'password_1' => self::PASSWORD, 'password_2' => self::PASSWORD, 'email' => 'owner@example.test'];
+    }
+
+    /** Requests install.php as a browser would, with these answers, and returns the page. */
+    private function browser(string $site, array $post): string {
+        $code = '$_SERVER["HTTP_HOST"] = "blog.example.test"; $_SERVER["REQUEST_URI"] = "/journal/install.php";'.
+                '$_SERVER["SERVER_PORT"] = 80; $_SERVER["REQUEST_METHOD"] = "POST"; $_POST = json_decode($argv[2], true);'.
+                'require $argv[1];';
+        return $this->php([PHP_BINARY, '-r', $code, $site.'/install.php', json_encode($post)], [], $site)[1];
+    }
+
     private function state(string $site, bool $exact = false): string {
         exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(self::ROOT.'/tests/site-state.php').' '.escapeshellarg($site).($exact ? ' --exact' : ''),
              $output, $status);
@@ -109,13 +124,7 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame('', $err);
 
         $browser = $this->folder();
-        $post = ['adapter' => 'sqlite', 'host' => '', 'username' => '', 'password' => '', 'database' => $browser.'/chyrp.db',
-                 'prefix' => '', 'name' => 'Command Line Journal', 'description' => 'Notes', 'timezone' => 'Europe/Tirane',
-                 'login' => 'owner', 'password_1' => self::PASSWORD, 'password_2' => self::PASSWORD, 'email' => 'owner@example.test'];
-        $code = '$_SERVER["HTTP_HOST"] = "blog.example.test"; $_SERVER["REQUEST_URI"] = "/journal/install.php";'.
-                '$_SERVER["SERVER_PORT"] = 80; $_SERVER["REQUEST_METHOD"] = "POST"; $_POST = json_decode($argv[2], true);'.
-                'require $argv[1];';
-        [$status, $page] = $this->php([PHP_BINARY, '-r', $code, $browser.'/install.php', json_encode($post)], [], $browser);
+        $page = $this->browser($browser, $this->answers($browser));
         $this->assertStringContainsString('Chyrp has been successfully installed.', $page);
 
         $this->assertSame($this->state($browser), $this->state($this->site));
@@ -190,6 +199,27 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame($config, file_get_contents($this->site.'/includes/config.yaml.php'));
     }
 
+    public function testInstallingAgainOverTheDatabaseKeepsTheGroups(): void {
+        $settings = function(): array {
+            $config = \YAML::loadString(preg_replace('/^<\?php.+?\?>\n/', '', file_get_contents($this->site.'/includes/config.yaml.php')));
+            return [$config['default_group'], $config['guest_group']];
+        };
+        $database = fn(string $query) => (new \PDO('sqlite:'.$this->site.'/chyrp.db'))->query($query)->fetchAll(\PDO::FETCH_NUM);
+
+        $this->assertSame(0, $this->install($this->options())[0]);
+        $first = $settings();
+        $permissions = $database('SELECT id, group_id FROM permissions ORDER BY group_id, id');
+        unlink($this->site.'/includes/config.yaml.php');
+
+        [$status, $out, $err] = $this->install($this->options());
+        $this->assertSame(0, $status, $err);
+        $this->assertSame($first, $settings());
+        $this->assertSame([['Member'], ['Guest']],
+                          [...$database('SELECT name FROM groups WHERE id = '.$first[0]), ...$database('SELECT name FROM groups WHERE id = '.$first[1])]);
+        $this->assertSame($permissions, $database('SELECT id, group_id FROM permissions ORDER BY group_id, id'));
+        $this->assertSame([['owner']], $database('SELECT login FROM users'));
+    }
+
     public function testADatabaseThatCantBeReachedIsReported(): void {
         [$status, $out, $err] = $this->install($this->options(['db-name' => '/nonexistent/folder/chyrp.db']));
 
@@ -211,6 +241,54 @@ final class CommandLineInstallTest extends UnitTestCase {
         $this->assertSame('', $out);
         $this->assertStringContainsString("Chyrp's includes directory is not writable by the server.", $err);
         $this->assertNotInstalled();
+    }
+
+    public function testFoldersThatCantBeWrittenToAreExplained(): void {
+        if (function_exists('posix_geteuid') and posix_geteuid() === 0)
+            $this->markTestSkipped('Root can write to any folder.');
+
+        $docs = 'https://chyrp.net/docs/hosting/writable-folders/';
+        chmod($this->site.'/includes', 0555);
+        $err = $this->install($this->options())[2];
+        $page = $this->browser($this->site, []);
+        chmod($this->site.'/includes', 0755);
+        $this->assertStringContainsString("make it writable by the web server's user. How to do that: $docs", $err);
+        $this->assertStringContainsString("<a href=\"$docs\">", $page);
+
+        chmod($this->site.'/includes/caches', 0555);
+        $page = $this->browser($this->site, $this->answers($this->site));
+        chmod($this->site.'/includes/caches', 0755);
+        $this->assertStringContainsString('Chyrp has been successfully installed.', $page);
+        $this->assertStringContainsString("Make the folder <code>/includes/caches</code> writable by the web server's user. How to do that: <a href=\"$docs\">", $page);
+
+        unlink($this->site.'/.htaccess');
+        chmod($this->site, 0555);
+        [$status, $out] = $this->php([PHP_BINARY, 'upgrade.php']);
+        chmod($this->site, 0755);
+        $this->assertSame(1, $status);
+        $this->assertStringContainsString("writable by the web server's user, then run the upgrader again.\nHow to do that: $docs\n", $out);
+
+        foreach (['install.php', 'upgrade.php', 'includes/helpers/schema.php'] as $file)
+            $this->assertDoesNotMatchRegularExpression('/CHMOD|\b777\b(?!;)/', file_get_contents(self::ROOT.'/'.$file), $file);
+    }
+
+    public function testTheBrowserTakesAPort(): void {
+        $page = $this->browser($this->site, []);
+        $this->assertStringContainsString('name="port" value=""', $page);
+
+        $server = $this->answers($this->site, ['adapter' => 'pgsql', 'host' => '127.0.0.1', 'username' => 'chyrp', 'database' => 'chyrp']);
+        foreach (['70000', 'x<b>', '-1'] as $port) {
+            $page = $this->browser($this->site, ['port' => $port] + $server);
+            $this->assertStringContainsString('The database port must be a number: '.htmlspecialchars($port), $page);
+            $this->assertStringContainsString('name="port" value="'.htmlspecialchars($port).'"', $page);
+        }
+
+        if (in_array('pgsql', \PDO::getAvailableDrivers()))
+            foreach ([['port' => '1'], ['host' => '127.0.0.1;port=1', 'port' => '']] as $change)
+                $this->assertMatchesRegularExpression('/Could not connect to the specified database:\s.+\bport 1\b/s', $this->browser($this->site, $change + $server));
+
+        $this->assertNotInstalled();
+        $this->assertStringContainsString('successfully installed', $this->browser($this->site, $this->answers($this->site, ['port' => 'ignored'])));
     }
 
     public function testTheUpgradeRunsWithoutTheKeyAndTwice(): void {

@@ -10,6 +10,11 @@
     # Parse the route.
     $route = Route::current($main);
 
+    # The pages of an account, which other sites shouldn't show in a frame.
+    if (in_array(strtolower($route->action),
+                 array('login', 'logout', 'register', 'validate', 'lost_password', 'reset_password', 'controls')))
+        refuse_frames();
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST' and !same_origin())
         show_403(__('Access Denied'), __('This request came from another site.'));
 

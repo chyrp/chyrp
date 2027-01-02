@@ -5,6 +5,18 @@
             return true;
         }
 
+        static function main_test_database_exception($main) {
+            throw new PDOException('SQLSTATE[HY000]: chyrp_test_secret in SELECT 1');
+        }
+
+        static function admin_test_database_exception($admin) {
+            throw new TypeError('chyrp_test_secret');
+        }
+
+        static function xmlrpc_methods($methods) {
+            throw new PDOException('chyrp_test_secret');
+        }
+
         static function main_test_database_offset($main) {
             $sql = SQL::current();
             header('Content-Type: application/json; charset=UTF-8');

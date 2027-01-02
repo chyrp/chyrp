@@ -45,7 +45,7 @@ final class NotFoundLinksTest extends TestCase {
 
         try {
             $expected = $this->links($guest, "/missing-$token/");
-            $login = $guest->url($clean ? '/login/' : '/?action=login');
+            $login = $guest->url('/?action=login');
             $this->assertContains($login, $expected);
             foreach ($clean ? ["-$token/", "/tag/refused$token/", '/archive/2'] : ["=page&amp;url=chyrp-test-not-found-$token", "=tag&amp;name=refused$token", '=archive&amp;year=2'] as $part)
                 $this->assertStringContainsString($part, implode("\n", $expected), 'The sidebar has too few links to compare.');

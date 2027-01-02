@@ -189,8 +189,9 @@
          *     $attrs - The values of the attributes in the post URL setting, by name.
          *              If not specified, the post is found by @$_GET['url']@.
          *     $rest - What follows the post's URL in the request.
+         *     $add_slash - Redirect to the address with a slash at its end?
          */
-        public function view($attrs = null, $rest = '') {
+        public function view($attrs = null, $rest = '', $add_slash = false) {
             if (isset($attrs))
                 $post = Post::from_url($attrs, array("drafts" => true));
             else
@@ -198,6 +199,16 @@
 
             if ($post->no_results)
                 return false;
+
+            if ($add_slash) {
+                if (!in_array($_SERVER['REQUEST_METHOD'], array('GET', 'HEAD')))
+                    return false;
+
+                $route = Route::current();
+                $url = Config::current()->url.'/'.trim($route->request, '/').'/'.($route->query === '' ? '' : '?'.$route->query);
+                http_response_code(301);
+                redirect(str_replace('&', '&amp;', $url));
+            }
 
             $parts = trim($rest, '/');
             if ($parts !== '' and !preg_match('/^(?:(?:[^_\/]+_)?page\/[^\/]+\/)*(?:feed\/(?:[^\/]+\/)?)?$/', $parts.'/'))

@@ -161,6 +161,16 @@
     }
 
     /**
+     * Function: writable_docs
+     * Says where the documentation explains which folders Chyrp writes to, as HTML. The address is the link's text, so
+     * that it's also there on the command line.
+     */
+    function writable_docs() {
+        $url = 'https://chyrp.net/docs/hosting/writable-folders/';
+        return _f('How to do that: <a href="%s">%s</a>', array($url, $url));
+    }
+
+    /**
      * Function: htaccess_rules
      * Returns the rewrite rules for Chyrp's clean URLs in .htaccess.
      *

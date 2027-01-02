@@ -236,7 +236,7 @@
             if (empty($_POST['id']))
                 error(__('No ID Specified'), __('An ID is required to delete a user.'), array(), 400);
 
-            if ($_POST['destroy'] == "bollocks")
+            if (($_POST['destroy'] ?? '') == 'bollocks')
                 redirect("/admin/?action=manage_users");
 
             if (!valid_key($_POST))

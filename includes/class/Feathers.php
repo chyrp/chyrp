@@ -39,13 +39,17 @@
          * Parameters:
          *     $field - Attribute of the post to filter.
          *     $name - Name of the class function to use as the filter.
-         *     $priority - Priority of the filter.
+         *     $priority - Priority of the filter. Filters with a lower number run first.
          *
          * See Also:
          *     <Trigger.filter>
          */
         protected function customFilter($field, $name, $priority = 10) {
-            self::$custom_filters[get_class($this)][] = array("field" => $field, "name" => $name);
+            self::$custom_filters[get_class($this)][] = array('field' => $field, 'name' => $name, 'priority' => $priority);
+
+            usort(self::$custom_filters[get_class($this)], function($a, $b) {
+                return $a['priority'] <=> $b['priority'];
+            });
         }
 
         /**

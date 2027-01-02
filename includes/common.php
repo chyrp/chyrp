@@ -117,6 +117,11 @@
     # Various functions used throughout Chyrp's code.
     require_once INCLUDES_DIR."/helpers.php";
 
+    # Show an error page for exceptions that nothing catches. XML-RPC answers them itself, and scripts
+    # run from a terminal leave them to PHP.
+    if (PHP_SAPI != 'cli' or isset($_SERVER['REQUEST_METHOD']))
+        set_exception_handler('uncaught_exception');
+
     # Chyrp's own classes, such as Config, SQL, the models, Theme, Route and the controllers,
     # load when they're first used.
     # See Also:

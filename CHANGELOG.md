@@ -9,6 +9,40 @@
   `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
   as the number 2. Settings saved before the update read as they did
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- Addresses such as `/?action=context` and `/admin/?action=head` show the 404
+  page. They ran code of modules that isn't a page, and some ended in a PHP
+  error
+  ([#678](https://github.com/chyrp/chyrp/issues/678)).
+- Other sites can't show the admin, the login form or the account pages in a
+  frame
+  ([#714](https://github.com/chyrp/chyrp/issues/714)).
+- Installing Chyrp again over an existing database keeps the default group and
+  the guest group. Both were set to 0, and visitors weren't allowed to view
+  the site
+  ([#719](https://github.com/chyrp/chyrp/issues/719)).
+- You can log in when clean URLs are on and the server has no URL rewriting.
+  The login form and the links to it use `/?action=login`; `/login/` still
+  works where it did
+  ([#728](https://github.com/chyrp/chyrp/issues/728)).
+- A post's address typed without its last slash leads to the post. It gave a
+  404 page
+  ([#733](https://github.com/chyrp/chyrp/issues/733)).
+- With `(url)/` as Post View URL, a new or edited post whose slug is the name
+  of one of Chyrp's folders, such as `admin` or `themes`, gets a number after
+  it, because the web server answers for the folder at that address
+  ([#733](https://github.com/chyrp/chyrp/issues/733)).
+- Route Settings refuses a Post View URL whose posts could have the address of
+  one of Chyrp's folders, such as `admin/(url)/`. A saved one stays as it is
+  ([#733](https://github.com/chyrp/chyrp/issues/733)).
+- The installer and the upgrader no longer advise CHMOD 777. They say to make
+  the folder writable by the web server's user and link to the documentation
+  ([#746](https://github.com/chyrp/chyrp/issues/746)).
+- The installer has a field for the database's port
+  ([#749](https://github.com/chyrp/chyrp/issues/749)).
+- An exception that nothing catches, such as from a module's own database
+  code, shows Chyrp's error page with status 500, without the details unless
+  debugging is on. They're in the server's error log
+  ([#794](https://github.com/chyrp/chyrp/issues/794)).
 
 ### For authors of themes and modules
 
@@ -19,6 +53,12 @@
   use it. `YAML::dump()` writes values with their types when it's given the
   option `types`, and as before without it
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- The `frame_headers` filter changes or takes out the headers that keep other
+  sites from showing the admin and the account pages in a frame
+  ([#714](https://github.com/chyrp/chyrp/issues/714)).
+- `customFilter()` in a feather uses its priority. Filters with a lower number
+  run first
+  ([#749](https://github.com/chyrp/chyrp/issues/749)).
 
 ## 2.23.0 — 2026-12-26
 

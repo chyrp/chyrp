@@ -144,10 +144,51 @@
                 show_403(__("Access Denied"), __("Invalid security key."));
 
             $config = Config::current();
+
+            if ($_POST['post_url'] != $config->post_url and $clash = $this->post_url_clash($_POST['post_url']))
+                Flash::warning($clash, '/admin/?action=route_settings');
+
             $set = array($config->set("clean_urls", !empty($_POST['clean_urls'])),
                          $config->set("post_url", $_POST['post_url']));
 
             if (!in_array(false, $set))
                 Flash::notice(__("Settings updated."), "/admin/?action=route_settings");
+        }
+
+        /**
+         * Function: post_url_clash
+         * Returns why posts can't have addresses of this form next to Chyrp's own folders, for which the web server
+         * answers itself, or null if they can.
+         *
+         * Parameters:
+         *     $post_url - The Post View URL.
+         */
+        private function post_url_clash($post_url) {
+            $config = Config::current();
+            $parts = explode('/', trim($post_url, '/'));
+
+            if ($config->url !== $config->chyrp_url or $parts[0] === '')
+                return null;
+
+            if (strpos($parts[0], '(') === false)
+                return is_dir(MAIN_DIR.'/'.$parts[0]) ?
+                           _f('Post View URL can\'t begin with <code>%s</code>, because Chyrp has a folder with that name.', array(fix($parts[0]))) :
+                           null ;
+
+            if (count($parts) > 1)
+                return null;
+
+            if ($parts[0] == '(clean)')
+                return __('Post View URL needs more than <code>(clean)</code>, because a post could get the address of one of Chyrp\'s folders. Use <code>(url)</code> instead.');
+
+            if ($parts[0] == '(url)') {
+                $folders = array_map('basename', glob(MAIN_DIR.'/*', GLOB_ONLYDIR));
+                $taken = SQL::current()->select('posts', 'url', array('url' => $folders), 'url ASC')->fetchColumn();
+
+                if ($taken)
+                    return _f('With this Post View URL, the post with the slug <code>%s</code> would have the address of Chyrp\'s folder with that name. Change its slug first.', array(fix($taken)));
+            }
+
+            return null;
         }
     }
