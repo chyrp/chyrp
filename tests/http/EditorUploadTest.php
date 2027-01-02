@@ -2,6 +2,7 @@
 
 namespace Chyrp\Tests\Http;
 
+use Chyrp\Tests\Response;
 use Chyrp\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -45,11 +46,75 @@ final class EditorUploadTest extends TestCase {
 
         foreach ([$new_upload, $old_upload] as $upload) {
             $response = $this->admin()->post($upload, ['file' => self::image('chyrp-test.txt', 'text/plain')]);
-            $this->assertSame(200, $response->status, "$upload refused a file that isn't an image differently.");
-            $this->assertSame('', $response->body, "$upload stored a file that isn't an image.");
+            $this->assertRefused('Only PNG, JPEG, GIF and WebP images are accepted.', $response);
 
             $this->assertSame(400, $this->admin()->post($upload, [])->status, "$upload took a request without a file.");
         }
+    }
+
+    private function assertRefused(string $message, Response $response): void {
+        $this->assertCleanResponse($response, 400);
+        $this->assertStringStartsWith('application/json', (string) $response->header('content-type'));
+        $this->assertSame(['error' => $message], json_decode($response->body, true));
+    }
+
+    private static function picture(string $function): string {
+        ob_start();
+        $function(imagecreatetruecolor(2, 2));
+        return ob_get_clean();
+    }
+
+    public function testEveryImageTypeIsStored(): void {
+        foreach (['png' => 'imagepng', 'jpg' => 'imagejpeg', 'jpeg' => 'imagejpeg', 'gif' => 'imagegif', 'webp' => 'imagewebp', 'WEBP' => 'imagewebp'] as $extension => $function) {
+            $name = 'chyrp-test-'.bin2hex(random_bytes(4)).'.'.$extension;
+            $content = self::picture($function);
+            $response = $this->admin()->post('/admin/?action=upload_image', ['file' => new \CURLStringFile($content, $name, "image/$extension")]);
+            $this->assertCleanResponse($response);
+            $link = self::baseUrl()."/uploads/$name";
+            $this->assertSame(['filelink' => $link], json_decode($response->body, true));
+            $this->deleteUploadAfterwards($name);
+            $this->assertSame($content, $this->guest()->get($link)->body);
+            $this->assertContains(['thumb' => $link, 'image' => $link],
+                                  json_decode($this->page($this->admin(), '/admin/?action=uploaded_images')->body, true), "The list leaves out $extension.");
+        }
+    }
+
+    public function testOnlyImagesAreStored(): void {
+        $token = 'chyrp-test-'.bin2hex(random_bytes(4));
+        $webp = self::picture('imagewebp');
+        $refused = [
+            'text named .webp'           => ["$token-1.webp", 'RIFF text WEBP', 'image/webp'],
+            'a PNG named .webp'          => ["$token-2.webp", base64_decode(self::PNG), 'image/webp'],
+            'text named .png'            => ["$token-3.png", '<script>go()</script>', 'image/png'],
+            'a WebP named .html'         => ["$token-4.html", $webp, 'image/webp'],
+            'a WebP named .php'          => ["$token-5.php", $webp, 'image/webp'],
+            'a WebP without a file type' => ["$token-6", $webp, 'image/webp'],
+            'an SVG image'               => ["$token-7.svg", '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', 'image/svg+xml'],
+            'a BMP image'                => ["$token-8.bmp", self::picture('imagebmp'), 'image/bmp'],
+        ];
+        foreach ($refused as $what => [$name, $content, $type]) {
+            $response = $this->admin()->post('/admin/?action=upload_image', ['file' => new \CURLStringFile($content, $name, $type)]);
+            $this->assertSame(400, $response->status, "The editor stored $what.");
+            $this->assertRefused('Only PNG, JPEG, GIF and WebP images are accepted.', $response);
+            $this->page($this->guest(), "/uploads/$name", 404);
+        }
+    }
+
+    public function testTooLargeAnImageIsRefusedWithTheLimit(): void {
+        $toggle = fn(string $action) => $this->assertSame(302, $this->admin()->get("/admin/?action=$action&feather=photo&hash=".$this->hash())->status);
+        $off = str_contains($this->page($this->admin(), '/admin/?action=feathers')->body, 'action=enable&amp;feather=photo&amp;');
+        if ($off)
+            $toggle('enable');
+
+        $write = $this->admin()->get('/admin/?action=write_post&feather=photo')->body;
+        if ($off)
+            $toggle('disable');
+
+        $this->assertSame(1, preg_match('~Max\. file size: (\w+)~', $write, $limit), 'The Photo field has no size limit.');
+
+        $large = base64_decode(self::PNG).str_repeat('x', ini_parse_quantity($limit[1]));
+        $response = $this->admin()->post('/admin/?action=upload_image', ['file' => new \CURLStringFile($large, 'chyrp-test-large.png', 'image/png')]);
+        $this->assertRefused("A file is larger than $limit[1], the most this server accepts.", $response);
     }
 
     #[DataProvider('addresses')]

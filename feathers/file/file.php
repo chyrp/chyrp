@@ -93,6 +93,8 @@
             if (preg_match('~^((([a-z]|[0-9]|\-)+)\.)+([a-z]){2,6}/~', @$_POST['option']['source']))
                 $_POST['option']['source'] = "http://".$_POST['option']['source'];
 
+            fallback($_POST['slug'], sanitize($_POST['title']));
+
             return Post::add(array("filename" => $filename,
                                    "caption" => $_POST['caption'],
                                    "title" => $_POST['title']),
