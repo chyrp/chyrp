@@ -347,7 +347,7 @@
 
         /**
          * Function: upload_image
-         * Stores an image sent from the editor and answers with its address as JSON.
+         * Stores an image sent from the editor and answers with its address as JSON, or with the reason it wasn't stored.
          */
         public function upload_image() {
             if ($_SERVER['REQUEST_METHOD'] === 'POST' and !same_origin())
@@ -358,28 +358,45 @@
 
             ini_set('html_errors', '0');
 
+            $file = $_FILES['file'] ?? null;
+            if (!is_array($file) or !is_string($file['name'] ?? null)) {
+                $most = ini_parse_quantity(ini_get('post_max_size'));
+                if ($most > 0 and (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $most)
+                    return self::refuse_image(_f('A file is larger than %s, the most this server accepts.', array(ini_get('post_max_size'))));
+
+                error(__('Upload Error'), __('ERROR: Invalid Upload'), array(), 400);
+            }
+
+            if ($file['error'] === UPLOAD_ERR_INI_SIZE or $file['error'] === UPLOAD_ERR_FORM_SIZE)
+                return self::refuse_image(_f('A file is larger than %s, the most this server accepts.', array(ini_get('upload_max_filesize'))));
+
+            if ($file['error'] !== UPLOAD_ERR_OK)
+                return self::refuse_image(__('Couldn\'t upload file.'));
+
+            $type = @getimagesize($file['tmp_name'])[2] ?? null;
+            $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+            if (!in_array($type, array(IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_GIF, IMAGETYPE_WEBP), true) or
+                !in_array($extension, array('jpg', 'jpeg', 'png', 'gif', 'webp'), true) or
+                ($extension === 'webp' and $type !== IMAGETYPE_WEBP))
+                return self::refuse_image(__('Only PNG, JPEG, GIF and WebP images are accepted.'));
+
             $config = Config::current();
 
-            if (!empty($_FILES) or $_FILES['file']['error'] != 0) {
-                $_FILES['file']['type'] = strtolower($_FILES['file']['type']);
+            # Send the JSON back to the editor
+            echo stripslashes(json_encode(array('filelink' => $config->chyrp_url.$config->uploads_path.upload($file, array($extension)))));
+        }
 
-                # Verify that the file being uploaded is of a supported type
-                if ($_FILES['file']['type'] == 'image/png'
-                 || $_FILES['file']['type'] == 'image/jpg'
-                 || $_FILES['file']['type'] == 'image/gif'
-                 || $_FILES['file']['type'] == 'image/jpeg'
-                 || $_FILES['file']['type'] == 'image/pjpeg') {
-
-                    $path = $config->chyrp_url.$config->uploads_path;
-                    $file = upload($_FILES['file'], array('jpg', 'jpeg', 'gif', 'png', 'bmp'));
-
-                    # Send the JSON back to the editor
-                    echo stripslashes(json_encode(array('filelink' => $path.$file)));
-                }
-            } else {
-                error(__('Upload Error'), __('ERROR: Invalid Upload'), array(), 400);
-                exit(0);
-            }
+        /**
+         * Function: refuse_image
+         * Answers the editor with the reason an image wasn't stored, as JSON.
+         *
+         * Parameters:
+         *     $message - The reason.
+         */
+        private static function refuse_image($message) {
+            http_response_code(400);
+            header('Content-Type: application/json');
+            echo json_encode(array('error' => $message));
         }
 
         /**
@@ -402,7 +419,7 @@
                 while ($image = readdir($handle)) {
                     if (!in_array($image, array('.', '..')) and !is_dir($directory.$image)) {
                         $extension = strtolower(pathinfo($image, PATHINFO_EXTENSION));
-                        if (in_array($extension, array('jpg', 'jpeg', 'gif', 'png', 'bmp')))
+                        if (in_array($extension, array('jpg', 'jpeg', 'gif', 'png', 'webp', 'bmp')))
                             $files[] = array('thumb' => $uploads.$image, 'image' => $uploads.$image);
                     }
                 }
