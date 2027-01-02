@@ -9,6 +9,15 @@
   `'0'` as the number 0. A whole float such as `2.0` comes back as a float, not
   as the number 2. Settings saved before the update read as they did
   ([#736](https://github.com/chyrp/chyrp/issues/736)).
+- XML-RPC: an editor that asks for the most recent posts gets as many as it
+  asks for, each with its title and text. Before, it got about half of them,
+  and the last one could be incomplete
+  ([#575](https://github.com/chyrp/chyrp/issues/575)).
+- Textilize uses Textile 4.1.19, which fixes
+  [GHSA-8cx9-2gr4-3qcj](https://github.com/textile/php-textile/security/advisories/GHSA-8cx9-2gr4-3qcj):
+  some texts full of brackets took very long to show. A very long paragraph
+  is shown too; before, it was left out. Lists nest at most 32 levels deep
+  ([#764](https://github.com/chyrp/chyrp/issues/764)).
 
 ### For authors of themes and modules
 
