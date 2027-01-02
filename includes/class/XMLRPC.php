@@ -534,11 +534,13 @@
             if (!$user->group->can('view_draft', 'edit_draft', 'edit_post', 'delete_draft', 'delete_post'))
                 $where['user_id'] = $user->id;
 
-            return Post::find(
-                              array(
-                                    'where'  => $where,
-                                    'order'  => 'created_at DESC, id DESC',
-                                    'limit'  => max(0, (int) $limit)),
+            $ids = SQL::current()->select('posts', 'id', $where, 'created_at DESC, id DESC', array(), max(0, (int) $limit))->grab('id');
+
+            if (empty($ids))
+                return array();
+
+            return Post::find(array('where' => array('id' => $ids),
+                                    'order' => 'created_at DESC, id DESC'),
                               array('filter' => false));
         }
 
