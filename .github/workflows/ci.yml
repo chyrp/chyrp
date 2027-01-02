@@ -89,6 +89,7 @@ jobs:
           - name: HTTP tests (MariaDB, strict)
             adapter: mysql
             sql_mode: ONLY_FULL_GROUP_BY,NO_ZERO_DATE,NO_ZERO_IN_DATE
+            prefix: chyrp_
           - name: HTTP tests (MySQL 8)
             adapter: mysql
             image: mysql:8.4
@@ -124,6 +125,7 @@ jobs:
     env:
       CHYRP_TEST_URL: http://localhost:8000
       CHYRP_TEST_LOGIN: admin
+      SITE_PREFIX: ${{ matrix.prefix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
