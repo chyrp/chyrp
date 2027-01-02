@@ -56,9 +56,11 @@
                         <span class="icon icon-success" aria-hidden="true"></span>${ "approve" | translate("comments") }
                     </button>
                     {% endif %}
+                    {% if visitor.group.can("delete_comment", "delete_own_comment") %}
                     <button class="lite boo" name="delete">
                         <span class="icon icon-delete" aria-hidden="true"></span>${ "delete" | translate("comments") }
                     </button>
+                    {% endif %}
                 </div>
             </form>
 {% include "partials/list_bottom.twig" %}

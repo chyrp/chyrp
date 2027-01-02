@@ -203,7 +203,7 @@
         }
 
         static function admin_manage_spam($admin) {
-            if (!Visitor::current()->group->can("edit_comment", "delete_comment", true))
+            if (!Visitor::current()->group->can('edit_comment', 'delete_comment'))
                 show_403(__("Access Denied"), __("You do not have sufficient privileges to manage any comments.", "comments"));
 
             fallback($_GET['query'], "");

@@ -82,6 +82,55 @@ final class CommentModerationTest extends TestCase {
         }
     }
 
+    /** Manage → Spam opens for whoever has it in the menu, with what their group may do (#723). */
+    public function testSpamNeedsTheSamePermissionInTheMenuAndOnThePage(): void {
+        $token = bin2hex(random_bytes(4));
+        $password = bin2hex(random_bytes(8));
+        $id = $this->createPost(self::marker('spam permission'), 'A post with a comment.', 'public', ['option[comment_status]' => 'open']);
+        $made = [];
+        try {
+            foreach (['edit_comment', 'delete_comment', 'edit_own_comment'] as $permission) {
+                $comment = $this->comment($this->admin(), $id, "Spam $permission $token");
+                $this->assertSame(302, $this->admin()->post('/admin/?action=bulk_comments', ['hash' => $this->hash(), "comment[$comment]" => 'on', 'spam' => ''])->status);
+
+                $group = $this->createGroup("Chyrp test $permission $token", ['view_site', 'add_comment', $permission]);
+                $user = $this->createUser("chyrp-test-$permission-$token", "Chyrp test $permission $token", true, $password);
+                $made[] = [$user, $group];
+                $member = $this->login("chyrp-test-$permission-$token", $password);
+
+                if ($permission == 'edit_own_comment') {
+                    $this->comment($member, $id, "Own $token");
+                    $this->assertStringNotContainsString('action=manage_spam', $this->page($member, '/admin/?action=manage_comments')->body);
+                    $this->page($member, '/admin/?action=manage_spam', 403);
+                    continue;
+                }
+
+                $this->assertStringContainsString('action=manage_spam', $this->page($member, '/admin/?action=manage_comments')->body);
+                $spam = $this->page($member, '/admin/?action=manage_spam');
+                $this->assertStringContainsString("Spam $permission $token", $spam->body);
+
+                $edits = ($permission == 'edit_comment');
+                foreach (['action=edit_comment&amp;' => $edits, 'name="deny"' => $edits, 'name="approve"' => $edits,
+                          'action=delete_comment&amp;' => !$edits, 'name="delete"' => !$edits, 'Delete All (' => !$edits] as $control => $shown)
+                    $this->assertSame($shown, str_contains($spam->body, $control), "$permission: $control");
+
+                $bulk = ['hash' => $spam->inputValue('hash'), "comment[$comment]" => 'on'];
+                $this->assertSame($edits ? 302 : 403, $member->post('/admin/?action=bulk_comments&from=spam', $bulk + ['deny' => ''])->status);
+                $this->assertSame($edits ? 'denied' : 'spam', $this->commentStatus($comment));
+
+                $this->assertSame(302, $member->post('/admin/?action=bulk_comments&from=spam', $bulk + ['delete' => ''])->status);
+                $this->assertSame($edits, str_contains($this->page($this->admin(), '/admin/?action=manage_comments&query='.$token)->body.
+                                                       $this->page($this->admin(), '/admin/?action=manage_spam&query='.$token)->body, "Spam $permission $token"));
+            }
+        } finally {
+            $this->deletePost($id);
+            foreach ($made as [$user, $group]) {
+                $this->deleteUser($user);
+                $this->deleteGroup($group);
+            }
+        }
+    }
+
     /** The notice about a new comment names the site and the comment in its subject (#723). */
     public function testTheNoticesSubjectSeparatesTheSiteAndTheText(): void {
         $token = bin2hex(random_bytes(4));
